@@ -1,0 +1,89 @@
+@layer components {
+    .site-header__bell {
+        @apply relative;
+    }
+
+    .site-header__badge {
+        @apply absolute top-0.5 right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-[0.625rem] leading-none font-bold text-white ring-2 ring-surface;
+    }
+
+    .notification-menu__panel {
+        @apply w-[min(22rem,calc(100vw-2rem))];
+    }
+
+    .notification-menu__head {
+        @apply flex items-center justify-between gap-3 border-b border-border px-4 py-3;
+    }
+
+    .notification-menu__read {
+        @apply cursor-pointer text-xs font-semibold text-primary hover:underline;
+    }
+
+    .notification-menu__list {
+        @apply grid max-h-[22rem] gap-0.5 overflow-y-auto p-1.5;
+    }
+
+    .notification-menu__empty {
+        @apply px-4 py-8 text-center text-sm text-muted;
+    }
+
+    .notification-menu__all {
+        @apply block border-t border-border px-4 py-3 text-center text-sm font-semibold text-primary no-underline hover:bg-surface-muted hover:no-underline;
+    }
+
+    .notification-item {
+        @apply flex items-start gap-3 rounded-xl px-3 py-2.5 text-foreground no-underline transition-colors hover:bg-surface-muted hover:no-underline focus-visible:bg-surface-muted focus-visible:outline-none;
+    }
+
+    .notification-item__icon {
+        @apply flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-muted text-muted;
+
+        & .lucide {
+            @apply size-4;
+        }
+
+        .notification-item--unread & {
+            @apply bg-primary/10 text-primary;
+        }
+    }
+
+    .notification-item__body {
+        @apply flex min-w-0 flex-1 flex-col gap-0.5;
+    }
+
+    .notification-item__text {
+        @apply text-sm text-muted;
+
+        .notification-item--unread & {
+            @apply font-semibold text-foreground;
+        }
+
+        .notification-item--compact & {
+            @apply line-clamp-2;
+        }
+    }
+
+    .notification-item__date {
+        @apply text-xs text-muted;
+    }
+
+    .notification-item__dot {
+        @apply mt-2 size-2 shrink-0 rounded-full bg-primary;
+    }
+
+    .notification-list {
+        @apply grid gap-1 rounded-3xl border border-border bg-surface p-2;
+    }
+
+    .notification-list__note {
+        @apply mt-4 text-center text-xs text-muted;
+    }
+
+    .notification-empty__icon {
+        @apply flex size-14 items-center justify-center rounded-full bg-surface-muted text-muted;
+
+        & .lucide {
+            @apply size-6;
+        }
+    }
+}

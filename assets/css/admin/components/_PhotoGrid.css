@@ -1,0 +1,49 @@
+@layer components {
+    .photo-grid {
+        @apply grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 2xl:grid-cols-4;
+    }
+
+    .photo {
+        @apply flex min-w-0 flex-col gap-1;
+    }
+
+    .photo__choose {
+        @apply relative mb-1 block aspect-4/3 w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface-muted p-0 outline-offset-2 hover:outline-2 hover:outline-primary focus-visible:outline-2 focus-visible:outline-primary;
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .photo__check {
+        @apply absolute top-3 right-3 flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-0 transition-opacity;
+
+        .photo__choose:is(:hover, :focus-visible) & {
+            @apply opacity-100;
+        }
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .photo__title {
+        @apply truncate text-sm font-medium text-foreground;
+    }
+
+    .photo__credit {
+        @apply flex items-center justify-between gap-2 text-xs text-muted;
+
+        & span {
+            @apply min-w-0 truncate;
+        }
+
+        & a {
+            @apply shrink-0 text-muted hover:text-primary;
+        }
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+}

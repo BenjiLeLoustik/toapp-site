@@ -1,0 +1,9 @@
+{% macro content(user) %}
+    {%- if user.avatarPath -%}
+        <img src="{{ user.avatarPath }}" alt="">
+    {%- elseif user.fullName -%}
+        {{ user.fullName|initials }}
+    {%- else -%}
+        <i data-lucide="user"></i>
+    {%- endif -%}
+{% endmacro %}

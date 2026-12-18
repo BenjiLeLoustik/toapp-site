@@ -1,0 +1,660 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Notification;
+
+use App\Entity\AdminTask;
+use App\Entity\ContactMessage;
+use App\Entity\Event;
+use App\Entity\EventInvitation;
+use App\Entity\EventReport;
+use App\Entity\EventReservation;
+use App\Entity\EventWaitlist;
+use App\Entity\User;
+use App\Entity\UserReport;
+use App\Event\Report\Enum\ReportParty;
+use App\Helper\GeoHelper;
+use App\Mailer\AppMailer;
+use App\Notification\Enum\NotificationType;
+use App\Repository\EventReservationRepository;
+use App\Review\TrustScore;
+use App\Service\FormatContext;
+use App\Website\WebsiteContext;
+use Closure;
+use NeoPHP\Component\Mailer\Exception\MailerException;
+use NeoPHP\Component\Mailer\Mime\Address;
+use NeoPHP\Component\Mailer\Mime\Email;
+use NeoPHP\Component\Routing\RoutingManagerInterface;
+use NeoPHP\Component\View\ViewManagerInterface;
+use NeoPHP\Package\Translation\TranslationManagerInterface;
+
+class NotificationManager
+{
+    private const EVENT_CANCELLED = 'event_cancelled';
+
+    private const EVENT_CANCELLED_BY_TEAM = 'event_cancelled_by_team';
+
+    public function __construct(
+        private EventReservationRepository $reservations,
+        private AppMailer $mailer,
+        private ViewManagerInterface $view,
+        private TranslationManagerInterface $translator,
+        private RoutingManagerInterface $routing,
+        private FormatContext $format,
+        private WebsiteContext $website,
+        private TrustScore $trust,
+        private NotificationInbox $inbox,
+    ) {
+    }
+
+    public function reservationReceived(EventReservation $reservation): void
+    {
+        $this->notifyOrganizer(
+            $reservation,
+            NotificationType::NewReservation,
+            $reservation->isConfirmed() ? 'new_reservation' : 'new_request',
+            ['trust' => fn (): string => $this->trust->describe($reservation->getUser())],
+        );
+    }
+
+    public function reservationCancelled(EventReservation $reservation): void
+    {
+        $this->notifyOrganizer($reservation, NotificationType::ReservationCancelled, 'reservation_cancelled');
+    }
+
+    public function participantRemoved(EventReservation $reservation, string $participant): void
+    {
+        $this->notifyOrganizer($reservation, NotificationType::ReservationCancelled, 'participant_removed', [
+            'participant' => $participant,
+        ]);
+    }
+
+    public function reservationRefused(EventReservation $reservation): void
+    {
+        $this->notify(
+            $reservation->getUser(),
+            NotificationType::ReservationRefused,
+            'reservation_refused',
+            ['event' => $reservation->getEvent()->getTitle()],
+            $this->routing->generate('reservation_show', ['reference' => $reservation->getReference()], true),
+        );
+    }
+
+    public function reviewReceived(User $target, User $author): void
+    {
+        $this->notify(
+            $target,
+            NotificationType::NewReview,
+            'new_review',
+            ['author' => $author->getFullName()],
+            $this->routing->generate('profile_show', ['publicId' => $target->getPublicId()], true),
+        );
+    }
+
+    public function reviewRequested(EventReservation $reservation): void
+    {
+        $event = $reservation->getEvent();
+
+        $this->notify(
+            $reservation->getUser(),
+            NotificationType::ReviewRequest,
+            'review_request',
+            [
+                'event' => $event->getTitle(),
+                'name' => fn (): string => $event->getOrganizer()?->getFullName() ?: $this->translator->translate('event.organizer_fallback'),
+            ],
+            $this->routing->generate('event_review_index', ['slug' => $event->getSlug()], true),
+        );
+    }
+
+    public function followedEventPublished(Event $event, User $follower): void
+    {
+        $this->notify(
+            $follower,
+            NotificationType::FollowedEvent,
+            'followed_event',
+            [
+                'event' => $event->getTitle(),
+                'name' => fn (): string => $event->getOrganizer()?->getFullName() ?: $this->translator->translate('event.organizer_fallback'),
+                'date' => fn (): string => $this->format->format($event->getStartsAt(), 'full', 'short'),
+                'city' => $event->getCityName(),
+            ],
+            $this->routing->generate('event_show', ['slug' => $event->getSlug()], true),
+        );
+    }
+
+    public function eventCancelled(Event $event, bool $byTeam = false): array
+    {
+        $key = $byTeam ? self::EVENT_CANCELLED_BY_TEAM : self::EVENT_CANCELLED;
+
+        return $this->notifyHolders($event, $this->reservations->findByEvent($event), $key, fn (): array => [
+            'event' => $event->getTitle(),
+            'date' => $this->format->format($event->getStartsAt(), 'full', 'short'),
+        ]);
+    }
+
+    public function eventUpdated(Event $event, bool $rescheduled, bool $moved): array
+    {
+        $reservations = $this->reservations->findByEvent($event);
+
+        if ($rescheduled) {
+            foreach ($reservations as $reservation) {
+                $this->reservations->save($reservation->resetReminder());
+            }
+
+            $this->reservations->getOrm()->flush();
+        }
+
+        return $this->notifyHolders($event, $reservations, 'event_updated', fn (bool $confirmed): array => [
+            'event' => $event->getTitle(),
+            'changes' => implode("\n", array_filter([
+                $rescheduled ? $this->translator->translate('email.notification.event_updated.date', [
+                    'start' => $this->format->format($event->getStartsAt(), 'full', 'short'),
+                    'end' => $this->format->format($event->getEndsAt(), 'full', 'short'),
+                ]) : null,
+                $moved ? $this->translator->translate('email.notification.event_updated.place', [
+                    'place' => $this->place($event, $confirmed),
+                ]) : null,
+            ])),
+        ]);
+    }
+
+    public function eventReminder(EventReservation $reservation): array
+    {
+        $event = $reservation->getEvent();
+
+        return $this->notifyHolders($event, [$reservation], 'event_reminder', fn (): array => [
+            'event' => $event->getTitle(),
+            'date' => $this->format->format($event->getStartsAt(), 'full', 'short'),
+            'place' => $this->place($event),
+        ]);
+    }
+
+    public function invitation(EventInvitation $invitation): bool
+    {
+        $event = $invitation->getEvent();
+        $organizer = $event->getOrganizer();
+
+        return $this->send(
+            $invitation->getEmail(),
+            '',
+            $invitation->getUser(),
+            'invitation',
+            fn (): array => [
+                'event' => $event->getTitle(),
+                'name' => $organizer?->getFullName() ?: $this->translator->translate('event.organizer_fallback'),
+                'date' => $this->format->format($event->getStartsAt(), 'full', 'short'),
+                'city' => $event->getCityName(),
+            ],
+            $this->routing->generate('event_invitation_open', ['token' => $invitation->getToken()], true),
+        );
+    }
+
+    public function organizerMessage(EventReservation $reservation, string $content): bool
+    {
+        $event = $reservation->getEvent();
+        $organizer = $event->getOrganizer();
+        $author = $reservation->getUser();
+        $message = $this->format->forRecipient($organizer, function () use ($reservation, $event, $organizer, $author, $content): Email {
+            $values = [
+                'event' => $event->getTitle(),
+                'name' => $author->getFullName(),
+                'reference' => $reservation->getReference(),
+                'email' => $author->getEmail(),
+            ];
+
+            return $this->compose(
+                (string) $organizer->getEmail(),
+                $organizer->getFirstName(),
+                $this->translator->translate('email.notification.organizer_message.subject', $values),
+                $this->translator->translate('email.notification.organizer_message.content', $values),
+                $this->translator->translate('email.notification.organizer_message.action'),
+                $this->routing->generate('event_attendance_show', ['slug' => $event->getSlug()], true),
+                null,
+                true,
+                [
+                    ['quote' => $content],
+                    ['text' => $this->translator->translate('email.notification.organizer_message.reply', $values)],
+                ],
+            );
+        });
+
+        $this->inbox->record($organizer, 'organizer_message', ['event' => $event->getTitle()], $this->routing->generate('event_attendance_show', ['slug' => $event->getSlug()], true));
+
+        return $this->deliver($message->replyTo((string) $author->getEmail()));
+    }
+
+    public function reservationCancelledByTeam(EventReservation $reservation): bool
+    {
+        $user = $reservation->getUser();
+
+        return $this->send(
+            (string) $user->getEmail(),
+            $user->getFirstName(),
+            $user,
+            'reservation_cancelled_by_team',
+            static fn (): array => [
+                'event' => $reservation->getEvent()->getTitle(),
+                'reference' => $reservation->getReference(),
+            ],
+            $this->routing->generate('reservation_show', ['reference' => $reservation->getReference()], true),
+        );
+    }
+
+    public function taskAssigned(AdminTask $task, User $assignee, User $author): bool
+    {
+        return $this->send(
+            (string) $assignee->getEmail(),
+            $assignee->getFirstName(),
+            $assignee,
+            'task_assigned',
+            static fn (): array => [
+                'title' => $task->getTitle(),
+                'name' => $author->getFullName() ?: (string) $author->getEmail(),
+            ],
+            $this->taskUrl($task),
+        );
+    }
+
+    public function taskComment(AdminTask $task, User $recipient, User $author, string $excerpt): bool
+    {
+        $url = $this->taskUrl($task);
+        $values = [];
+        $message = $this->format->forRecipient($recipient, function () use ($task, $recipient, $author, $excerpt, $url, &$values): Email {
+            $values = [
+                'title' => $task->getTitle(),
+                'name' => $author->getFullName() ?: (string) $author->getEmail(),
+            ];
+
+            return $this->compose(
+                (string) $recipient->getEmail(),
+                $recipient->getFirstName(),
+                $this->translator->translate('email.notification.task_comment.subject', $values),
+                $this->translator->translate('email.notification.task_comment.content', $values),
+                $this->translator->translate('email.notification.task_comment.action'),
+                $url,
+                null,
+                false,
+                [['quote' => $excerpt]],
+            );
+        });
+
+        $this->inbox->record($recipient, 'task_comment', $values, $url);
+
+        return $this->deliver($message);
+    }
+
+    private function taskUrl(AdminTask $task): string
+    {
+        return $this->routing->generate('admin_task_index', ['task' => $task->getId()], true);
+    }
+
+    public function waitlistAvailable(EventWaitlist $entry): bool
+    {
+        $user = $entry->getUser();
+        $event = $entry->getEvent();
+
+        return $this->send(
+            (string) $user->getEmail(),
+            $user->getFirstName(),
+            $user,
+            'waitlist_available',
+            fn (): array => [
+                'event' => $event->getTitle(),
+                'date' => $this->format->format($event->getStartsAt(), 'full', 'short'),
+            ],
+            $this->routing->generate('event_show', ['slug' => $event->getSlug()], true),
+        );
+    }
+
+    public function passwordReset(User $user, string $url, int $minutes): bool
+    {
+        return $this->send(
+            (string) $user->getEmail(),
+            $user->getFirstName(),
+            $user,
+            'password_reset',
+            fn (): array => ['site' => $this->website->name(), 'minutes' => $minutes],
+            $url,
+        );
+    }
+
+    public function emailChanged(User $user, string $previousEmail): bool
+    {
+        return $this->send(
+            $previousEmail,
+            $user->getFirstName(),
+            $user,
+            'email_changed',
+            fn (): array => ['site' => $this->website->name()],
+            $this->routing->generate('contact_index', [], true),
+        );
+    }
+
+    private function place(Event $event, bool $confirmed = true): string
+    {
+        $precise = $confirmed || $event->isAddressVisible();
+
+        return implode(', ', array_filter([
+            $precise ? $event->getVenueName() : null,
+            $precise ? $event->getPostalAddress() : $event->getCityName(),
+            GeoHelper::countryName($event->getCountryCode(), $this->format->locale()),
+        ]));
+    }
+
+    private function notifyHolders(Event $event, array $reservations, string $key, callable $parameters): array
+    {
+        $recipients = [];
+
+        foreach ($reservations as $reservation) {
+            if (!$reservation->getStatus()->holdsPlaces()) {
+                continue;
+            }
+
+            foreach ($reservation->getParticipants() as $participant) {
+                $recipients[mb_strtolower($participant->getEmail())] ??= [$participant->getFirstName(), null, $reservation->isConfirmed()];
+            }
+
+            $user = $reservation->getUser();
+            $recipients[mb_strtolower((string) $user->getEmail())] = [$user->getFirstName(), $user, $reservation->isConfirmed()];
+        }
+
+        $url = $this->routing->generate('event_show', ['slug' => $event->getSlug()], true);
+        $failed = [];
+
+        foreach ($recipients as $email => [$name, $user, $confirmed]) {
+            if (!$this->send((string) $email, $name, $user, $key, static fn (): array => $parameters($confirmed), $url)) {
+                $failed[] = (string) $email;
+            }
+        }
+
+        return $failed;
+    }
+
+    public function reportReceived(EventReport $report): bool
+    {
+        $contact = (string) $this->website->contactEmail();
+
+        if ($contact === '') {
+            return false;
+        }
+
+        $message = $this->format->forRecipient(null, function () use ($report, $contact): Email {
+            $values = [
+                'event' => $report->getEventTitle(),
+                'number' => $report->getId(),
+                'reason' => $this->translator->translate($report->getReason()->label()),
+            ];
+
+            return $this->compose(
+                $contact,
+                '',
+                $this->translator->translate('email.report.received.subject', $values),
+                $this->translator->translate('email.report.received.content', $values),
+                $this->translator->translate('email.report.received.action'),
+                $this->routing->generate('admin_report_show', ['id' => $report->getId()], true),
+                blocks: [['quote' => $report->getMessage()]],
+            );
+        });
+
+        return $this->deliver($message);
+    }
+
+    public function memberReportReceived(UserReport $report): bool
+    {
+        $contact = (string) $this->website->contactEmail();
+
+        if ($contact === '') {
+            return false;
+        }
+
+        return $this->deliver($this->format->forRecipient(null, function () use ($report, $contact): Email {
+            $values = [
+                'name' => $report->getTargetName(),
+                'reason' => $this->translator->translate($report->getReason()->label()),
+            ];
+
+            return $this->compose(
+                $contact,
+                '',
+                $this->translator->translate('email.member_report.subject', $values),
+                $this->translator->translate($report->isAboutReview() ? 'email.member_report.review' : 'email.member_report.profile', $values),
+                $this->translator->translate('email.report.received.action'),
+                $this->routing->generate('admin_member_report_show', ['id' => $report->getId()], true),
+                blocks: [['quote' => $report->getMessage()]],
+            );
+        }));
+    }
+
+    public function reportMessage(EventReport $report, ReportParty $party, string $content, ?string $notice = null): bool
+    {
+        $user = $party === ReportParty::Organizer ? $report->getOrganizer() : $report->getReporter();
+        $email = $party === ReportParty::Organizer ? (string) $user?->getEmail() : $report->getEmail();
+
+        if ($email === '') {
+            return false;
+        }
+
+        $event = $report->getEvent();
+        $visible = $event !== null && $event->isVisibleTo($user);
+        $contact = (string) $this->website->replyEmail();
+        $values = [
+            'event' => $report->getEventTitle(),
+            'number' => $report->getId(),
+        ];
+
+        $message = $this->format->forRecipient($user, fn (): Email => $this->compose(
+            $email,
+            (string) $user?->getFirstName(),
+            $this->translator->translate('email.report.subject.' . $party->value, $values),
+            $notice ?? $this->translator->translate('email.report.message', $values),
+            $visible ? $this->translator->translate('email.report.action') : null,
+            $visible ? $this->routing->generate('event_show', ['slug' => $event->getSlug()], true) : null,
+            null,
+            $contact !== '',
+            [
+                ['quote' => $content],
+                ['text' => $contact === '' ? null : $this->translator->translate('email.report.reply', ['email' => $contact])],
+            ],
+        ));
+
+        return $this->deliver($contact !== '' ? $message->replyTo($contact) : $message);
+    }
+
+    public function contactReceived(ContactMessage $message): bool
+    {
+        $contact = (string) $this->website->contactEmail();
+
+        if ($contact === '') {
+            return false;
+        }
+
+        return $this->deliver($this->format->forRecipient(null, function () use ($message, $contact): Email {
+            $values = [
+                'name' => $message->getName(),
+                'email' => $message->getEmail(),
+                'number' => $message->getId(),
+                'subject' => $message->getTopic() ?? $this->translator->translate('contact.no_subject'),
+            ];
+
+            return $this->compose(
+                $contact,
+                '',
+                $this->translator->translate('email.contact.received.subject', $values),
+                $this->translator->translate('email.contact.received.content', $values),
+                $this->translator->translate('email.contact.received.action'),
+                $this->routing->generate('admin_contact_show', ['id' => $message->getId()], true),
+                blocks: [['quote' => $message->getMessage()]],
+            );
+        }));
+    }
+
+    public function contactReply(ContactMessage $message, string $content): bool
+    {
+        return $this->deliver($this->format->forRecipient($message->getUser(), fn (): Email => $this->composeContact(
+            $message,
+            $message->getUser()?->getFirstName() ?: $message->getName(),
+            $this->translator->translate('email.contact.reply.subject', [
+                'site' => $this->website->name(),
+                'number' => $message->getId(),
+            ]),
+            $this->translator->translate('email.contact.reply.content'),
+            [
+                ['quote' => $content],
+                ['text' => $this->translator->translate('email.contact.reply.original', [
+                    'date' => $this->format->format($message->getCreatedAt(), 'long', 'short'),
+                ])],
+                ['quote' => $message->getMessage()],
+            ],
+        )));
+    }
+
+    public function contactAutoReply(ContactMessage $message, string $subject, string $content): bool
+    {
+        $values = [
+            '{site}' => $this->website->name(),
+            '{number}' => (string) $message->getId(),
+        ];
+
+        $email = $this->format->forRecipient($message->getUser(), fn (): Email => $this->composeContact(
+            $message,
+            (string) $message->getUser()?->getFirstName(),
+            strtr($subject, $values),
+            strtr($content, $values),
+        ));
+
+        return $this->deliver($email->addHeader('Auto-Submitted', 'auto-replied')->addHeader('X-Auto-Response-Suppress', 'All'));
+    }
+
+    private function composeContact(ContactMessage $message, string $name, string $subject, string $content, array $blocks = []): Email
+    {
+        $settings = $this->website->contact();
+        $contact = (string) $this->website->contactEmail();
+        $reply = (string) $this->website->replyEmail();
+        $notice = $reply === ''
+            ? $this->translator->translate('email.contact.no_reply')
+            : $this->translator->translate('email.report.reply', ['email' => $reply]);
+
+        $email = $this->compose(
+            $message->getEmail(),
+            $name,
+            $subject,
+            $blocks === [] ? trim($content) . "\n\n" . $notice : trim($content),
+            $reply === '' ? $this->translator->translate('email.contact.write') : null,
+            $reply === '' ? $this->routing->generate('contact_index', [], true) : null,
+            null,
+            $reply !== '',
+            $blocks === [] ? [] : [$blocks[0], ['text' => $notice], ...array_slice($blocks, 1)],
+        );
+
+        if ($contact !== '' && $settings?->isEmailAsSender()) {
+            $email->from(new Address($contact, $this->website->name()));
+        }
+
+        return $reply === '' ? $email : $email->replyTo($reply);
+    }
+
+    private function notifyOrganizer(EventReservation $reservation, NotificationType $type, string $key, array $parameters = []): void
+    {
+        $event = $reservation->getEvent();
+        $organizer = $event->getOrganizer();
+        $user = $reservation->getUser();
+
+        if ($organizer === null || $organizer->getId() === $user->getId()) {
+            return;
+        }
+
+        $this->notify($organizer, $type, $key, $parameters + [
+            'event' => $event->getTitle(),
+            'name' => $user->getFullName(),
+            'count' => count($reservation->getParticipants()),
+        ], $this->routing->generate('event_attendance_show', ['slug' => $event->getSlug()], true));
+    }
+
+    private function notify(User $user, NotificationType $type, string $key, array $parameters, string $url): void
+    {
+        if (!$user->wantsNotification($type)) {
+            $this->inbox->record($user, $key, $this->format->forRecipient($user, static fn (): array => array_map(
+                static fn (mixed $value): mixed => $value instanceof Closure ? $value() : $value,
+                $parameters,
+            )), $url);
+        }
+
+        if ($user->wantsNotification($type)) {
+            $this->send(
+                (string) $user->getEmail(),
+                $user->getFirstName(),
+                $user,
+                $key,
+                static fn (): array => array_map(
+                    static fn (mixed $value): mixed => $value instanceof Closure ? $value() : $value,
+                    $parameters,
+                ),
+                $url,
+                $this->routing->generate('settings_notifications', [], true),
+            );
+        }
+    }
+
+    private function send(string $email, string $name, ?User $user, string $key, callable $parameters, string $url, ?string $settingsUrl = null): bool
+    {
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            return false;
+        }
+
+        $values = [];
+        $message = $this->format->forRecipient($user, function () use ($email, $name, $key, $parameters, $url, $settingsUrl, &$values): Email {
+            $values = $parameters();
+
+            return $this->compose(
+                $email,
+                $name,
+                $this->translator->translate('email.notification.' . $key . '.subject', $values),
+                $this->translator->translate('email.notification.' . $key . '.content', $values),
+                $this->translator->translate('email.notification.' . $key . '.action'),
+                $url,
+                $settingsUrl,
+            );
+        });
+
+        if ($user !== null) {
+            $this->inbox->record($user, $key, $values, $url);
+        }
+
+        return $this->deliver($message);
+    }
+
+    private function compose(string $email, string $name, string $subject, string $content, ?string $action, ?string $url, ?string $settingsUrl = null, bool $replyable = false, array $blocks = []): Email
+    {
+        return (new Email())
+            ->to($email)
+            ->subject($subject)
+            ->html($this->view->render('emails/notification.html.twig', [
+                'title' => $subject,
+                'name' => $name,
+                'message' => $content,
+                'action' => $action,
+                'actionUrl' => $url,
+                'settingsUrl' => $settingsUrl,
+                'replyable' => $replyable,
+                'blocks' => $blocks,
+            ]))
+            ->text(rtrim(implode("\n\n", array_filter([
+                $content,
+                ...array_map(static fn (array $block): string => trim((string) ($block['quote'] ?? $block['text'] ?? '')), $blocks),
+                $url,
+            ]))));
+    }
+
+    private function deliver(Email $message): bool
+    {
+        try {
+            $this->mailer->send($message);
+        } catch (MailerException) {
+            return false;
+        }
+
+        return true;
+    }
+}

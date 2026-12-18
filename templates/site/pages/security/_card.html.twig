@@ -1,0 +1,48 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% block page_class %}page-auth{% endblock %}
+
+{% block page_title %}{{ (resource ~ '.title')|trans }}{% endblock %}
+
+{% block content %}
+    <div class="auth__background" aria-hidden="true">
+        <span class="auth__bubble auth__bubble--one"></span>
+        <span class="auth__bubble auth__bubble--two"></span>
+    </div>
+
+    <div class="site-container auth">
+        <div class="auth__card">
+            <header class="auth__head">
+                <h1 class="auth__title">{{ (resource ~ '.title')|trans }}</h1>
+                <p class="auth__lead">{{ (resource ~ '.lead')|trans }}</p>
+            </header>
+
+            {% for message in app.flashes('success') %}
+                <div class="alert alert--success" role="status">
+                    <i data-lucide="circle-check"></i>
+                    <p>{{ message|trans }}</p>
+                </div>
+            {% endfor %}
+
+            {% for message in app.flashes('danger') %}
+                <div class="alert alert--danger" role="alert">
+                    <i data-lucide="circle-alert"></i>
+                    <p>{{ message }}</p>
+                </div>
+            {% endfor %}
+
+            {% set view = form.view %}
+
+            {{ form_start(view, {attr: {class: 'auth__form'}}) }}
+                {{ form_errors(view) }}
+                {% block fields %}{% endblock %}
+
+                <button type="submit" class="btn btn--primary auth__submit">{{ (resource ~ '.submit')|trans }}</button>
+            {{ form_end(view) }}
+
+            {% block footer %}
+                <p class="auth__footer"><a href="{{ path('security_login') }}">{{ 'security.password.back'|trans }}</a></p>
+            {% endblock %}
+        </div>
+    </div>
+{% endblock %}

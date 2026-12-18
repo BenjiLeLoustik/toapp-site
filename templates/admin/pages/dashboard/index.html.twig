@@ -1,0 +1,93 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+{% import 'admin/pages/dashboard/_statistics.html.twig' as statistics %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ 'menu.dashboard'|trans({}, 'admin_messages') }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack">
+        <header class="admin-head">
+            <h1>{{ 'menu.dashboard'|trans({}, 'admin_messages') }}</h1>
+
+            {% if periods is not empty %}
+                {% set choices = periods|map(item => {value: item.value, label: ('dashboard.period.' ~ item.value)|trans({}, 'admin_messages')}) %}
+
+                <form method="get" data-component="auto-submit">
+                    {{ search_select.filter('dashboard-period', 'dashboard.period.label'|trans({}, 'admin_messages'), choices, {name: 'period', value: period.value}) }}
+                    <noscript><button type="submit" class="btn btn--secondary">{{ 'list.search'|trans({}, 'admin_messages') }}</button></noscript>
+                </form>
+            {% endif %}
+        </header>
+
+        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        {% if maintenance %}
+            <div class="alert alert--danger" role="status">
+                <i data-lucide="wrench"></i>
+                <p>
+                    {{ 'dashboard.maintenance_active'|trans({}, 'admin_messages') }}
+                    {{ (maintenance.allows(clientIp) ? 'dashboard.ip_allowed' : 'dashboard.ip_not_allowed')|trans({}, 'admin_messages') }}
+                    {% if is_granted('admin.maintenances') %}<a href="{{ path('admin_maintenance_edit', {id: maintenance.id}) }}">{{ 'dashboard.maintenance_edit'|trans({}, 'admin_messages') }}</a>{% endif %}
+                </p>
+            </div>
+        {% endif %}
+
+        {% if shortcuts is not empty %}
+            <nav class="dashboard-shortcuts" aria-label="{{ 'dashboard.widgets.shortcuts.label'|trans({}, 'admin_messages') }}">
+                {% for shortcut in shortcuts %}
+                    <a class="btn btn--secondary" href="{{ path(shortcut.route) }}">
+                        <i data-lucide="{{ shortcut.icon }}"></i>
+                        {{ ('dashboard.shortcuts.' ~ shortcut.name)|trans({}, 'admin_messages') }}
+                    </a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+
+        {% if zones.figures is not empty %}
+            {% set figures = zones.figures|length %}
+            <ul class="dashboard-figures" style="--figures-columns: {{ figures >= 6 ? (figures / 2)|round(0, 'ceil') : figures }}">
+                {% for widget in zones.figures %}<li>{{ statistics.figure(widget.type, widget.data) }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if zones.charts is not empty %}
+            <div class="dashboard-grid dashboard-grid--charts">
+                {% for widget in zones.charts %}
+                    {{ statistics.columns('chart-' ~ widget.type.figure, widget.data.trend, period, ('dashboard.counts.' ~ widget.type.figure)|trans({}, 'admin_messages'), ('dashboard.chart.' ~ period.value)|trans({}, 'admin_messages')) }}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% set cards = zones.cards|filter(widget => widget.type.value != 'todo') %}
+
+        {% if cards is not empty %}
+            <div class="dashboard-grid">
+                {% for widget in cards %}
+                    {% include 'admin/pages/dashboard/widgets/_' ~ widget.type.value ~ '.html.twig' with {
+                        id: 'dashboard-' ~ widget.type.value,
+                        title: ('dashboard.widgets.' ~ widget.type.value ~ '.label')|trans({}, 'admin_messages'),
+                        route: widget.type.permission ? widget.type.permission.route : null,
+                        data: widget.data,
+                        period: period,
+                    } only %}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% for widget in zones.cards|filter(widget => widget.type.value == 'todo') %}
+            {% include 'admin/pages/dashboard/widgets/_todo.html.twig' with {
+                id: 'dashboard-todo',
+                title: 'dashboard.widgets.todo.label'|trans({}, 'admin_messages'),
+                data: widget.data,
+            } only %}
+        {% endfor %}
+
+        {% if shortcuts is empty and zones.figures is empty and zones.charts is empty and zones.cards is empty %}
+            <p class="search-empty">{{ 'dashboard.blank'|trans({}, 'admin_messages') }}</p>
+        {% endif %}
+    </div>
+{% endblock %}

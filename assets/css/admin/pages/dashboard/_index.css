@@ -1,0 +1,418 @@
+@layer components {
+    .admin-tile__total {
+        @apply text-xs text-muted;
+    }
+
+    .stat-change {
+        @apply mt-1 flex items-center gap-1.5 text-sm font-medium text-muted;
+
+        & .lucide {
+            @apply size-4 shrink-0;
+        }
+    }
+
+    .stat-change--up {
+        @apply text-foreground;
+
+        & .lucide {
+            @apply text-primary;
+        }
+    }
+
+    .stat-change--down {
+        @apply text-foreground;
+
+        & .lucide {
+            @apply text-danger;
+        }
+    }
+
+    .stat-empty {
+        @apply py-6 text-center text-sm text-muted;
+    }
+
+    .dashboard-figures {
+        @apply grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-4 xl:grid-cols-[repeat(var(--figures-columns),minmax(0,1fr))];
+
+        & > li {
+            @apply min-w-0;
+        }
+    }
+
+    .dashboard-grid {
+        @apply flex flex-wrap gap-6;
+
+        & > * {
+            @apply min-w-0 flex-[1_1_min(100%,21rem)];
+        }
+
+        &:has(> :nth-child(3n + 4):last-child) > :nth-child(-n + 4) {
+            @apply xl:basis-[40%];
+        }
+    }
+
+    .dashboard-grid--charts > * {
+        @apply xl:basis-[40%];
+    }
+
+    .dashboard-shortcuts {
+        @apply flex flex-wrap gap-2;
+    }
+
+    .dashboard-head {
+        @apply flex items-baseline justify-between gap-4;
+
+        & a {
+            @apply shrink-0 text-sm font-medium;
+        }
+    }
+
+    .dashboard-meta {
+        @apply shrink-0 text-right text-sm text-muted;
+    }
+
+    .dashboard-grid .admin-list > li > a {
+        @apply text-foreground no-underline hover:text-primary hover:no-underline;
+    }
+
+    .dashboard-item {
+        @apply flex min-w-0 flex-1 flex-col gap-0.5;
+    }
+
+    .dashboard-item__title {
+        @apply truncate font-medium text-foreground no-underline hover:text-primary hover:no-underline;
+    }
+
+    .dashboard-item__title--long {
+        @apply line-clamp-2 wrap-anywhere whitespace-normal;
+    }
+
+    .dashboard-item__meta {
+        @apply flex min-w-0 gap-1.5 text-xs text-muted;
+
+        & > * + *::before {
+            content: "· ";
+        }
+
+        & > span {
+            @apply truncate;
+        }
+
+        & time {
+            @apply shrink-0 tabular-nums;
+        }
+    }
+
+    .dashboard-item__icon {
+        @apply flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-muted;
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .dashboard-item__icon--danger {
+        @apply bg-danger/10 text-danger;
+    }
+
+    .dashboard-item__count {
+        @apply shrink-0 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-semibold text-muted tabular-nums;
+    }
+
+    .dashboard-done {
+        @apply flex items-center gap-3 text-sm text-muted;
+
+        & .lucide {
+            @apply size-5 shrink-0 text-primary;
+        }
+    }
+
+    .chart-head {
+        @apply flex items-baseline justify-between gap-4;
+
+        & p {
+            @apply text-sm text-muted;
+        }
+    }
+
+    .chart {
+        @apply flex gap-3 pb-6;
+    }
+
+    .chart__scale {
+        @apply -my-2 flex h-52 shrink-0 flex-col justify-between text-right text-xs leading-4 text-muted tabular-nums;
+    }
+
+    .chart__plot {
+        @apply flex h-48 min-w-0 flex-1 border-b border-border;
+        background-image: linear-gradient(var(--color-border), var(--color-border)), linear-gradient(var(--color-border), var(--color-border));
+        background-position: 0 0, 0 50%;
+        background-repeat: no-repeat;
+        background-size: 100% 1px;
+    }
+
+    .chart__slot {
+        @apply relative flex min-w-0 flex-1 items-end justify-center px-px;
+    }
+
+    .chart__bar {
+        @apply w-full max-w-6 rounded-t bg-primary transition-opacity;
+
+        .chart__plot:hover .chart__slot:not(:hover) & {
+            @apply opacity-40;
+        }
+    }
+
+    .chart__tip {
+        @apply pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 items-baseline gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-xs whitespace-nowrap text-muted shadow-lg;
+
+        & strong {
+            @apply text-sm text-foreground;
+        }
+
+        .chart__slot:hover & {
+            @apply flex;
+        }
+
+        .chart__slot--start & {
+            @apply left-0 translate-x-0;
+        }
+
+        .chart__slot--end & {
+            @apply right-0 left-auto translate-x-0;
+        }
+    }
+
+    .chart__label {
+        @apply absolute top-full left-1/2 mt-2 -translate-x-1/2 text-xs leading-4 whitespace-nowrap text-muted;
+    }
+
+    .chart-data {
+        @apply border-t border-border pt-5 text-sm text-muted;
+
+        & summary {
+            @apply flex w-fit cursor-pointer list-none items-center gap-1.5 font-medium hover:text-foreground [&::-webkit-details-marker]:hidden;
+
+            & .lucide {
+                @apply size-4 transition-transform;
+            }
+        }
+
+        &[open] summary .lucide {
+            @apply rotate-90;
+        }
+    }
+
+    .chart-data__list {
+        @apply mt-4 grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2;
+    }
+
+    .chart-data__item {
+        @apply flex items-center justify-between gap-3 rounded-xl bg-surface-muted px-3 py-2 whitespace-nowrap tabular-nums;
+    }
+
+    .chart-data__item--filled {
+        @apply bg-primary/10 text-foreground;
+
+        & dd {
+            @apply font-bold text-primary;
+        }
+    }
+
+    .ranking {
+        @apply flex flex-col gap-4 text-sm;
+
+        & > li {
+            @apply grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-2;
+        }
+    }
+
+    .ranking__name {
+        @apply truncate font-medium text-foreground;
+    }
+
+    .ranking__value {
+        @apply font-semibold text-foreground tabular-nums;
+    }
+
+    .ranking__track {
+        @apply col-span-2 h-2 overflow-hidden rounded-full bg-primary/10;
+
+        & span {
+            @apply block h-full rounded-full bg-primary;
+        }
+    }
+
+    .task-card__head {
+        @apply flex items-start justify-between gap-4;
+    }
+
+    .task-card__count {
+        @apply mt-1 text-sm text-muted;
+    }
+
+    .task-list {
+        @apply -mx-2 flex max-h-[26rem] flex-col overflow-y-auto;
+    }
+
+    .task {
+        @apply flex items-center gap-3 rounded-2xl px-2 py-2.5 transition-colors hover:bg-surface-muted;
+    }
+
+    .task--mine .task__title::after {
+        @apply ml-2 inline-block size-2 rounded-full bg-primary align-middle;
+        content: "";
+    }
+
+    .task__check {
+        @apply relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:text-primary;
+
+        & .lucide {
+            @apply size-5;
+        }
+
+        & .lucide:last-child {
+            @apply absolute size-3.5 opacity-0 transition-opacity;
+        }
+
+        &:hover .lucide:last-child {
+            @apply opacity-100;
+        }
+    }
+
+    .task__body {
+        @apply flex min-w-0 flex-1 cursor-pointer flex-col gap-1.5 text-left;
+    }
+
+    .task__title {
+        @apply text-sm font-medium wrap-anywhere text-foreground;
+
+        .task__body:hover & {
+            @apply text-primary;
+        }
+    }
+
+    .task__meta {
+        @apply flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted;
+
+        & > span {
+            @apply inline-flex items-center gap-1;
+        }
+
+        & .lucide {
+            @apply size-3.5 shrink-0;
+        }
+    }
+
+    .task-priority--urgent {
+        @apply font-semibold text-danger;
+    }
+
+    .task-priority--high {
+        @apply font-semibold text-warning;
+    }
+
+    .task-status {
+        @apply text-primary;
+    }
+
+    .task-auto {
+        @apply text-primary;
+    }
+
+    .task__link {
+        @apply shrink-0;
+    }
+
+    .task-due--late {
+        @apply font-semibold text-danger;
+    }
+
+    .task__people {
+        @apply flex shrink-0 -space-x-2;
+    }
+
+    .task__avatar {
+        @apply flex size-7 items-center justify-center overflow-hidden rounded-full bg-primary text-[0.625rem] font-bold text-primary-foreground ring-2 ring-surface;
+
+        & img {
+            @apply size-full object-cover;
+        }
+
+        & .lucide {
+            @apply size-3.5;
+        }
+    }
+
+    .task-done {
+        @apply border-t border-border pt-4 text-sm text-muted;
+
+        & summary {
+            @apply flex w-fit cursor-pointer list-none items-center gap-1.5 font-medium hover:text-foreground [&::-webkit-details-marker]:hidden;
+
+            & .lucide {
+                @apply size-4 transition-transform;
+            }
+        }
+
+        &[open] summary .lucide {
+            @apply rotate-90;
+        }
+
+        & ul {
+            @apply mt-3 flex flex-col gap-1;
+        }
+
+        & li {
+            @apply flex items-center justify-between gap-3;
+        }
+    }
+
+    .task-done__title {
+        @apply min-w-0 truncate line-through;
+    }
+
+    .task-form {
+        @apply flex flex-col gap-5;
+    }
+
+    .task-form__grid {
+        @apply grid gap-5 sm:grid-cols-2;
+    }
+
+    .task-form__delete {
+        @apply mr-auto text-danger hover:bg-danger/10 hover:text-danger;
+    }
+
+    .admin-search__field {
+        @apply max-w-2xl;
+    }
+
+    .admin-search-results {
+        @apply grid gap-6 lg:grid-cols-2;
+    }
+
+    .admin-search__title {
+        @apply flex items-center gap-2;
+
+        & .lucide {
+            @apply size-5 text-primary;
+        }
+    }
+
+    .admin-search__list {
+        @apply -mx-2 mt-3 grid gap-0.5;
+    }
+
+    .admin-search__item {
+        @apply flex flex-col rounded-xl px-2 py-2 text-foreground no-underline transition-colors hover:bg-surface-muted hover:no-underline;
+    }
+
+    .admin-search__label {
+        @apply truncate text-sm font-semibold;
+    }
+
+    .admin-search__meta {
+        @apply truncate text-xs text-muted;
+    }
+}

@@ -1,0 +1,42 @@
+{% macro row(field, search_label = null) %}
+    {% if field.vars.attr['data-icon-picker'] is defined %}
+        {% import 'shared/components/macros/_icon_picker.html.twig' as icon_picker %}
+        {{ icon_picker.row(field) }}
+    {% elseif field.vars.attr.rows is defined %}
+        {{ form_row(field, {attr: {class: 'input--textarea'}}) }}
+    {% elseif field.vars.choices is defined and not (field.vars.expanded ?? false) %}
+        {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+        {{ search_select.row(field, search_label, 'admin_messages') }}
+    {% else %}
+        {{ form_row(field) }}
+    {% endif %}
+{% endmacro %}
+
+{% macro rows(view, searches = {}) %}
+    {% for name, child in view.children %}
+        {% if name != '_token' and not child.rendered %}{{ _self.row(child, searches[name] ?? null) }}{% endif %}
+    {% endfor %}
+{% endmacro %}
+
+{% macro image(field, path, remove, class = '') %}
+    {% import 'shared/components/macros/_image_input.html.twig' as image_input %}
+
+    <div class="field">
+        <span class="field__label">{{ field.vars.label|trans({}, 'admin_messages') }}</span>
+
+        {{ image_input.input(field, path, {
+            label: field.vars.label|trans({}, 'admin_messages'),
+            choose: 'image.choose'|trans({}, 'admin_messages'),
+            change: 'image.change'|trans({}, 'admin_messages'),
+            help: 'image.help'|trans({}, 'admin_messages'),
+            class: class,
+        }) }}
+        {{ form_errors(field) }}
+    </div>
+
+    {% if remove and path %}
+        {{ form_row(remove) }}
+    {% elseif remove %}
+        {% do remove.setRendered %}
+    {% endif %}
+{% endmacro %}

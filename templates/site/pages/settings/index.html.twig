@@ -1,0 +1,107 @@
+{% extends 'site/pages/settings/_layout.html.twig' %}
+
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% set section = 'index' %}
+
+{% block fields %}
+    <section class="settings-card settings-cover" aria-label="{{ 'settings.fields.images'|trans }}">
+        <label class="settings-cover__banner" data-component="image-preview" data-settings-image="banner">
+            {{ form_widget(view.banner, {attr: {class: 'sr-only', 'data-image-preview-input': '', 'aria-label': 'settings.fields.banner'|trans}}) }}
+            <img src="{{ user.bannerPath ?? '' }}" alt="" data-image-preview-image {% if not user.bannerPath %}hidden{% endif %}>
+            <span class="settings-cover__change">
+                <i data-lucide="camera"></i>
+                {{ 'settings.fields.change_banner'|trans }}
+            </span>
+        </label>
+
+        <div class="settings-cover__body">
+            <label class="settings-cover__avatar" data-component="image-preview" data-settings-image="avatar">
+                {{ form_widget(view.avatar, {attr: {class: 'sr-only', 'data-image-preview-input': '', 'aria-label': 'settings.fields.avatar'|trans}}) }}
+                <span class="settings-cover__picture">
+                    <img src="{{ user.avatarPath ?? '' }}" alt="" data-image-preview-image {% if not user.avatarPath %}hidden{% endif %}>
+                    <span data-image-preview-placeholder {% if user.avatarPath %}hidden{% endif %}>{{ user.fullName|initials }}</span>
+                </span>
+                <span class="settings-cover__badge" aria-hidden="true"><i data-lucide="camera"></i></span>
+            </label>
+
+            <div class="settings-cover__identity">
+                <p class="settings-cover__name" data-settings-mirror="firstName lastName">{{ user.fullName }}</p>
+                <p class="settings-cover__location" data-settings-mirror="locality countryCode" data-settings-separator=", ">{{ [user.location, user.countryCode|country_name]|filter(part => part)|join(', ') }}</p>
+            </div>
+
+            {% if user.bannerPath or user.avatarPath %}
+                <div class="settings-cover__remove">
+                    {% for key, path in {banner: user.bannerPath, avatar: user.avatarPath} %}
+                        {% set remove = attribute(view, 'remove' ~ key|capitalize) %}
+                        {% if path %}
+                            <label class="settings-remove">
+                                {{ form_widget(remove, {attr: {'data-settings-remove': key}}) }}
+                                <i data-lucide="trash-2"></i>
+                                {{ remove.vars.label|trans }}
+                            </label>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        {% do view.removeBanner.setRendered %}
+        {% do view.removeAvatar.setRendered %}
+
+        <div class="settings-cover__notes">
+            <p class="field__hint">{{ 'settings.fields.images_help'|trans }}</p>
+            {{ form_errors(view.banner) }}
+            {{ form_errors(view.avatar) }}
+        </div>
+    </section>
+
+    <section class="settings-card">
+        <div class="settings-row">
+            <div class="settings-row__intro">
+                <h3 class="settings-row__title">{{ 'settings.profile.identity'|trans }}</h3>
+                <p class="settings-row__help">{{ 'settings.profile.identity_help'|trans }}</p>
+            </div>
+            <div class="settings-row__control settings-row__fields">
+                <div class="event-form__grid">
+                    {{ form_row(view.firstName) }}
+                    {{ form_row(view.lastName) }}
+                </div>
+                <div class="event-form__grid">
+                    {{ search_select.row(view.countryCode, view.countryCode.vars.choices|length > 8 ? 'settings.fields.country_search'|trans : null) }}
+                    {{ search_select.remote_row(view.locality, path('locality_search'), {
+                        label: 'settings.fields.location'|trans,
+                        placeholder: 'event.create.fields.city_placeholder'|trans,
+                        search: 'event.create.fields.city_search'|trans,
+                        start: 'event.create.fields.city_start'|trans,
+                        text: locality ? locality.name : '',
+                        query: {country: view.countryCode.vars.id},
+                    }) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-row">
+            <div class="settings-row__intro">
+                <h3 class="settings-row__title">{{ 'settings.fields.bio'|trans }}</h3>
+                <p class="settings-row__help">{{ 'settings.profile.bio_help'|trans }}</p>
+            </div>
+            <div class="settings-row__control settings-bio">
+                {{ form_widget(view.bio, {attr: {class: 'input--textarea', placeholder: 'settings.fields.bio_placeholder'|trans, 'aria-label': 'settings.fields.bio'|trans, 'data-settings-counted': ''}}) }}
+                <p class="settings-bio__count" aria-hidden="true"><span data-settings-count>{{ (view.bio.vars.value ?? '')|length }}</span> / {{ view.bio.vars.attr.maxlength }}</p>
+                {{ form_errors(view.bio) }}
+            </div>
+        </div>
+    </section>
+
+    <section class="settings-card settings-card--list">
+        <label class="settings-toggle">
+            <span class="settings-toggle__icon" aria-hidden="true"><i data-lucide="eye"></i></span>
+            <span class="settings-toggle__body">
+                <span class="settings-toggle__label">{{ view.attendanceVisible.vars.label|trans }}</span>
+                <span class="settings-toggle__help">{{ 'settings.fields.attendance_help'|trans }}</span>
+            </span>
+            {{ form_widget(view.attendanceVisible, {attr: {class: 'switch', role: 'switch'}}) }}
+        </label>
+    </section>
+{% endblock %}

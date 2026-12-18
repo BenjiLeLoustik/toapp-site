@@ -1,0 +1,16 @@
+{% import 'site/pages/my_event/_status.html.twig' as state %}
+
+<section class="admin-card" aria-labelledby="{{ id }}">
+    <header class="dashboard-head">
+        <h2 id="{{ id }}" class="admin-card__title">{{ title }}</h2>
+        <a href="{{ path(route) }}">{{ 'dashboard.see_all'|trans({}, 'admin_messages') }}</a>
+    </header>
+
+    <ul class="admin-list">
+        {% for event in data %}
+            <li><a href="{{ path('admin_event_show', {id: event.id}) }}">{{ event.title }}</a>{{ state.badge(event) }}</li>
+        {% else %}
+            <li class="admin-list__empty">{{ 'event.index.empty'|trans({}, 'admin_messages') }}</li>
+        {% endfor %}
+    </ul>
+</section>

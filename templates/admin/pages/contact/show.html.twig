@@ -1,0 +1,152 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/pages/contact/_status.html.twig' as state %}
+{% import 'admin/pages/report/_party.html.twig' as party %}
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+
+{% set heading = 'contact.number'|trans({number: message.id}, 'admin_messages') %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {% set view = form.view %}
+
+    <div class="admin-container admin-stack">
+        {{ ui.back(path('admin_contact_index'), 'contact.index.title'|trans({}, 'admin_messages')) }}
+
+        <header class="admin-head">
+            <div class="admin-title">
+                <h1>{{ heading }}</h1>
+                {{ state.badge(message) }}
+            </div>
+
+            <div class="admin-head__actions">
+                {% if message.closed %}
+                    {{ ui.confirm('contact-reopen', {
+                        label: 'contact.reopen.submit'|trans({}, 'admin_messages'),
+                        title: 'contact.reopen.title'|trans({}, 'admin_messages'),
+                        text: 'contact.reopen.text'|trans({}, 'admin_messages'),
+                        url: path('admin_contact_reopen', {id: message.id}),
+                        icon: 'rotate-ccw',
+                    }) }}
+                {% else %}
+                    {{ ui.confirm('contact-close', {
+                        label: 'contact.close.submit'|trans({}, 'admin_messages'),
+                        title: 'contact.close.title'|trans({}, 'admin_messages'),
+                        text: 'contact.close.text'|trans({}, 'admin_messages'),
+                        url: path('admin_contact_close', {id: message.id}),
+                        icon: 'circle-check',
+                    }) }}
+                {% endif %}
+                {{ ui.confirm('contact-delete', {
+                    label: 'list.delete'|trans({}, 'admin_messages'),
+                    title: 'contact.delete.title'|trans({}, 'admin_messages'),
+                    text: 'contact.delete.text'|trans({}, 'admin_messages'),
+                    url: path('admin_contact_delete', {id: message.id}),
+                    icon: 'trash-2',
+                    danger: true,
+                }) }}
+            </div>
+        </header>
+
+        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        <div class="admin-event-layout">
+            <div class="admin-stack">
+                <section class="admin-card" aria-labelledby="contact-title">
+                    <div class="report-reason">
+                        <span class="admin-stat__icon" aria-hidden="true"><i data-lucide="{{ message.subject.icon ?? 'message-circle' }}"></i></span>
+                        <div>
+                            <h2 id="contact-title">{{ message.topic ?? 'contact.no_subject'|trans }}</h2>
+                            <p>{{ 'report.show.received'|trans({date: message.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}, 'admin_messages') }}</p>
+                        </div>
+                    </div>
+                    <blockquote class="report-quote">{{ message.message|nl2br }}</blockquote>
+                </section>
+
+                <section class="admin-card" aria-labelledby="reply-title">
+                    <h2 id="reply-title" class="admin-card__title">{{ 'contact.reply.title'|trans({}, 'admin_messages') }}</h2>
+
+                    {{ form_start(view, {action: path('admin_contact_message', {id: message.id}), method: 'POST', attr: {class: 'report-form', novalidate: true}}) }}
+                        {{ form_errors(view) }}
+
+                        <fieldset class="report-fieldset">
+                            <legend class="field__label">{{ 'contact.reply.type'|trans({}, 'admin_messages') }}</legend>
+                            <div class="report-choices">
+                                {% for item in types %}
+                                    {{ party.choice(view.type, item.value, item.icon, ('contact.types.' ~ item.value)|trans({}, 'admin_messages'), ('contact.type_hints.' ~ item.value)|trans({email: message.email}, 'admin_messages')) }}
+                                {% endfor %}
+                            </div>
+                            {{ form_errors(view.type) }}
+                            {% do view.type.setRendered %}
+                        </fieldset>
+
+                        {{ field.row(view.content) }}
+                        {% if view.close is defined %}{{ field.row(view.close) }}{% endif %}
+
+                        <div class="report-submit">
+                            <p>{{ contactEmail ? 'contact.reply.address'|trans({email: contactEmail}, 'admin_messages') : 'report.message.no_reply'|trans({}, 'admin_messages') }}</p>
+                            <button type="submit" class="btn btn--primary"><i data-lucide="send"></i>{{ 'report.message.submit'|trans({}, 'admin_messages') }}</button>
+                        </div>
+                    {{ form_end(view) }}
+
+                    {% if message.entries is not empty %}
+                        <ol class="report-history" aria-label="{{ 'report.message.history'|trans({}, 'admin_messages') }}">
+                            {% for entry in message.entries %}
+                                <li>
+                                    <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ entry.type.icon }}"></i></span>
+                                    <div class="report-history__body">
+                                        <p class="report-history__title">
+                                            <strong>{{ ('contact.types.' ~ entry.type.value)|trans({}, 'admin_messages') }}</strong>
+                                            {% if not entry.sent %}{{ ui.badge('report.history.not_sent'|trans({}, 'admin_messages'), 'cancelled') }}{% endif %}
+                                        </p>
+                                        <p class="report-history__meta">{{ entry.author.fullName ?? (entry.type.value == 'auto_reply' ? 'contact.automatic' : 'report.show.team')|trans({}, 'admin_messages') }} · {{ entry.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</p>
+                                        {% if entry.content %}<p class="report-history__content">{{ entry.content|nl2br }}</p>{% endif %}
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    {% endif %}
+                </section>
+            </div>
+
+            <aside class="admin-stack">
+                <section class="admin-card" aria-labelledby="sender-title">
+                    <h2 id="sender-title" class="admin-card__title">{{ 'columns.sender'|trans({}, 'admin_messages') }}</h2>
+
+                    {% if message.user %}
+                        <div class="admin-event-organizer">
+                            <span class="admin-avatar" aria-hidden="true">{{ avatar.content(message.user) }}</span>
+                            <div class="admin-event-bookings__main">
+                                {% if is_granted('admin.users') %}<a href="{{ path('admin_user_show', {id: message.user.id}) }}">{{ message.name }}</a>{% else %}<strong>{{ message.name }}</strong>{% endif %}
+                                <span>{{ message.email }}</span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div>
+                            <p class="report-text"><strong>{{ message.name }}</strong></p>
+                            <p class="report-text">{{ message.email }}</p>
+                        </div>
+                        <p class="stat-empty">{{ 'report.show.guest'|trans({}, 'admin_messages') }}</p>
+                    {% endif %}
+                </section>
+
+                {% if others is not empty %}
+                    <section class="admin-card" aria-labelledby="others-title">
+                        <h2 id="others-title" class="admin-card__title">{{ 'contact.others'|trans({}, 'admin_messages') }}</h2>
+                        <ul class="admin-list">
+                            {% for other in others %}
+                                <li><a href="{{ path('admin_contact_show', {id: other.id}) }}">{{ other.topic ?? 'contact.no_subject'|trans }}</a><span>{{ other.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</span></li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+            </aside>
+        </div>
+    </div>
+{% endblock %}

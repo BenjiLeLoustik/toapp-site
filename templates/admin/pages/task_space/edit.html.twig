@@ -1,0 +1,7 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% set resource = 'task_space' %}
+{% set heading = space.name %}
+{% set back = path('admin_task_space_index') %}
+
+{% block form %}{% include 'admin/pages/task_space/_form.html.twig' with {view: view} only %}{% endblock %}

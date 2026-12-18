@@ -1,0 +1,60 @@
+{% macro control(id, invalid = false) %}
+    <div class="search-select">
+        <button type="button"
+                id="{{ id }}_toggle"
+                class="input search-select__toggle"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="{{ id }}_panel"
+                {% if invalid %}aria-invalid="true" aria-describedby="{{ id }}_errors"{% endif %}
+                data-search-select-toggle
+                hidden>
+            <span class="icon-picker__current">
+                <span class="icon-picker__preview" data-icon-picker-preview></span>
+                <span id="{{ id }}_value" class="search-select__value" data-search-select-value></span>
+            </span>
+            <i data-lucide="chevron-down"></i>
+        </button>
+
+        <div id="{{ id }}_panel" class="search-select__panel" data-search-select-panel hidden>
+            <div class="search-select__search">
+                <i data-lucide="search"></i>
+                <input type="text"
+                       role="combobox"
+                       autocomplete="off"
+                       spellcheck="false"
+                       placeholder="{{ 'icon.search'|trans }}"
+                       aria-label="{{ 'icon.search'|trans }}"
+                       aria-autocomplete="list"
+                       aria-expanded="true"
+                       aria-controls="{{ id }}_list"
+                       data-search-select-input>
+            </div>
+
+            <ul id="{{ id }}_list" class="icon-picker__list" role="listbox" aria-label="{{ 'icon.list'|trans }}" data-search-select-list></ul>
+            <p class="search-select__empty" role="status" data-search-select-empty hidden>{{ 'icon.empty'|trans }}</p>
+            <p class="icon-picker__status" role="status" data-icon-picker-status hidden></p>
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro attributes() %}
+    data-component="icon-picker"
+    data-keywords="{{ 'icon.keywords'|trans }}"
+    data-texts="{{ {
+        'icon.placeholder': 'icon.placeholder'|trans,
+        'icon.custom': 'icon.custom'|trans,
+        'icon.limited': 'icon.limited'|trans,
+    }|json_encode }}"
+{% endmacro %}
+
+{% macro row(field, default = null) %}
+    <div class="field" {{ _self.attributes() }} {% if default %}data-default="{{ default }}"{% endif %}>
+        {{ form_label(field) }}
+        {{ form_widget(field, {attr: {class: 'input', 'data-search-select-native': ''}}) }}
+        {{ _self.control(field.vars.id, field.vars.errors is not empty) }}
+        {{ form_errors(field) }}
+    </div>
+
+    {% do field.setRendered %}
+{% endmacro %}

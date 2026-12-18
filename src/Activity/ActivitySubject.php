@@ -1,0 +1,115 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Activity;
+
+use App\Access\Enum\AdminPermission;
+use App\Entity\AdminRole;
+use App\Entity\Article;
+use App\Entity\ArticleCategory;
+use App\Entity\Category;
+use App\Entity\City;
+use App\Entity\ContactDetail;
+use App\Entity\ContactMessage;
+use App\Entity\ContactSubject;
+use App\Entity\Event;
+use App\Entity\EventReport;
+use App\Entity\EventReservation;
+use App\Entity\Newsletter;
+use App\Entity\NewsletterSubscriber;
+use App\Entity\User;
+use App\Entity\UserReport;
+use App\Entity\UserVote;
+use App\Entity\WebsiteCountry;
+use App\Entity\WebsiteCurrency;
+use App\Entity\WebsiteLocale;
+use App\Entity\WebsiteMaintenance;
+use App\Entity\WebsitePage;
+use App\Entity\WebsiteSocialLink;
+use App\Shared\Translation\ContentLocales;
+use NeoPHP\Package\Orm\Contract\EntityManagerInterface;
+
+class ActivitySubject
+{
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+        private ContentLocales $locales,
+    ) {
+    }
+
+    public function find(?AdminPermission $section, ?int $id): ?object
+    {
+        $class = $section === null ? null : $this->entityClass($section);
+
+        return $class === null || $id === null ? null : $this->entityManager->getRepository($class)->find($id);
+    }
+
+    public function entityClass(AdminPermission $section): ?string
+    {
+        return match ($section) {
+            AdminPermission::Events => Event::class,
+            AdminPermission::Reports => EventReport::class,
+            AdminPermission::Reservations => EventReservation::class,
+            AdminPermission::MemberReports => UserReport::class,
+            AdminPermission::Reviews => UserVote::class,
+            AdminPermission::Currencies => WebsiteCurrency::class,
+            AdminPermission::Contacts => ContactMessage::class,
+            AdminPermission::ContactDetails => ContactDetail::class,
+            AdminPermission::ContactSubjects => ContactSubject::class,
+            AdminPermission::Pages => WebsitePage::class,
+            AdminPermission::SocialLinks => WebsiteSocialLink::class,
+            AdminPermission::Categories => Category::class,
+            AdminPermission::Users => User::class,
+            AdminPermission::Articles => Article::class,
+            AdminPermission::BlogCategories => ArticleCategory::class,
+            AdminPermission::Newsletters => Newsletter::class,
+            AdminPermission::Subscribers => NewsletterSubscriber::class,
+            AdminPermission::Cities => City::class,
+            AdminPermission::Countries => WebsiteCountry::class,
+            AdminPermission::Locales => WebsiteLocale::class,
+            AdminPermission::Maintenances => WebsiteMaintenance::class,
+            AdminPermission::Roles => AdminRole::class,
+            default => null,
+        };
+    }
+
+    public function route(AdminPermission $section): ?string
+    {
+        return match ($section) {
+            AdminPermission::Events, AdminPermission::Reservations, AdminPermission::Reports, AdminPermission::MemberReports, AdminPermission::Contacts, AdminPermission::Users, AdminPermission::Newsletters => $section->section() . 'show',
+            AdminPermission::Subscribers, AdminPermission::Reviews => null,
+            default => $this->entityClass($section) === null ? null : $section->section() . 'edit',
+        };
+    }
+
+    public function describe(object $entity): ?string
+    {
+        $name = match (true) {
+            $entity instanceof Event => $entity->getTitle(),
+            $entity instanceof EventReport => $entity->getEventTitle(),
+            $entity instanceof EventReservation => $entity->getReference(),
+            $entity instanceof UserReport => $entity->getTargetName(),
+            $entity instanceof UserVote => $entity->getTarget()?->getFullName(),
+            $entity instanceof User => $entity->getFullName() ?: $entity->getEmail(),
+            $entity instanceof Article, $entity instanceof WebsiteMaintenance, $entity instanceof WebsitePage => $entity->translate()?->getTitle(),
+            $entity instanceof Category, $entity instanceof ArticleCategory, $entity instanceof ContactSubject, $entity instanceof ContactDetail, $entity instanceof AdminRole => $entity->translate()?->getName(),
+            $entity instanceof Newsletter => $entity->translate()?->getSubject(),
+            $entity instanceof NewsletterSubscriber => $this->mask($entity->getEmail()),
+            $entity instanceof City, $entity instanceof WebsiteSocialLink => $entity->getName(),
+            $entity instanceof WebsiteCountry => $entity->getName($this->locales->source()),
+            $entity instanceof WebsiteLocale => $entity->getNativeName(),
+            $entity instanceof WebsiteCurrency => $entity->getCode(),
+            default => null,
+        };
+
+        return $name === '' ? null : $name;
+    }
+
+    private function mask(string $email): string
+    {
+        [$name, $domain] = explode('@', $email, 2) + ['', ''];
+
+        return mb_substr($name, 0, 2) . '…@' . $domain;
+    }
+}

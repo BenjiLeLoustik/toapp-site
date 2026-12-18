@@ -1,0 +1,18 @@
+:root {
+    color-scheme: light;
+
+    --app-background: var(--color-neutral-50);
+    --app-surface: var(--color-white);
+    --app-surface-muted: var(--color-neutral-100);
+    --app-border: var(--color-neutral-200);
+    --app-foreground: var(--color-neutral-900);
+    --app-muted: var(--color-neutral-500);
+    --app-primary: var(--color-indigo-600);
+    --app-primary-hover: var(--color-indigo-700);
+    --app-primary-foreground: var(--color-white);
+    --app-danger: var(--color-red-600);
+    --app-success: var(--color-green-700);
+    --app-warning: var(--color-amber-700);
+    --app-rating: var(--color-amber-500);
+    --app-ring: var(--color-indigo-500);
+}

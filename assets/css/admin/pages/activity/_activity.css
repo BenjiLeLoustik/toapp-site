@@ -1,0 +1,49 @@
+@layer components {
+    .activity-type {
+        @apply inline-flex items-center rounded-full px-3 py-1.5 text-xs leading-none font-semibold whitespace-nowrap;
+    }
+
+    .activity-type--success {
+        @apply bg-emerald-500/15 text-emerald-800 dark:text-emerald-300;
+    }
+
+    .activity-type--danger {
+        @apply bg-danger/10 text-danger;
+    }
+
+    .activity-type--info {
+        @apply bg-primary/10 text-primary;
+    }
+
+    .activity-type--neutral {
+        @apply bg-surface-muted text-muted;
+    }
+
+    .activity-changes {
+        @apply flex flex-col divide-y divide-border text-sm;
+    }
+
+    .activity-change {
+        @apply grid gap-2 py-4 first:pt-0 last:pb-0 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-4;
+    }
+
+    .activity-change__field {
+        @apply font-medium wrap-anywhere text-foreground;
+    }
+
+    .activity-change__values {
+        @apply grid gap-2 sm:grid-cols-2 sm:gap-4;
+    }
+
+    .activity-change__value {
+        @apply flex min-w-0 flex-col gap-1 wrap-anywhere whitespace-pre-line text-foreground;
+
+        & small {
+            @apply text-xs text-muted;
+        }
+    }
+
+    .activity-change__value--old {
+        @apply text-muted;
+    }
+}

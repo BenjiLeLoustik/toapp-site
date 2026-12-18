@@ -1,0 +1,3 @@
+{% import 'admin/pages/dashboard/_statistics.html.twig' as statistics %}
+
+{{ statistics.ranking(id, title, is_granted('admin.cities') ? data|map(item => item|merge({url: path('admin_city_edit', {id: item.id})})) : data) }}

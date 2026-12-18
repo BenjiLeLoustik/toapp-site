@@ -1,0 +1,12 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/pages/detail/_fields.html.twig' as detail_fields %}
+
+{% set resource = 'detail' %}
+{% set heading = detail.translate.name %}
+{% set back = path('admin_detail_index') %}
+
+{% block tabs %}{{ ui.tabs(detail, locales, 'admin_detail_edit', 'admin_detail_translation_edit', null) }}{% endblock %}
+
+{% block fields %}{{ detail_fields.rows(view) }}{% endblock %}

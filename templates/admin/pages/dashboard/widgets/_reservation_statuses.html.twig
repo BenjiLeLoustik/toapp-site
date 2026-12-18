@@ -1,0 +1,3 @@
+{% import 'admin/pages/dashboard/_statistics.html.twig' as statistics %}
+
+{{ statistics.ranking(id, title, data|map(item => {name: item.status.translationKey|trans({}, 'enum'), total: item.value})) }}

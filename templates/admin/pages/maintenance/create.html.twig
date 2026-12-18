@@ -1,0 +1,15 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+
+{% set resource = 'maintenance' %}
+{% set submit = 'maintenance.create.submit' %}
+{% set heading = 'maintenance.create.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_maintenance_index') %}
+
+{% block fields %}
+    <p class="admin-note"><i data-lucide="languages"></i>{{ 'content.source'|trans({locale: locale.nativeName}, 'admin_messages') }}</p>
+    {{ field.row(view.title) }}
+    {{ field.row(view.message) }}
+    {% include 'admin/pages/maintenance/_settings.html.twig' with {view: view} only %}
+{% endblock %}

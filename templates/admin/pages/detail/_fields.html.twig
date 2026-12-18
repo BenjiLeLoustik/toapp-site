@@ -1,0 +1,48 @@
+{% macro group(view, type, content) %}
+    <div class="detail-value" data-condition="{{ view.type.vars.full_name }}" data-condition-value="{{ type }}" {% if view.type.vars.value != type %}hidden{% endif %}>{{ content }}</div>
+{% endmacro %}
+
+{% macro rows(view) %}
+    {% import 'admin/components/_field.html.twig' as field %}
+
+    {% if view.children.name is defined %}{{ field.row(view.children.name) }}{% endif %}
+    {{ field.row(view.type) }}
+
+    {% set phone %}
+        <div class="detail-phone" data-component="phone-input" data-formats="{{ phone_formats()|json_encode }}" data-texts="{{ {'phone.group': 'detail.phone.group'|trans({}, 'admin_messages')}|json_encode }}">
+            {{ field.row(view.phoneCountry, 'list.search'|trans({}, 'admin_messages')) }}
+            {{ field.row(view.phone) }}
+        </div>
+    {% endset %}
+    {{ _self.group(view, 'phone', phone) }}
+
+    {% set email %}
+        <div class="detail-value" data-component="email-input">
+            <div class="detail-email">
+                {{ field.row(view.emailName) }}
+                <span class="detail-email__at" aria-hidden="true">@</span>
+                {{ field.row(view.emailDomain, 'list.search'|trans({}, 'admin_messages')) }}
+            </div>
+            <div data-condition="{{ view.emailDomain.vars.full_name }}" data-condition-value="custom" {% if view.emailDomain.vars.value != 'custom' %}hidden{% endif %}>{{ field.row(view.emailCustom) }}</div>
+        </div>
+    {% endset %}
+    {{ _self.group(view, 'email', email) }}
+
+    {% set address %}
+        {{ field.row(view.country, 'list.search'|trans({}, 'admin_messages')) }}
+        {{ field.row(view.street) }}
+        <div class="detail-address">
+            {{ field.row(view.postalCode) }}
+            {{ field.row(view.city) }}
+        </div>
+    {% endset %}
+    {{ _self.group(view, 'address', address) }}
+
+    {% set link %}{{ field.row(view.link) }}{% endset %}
+    {{ _self.group(view, 'link', link) }}
+
+    {% set text %}{{ field.row(view.text) }}{% endset %}
+    {{ _self.group(view, 'text', text) }}
+
+    {{ field.rows(view) }}
+{% endmacro %}

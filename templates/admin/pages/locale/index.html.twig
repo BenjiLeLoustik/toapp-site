@@ -1,0 +1,30 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'locale' %}
+{% set create = 'admin_locale_create' %}
+{% set reorder = 'admin_locale_reorder' %}
+{% set columns = ['locale', 'status'] %}
+
+{% block rows %}
+    {% for locale in rows %}
+        <tr data-sortable-item="{{ locale.id }}" data-name="{{ locale.nativeName }}">
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(locale.nativeName, rows|length) }}
+                    {{ ui.thumb(null, 'languages', locale.nativeName, locale.code == source ? 'locale.index.source'|trans({}, 'admin_messages') : locale.code, path('admin_locale_edit', {id: locale.id})) }}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.enabled(locale.enabled) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_locale_edit', {id: locale.id})) }}
+                    {% if locale.code != source %}
+                        {{ ui.remove('delete-' ~ locale.id, path('admin_locale_delete', {id: locale.id}), 'locale.delete.title'|trans({}, 'admin_messages'), 'locale.delete.text'|trans({name: locale.nativeName}, 'admin_messages')) }}
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

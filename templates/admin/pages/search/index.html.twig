@@ -1,0 +1,54 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ 'search.title'|trans({}, 'admin_messages') }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack">
+        <header class="admin-head">
+            <h1>{{ 'search.title'|trans({}, 'admin_messages') }}</h1>
+        </header>
+
+        <form class="search-field admin-search__field" role="search" method="get" action="{{ path('admin_search_index') }}">
+            <label class="sr-only" for="admin-search-page">{{ 'search.label'|trans({}, 'admin_messages') }}</label>
+            <i data-lucide="search"></i>
+            <input id="admin-search-page" class="search-field__input" type="search" name="q" value="{{ query }}" placeholder="{{ 'search.placeholder'|trans({}, 'admin_messages') }}" autocomplete="off" autofocus>
+        </form>
+
+        {% if query == '' %}
+            <p class="search-empty">{{ 'search.hint'|trans({}, 'admin_messages') }}</p>
+        {% elseif tooShort %}
+            <p class="search-empty">{{ 'search.too_short'|trans({}, 'admin_messages') }}</p>
+        {% elseif results is empty %}
+            <p class="search-empty">{{ 'search.empty'|trans({query: query}, 'admin_messages') }}</p>
+        {% else %}
+            <div class="admin-search-results">
+                {% for name, group in results %}
+                    <section class="admin-card admin-search__group" aria-labelledby="search-{{ name }}">
+                        <header class="dashboard-head">
+                            <h2 id="search-{{ name }}" class="admin-card__title admin-search__title">
+                                <i data-lucide="{{ group.icon }}"></i>
+                                {{ ('search.groups.' ~ name)|trans({}, 'admin_messages') }}
+                            </h2>
+                            {% if group.more %}
+                                <a href="{{ path(group.route, {q: query}) }}">{{ 'dashboard.see_all'|trans({}, 'admin_messages') }}</a>
+                            {% endif %}
+                        </header>
+
+                        <ul class="admin-search__list">
+                            {% for item in group.items %}
+                                <li>
+                                    <a class="admin-search__item" href="{{ path(item.route, {id: item.id}) }}">
+                                        <span class="admin-search__label">{{ item.label }}</span>
+                                        {% if item.meta %}<span class="admin-search__meta">{{ item.meta }}</span>{% endif %}
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

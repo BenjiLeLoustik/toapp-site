@@ -1,0 +1,53 @@
+{% macro card(event, distance = null) %}
+    {% import 'site/components/macros/_avatar.html.twig' as avatar %}
+    {% import 'site/components/macros/_favorite.html.twig' as favorite %}
+    {% import 'shared/components/macros/_role.html.twig' as role %}
+    {% set organizer_name = event.organizer.fullName ?: 'event.organizer_fallback'|trans %}
+    {% set url = path('event_show', {slug: event.slug}) %}
+
+    <article class="event-card">
+        <div class="event-card__media">
+            <span class="event-card__placeholder" aria-hidden="true">
+                <i data-lucide="image"></i>
+            </span>
+
+            {% if event.coverPath %}
+                <img class="event-card__image" src="{{ event.coverPath }}" alt="" loading="lazy">
+            {% endif %}
+
+            <a class="event-card__organizer" href="{{ path('profile_show', {publicId: event.organizer.publicId}) }}" title="{{ organizer_name }}">
+                <span class="event-card__avatar" aria-hidden="true">{{ avatar.content(event.organizer) }}</span>
+                <span class="sr-only">{{ organizer_name }}</span>
+                {{ role.icon(event.organizer.adminRole) }}
+            </a>
+
+            <span class="event-card__category">{{ event.category.translate.name }}</span>
+
+            <div class="event-card__favorite">{{ favorite.button(event) }}</div>
+        </div>
+
+        <div class="event-card__body">
+            <h3 class="event-card__title">
+                <a href="{{ url }}">{{ event.title }}</a>
+            </h3>
+
+            <p class="event-card__description">{{ event.description }}</p>
+
+            <p class="event-card__location">
+                <i data-lucide="map-pin"></i>
+                <span class="event-card__place">
+                    {{- event.cityName -}}
+                    <span class="event-card__country">, {{ event.countryCode }}</span>
+                </span>
+                {% if distance is not null %}
+                    <span class="event-card__distance">{{ 'event.card.distance'|trans({distance: distance|distance}) }}</span>
+                {% endif %}
+            </p>
+
+            <div class="event-card__footer">
+                <span class="event-card__price">{{ event.minPrice|converted_money(event.currency) ?: event.minPrice|money(event.currency, free: true) }}</span>
+                <a class="btn btn--secondary btn--sm" href="{{ url }}" tabindex="-1">{{ 'home.events.view'|trans }}</a>
+            </div>
+        </div>
+    </article>
+{% endmacro %}

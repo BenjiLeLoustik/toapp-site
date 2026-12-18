@@ -1,0 +1,12 @@
+{% macro field(id, list, label, placeholder = null, select = null) %}
+    <form class="search-field" role="search" method="get" data-component="list-filter" data-list="#{{ list }}" data-empty="#{{ list }}-empty"{% if select %} data-select="#{{ select }}"{% endif %}>
+        <label class="sr-only" for="{{ id }}">{{ label }}</label>
+        <i data-lucide="search"></i>
+        <input id="{{ id }}"
+               class="search-field__input"
+               type="search"
+               name="q"
+               placeholder="{{ placeholder ?? label }}"
+               autocomplete="off">
+    </form>
+{% endmacro %}

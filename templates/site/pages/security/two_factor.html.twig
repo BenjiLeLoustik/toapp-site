@@ -1,0 +1,11 @@
+{% extends 'site/pages/security/_card.html.twig' %}
+
+{% set resource = 'security.two_factor' %}
+
+{% block fields %}{{ form_row(view.code, {help: 'security.two_factor.hint'}) }}{% endblock %}
+
+{% block footer %}
+    <form class="auth__resend" method="post" action="{{ logout_path() }}">
+        <button type="submit">{{ 'security.two_factor.leave'|trans }}</button>
+    </form>
+{% endblock %}

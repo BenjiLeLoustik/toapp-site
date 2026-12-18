@@ -1,0 +1,5 @@
+@layer components {
+    .admin-review-comment {
+        @apply line-clamp-2 max-w-md wrap-anywhere;
+    }
+}

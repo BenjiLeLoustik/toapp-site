@@ -1,0 +1,45 @@
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'admin/pages/report/_party.html.twig' as party %}
+
+{% set view = decisionForm.view %}
+
+<section class="admin-card" aria-labelledby="decision-title">
+    <h2 id="decision-title" class="admin-card__title">{{ 'report.decision.title'|trans({}, 'admin_messages') }}</h2>
+
+    {{ form_start(view, {action: path('admin_report_decision', {id: report.id}), method: 'POST', attr: {class: 'report-form', 'data-component': 'report-decision'}}) }}
+        {{ form_errors(view) }}
+
+        <fieldset class="report-fieldset">
+            <legend class="field__label">{{ 'report.decision.choice'|trans({}, 'admin_messages') }}</legend>
+            <div class="report-choices">
+                {% for decision in decisions %}
+                    {{ party.choice(view.decision, decision.value, decision.icon, ('report.decisions.' ~ decision.value ~ '.label')|trans({}, 'admin_messages'), ('report.decisions.' ~ decision.value ~ '.description')|trans({}, 'admin_messages')) }}
+                {% endfor %}
+            </div>
+            {{ form_errors(view.decision) }}
+            {% do view.decision.setRendered %}
+        </fieldset>
+
+        {% if view.blockOrganizer is defined %}{{ field.row(view.blockOrganizer) }}{% endif %}
+
+        {% for role in ['reporter', 'organizer'] %}
+            {% set toggle = role == 'reporter' ? view.notifyReporter : (view.notifyOrganizer ?? null) %}
+            {% set extra = role == 'reporter' ? view.reporterMessage : (view.organizerMessage ?? null) %}
+            {% if toggle %}
+                <div class="report-notice" {% if role == 'organizer' %}data-report-organizer{% endif %}>
+                    {{ field.row(toggle) }}
+                    <div class="report-notice__body" data-condition="{{ toggle.vars.full_name }}">
+                        {% for decision in decisions %}
+                            <p class="report-quote" data-condition="{{ view.decision.vars.full_name }}" data-condition-value="{{ decision.value }}" hidden>{{ notices[role][decision.value] }}</p>
+                        {% endfor %}
+                        {{ field.row(extra) }}
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        {% if view.applyToAll is defined %}{{ field.row(view.applyToAll) }}{% endif %}
+
+        <div class="report-submit"><button type="submit" class="btn btn--primary"><i data-lucide="gavel"></i>{{ 'report.decision.submit'|trans({}, 'admin_messages') }}</button></div>
+    {{ form_end(view) }}
+</section>

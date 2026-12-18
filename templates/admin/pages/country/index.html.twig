@@ -1,0 +1,85 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'country' %}
+{% set create = 'admin_country_create' %}
+{% set reorder = 'admin_country_reorder' %}
+{% set columns = ['country', 'localities', 'status'] %}
+
+{% block wrapper %}
+    data-component="country-import"
+    data-texts="{{ {
+        download: 'country.progress.download'|trans({}, 'admin_messages'),
+        read: 'country.progress.read'|trans({}, 'admin_messages'),
+        store: 'country.progress.store'|trans({}, 'admin_messages'),
+        stopping: 'country.progress.stopping'|trans({}, 'admin_messages'),
+        finished: 'country.progress.finished'|trans({}, 'admin_messages'),
+        failed: 'country.progress.failed'|trans({}, 'admin_messages'),
+        stopped: 'country.progress.stopped'|trans({}, 'admin_messages'),
+        interrupted: 'country.progress.interrupted'|trans({}, 'admin_messages'),
+        summary: 'country.progress.summary'|trans({}, 'admin_messages'),
+        download_all: 'country.index.download_all'|trans({}, 'admin_messages'),
+        update_all: 'country.index.update_all'|trans({}, 'admin_messages'),
+    }|json_encode }}"
+{% endblock %}
+
+{% block actions %}
+    {% if rows is not empty %}
+        <button type="button" class="btn btn--secondary" data-import-all data-import-button>
+            <i data-lucide="cloud-download"></i>
+            <span data-import-all-label>{{ 'country.index.update_all'|trans({}, 'admin_messages') }}</span>
+        </button>
+    {% endif %}
+    {{ parent() }}
+{% endblock %}
+
+{% block filters %}
+    <section class="admin-card" data-import-panel aria-labelledby="import-title" hidden>
+        <div class="country-progress__head">
+            <h2 id="import-title" class="admin-card__title" data-import-title></h2>
+            <button type="button" class="btn btn--secondary btn--sm" data-import-stop hidden>{{ 'country.progress.stop'|trans({}, 'admin_messages') }}</button>
+        </div>
+
+        <progress class="country-progress__bar" value="0" max="100" aria-labelledby="import-title" data-import-bar></progress>
+
+        <p class="country-progress__status">
+            <span role="status" data-import-status></span>
+            <span data-import-counter></span>
+        </p>
+
+        <ul class="country-progress__errors" role="alert" data-import-errors></ul>
+    </section>
+{% endblock %}
+
+{% block rows %}
+    {% for country in rows %}
+        {% set name = country.code|country_name %}
+        {% set localities = localityCounts[country.code] ?? 0 %}
+
+        <tr data-sortable-item="{{ country.id }}" data-name="{{ name }}">
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(name, rows|length) }}
+                    {{ ui.thumb(null, 'flag', name, country.code, path('admin_country_edit', {id: country.id})) }}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.localities'|trans({}, 'admin_messages') }}">
+                <div class="lg:w-full" data-import-cell data-name="{{ name }}">
+                    {% include 'admin/pages/country/_localities.html.twig' with {country: country, count: localities} only %}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.enabled(country.enabled) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    <a class="btn btn--secondary btn--sm" href="{{ path('admin_country_localities', {id: country.id}) }}">
+                        <i data-lucide="map-pin"></i>
+                        {{ 'country.localities.show'|trans({}, 'admin_messages') }}
+                    </a>
+                    {{ ui.edit(path('admin_country_edit', {id: country.id})) }}
+                    {{ ui.remove('delete-' ~ country.id, path('admin_country_delete', {id: country.id}), 'country.delete.title'|trans({}, 'admin_messages'), 'country.delete.text'|trans({name: name}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

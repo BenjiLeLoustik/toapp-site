@@ -1,0 +1,80 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% set resource = 'config' %}
+{% set heading = 'config.index.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_dashboard_index') %}
+
+{% block tabs %}{{ ui.tabs(config, locales, 'admin_config_edit', 'admin_config_translation_edit', null) }}{% endblock %}
+
+{% block form %}
+    <section class="admin-card">
+        <h2 class="admin-card__title">{{ 'config.sections.identity'|trans({}, 'admin_messages') }}</h2>
+        {{ field.row(view.name) }}
+        <div class="event-form__grid">
+            {{ field.row(view.defaultLocale) }}
+            {{ field.row(view.defaultCurrency) }}
+            <div>{{ field.image(view.logo, config.logoPath, view.removeLogo, 'image-input--contain') }}</div>
+            <div>{{ field.image(view.favicon, config.faviconPath, view.removeFavicon, 'image-input--contain') }}</div>
+        </div>
+    </section>
+
+    <section class="admin-card">
+        <h2 class="admin-card__title">{{ 'config.sections.region'|trans({}, 'admin_messages') }}</h2>
+        {{ search_select.row(view.timezone, 'list.search'|trans({}, 'admin_messages'), 'admin_messages') }}
+        <div class="event-form__grid">
+            {{ field.row(view.distanceUnit) }}
+            {{ field.row(view.searchRadius) }}
+            {{ field.row(view.dayStart) }}
+            {{ field.row(view.nightStart) }}
+        </div>
+    </section>
+
+    <section class="admin-card" aria-labelledby="company-title">
+        <div>
+            <h2 id="company-title" class="admin-card__title">{{ 'config.sections.company'|trans({}, 'admin_messages') }}</h2>
+            <p class="admin-head__lead">{{ 'config.company_lead'|trans({}, 'admin_messages') }}</p>
+        </div>
+        <div class="event-form__grid">
+            {{ field.row(view.companyName) }}
+            {{ field.row(view.companyLegalForm) }}
+            {{ field.row(view.companySiret) }}
+            {{ field.row(view.companyRegister) }}
+            {{ field.row(view.companyCapital) }}
+            {{ field.row(view.companyVat) }}
+            {{ field.row(view.publicationDirector) }}
+            {{ field.row(view.companyPhone) }}
+        </div>
+        {{ field.row(view.companyAddress) }}
+    </section>
+
+    <section class="admin-card" aria-labelledby="host-title">
+        <div>
+            <h2 id="host-title" class="admin-card__title">{{ 'config.sections.host'|trans({}, 'admin_messages') }}</h2>
+            <p class="admin-head__lead">{{ 'config.host_lead'|trans({}, 'admin_messages') }}</p>
+        </div>
+        <div class="event-form__grid">
+            {{ field.row(view.hostName) }}
+            {{ field.row(view.hostPhone) }}
+        </div>
+        {{ field.row(view.hostAddress) }}
+    </section>
+{% endblock %}
+
+{% block after %}
+    {% if is_granted('admin.roles') %}
+        <section class="admin-card site-reset-card" aria-labelledby="reset-title">
+            <div>
+                <h2 id="reset-title" class="admin-card__title">{{ 'config.reset.title'|trans({}, 'admin_messages') }}</h2>
+                <p class="admin-head__lead">{{ 'config.reset.lead'|trans({}, 'admin_messages') }}</p>
+            </div>
+            <a class="btn btn--danger" href="{{ path('admin_config_reset') }}">
+                <i data-lucide="rotate-ccw"></i>
+                {{ 'config.reset.open'|trans({}, 'admin_messages') }}
+            </a>
+        </section>
+    {% endif %}
+{% endblock %}

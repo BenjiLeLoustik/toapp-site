@@ -1,0 +1,14 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% set resource = 'country' %}
+{% set submit = 'country.create.submit' %}
+{% set heading = 'country.create.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_country_index') %}
+
+{% block fields %}
+    {{ search_select.row(view.code, 'list.search'|trans({}, 'admin_messages'), 'admin_messages') }}
+    {{ field.rows(view) }}
+{% endblock %}

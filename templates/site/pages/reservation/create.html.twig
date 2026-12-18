@@ -1,0 +1,207 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/pages/reservation/_participant.html.twig' as participant_macro %}
+
+{% set shared_extras = event.sharedOptions %}
+
+{% block page_class %}site-page page-reservation-create{% endblock %}
+
+{% block page_title %}{{ 'reservation.create.title'|trans }} · {{ event.title }}{% endblock %}
+
+{% block content %}
+    {% set form = form.view %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: event.title, url: path('event_show', {slug: event.slug})},
+            {label: 'reservation.create.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'reservation.create.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'reservation.create.lead'|trans }}</p>
+            </div>
+        </header>
+
+        {{ form_start(form, {attr: {
+            class: 'booking',
+            novalidate: true,
+            'data-component': 'booking',
+            'data-max': participantLimit,
+            'data-locale': website('locale.code', 'fr'),
+            'data-currency': event.currency,
+            'data-decimals': website().findCurrency(event.currency).decimals ?? 2,
+            'data-free': 0|money(free: true),
+            'data-conversion': currency_conversion(event.currency),
+        }}) }}
+            <div class="booking__main">
+                {{ form_errors(form) }}
+
+                <section class="booking-section" aria-labelledby="booking-participants-title">
+                    <div class="booking-section__head">
+                        <div>
+                            <h2 id="booking-participants-title" class="booking-section__title">{{ 'reservation.participants.title'|trans }}</h2>
+                            <p class="booking-section__lead">{{ 'reservation.participants.lead'|trans }}</p>
+                        </div>
+
+                        <span class="booking-section__count">
+                            <i data-lucide="users"></i>
+                            {%- if event.capacity is null -%}
+                                {{ 'event.show.places_per_reservation'|trans({max: participantLimit}) }}
+                            {%- else -%}
+                                {{ 'event.show.places_left'|trans({remaining: remaining}) }}
+                            {%- endif -%}
+                        </span>
+                    </div>
+
+                    {{ form_errors(form.participants) }}
+
+                    <div class="booking-participants" data-booking-list>
+                        {% for participant in form.participants %}
+                            {{ participant_macro.card(participant, event, loop.index) }}
+                        {% endfor %}
+                    </div>
+
+                    <template data-booking-template data-prototype-name="{{ form.participants.vars.prototype_name }}">
+                        {{ participant_macro.card(form.participants.vars.prototype, event, '') }}
+                    </template>
+
+                    <button type="button" class="booking-add" data-booking-add>
+                        <i data-lucide="user-plus"></i>
+                        {{ 'reservation.participants.add'|trans }}
+                    </button>
+
+                    {% do form.participants.setRendered %}
+                </section>
+
+                {% if shared_extras is not empty and form.extras is defined %}
+                    <section class="booking-section" aria-labelledby="booking-extras-title">
+                        <div class="booking-section__head">
+                            <div>
+                                <h2 id="booking-extras-title" class="booking-section__title">{{ 'reservation.extras.title'|trans }}</h2>
+                                <p class="booking-section__lead">{{ 'reservation.extras.lead'|trans }}</p>
+                            </div>
+                        </div>
+
+                        <ul class="event-extras">
+                            {% for extra in shared_extras %}
+                                {% set field = form.extras['option_' ~ extra.id] %}
+                                {% set max = field.vars.attr.max %}
+
+                                <li class="event-extra" data-booking-item data-max="{{ max }}">
+                                    <span class="event-extra__icon" aria-hidden="true"><i data-lucide="{{ extra.icon }}"></i></span>
+
+                                    <div class="event-extra__body">
+                                        <h3 class="event-extra__name">{{ extra.name }}</h3>
+                                        {% if extra.description %}
+                                            <p class="event-extra__description">{{ extra.description }}</p>
+                                        {% endif %}
+                                        <p class="event-extra__limit">
+                                            <i data-lucide="info"></i>
+                                            {{- 'event.show.extra_limit'|trans({max: max}) -}}
+                                        </p>
+                                        {{ form_errors(field) }}
+                                    </div>
+
+                                    <div class="event-extra__side">
+                                        <span class="event-extra__price">{{ extra.price|money(event.currency, free: true) }}<span class="event-extra__converted">{{ extra.price|converted_money(event.currency) }}</span></span>
+
+                                        <div class="stepper">
+                                            <button type="button" class="stepper__button" data-step="-1" aria-label="{{ 'event.reservation.decrease'|trans({name: extra.name}) }}">
+                                                <i data-lucide="minus"></i>
+                                            </button>
+                                            <input class="stepper__value"
+                                                   type="number"
+                                                   id="{{ field.vars.id }}"
+                                                   name="{{ field.vars.full_name }}"
+                                                   value="{{ field.vars.value ?: 0 }}"
+                                                   min="0"
+                                                   max="{{ max }}"
+                                                   readonly
+                                                   aria-label="{{ extra.name }}"
+                                                   data-booking-quantity
+                                                   data-booking-shared="{{ extra.id }}">
+                                            <button type="button" class="stepper__button" data-step="1" aria-label="{{ 'event.reservation.increase'|trans({name: extra.name}) }}">
+                                                <i data-lucide="plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                {% do field.setRendered %}
+                            {% endfor %}
+                        </ul>
+
+                        {% do form.extras.setRendered %}
+                    </section>
+                {% endif %}
+
+                <section class="booking-section" aria-labelledby="booking-message-title">
+                    <div class="booking-section__head">
+                        <div>
+                            <h2 id="booking-message-title" class="booking-section__title">{{ 'reservation.message.title'|trans }}</h2>
+                            <p class="booking-section__lead">{{ 'reservation.message.lead'|trans({organizer: event.organizer.fullName ?: 'event.organizer_fallback'|trans}) }}</p>
+                        </div>
+                    </div>
+
+                    {{ form_row(form.message, {label: false, attr: {class: 'input--textarea', placeholder: 'reservation.form.message_placeholder'|trans}}) }}
+                </section>
+            </div>
+
+            <aside class="booking__aside">
+                <div class="reservation">
+                    <div class="booking-event">
+                        <span class="booking-event__media" aria-hidden="true">
+                            {% if event.coverPath %}
+                                <img src="{{ event.coverPath }}" alt="">
+                            {% else %}
+                                <i data-lucide="{{ event.category.icon }}"></i>
+                            {% endif %}
+                        </span>
+
+                        <div class="booking-event__body">
+                            <a class="booking-event__title" href="{{ path('event_show', {slug: event.slug}) }}">{{ event.title }}</a>
+                            <span class="booking-event__meta">{{ event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</span>
+                            <span class="booking-event__meta">{{ event.cityName }}, {{ event.countryCode|country_name }}</span>
+                        </div>
+                    </div>
+
+                    <ul class="reservation__summary" aria-live="polite">
+                        {% for ticket in event.tickets %}
+                            <li class="reservation__summary-line" data-booking-summary="ticket:{{ ticket.id }}" data-price="{{ ticket.price }}" hidden>
+                                <span><span data-booking-summary-quantity>0</span> × {{ ticket.name }}</span>
+                                <span data-booking-summary-amount></span>
+                            </li>
+                        {% endfor %}
+
+                        {% for extra in event.options %}
+                            <li class="reservation__summary-line" data-booking-summary="extra:{{ extra.id }}" data-price="{{ extra.price }}" hidden>
+                                <span><span data-booking-summary-quantity>0</span> × {{ extra.name }}</span>
+                                <span data-booking-summary-amount></span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="reservation__total">
+                        <span>{{ 'event.reservation.total'|trans }}</span>
+                        <strong data-booking-total aria-live="polite">{{ 0|money(free: true) }}</strong>
+                    </div>
+                    <p class="reservation__converted" data-booking-converted></p>
+
+                    <button type="submit" class="btn btn--primary reservation__submit">
+                        {{ 'reservation.create.submit'|trans }}
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+
+                    <p class="reservation__payment">
+                        <i data-lucide="wallet"></i>
+                        {{ 'event.reservation.note'|trans }}
+                    </p>
+                </div>
+            </aside>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

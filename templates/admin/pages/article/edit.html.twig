@@ -1,0 +1,20 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'article' %}
+{% set heading = article.translate.title %}
+{% set back = path('admin_article_index') %}
+
+{% block actions %}
+    <a class="btn btn--secondary" href="{{ path('blog_show', {slug: article.translate.slug}) }}">
+        <i data-lucide="eye"></i>
+        {{ 'article.edit.view'|trans({}, 'admin_messages') }}
+    </a>
+{% endblock %}
+
+{% block tabs %}{{ ui.tabs(article, locales, 'admin_article_edit', 'admin_article_translation_edit', null) }}{% endblock %}
+
+{% block fields %}
+    {% include 'admin/pages/article/_settings.html.twig' with {view: view, cover: article.coverPath, remove: view.removeCover} only %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% macro editor(field, help = 'fields.content_help', preview = null) %}
+    {% set tools = {
+        heading: {icon: 'heading-2', line: '## '},
+        subheading: {icon: 'heading-3', line: '### '},
+        bold: {icon: 'bold', style: 'bold'},
+        italic: {icon: 'italic', style: 'italic'},
+        link: {icon: 'link', before: '[', after: '](https://)'},
+        image: {icon: 'image', before: '![', after: '](https://)'},
+        list: {icon: 'list', line: '- '},
+        numbered: {icon: 'list-ordered', line: '1. '},
+        quote: {icon: 'quote', line: '> '},
+    } %}
+
+    <div class="field">
+        {{ form_label(field) }}
+
+        <div class="markdown" data-component="markdown-editor" data-preview-url="{{ preview ?? path('admin_markdown_preview') }}">
+            <div class="markdown__bar">
+                <div class="markdown__tools" role="group" aria-label="{{ 'editor.tools'|trans({}, 'admin_messages') }}" data-markdown-tools>
+                    {% for key, tool in tools %}
+                        {% set label = ('editor.' ~ key)|trans({}, 'admin_messages') %}
+                        <button type="button"
+                                class="markdown__tool"
+                                data-markdown-line="{{ tool.line ?? '' }}"
+                                data-markdown-style="{{ tool.style ?? '' }}"
+                                data-markdown-before="{{ tool.before ?? '' }}"
+                                data-markdown-after="{{ tool.after ?? '' }}"
+                                data-markdown-sample="{{ 'editor.sample'|trans({}, 'admin_messages') }}"
+                                aria-label="{{ label }}"
+                                title="{{ label }}">
+                            <i data-lucide="{{ tool.icon }}"></i>
+                        </button>
+                    {% endfor %}
+                </div>
+
+                <button type="button" class="btn btn--secondary btn--sm" data-markdown-toggle aria-pressed="false">
+                    <i data-lucide="eye"></i>
+                    {{ 'editor.preview'|trans({}, 'admin_messages') }}
+                </button>
+            </div>
+
+            {{ form_widget(field, {attr: {class: 'markdown__input', 'data-markdown-input': ''}}) }}
+            <div class="markdown__preview article-content" data-markdown-preview hidden></div>
+            <p class="markdown__error field__error" role="alert" data-markdown-error hidden></p>
+        </div>
+
+        <p class="field__hint">{{ help|trans({}, 'admin_messages') }}</p>
+        {{ form_errors(field) }}
+    </div>
+{% endmacro %}

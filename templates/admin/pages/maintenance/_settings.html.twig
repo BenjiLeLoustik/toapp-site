@@ -1,0 +1,10 @@
+{% import 'admin/components/_field.html.twig' as field %}
+
+{{ field.row(view.enabled) }}
+
+<div class="event-form__grid">
+    {{ field.row(view.startsAt) }}
+    {{ field.row(view.endsAt) }}
+</div>
+
+{{ field.row(view.allowedIps) }}

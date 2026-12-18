@@ -1,0 +1,5 @@
+{% macro badge(state) %}
+    <span class="my-event-badge my-event-badge--{{ state }}">
+        {{- state in ['past', 'event_cancelled'] ? ('reservation.state.' ~ state)|trans : ('event_reservation_status.' ~ state)|trans({}, 'enum') -}}
+    </span>
+{% endmacro %}

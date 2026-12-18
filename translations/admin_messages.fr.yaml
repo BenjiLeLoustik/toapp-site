@@ -1,0 +1,1760 @@
+title: Administration
+
+menu:
+    label: Menu d’administration
+    dashboard: Tableau de bord
+    tasks: Tâches
+    tasks_mine: tâches ouvertes pour vous
+    events: Évènements
+    reports: Signalements
+    contacts: Messages de contact
+    contact_subjects: Sujets de contact
+    contact_details: Informations de contact
+    contact_settings: Réglages du contact
+    pending: à traiter
+    users: Utilisateurs
+    articles: Articles
+    categories: Catégories d’évènements
+    blog_categories: Catégories d’articles
+    newsletters: Newsletters
+    subscribers: Abonnés
+    pages: Pages
+    cities: Villes
+    countries: Pays
+    locales: Langues
+    translations: Traductions
+    config: Réglages du site
+    social_links: Réseaux sociaux
+    maintenances: Maintenance
+    roles: Rôles
+    logs: Logs
+    activity: Activité
+    site: Voir le site
+    expand: Déplier le menu
+    collapse: Replier le menu
+    groups:
+        activity: Activité
+        content: Contenu
+        contact: Contact
+        places: Lieux
+        languages: Langues
+        website: Site
+    reservations: Réservations
+    member_reports: Signalements de membres
+    reviews: Avis
+    currencies: Devises
+
+list:
+    all_statuses: Tous les statuts
+    delete: Supprimer
+    edit: Modifier
+    filter: Filtrer la liste
+    manage: Gérer
+    next: Suivant
+    no_result: Aucun résultat pour cette recherche.
+    page: "Page {page} sur {pages} · {total, plural, one {# résultat} other {# résultats}}"
+    pages: Pages
+    previous: Précédent
+    search: Rechercher
+    view: Voir sur le site
+    export: Exporter
+
+sortable:
+    hint: Glissez la poignée d’une ligne pour changer l’ordre d’affichage sur le site.
+    handle: "Déplacer {name}"
+    title: Glisser pour déplacer, ou flèches haut et bas
+    moved: "{name} : position {position} sur {total}."
+    saved: L’ordre est enregistré.
+    failed: "L’ordre n’a pas été enregistré. {message}"
+
+form:
+    cancel: Annuler
+    save: Enregistrer
+
+state:
+    enabled: Activé
+    disabled: Désactivé
+    enable: Activer
+    disable: Désactiver
+    yes: "Oui"
+    no: "Non"
+
+columns:
+    access: Accès
+    space: Espace
+    task: Tâche
+    tasks: Tâches
+    activity: Action
+    subject: Élément
+    actions: Actions
+    article: Article
+    articles: Articles
+    category: Catégorie
+    channel: Canal
+    city: Ville
+    country: Pays
+    created: Créé le
+    date: Date
+    domain: Partie du site
+    ends: Fin
+    event: Évènement
+    events: Évènements
+    featured: Mise en avant
+    file: Utilisée dans
+    key: Clé
+    keys: Textes
+    languages: Langues
+    level: Type
+    localities: Localités
+    locality: Localité
+    locale: Langue
+    maintenance: Maintenance
+    message: Message
+    messages: Messages
+    information: Information
+    kind: Type
+    topic: Sujet
+    link: Lien
+    network: Réseau
+    newsletter: Newsletter
+    organizer: Organisateur
+    page: Page
+    participants: Participants
+    places: Places réservées
+    postal_code: Code postal
+    progress: Avancement
+    reason: Motif
+    received: Reçu le
+    reporter: Signalé par
+    published: Publié le
+    reference: Référence
+    role: Rôle
+    sender: Expéditeur
+    sent_at: Envoyée le
+    sent_to: Reçue par
+    starts: Début
+    subscribed_at: Inscrit le
+    subscriber: Adresse e-mail
+    status: Statut
+    upcoming: Évènements à venir
+    updated: Mise à jour
+    views: Vues
+    user: Utilisateur
+    visible: Visible
+    author: Auteur
+    comment: Commentaire
+    currency: Devise
+    opinion: Avis
+    rate: Taux
+    target: Membre concerné
+    total: Total
+
+content:
+    tabs: Langues
+    settings: Réglages
+    todo: À traduire
+    source: "Vous écrivez la version en {locale}. Les autres langues se traduisent ensuite, chacune sur sa page."
+    done: Traduit
+    progress: "{count, plural, one {# langue traduite} other {# langues traduites}} sur {total}"
+    saved: Les textes de cette langue sont enregistrés.
+    removed: La traduction est supprimée.
+    remove: Supprimer la traduction
+    remove_title: "Supprimer la traduction : {locale}"
+    remove_text: Le contenu s’affichera dans la langue principale à la place.
+
+image:
+    choose: Cliquez ou déposez une image
+    change: Changer l’image
+    help: JPEG, PNG ou WebP, 5 Mo maximum.
+
+editor:
+    tools: Mise en forme
+    heading: Titre de partie
+    subheading: Sous-titre
+    bold: Gras
+    italic: Italique
+    link: Lien
+    image: Image
+    list: Liste
+    numbered: Liste numérotée
+    quote: Citation
+    sample: texte
+    preview: Aperçu
+
+fields:
+    countryCode: Pays
+    companyAddress: Adresse
+    companyCapital: Capital social
+    companyCapital_help: "Exemple : 1 000 €"
+    companyLegalForm: Forme juridique
+    companyLegalForm_help: "Exemple : SAS, association loi 1901, entreprise individuelle"
+    companyName: Raison sociale
+    companyPhone: Téléphone
+    companyRegister: Immatriculation
+    companyRegister_help: "Exemple : RCS Paris 123 456 789"
+    companySiret: SIRET
+    companyVat: Numéro de TVA
+    hostAddress: Adresse
+    hostName: Nom de l’hébergeur
+    hostName_help: La société qui héberge le site.
+    hostPhone: Téléphone
+    publicationDirector: Directeur de la publication
+    publicationDirector_help: Le nom de la personne responsable du contenu du site.
+    page_description_help: 160 caractères maximum. Affichée sous le titre et dans les résultats de recherche.
+    page_content_help: Le texte utilise la syntaxe Markdown. Commencez vos parties par un titre, celui de la page est déjà affiché au-dessus.
+    detail_name_help: "Par exemple : Téléphone, E-mail du service presse, Adresse."
+    phoneCountry: Pays du numéro
+    phone: Numéro de téléphone
+    emailName: Adresse
+    emailDomain: Hébergeur
+    emailCustom: Nom de domaine
+    street: Rue
+    postalCode: Code postal
+    city: Ville
+    country: Pays
+    link: Lien
+    text: Texte
+    detail_link_help: "L’adresse complète, par exemple https://www.exemple.fr."
+    detail_translated_value_help: Laissez vide pour garder la même valeur dans cette langue.
+    detail_enabled_help: Une information désactivée n’apparaît plus sur la page de contact.
+    needsDetail: Demander une précision
+    needsDetail_help: Un champ obligatoire « Précisez votre sujet » s’affiche quand ce sujet est choisi.
+    subject_enabled_help: Un sujet désactivé n’est plus proposé aux visiteurs.
+    social_enabled_help: Un réseau désactivé n’apparaît plus sur le site.
+    adminRole: Rôle d’administration
+    adminRole_none: Membre
+    allowedIps: Adresses IP autorisées
+    allowedIps_help: Une adresse ou une plage par ligne. Ces visiteurs voient le site normalement.
+    bio: Biographie
+    category: Catégorie
+    category_none: Aucune catégorie
+    code: Nom
+    color: Couleur
+    contactEmail: E-mail de contact
+    contactEmail_help: Reçoit les nouveaux messages de contact et les signalements.
+    emailVisible: Afficher l’e-mail sur la page de contact
+    emailVisible_help: Les visiteurs peuvent vous écrire sans passer par le formulaire.
+    repliesAllowed: Accepter les réponses par e-mail
+    repliesAllowed_help: Vos e-mails indiquent d’écrire à cette adresse pour vous répondre. Sinon, ils renvoient vers la page de contact.
+    emailAsSender: Utiliser cet e-mail comme expéditeur
+    emailAsSender_help: Vos réponses partent de cette adresse au lieu de l’adresse « noreply ». Elle doit être autorisée par votre service d’envoi, sinon les e-mails risquent d’être refusés ou classés en indésirables.
+    hoursVisible: Afficher les horaires sur la page de contact
+    hoursVisible_help: Les visiteurs voient aussi si vous êtes ouvert en ce moment.
+    hoursNote: Information sur les horaires
+    hoursNote_help: "Facultatif. Affichée sous les horaires, par exemple : Fermé du 24 au 31 décembre."
+    autoReply: Envoyer une réponse automatique
+    type: Type
+    value: Valeur
+    replySubject: Objet de la réponse automatique
+    replyMessage: Texte de la réponse automatique
+    replyMessage_help: "« Bonjour » est déjà ajouté au début. Vous pouvez écrire {site} pour le nom du site et {number} pour le numéro du message."
+    content: Contenu
+    content_help: Le texte utilise la syntaxe Markdown. Commencez vos parties par un titre, le titre de l’article est déjà affiché au-dessus.
+    cover: Image
+    dashboard: Tableau de bord
+    dayStart: Début de ToDay
+    defaultLocale: Langue principale
+    description: Description
+    distanceUnit: Unité de distance
+    domain: Partie du site
+    email: E-mail
+    enabled: Activé
+    endsAt: Fin
+    endsAt_help: Laissez vide pour arrêter la maintenance vous-même.
+    subject: Objet
+    preheader: Texte d’aperçu
+    preheader_help: Facultatif. Affiché à côté de l’objet dans la boîte de réception.
+    excerpt: Résumé
+    excerpt_help: 300 caractères maximum. Affiché sur les cartes et dans les résultats de recherche.
+    featured: Mettre en avant
+    featured_help: Les villes mises en avant passent en premier sur le site.
+    firstName: Prénom
+    fullAccess: Accès à tout
+    fullAccess_help: Toute l’administration, y compris les rôles et les comptes de l’équipe.
+    icon: Icône
+    image: Image
+    key: Clé
+    key_help: Des mots séparés par des points, par exemple « home.title ».
+    lastName: Nom
+    locality: Ville
+    location: Ville
+    maintenance_help: Le site est fermé aux visiteurs entre les deux dates ci-dessous.
+    message: Texte
+    metaDescription: Description pour les moteurs de recherche
+    metaDescription_help: 160 caractères maximum.
+    metaTitle: Titre pour les moteurs de recherche
+    metaTitle_help: 70 caractères maximum.
+    name: Nom
+    nightStart: Début de ToNight
+    password: Mot de passe
+    password_help: Transmettez-le à la personne, elle pourra le changer dans ses paramètres.
+    permissions: Accès
+    removeCover: Retirer l’image
+    removeImage: Retirer l’image
+    searchRadius: Rayon de recherche par défaut
+    slogan: Slogan
+    slogan_help: 180 caractères maximum.
+    startsAt: Début
+    startsAt_help: Laissez vide pour commencer tout de suite.
+    status: Statut
+    timezone: Fuseau horaire
+    title: Titre
+    network: Nom du réseau
+    url: Lien
+    logo: Logo
+    favicon: Icône de l’onglet
+    removeLogo: Retirer le logo
+    removeFavicon: Retirer l’icône
+    defaultCurrency: Devise principale
+    currencyCode: Code
+    currencyCode_help: "Trois lettres, par exemple USD pour le dollar américain."
+    rate: Taux
+    rate_help: "Combien vaut 1 unité de la devise principale dans cette devise."
+    symbol: Symbole
+    symbol_help: "Facultatif, par exemple $."
+    decimals: Décimales
+    decimals_help: "2 pour l’euro, 0 pour le yen."
+    currency_enabled_help: Les organisateurs peuvent fixer leurs prix dans une devise activée.
+    countryCode_none: Aucun pays
+    siteName: Nom du site
+    currentPassword: Votre mot de passe
+    assignees: Administrateurs
+    priority: Priorité
+    dueAt: Échéance
+    space: Espace
+    closed: Statut de clôture
+    closed_help: Les tâches passées dans ce statut sont considérées comme terminées.
+    hours: Heures
+    minutes: Minutes
+    note: Note
+    label: Libellé
+
+article:
+    views: "{count, plural, =0 {Aucune} one {# vue} other {# vues}}"
+    created: L’article est créé. Vous pouvez maintenant le traduire.
+    saved_published: L’article est enregistré et visible sur le blog.
+    saved_draft: L’article est enregistré en brouillon, il n’est pas visible sur le blog.
+    deleted: L’article est supprimé.
+    status:
+        draft: Brouillon
+        published: Publié
+    index:
+        title: Articles
+        lead: Les articles publiés apparaissent sur le blog, les trois derniers sur l’accueil.
+        create: Écrire un article
+        search: Rechercher un article
+        empty: Vous n’avez pas encore écrit d’article.
+    create:
+        title: Nouvel article
+        submit: Créer l’article
+    edit:
+        view: Voir l’article
+    delete:
+        title: Supprimer l’article
+        text: "« {name} », ses traductions et son image seront supprimés définitivement."
+
+category:
+    created: La catégorie est créée. Vous pouvez maintenant la traduire.
+    saved: La catégorie est enregistrée.
+    deleted: La catégorie est supprimée.
+    index:
+        title: Catégories d’évènements
+        lead: Elles classent les évènements.
+        create: Ajouter une catégorie
+        search: Rechercher une catégorie
+        empty: Aucune catégorie pour le moment.
+    create:
+        title: Nouvelle catégorie
+        submit: Créer la catégorie
+    delete:
+        title: Supprimer la catégorie
+        text: "« {name} » et ses traductions seront supprimées définitivement."
+
+blog_category:
+    created: La catégorie est créée. Vous pouvez maintenant la traduire.
+    saved: La catégorie est enregistrée.
+    deleted: La catégorie est supprimée.
+    index:
+        title: Catégories d’articles
+        lead: Elles classent les articles du blog.
+        create: Ajouter une catégorie
+        search: Rechercher une catégorie
+        empty: Aucune catégorie d’article pour le moment.
+    create:
+        title: Nouvelle catégorie d’article
+        submit: Créer la catégorie
+    delete:
+        title: Supprimer la catégorie
+        text: "« {name} » et ses traductions seront supprimées définitivement."
+
+country:
+    created: Le pays est ajouté. Téléchargez ses localités pour pouvoir y créer des évènements.
+    saved: Le pays est enregistré.
+    deleted: Le pays est supprimé.
+    imported: Les localités du pays sont à jour.
+    index:
+        title: Pays
+        lead: Seuls les pays activés sont proposés sur le site.
+        create: Ajouter un pays
+        download_all: "Tout télécharger ({count})"
+        update_all: Tout mettre à jour
+        empty: Aucun pays pour le moment.
+    create:
+        title: Ajouter un pays
+        submit: Ajouter le pays
+    localities:
+        show: Localités
+        download: Télécharger
+        update: Mettre à jour
+        detail: "{count, plural, one {# localité} other {# localités}} · {date}"
+        state:
+            missing: À télécharger
+            outdated: À mettre à jour
+            current: À jour
+    progress:
+        download: Téléchargement depuis GeoNames…
+        read: Lecture du fichier…
+        store: Enregistrement des localités…
+        stop: Arrêter après ce pays
+        stopping: Arrêt dès que ce pays est terminé…
+        finished: Téléchargement terminé
+        failed: Terminé avec des erreurs
+        stopped: Téléchargement arrêté
+        interrupted: Le téléchargement a été interrompu.
+        summary: "{done} sur {total} : localités à jour."
+    delete:
+        title: Supprimer le pays
+        text: "« {name} » ne sera plus proposé sur le site."
+
+country_locality:
+    create: Créer la ville
+    create_named: "Créer la ville {name}"
+    postal_codes: "{count, plural, one {{code} et # autre} other {{code} et # autres}}"
+    index:
+        title: "Localités : {name}"
+        lead: "{localities, plural, one {# localité} other {# localités}}, {cities, plural, =0 {aucune ville créée} one {# ville créée} other {# villes créées}} sur le site."
+        search: Rechercher une localité, un code postal ou un département
+        disabled: Activez ce pays pour pouvoir créer ses villes.
+        empty: Aucune localité. Téléchargez celles de ce pays depuis la liste des pays.
+    filters:
+        all: Toutes les localités
+        created: Villes créées
+        missing: Villes à créer
+    state:
+        created: Créée
+        missing: Non créée
+
+city:
+    created: La ville est ajoutée.
+    saved: La ville est enregistrée.
+    deleted: La ville est supprimée.
+    image_fetched: L’image de la ville est enregistrée.
+    image:
+        search: Chercher une image
+        title: "Choisir une image pour {name}"
+        lead: Photos libres de Wikimedia Commons. Cliquez sur une photo pour l’utiliser, elle remplacera l’image actuelle.
+        query: "Autre recherche, par exemple : {name} mairie"
+        choose: "Utiliser la photo : {title}"
+        source: Voir sur Wikimedia Commons
+        empty: Aucune photo trouvée. Essayez d’autres mots ou importez votre propre image.
+        import: Importer mon image
+        credit: "Photo de Wikimedia Commons, son auteur est cité sur la page de la ville :"
+    index:
+        title: Villes
+        lead: Les villes s’ajoutent seules à la création d’un évènement. Choisissez ici leur image et celles à mettre en avant.
+        create: Ajouter une ville
+        search: Rechercher une ville ou une région
+        all_countries: Tous les pays
+        search_country: Rechercher un pays
+        reorder: Changer l’ordre des villes en avant
+        empty: Aucune ville pour le moment.
+    create:
+        title: Ajouter une ville
+        submit: Ajouter la ville
+    delete:
+        title: Supprimer la ville
+        text: "« {name} » et son image seront supprimées définitivement."
+
+city_featured:
+    index:
+        title: Villes mises en avant
+        lead: Elles passent avant les autres sur le site, dans cet ordre. Celles du pays du visiteur restent en tête, et seules les villes avec des évènements à venir s’affichent.
+        back: Toutes les villes
+        empty: Aucune ville mise en avant. Activez « Mettre en avant » en modifiant une ville.
+
+event:
+    saved: L’évènement est enregistré.
+    cancelled: L’évènement est annulé et les participants sont prévenus.
+    deleted: L’évènement est supprimé.
+    index:
+        title: Évènements
+        lead: Tous les évènements créés par les organisateurs.
+        search: Titre, ville ou organisateur
+        empty: Aucun évènement pour le moment.
+    show:
+        reservations: "{count, plural, =0 {Aucune réservation} one {# réservation} other {# réservations}}"
+        reservations_title: Réservations
+        capacity: "sur {count}"
+        unlimited: places illimitées
+        pending: "{count} en attente"
+        amount: Montant confirmé
+        entries: Entrées scannées
+        expected: "{count, plural, one {sur # attendue} other {sur # attendues}}"
+        description: Description
+        details: Informations
+        place: Lieu
+        minimum_age: Âge minimum
+        no_age: Sans limite d’âge
+        when: Date
+        until: "jusqu’au {date}"
+        publication: Publication
+        unpublished: Pas encore publié
+        years: "{count} ans"
+        tickets: Tarifs
+    edit:
+        steps: Étapes
+    cancel:
+        submit: Annuler l’évènement
+        title: Annuler l’évènement
+        text: Les personnes qui ont réservé seront prévenues par e-mail. Cette action est définitive.
+    delete:
+        title: Supprimer l’évènement
+        text: "« {name} » sera supprimé définitivement."
+
+newsletter:
+    created: La newsletter est enregistrée en brouillon.
+    deleted: La newsletter est supprimée.
+    started: L’envoi est lancé. Gardez cette page ouverte jusqu’à la fin.
+    content_help: Le texte utilise la syntaxe Markdown. L’objet n’est pas répété dans le message, commencez par un titre ou un bonjour.
+    status:
+        draft: Brouillon
+        sending: Envoi en cours
+        sent: Envoyée
+    index:
+        title: Newsletters
+        lead: Les messages envoyés aux abonnés.
+        create: Écrire une newsletter
+        search: Rechercher une newsletter
+        empty: Aucune newsletter pour le moment.
+    create:
+        title: Nouvelle newsletter
+        submit: Enregistrer le brouillon
+    show:
+        tab: Aperçu et envoi
+    preview:
+        title: Aperçu
+    recipients:
+        title: "{count, plural, =0 {Aucun abonné} one {# abonné} other {# abonnés}}"
+        empty: Les personnes inscrites depuis le site apparaîtront ici.
+        fallback: "Recevront la version {locale}"
+    start:
+        submit: Envoyer la newsletter
+        title: "{count, plural, one {Envoyer à # abonné} other {Envoyer à # abonnés}}"
+        text: Le contenu ne pourra plus être modifié. Gardez la page ouverte pendant l’envoi, il reprend où il en était si vous la fermez.
+    test:
+        title: Envoi de test
+        text: "La version {locale} sera envoyée à {email}."
+        submit: M’envoyer un test
+        sent: L’e-mail de test est envoyé.
+    retry:
+        submit: "{count, plural, one {Renvoyer # échec} other {Renvoyer les # échecs}}"
+        title: Renvoyer les échecs
+        text: Seules les personnes qui n’ont pas reçu la newsletter seront concernées.
+    stats:
+        sent: Envoyées
+        failed: Échecs
+        date: Fin de l’envoi
+    sending_state:
+        title: Envoi en cours
+        resume: Reprendre l’envoi
+        pause: Mettre en pause
+        running: Envoi des e-mails…
+        pausing: Pause après les e-mails en cours…
+        paused: Envoi en pause.
+        blocked: Le serveur d’e-mails refuse les envois. Vérifiez sa configuration, puis reprenez. Les échecs pourront être renvoyés à la fin.
+    delete:
+        title: Supprimer la newsletter
+        text: "« {name} » et son historique d’envoi seront supprimés définitivement."
+
+subscriber:
+    deleted: L’abonné est supprimé.
+    filters:
+        all: Toutes les adresses
+        active: Abonnés
+        unsubscribed: Désinscrits
+    state:
+        active: Abonné
+        unsubscribed: Désinscrit
+    index:
+        title: Abonnés
+        lead: Les adresses inscrites à la newsletter.
+        search: Rechercher une adresse
+        empty: Aucun abonné pour le moment.
+    delete:
+        title: Supprimer l’abonné
+        text: "« {email} » sera supprimée définitivement. Cette personne pourra se réinscrire."
+
+log:
+    level:
+        emergency: Urgence
+        alert: Alerte
+        critical: Critique
+        error: Erreur
+        warning: Avertissement
+        notice: Remarque
+        info: Information
+        debug: Débogage
+    period:
+        today: Aujourd’hui
+        7d: 7 derniers jours
+        30d: 30 derniers jours
+    filters:
+        all_levels: Tous les types
+        all_channels: Tous les canaux
+        all_periods: Toutes les dates
+        period: Période
+    index:
+        title: Logs
+        lead: Les erreurs et les messages enregistrés par le site, du plus récent au plus ancien.
+        search: Message, adresse, fichier…
+        empty: Aucun log enregistré.
+        details: Détails
+    show:
+        title: Détail du log
+        facts: Informations
+        date: Date
+        channel: Canal
+        request: Requête
+        exception: Erreur
+        source: Fichier et ligne
+        file: Fichier de log
+        context: Données complètes
+    export:
+        open: Exporter
+        title: Exporter les logs
+        scope: Que voulez-vous exporter ?
+        all:
+            label: Tous les logs
+            description: Tous les canaux, tous les types, toutes les dates.
+        custom:
+            label: Une sélection
+            description: Choisissez les canaux, les types et les dates.
+        channels: Canaux
+        levels: Types
+        from: Du
+        to: Au
+        dates: Laissez les dates vides pour ne pas limiter la période.
+        next: Suivant
+        previous: Retour
+        check_all: Tout cocher
+        uncheck_all: Tout décocher
+        format: Un seul canal donne un fichier .log, plusieurs canaux un fichier .zip.
+        submit: Télécharger
+
+activity:
+    index:
+        title: Activité
+        lead: Ce que chaque membre de l’équipe a fait dans l’administration, du plus récent au plus ancien.
+        search: Nom d’une personne ou d’un élément
+        empty: Aucune activité pour le moment. Les prochaines actions de l’équipe s’afficheront ici.
+        details: Détails
+        session: Son compte
+        unnamed: "{section} n° {id}"
+    filters:
+        all_types: Toutes les actions
+        all_sections: Toutes les parties
+        all_roles: Tous les rôles
+        section: Partie
+    show:
+        title: Détail de l’action
+        facts: Informations
+        person: Personne
+        role: Rôle au moment de l’action
+        section: Partie
+        open: Ouvrir
+        changes: Modifications
+        field: Champ
+        old: Avant
+        new: Après
+        changed: Modifié
+    type:
+        create: Création
+        update: Modification
+        delete: Suppression
+        reorder: Changement d’ordre
+        translate: Traduction
+        remove_translation: Traduction supprimée
+        block: Compte bloqué
+        unblock: Compte débloqué
+        remove_review: Avis supprimé
+        cancel: Annulation
+        message: Message envoyé
+        decide: Décision
+        close: Clôture
+        reopen: Réouverture
+        send: Envoi
+        test: Envoi de test
+        import: Téléchargement
+        export: Export
+        login: Connexion
+        logout: Déconnexion
+    values:
+        empty: Vide
+        yes: Oui
+        no: Non
+        pending: En attente
+        in_progress: En cours
+        closed: Traité
+        dismissed: Sans suite
+        correction: Correction demandée
+        warning: Avertissement
+        cancelled: Annulé
+        draft: Brouillon
+        published: Publié
+        sending: Envoi en cours
+        sent: Envoyée
+        km: Kilomètres
+        mi: Miles
+        public: Public
+        private: Privé
+        invitation: Sur invitation
+        validation: Sur validation
+        never: Jamais
+        always: À chaque message
+        handled: Traité
+        phone: Téléphone
+        email: E-mail
+        address: Adresse
+        link: Lien
+        text: Texte libre
+    fields:
+        access: Accès
+        address: Adresse
+        addressVisible: Adresse affichée
+        adminRole: Rôle d’administration
+        allowedIps: Adresses IP autorisées
+        area: Région
+        attendanceVisible: Participations visibles
+        author: Auteur
+        autoReply: Réponse automatique
+        avatarPath: Photo de profil
+        backupCodes: Codes de secours
+        bannerPath: Bannière
+        bio: Biographie
+        blockedAt: Bloqué le
+        capacity: Nombre de places
+        category: Catégorie
+        checkedInAt: Entrée validée le
+        city: Ville
+        closedAt: Clôturé le
+        closedBy: Clôturé par
+        code: Code
+        color: Couleur
+        comment: Commentaire
+        companyAddress: Adresse de l’entreprise
+        companyCapital: Capital social
+        companyLegalForm: Forme juridique
+        companyName: Raison sociale
+        companyPhone: Téléphone de l’entreprise
+        companyRegister: Immatriculation
+        companySiret: SIRET
+        companyVat: Numéro de TVA
+        confirmedAt: Confirmée le
+        contactEmail: E-mail de contact
+        content: Contenu
+        countryCode: Pays
+        coverPath: Image
+        currency: Devise
+        dashboard: Tableau de bord
+        decimals: Décimales
+        decision: Décision
+        defaultCurrency: Devise principale
+        defaultLocale: Langue principale
+        department: Département
+        description: Description
+        distanceUnit: Unité de distance
+        email: E-mail
+        emailAsSender: E-mail comme expéditeur
+        emailVisible: E-mail affiché
+        enabled: Activé
+        endsAt: Fin
+        excerpt: Résumé
+        faviconPath: Icône du site
+        featured: Mise en avant
+        firstName: Prénom
+        fullAccess: Accès à tout
+        hostAddress: Adresse de l’hébergeur
+        hostName: Nom de l’hébergeur
+        hostPhone: Téléphone de l’hébergeur
+        hours: Horaires
+        hoursNote: Information sur les horaires
+        hoursVisible: Horaires affichés
+        icon: Icône
+        imagePath: Image
+        lastName: Nom
+        localitiesImportedAt: Localités téléchargées le
+        location: Ville
+        logoPath: Logo
+        maxPerReservation: Places par réservation
+        maxQuantity: Quantité maximale
+        message: Texte
+        metaDescription: Description pour les moteurs de recherche
+        metaTitle: Titre pour les moteurs de recherche
+        minimumAge: Âge minimum
+        name: Nom
+        needsDetail: Précision demandée
+        notifiedAt: Prévenu le
+        options: Options
+        organizer: Organisateur
+        password: Mot de passe
+        periods: Horaires ToDay et ToNight
+        permissions: Accès
+        perParticipant: Par participant
+        postalCode: Code postal
+        preferences: Préférences
+        preheader: Texte d’aperçu
+        price: Prix
+        publicationDirector: Directeur de la publication
+        publishedAt: Publié le
+        quantity: Quantité
+        rate: Taux de change
+        rating: Note
+        reason: Motif
+        region: Région
+        repliesAllowed: Réponses par e-mail
+        replyMessage: Texte de la réponse automatique
+        replySubject: Objet de la réponse automatique
+        reviewRequestedAt: Avis demandé le
+        search: Texte de recherche
+        searchRadius: Rayon de recherche
+        sentAt: Envoyée le
+        slogan: Slogan
+        socialLinks: Réseaux sociaux
+        startedAt: Envoi lancé le
+        startsAt: Début
+        status: Statut
+        subject: Objet
+        symbol: Symbole
+        tickets: Tarifs
+        timezone: Fuseau horaire
+        title: Titre
+        totpSecret: Double authentification
+        type: Type
+        unsubscribedAt: Désinscrit le
+        url: Lien
+        value: Valeur
+        venueName: Nom du lieu
+
+report:
+    number: "Signalement n° {number}"
+    reopened: Le signalement est rouvert.
+    index:
+        title: Signalements
+        lead: Les évènements signalés par les visiteurs.
+        search: Évènement, nom ou e-mail
+        empty: Aucun signalement pour le moment.
+    status:
+        pending: À traiter
+        in_progress: En cours
+        closed: Clos
+    party:
+        reporter: Auteur du signalement
+        organizer: Organisateur
+        team: Note interne
+    party_hint:
+        reporter: Envoyé par e-mail
+        organizer: Envoyé par e-mail
+        team: Visible par l’équipe seulement
+    show:
+        received: "Reçu le {date}"
+        no_message: Aucun message joint.
+        team: L’équipe
+        guest: Sans compte, adresse non vérifiée.
+        account_deleted: Ce compte n’existe plus.
+        event_deleted: Cet évènement a été supprimé.
+        others: "{count, plural, one {# autre signalement ouvert} other {# autres signalements ouverts}} pour cet évènement"
+        sent: "{count, plural, one {# signalement envoyé} other {# signalements envoyés}}"
+        dismissed: "{count, plural, =0 {Aucun classé sans suite} one {# classé sans suite} other {# classés sans suite}}"
+        received_count: "{count, plural, one {# signalement reçu} other {# signalements reçus}}"
+        founded: "{count, plural, =0 {Aucun suivi d’une mesure} one {# suivi d’une mesure} other {# suivis d’une mesure}}"
+    decisions:
+        dismissed:
+            label: Sans suite
+            description: Rien à reprocher à l’évènement.
+        correction:
+            label: Correction demandée
+            description: L’organisateur doit modifier son annonce.
+        warning:
+            label: Avertissement
+            description: L’organisateur est averti, l’évènement reste en ligne.
+        cancelled:
+            label: Évènement annulé
+            description: Définitif. Les participants sont prévenus.
+    decision:
+        title: Décision
+        choice: Que décidez-vous ?
+        block: Bloquer aussi le compte de l’organisateur
+        block_help: La personne ne pourra plus se connecter. Vous pourrez la débloquer depuis sa fiche.
+        notify_reporter: Prévenir l’auteur du signalement
+        notify_organizer: Prévenir l’organisateur
+        extra: Ajouter un mot (facultatif)
+        apply_all: Appliquer aux autres signalements ouverts de cet évènement
+        apply_all_help: Leurs auteurs reçoivent le message type, sans le mot ajouté.
+        submit: Enregistrer la décision
+        saved: La décision est enregistrée.
+        taken: "Décision prise le {date} par {name}"
+    message:
+        title: Échanges
+        recipient: À qui écrivez-vous ?
+        content: Message
+        reply: "Les réponses arrivent à {email}. L’organisateur ne sait pas qui l’a signalé : ne le précisez pas dans vos messages."
+        no_reply: Les personnes ne peuvent pas vous répondre par e-mail. Vous pouvez le changer dans les réglages du contact.
+        submit: Envoyer
+        sent: Le message est enregistré.
+        history: Historique
+    history:
+        reporter: E-mail à l’auteur du signalement
+        organizer: E-mail à l’organisateur
+        team: Note interne
+        decision: "Décision : {decision}"
+        reopened: Signalement rouvert
+        not_sent: Non envoyé
+    reopen:
+        submit: Rouvrir
+        title: Rouvrir le signalement
+        text: Vous pourrez prendre une nouvelle décision. Une annulation ou un blocage déjà effectués ne sont pas annulés.
+
+user:
+    created: Le compte est créé.
+    saved: Le compte est enregistré.
+    blocked: Le compte est bloqué.
+    unblocked: Le compte est débloqué.
+    deleted: Le compte est supprimé.
+    review_deleted: L’avis est supprimé.
+    filters:
+        all: Tous les utilisateurs
+        admin: Toute l’équipe
+        blocked: Bloqués
+    role:
+        member: Membre
+        search: Rechercher un rôle
+    state:
+        active: Actif
+        blocked: Bloqué
+    index:
+        title: Utilisateurs
+        lead: Tous les comptes du site.
+        create: Créer un compte
+        search: Nom ou e-mail
+        empty: Aucun compte pour le moment.
+    create:
+        title: Nouveau compte
+        submit: Créer le compte
+    show:
+        events: "{count, plural, =0 {Évènements} one {# évènement} other {# évènements}}"
+        reservations: "{count, plural, =0 {Réservations} one {# réservation} other {# réservations}}"
+        reviews: "{count, plural, =0 {Avis reçus} one {# avis reçu} other {# avis reçus}}"
+        no_events: Aucun évènement créé.
+        no_reservations: Aucune réservation.
+        no_reviews: Aucun avis reçu.
+        protected: Ce compte fait partie de l’équipe. Seul un rôle avec accès à tout peut le modifier ou le bloquer.
+        since: "Inscription le {date}"
+        blocked_at: "Compte bloqué le {date}"
+        more: "{count, plural, one {Voir # autre} other {Voir les # autres}}"
+        places: "{count, plural, =0 {Aucune place} one {# place} other {# places}}"
+        capacity: "{count} / {capacity} places"
+        stats:
+            events: Évènements créés
+            places: Places réservées
+            places_hint: à ses évènements
+            reservations: Réservations faites
+            trust: Confiance
+    block:
+        submit: Bloquer
+        title: "Bloquer {name}"
+        text: Cette personne sera déconnectée et ne pourra plus se connecter. Ses évènements restent en ligne.
+    unblock:
+        submit: Débloquer
+        title: "Débloquer {name}"
+        text: Cette personne pourra de nouveau se connecter.
+    delete:
+        title: Supprimer le compte
+        text: "Les informations personnelles de {name} seront effacées définitivement. Ses évènements et ses réservations à venir seront annulés, l’historique reste anonyme."
+    review:
+        positive: 4 et 5 étoiles
+        neutral: 3 étoiles
+        negative: 1 et 2 étoiles
+        title: Supprimer l’avis
+        text: L’avis et le vote seront supprimés définitivement.
+    password_sent: Le lien est envoyé au membre.
+    two_factor_reset: La vérification en deux étapes est désactivée pour ce compte.
+    password:
+        submit: Envoyer un lien de mot de passe
+        title: Envoyer un lien de mot de passe
+        text: "Un e-mail sera envoyé à {email} avec un lien pour choisir un nouveau mot de passe. L’ancien reste valable jusque-là."
+    two_factor:
+        submit: Désactiver la double vérification
+        title: Désactiver la double vérification
+        text: "{name} pourra se connecter avec son seul mot de passe. À utiliser si cette personne a perdu son téléphone."
+
+role:
+    created: Le rôle est créé.
+    saved: Le rôle est enregistré.
+    deleted: Le rôle est supprimé.
+    index:
+        title: Rôles
+        lead: Choisissez ce que chaque membre de l’équipe peut ouvrir dans l’administration.
+        create: Créer un rôle
+        empty: Aucun rôle pour le moment.
+        full: Accès à tout
+    create:
+        title: Nouveau rôle
+        submit: Créer le rôle
+    delete:
+        title: Supprimer le rôle
+        text: "Le rôle « {name} » sera supprimé définitivement."
+    form:
+        identity: Présentation
+        appearance: Apparence
+        access: Accès
+        dashboard: Choisissez ce que ce rôle voit en arrivant dans l’administration. Seuls les blocs liés à ses accès sont proposés.
+        preview: Nom du rôle
+    members:
+        title: "{count, plural, =0 {Personne n’a ce rôle} one {# personne a ce rôle} other {# personnes ont ce rôle}}"
+        help: Pour donner ce rôle à quelqu’un, ouvrez sa fiche dans Utilisateurs, puis cliquez sur Modifier.
+    colors:
+        red: Rouge
+        orange: Orange
+        yellow: Jaune
+        green: Vert
+        teal: Turquoise
+        blue: Bleu
+        indigo: Indigo
+        purple: Violet
+        pink: Rose
+        gray: Gris
+        custom: Autre couleur
+    access:
+        events: Voir, modifier, annuler et supprimer les évènements.
+        reports: Traiter les signalements et écrire aux personnes concernées.
+        contacts: Lire les messages de contact et y répondre.
+        contact_subjects: Gérer les sujets proposés dans le formulaire de contact.
+        contact_details: Gérer les informations affichées sur la page de contact.
+        contact_settings: Régler l’e-mail de contact, les horaires et la réponse automatique.
+        categories: Gérer les catégories d’évènements.
+        users: Gérer les comptes des membres, sans ceux de l’équipe.
+        articles: Écrire, publier et traduire les articles.
+        blog_categories: Gérer les catégories d’articles.
+        newsletters: Écrire et envoyer les newsletters.
+        subscribers: Voir et supprimer les adresses inscrites.
+        pages: Modifier la présentation et les pages légales.
+        cities: Gérer les villes et leurs images.
+        countries: Gérer les pays et importer leurs villes.
+        locales: Ajouter et activer des langues.
+        translations: Modifier les textes du site.
+        config: Modifier les réglages du site et les informations de l’entreprise.
+        social_links: Gérer les réseaux sociaux du pied de page.
+        maintenances: Fermer le site pendant une intervention.
+        roles: Gérer les rôles de l’équipe.
+        logs: Consulter et exporter les logs.
+        activity: Voir qui a fait quoi dans l’administration.
+        reservations: Voir, annuler et exporter les réservations.
+        member_reports: Traiter les signalements de profils et d’avis, et bloquer un compte signalé.
+        reviews: Voir et supprimer les avis des membres.
+        currencies: Gérer les devises et leurs taux.
+
+locale:
+    created: La langue est ajoutée.
+    saved: La langue est enregistrée.
+    deleted: La langue est supprimée.
+    index:
+        title: Langues
+        lead: Une langue activée est proposée aux visiteurs. Traduisez ses textes avant de l’activer.
+        create: Ajouter une langue
+        source: Langue principale
+        empty: Aucune langue pour le moment.
+    create:
+        title: Ajouter une langue
+        submit: Ajouter la langue
+    delete:
+        title: Supprimer la langue
+        text: "« {name} » ne sera plus proposée. Les textes déjà traduits sont conservés."
+
+translation:
+    created: Le texte est ajouté.
+    saved: Les traductions sont enregistrées.
+    domains:
+        admin_messages: Administration
+        datetime: Dates
+        enum: Statuts et choix
+        errors: Pages d’erreur
+        exception: Messages d’erreur
+        messages: Pages du site
+        money: Prix
+        security: Connexion
+        validators: Erreurs de formulaire
+    index:
+        title: Traductions
+        lead: Les textes de l’interface, langue par langue.
+        create: Ajouter un texte
+        empty: Aucun texte à traduire.
+        todo: "À traduire : {language}"
+        done: Tout est traduit dans cette langue.
+        complete: Complet
+        missing: "{count, plural, one {# manquant} other {# manquants}}"
+        contents:
+            undefined: Clés sans texte
+            interface: Textes de l’interface
+            article: Articles
+            category: Catégories d’évènements
+            blog_category: Catégories d’articles
+            page: Pages
+            subject: Sujets de contact
+            detail: Informations de contact
+            inbox: Réglages du contact
+            role: Rôles
+            config: Réglages du site
+    undefined:
+        title: Clés sans texte
+        lead: Ces clés sont utilisées dans le code, mais aucun texte n’existe. Les visiteurs voient la clé à la place.
+        add: Ajouter le texte
+        empty: Toutes les clés utilisées ont un texte.
+    create:
+        title: Ajouter un texte
+        submit: Ajouter le texte
+        lead: "Écrivez le texte dans la langue principale ({locale}). Il apparaîtra ensuite comme manquant dans les autres langues."
+    edit:
+        all: Tous les textes
+        search: Clé ou texte
+        missing: À traduire
+        complete: Tout est traduit dans cette partie.
+        added: Texte ajouté depuis l’administration.
+        help: "Gardez les mots entre accolades, comme {name}, ils sont remplacés automatiquement. Un champ vidé reprend le texte d’origine."
+
+config:
+    saved: Les réglages du site sont enregistrés.
+    index:
+        title: Réglages du site
+    company_lead: Ces informations remplissent les mentions légales. Laissez vide ce qui ne vous concerne pas.
+    host_lead: La loi demande de l’indiquer dans les mentions légales.
+    sections:
+        identity: Identité
+        region: Région et horaires
+        company: Entreprise
+        host: Hébergeur
+    units:
+        km: Kilomètres
+        mi: Miles
+    reset:
+        title: Réinitialiser le site
+        lead: Supprime tout ce qui existe et remet le site comme au premier jour.
+        open: Réinitialiser
+        submit: Tout supprimer et réinitialiser
+        warning: Cette action est définitive. Rien ne pourra être récupéré, et les membres et participants ne seront pas prévenus.
+        confirm: Confirmation
+        confirm_lead: "Écrivez le nom du site, {name}, puis votre mot de passe."
+        removed:
+            title: Ce qui est supprimé
+            accounts: Tous les comptes, y compris le vôtre
+            events: Tous les évènements, réservations, avis et signalements
+            content: Le blog, les newsletters, les abonnés et les messages de contact
+            settings: Les réglages, les rôles, les catégories, les sujets de contact, les langues et les devises
+            places: Les pays, les villes en avant et toute la liste des villes importée
+            files: Toutes les images envoyées
+            texts: Les textes modifiés dans les traductions
+        kept:
+            title: Ce qu’il y aura après
+            root: "Un compte administrateur : identifiant « root », mot de passe « root »"
+            pages: Le rôle ROOT et les pages légales avec leur texte de départ
+            minimum: "Le minimum pour que le site fonctionne : son nom, le français et l’euro"
+
+social_link:
+    created: Le réseau est ajouté.
+    saved: Le réseau est enregistré.
+    deleted: Le réseau est supprimé.
+    shown: Le réseau est visible sur le site.
+    hidden: Le réseau n’apparaît plus sur le site.
+    toggle: "Afficher {name} sur le site"
+    name_placeholder: Discord, LinkedIn…
+    custom: Utiliser un autre logo
+    icon_help: "Collez le code SVG du logo, de <svg> à </svg>. Où en trouver :"
+    preview: Aperçu du bouton
+    index:
+        title: Réseaux sociaux
+        lead: Ils s’affichent dans le pied de page du site, dans cet ordre.
+        create: Ajouter un réseau
+        empty: Aucun réseau pour le moment.
+    create:
+        title: Nouveau réseau
+        submit: Ajouter le réseau
+    delete:
+        title: Supprimer le réseau
+        text: "« {name} » sera supprimé définitivement. Pour le cacher seulement, désactivez-le."
+
+page:
+    view: Voir la page
+    shown: La page est en ligne.
+    hidden: La page n’est plus visible sur le site.
+    toggle: "Afficher « {name} » sur le site"
+    missing: "{count, plural, one {# information manquante} other {# informations manquantes}}"
+    index:
+        title: Pages
+        lead: La présentation du site et les pages légales. Les pages visibles sont dans le pied de page.
+        empty: Aucune page pour le moment.
+    variables:
+        title: Informations à insérer dans le texte
+        lead: Écrivez le mot entre accolades, il est remplacé par la valeur des réglages du site. Une ligne dont l’information est vide n’apparaît pas sur la page.
+        empty: Non renseigné
+        missing: "Les lignes qui utilisent ces informations sont masquées, car elles ne sont pas renseignées :"
+        fill: Compléter les réglages
+        names:
+            site: Nom du site
+            email: E-mail de contact
+            company: Raison sociale
+            legal_form: Forme juridique
+            capital: Capital social
+            siret: SIRET
+            register: Immatriculation
+            vat: Numéro de TVA
+            address: Adresse de l’entreprise
+            phone: Téléphone de l’entreprise
+            director: Directeur de la publication
+            host: Nom de l’hébergeur
+            host_address: Adresse de l’hébergeur
+            host_phone: Téléphone de l’hébergeur
+
+inbox:
+    saved: Les réglages du contact sont enregistrés.
+    index:
+        title: Réglages du contact
+    sections:
+        email: E-mail
+        hours: Horaires
+        auto_reply: Réponse automatique
+    hours:
+        lead: "Heure utilisée : {timezone}."
+        help: Laissez la deuxième plage vide s’il n’y a pas de pause.
+        closed: Fermé
+        start0: Ouverture
+        end0: Fermeture
+        start1: Deuxième ouverture, facultatif
+        end1: Deuxième fermeture, facultatif
+    auto_reply:
+        lead: Elle part dès qu’une personne envoie un message, une fois par jour au maximum pour une même adresse.
+        never: Jamais
+        closed: En dehors des horaires d’ouverture
+        always: À chaque message
+
+detail:
+    created: L’information est créée. Vous pouvez maintenant la traduire.
+    saved: L’information est enregistrée.
+    deleted: L’information est supprimée.
+    shown: L’information est visible sur la page de contact.
+    hidden: L’information n’apparaît plus sur la page de contact.
+    toggle: "Afficher « {name} » sur la page de contact"
+    phone:
+        other: Autre pays
+        group: "Partie {number} du numéro"
+    email:
+        custom: Autre hébergeur
+    types:
+        phone: Téléphone
+        email: E-mail
+        address: Adresse
+        link: Lien
+        text: Texte libre
+    index:
+        title: Informations de contact
+        lead: Ce qui s’affiche sur la page « Nous contacter », dans cet ordre. L’e-mail principal et les horaires se règlent dans « Réglages du contact ».
+        create: Ajouter une information
+        search: Rechercher une information
+        empty: Aucune information pour le moment. Ajoutez un téléphone, une adresse, un second e-mail…
+    create:
+        title: Nouvelle information
+        submit: Créer l’information
+    delete:
+        title: Supprimer l’information
+        text: "« {name} » et ses traductions seront supprimées définitivement."
+
+subject:
+    created: Le sujet est créé. Vous pouvez maintenant le traduire.
+    saved: Le sujet est enregistré.
+    deleted: Le sujet est supprimé.
+    shown: Le sujet est proposé aux visiteurs.
+    hidden: Le sujet n’est plus proposé aux visiteurs.
+    toggle: "Proposer « {name} » aux visiteurs"
+    index:
+        title: Sujets de contact
+        lead: Les choix proposés dans le formulaire « Nous contacter », dans cet ordre.
+        create: Ajouter un sujet
+        search: Rechercher un sujet
+        empty: Aucun sujet pour le moment. Le formulaire de contact s’affiche sans ce choix.
+    create:
+        title: Nouveau sujet
+        submit: Créer le sujet
+    delete:
+        title: Supprimer le sujet
+        text: "« {name} » et ses traductions seront supprimés définitivement."
+
+contact:
+    number: "Message n° {number}"
+    closed: La demande est close.
+    reopened: La demande est rouverte.
+    deleted: Le message est supprimé.
+    others: Ses autres messages
+    automatic: Envoi automatique
+    index:
+        title: Messages de contact
+        lead: Les demandes envoyées depuis la page « Nous contacter ».
+        search: Nom, e-mail ou texte
+        empty: Aucun message pour le moment.
+        all_subjects: Tous les sujets
+        subject: Sujet
+    status:
+        pending: À traiter
+        in_progress: En cours
+        closed: Traité
+    types:
+        reply: Réponse par e-mail
+        auto_reply: Réponse automatique
+        note: Note interne
+        closed: Demande close
+        reopened: Demande rouverte
+    type_hints:
+        reply: "Envoyée à {email}"
+        note: Visible par l’équipe seulement
+    reply:
+        title: Répondre
+        type: Que voulez-vous écrire ?
+        content: Message
+        content_help: "« Bonjour » et le prénom sont déjà ajoutés au début de l’e-mail."
+        close: Clore la demande ensuite
+        close_help: Elle passe en « Traité » une fois le message enregistré.
+        address: "Si la personne vous répond, son e-mail arrive à {email}."
+        saved: Le message est enregistré.
+    close:
+        submit: Clore
+        title: Clore la demande
+        text: La demande passe en « Traité ». La personne n’est pas prévenue.
+    reopen:
+        submit: Rouvrir
+        title: Rouvrir la demande
+        text: La demande repasse en « En cours ».
+    delete:
+        title: Supprimer le message
+        text: Le message et vos réponses seront supprimés définitivement.
+
+maintenance:
+    created: La maintenance est créée.
+    saved: La maintenance est enregistrée.
+    deleted: La maintenance est supprimée.
+    untitled: Sans titre
+    client_ip: "Votre adresse IP : {ip}"
+    state:
+        active: En cours
+    index:
+        title: Maintenance
+        lead: Fermez le site aux visiteurs pendant une intervention. L’administration reste accessible.
+        create: Programmer une maintenance
+        empty: Aucune maintenance programmée.
+    create:
+        title: Nouvelle maintenance
+        submit: Créer la maintenance
+    delete:
+        title: Supprimer la maintenance
+        text: "« {name} » sera supprimée définitivement."
+
+dashboard:
+    maintenance_active: Le site est en maintenance.
+    maintenance_edit: Gérer la maintenance
+    ip_allowed: Votre adresse IP est autorisée, vous voyez le site normalement.
+    ip_not_allowed: Votre adresse IP n’est pas autorisée, vous voyez la page de maintenance.
+    counts:
+        reservation: Réservations
+        place: Places réservées
+        user: Nouveaux comptes
+        event: Évènements publiés
+        article: Articles publiés
+        subscriber: Nouveaux abonnés
+    total: "{count, plural, =0 {Aucun depuis le début} other {# depuis le début}}"
+    change:
+        up: "{count} de plus qu’avant"
+        down: "{count} de moins qu’avant"
+        same: Autant qu’avant
+    period:
+        label: Période des statistiques
+        7d: 7 jours
+        30d: 30 jours
+        3m: 3 mois
+        12m: 12 mois
+    chart:
+        table: Voir les chiffres
+        7d: Par jour
+        30d: Par jour
+        3m: Par semaine
+        12m: Par mois
+    empty: Rien sur cette période.
+    blank: Votre rôle n’affiche rien sur le tableau de bord. Utilisez le menu pour ouvrir une page.
+    see_all: Tout voir
+    done: Tout est à jour.
+    times: "{count} fois"
+    sent: "Reçue par {count} sur {total}"
+    nothing:
+        open_reports: Aucun signalement à traiter.
+        recent_users: Aucun compte pour le moment.
+        recent_errors: Aucune erreur dans les logs.
+    shortcuts:
+        article: Écrire un article
+        newsletter: Écrire une newsletter
+        user: Créer un compte
+        maintenance: Programmer une maintenance
+    zones:
+        figures: Chiffres
+        charts: Graphiques
+        cards: Raccourcis et listes
+    widgets:
+        shortcuts:
+            label: Raccourcis
+            description: "Les boutons pour écrire un article, une newsletter, créer un compte…"
+        reservations:
+            label: Réservations
+            description: "Le nombre de réservations sur la période."
+        places:
+            label: Places réservées
+            description: "Le nombre de places réservées sur la période."
+        users:
+            label: Nouveaux comptes
+            description: "Le nombre de comptes créés sur la période."
+        events:
+            label: Évènements publiés
+            description: "Le nombre d’évènements publiés sur la période."
+        articles:
+            label: Articles publiés
+            description: "Le nombre d’articles publiés sur la période."
+        subscribers:
+            label: Nouveaux abonnés
+            description: "Le nombre d’inscriptions à la newsletter sur la période."
+        reservation_chart:
+            label: Évolution des réservations
+            description: "Les réservations jour par jour, semaine ou mois."
+        user_chart:
+            label: Évolution des comptes
+            description: "Les comptes créés jour par jour, semaine ou mois."
+        subscriber_chart:
+            label: Évolution des abonnés
+            description: "Les inscriptions jour par jour, semaine ou mois."
+        todo:
+            label: À faire
+            description: "Les tâches à se répartir entre administrateurs."
+        open_reports:
+            label: Signalements ouverts
+            description: "Les derniers signalements à traiter ou en cours."
+        top_events:
+            label: Évènements les plus réservés
+            description: "Les cinq premiers sur la période."
+        top_cities:
+            label: Villes les plus réservées
+            description: "Les cinq premières sur la période."
+        reservation_statuses:
+            label: Suivi des réservations
+            description: "Confirmées, en attente, refusées, annulées."
+        recent_events:
+            label: Derniers évènements
+            description: "Les quatre derniers évènements créés."
+        recent_users:
+            label: Derniers inscrits
+            description: "Les six derniers comptes créés."
+        recent_articles:
+            label: Derniers articles
+            description: "Les cinq derniers, brouillons compris."
+        recent_newsletters:
+            label: Dernières newsletters
+            description: "Les cinq dernières et leur envoi."
+        translation_progress:
+            label: Avancement des traductions
+            description: "Les cinq langues les moins traduites."
+        recent_errors:
+            label: Dernières erreurs
+            description: "Les cinq dernières erreurs des logs."
+        recent_activity:
+            label: Dernière activité
+            description: "Les cinq dernières actions de l’équipe."
+
+export:
+    id: Numéro
+    last_name: Nom
+    first_name: Prénom
+    email: E-mail
+    location: Ville
+    role: Rôle
+    status: Statut
+    created: Inscrit le
+    reference: Référence
+    event: Évènement
+    event_date: Date de l’évènement
+    member: Membre
+    participants: Participants
+    total: Total
+    currency: Devise
+    booked: Réservé le
+    locale: Langue
+    subscribed: Inscrit le
+    unsubscribed: Désinscrit le
+    country: Pays
+
+reservation:
+    cancelled: La réservation est annulée et le membre est prévenu.
+    index:
+        title: Réservations
+        lead: Toutes les réservations du site.
+        search: Référence, évènement ou membre
+        empty: Aucune réservation pour le moment.
+    show:
+        title: "Réservation {reference}"
+        member: Réservé par
+        message: Message à l’organisateur
+        booked: "Réservé le {date}"
+        checked_in: Entrée validée
+    cancel:
+        submit: Annuler la réservation
+        title: Annuler la réservation
+        text: "Les places seront libérées et {name} recevra un e-mail. Cette action est définitive."
+
+review:
+    deleted: L’avis est supprimé.
+    index:
+        title: Avis
+        lead: Les avis que les membres se donnent après un évènement.
+        search: Membre ou commentaire
+        all: Tous les avis
+        empty: Aucun avis pour le moment.
+
+member_report:
+    dismissed: Le signalement est classé sans suite.
+    handled: Le signalement est traité.
+    index:
+        title: Signalements de membres
+        lead: Les profils et les avis signalés par les membres.
+        search: Nom du membre ou message
+        empty: Aucun signalement pour le moment.
+    status:
+        pending: À traiter
+        dismissed: Sans suite
+        handled: Traité
+    about:
+        profile: Profil
+        review: Avis
+    show:
+        review: Avis signalé
+        no_comment: Cet avis n’a pas de commentaire.
+        review_deleted: Cet avis a été supprimé.
+        closed: "{status} le {date} par {name}."
+    party:
+        target: Membre signalé
+        reporter: Signalé par
+    actions:
+        removeReview: Supprimer l’avis
+        block: "Bloquer le compte de {name}"
+        dismiss: Classer sans suite
+        handle: Traiter
+
+currency:
+    created: La devise est ajoutée.
+    saved: La devise est enregistrée.
+    deleted: La devise est supprimée.
+    refreshed: Les taux sont mis à jour.
+    index:
+        title: Devises
+        lead: Les devises proposées aux organisateurs, et les taux utilisés pour convertir les prix.
+        create: Ajouter une devise
+        empty: Aucune devise pour le moment.
+        refresh: Mettre à jour les taux
+        default: "{code} · Devise principale"
+        base: Référence
+        rate: "1 {base} = {rate, number, ::.00####} {code}"
+    create:
+        title: Nouvelle devise
+        submit: Ajouter la devise
+    delete:
+        title: Supprimer la devise
+        text: "« {name} » sera supprimée définitivement."
+
+security:
+    default_password: Ce compte utilise encore le mot de passe par défaut.
+    change_password: Changer le mot de passe
+
+task:
+    create: Nouvelle tâche
+    edit: Modifier la tâche
+    add: Ajouter
+    save: Enregistrer
+    created: La tâche est ajoutée.
+    saved: La tâche est enregistrée.
+    deleted: La tâche est supprimée.
+    status_changed: Le statut de la tâche est mis à jour.
+    invalid: "La tâche n’a pas été enregistrée : vérifiez le titre (150 caractères maximum) et la description (5 000 caractères maximum)."
+    commented: Votre message est publié.
+    comment_invalid: "Le message n’a pas été publié : il est vide ou dépasse 5 000 caractères."
+    time_added: Le temps passé est ajouté.
+    time_invalid: "Le temps n’a pas été ajouté : indiquez des heures (0 à 99) et des minutes (0 à 59)."
+    activity_deleted: L’entrée est supprimée.
+    link_added: Le lien est ajouté.
+    link_deleted: Le lien est retiré.
+    link_invalid: "Le lien n’a pas été ajouté : l’adresse doit commencer par https://."
+    see_all: Tout voir
+    no_space: Sans espace
+    description_placeholder: Ajoutez du contexte, les étapes, ce qui est attendu…
+    index:
+        title: Tâches
+        lead: Suivez le travail de l’équipe, rangé par espace.
+        statuses: Statuts
+        spaces: Espaces
+        all: Toutes les tâches
+        new_space: Nouvel espace
+        search: Rechercher une tâche
+        empty: Aucune tâche ici pour le moment.
+    filters:
+        open: Ouvertes
+        closed: Terminées
+        all_statuses: Tous les statuts
+        everyone: Tout le monde
+        me: Assignées à moi
+        unassigned: Non assignées
+        all_priorities: Toutes les priorités
+    sort:
+        label: Trier par
+        recent: Plus récentes
+        updated: Dernière modification
+        due: Échéance
+        title: Titre
+    links:
+        title: Liens
+        remove: Retirer le lien
+        label_placeholder: Libellé (facultatif)
+        source:
+            event_report: Voir le signalement
+            member_report: Voir le signalement
+            contact: Voir le message
+    time:
+        title: Temps passé
+        none: Aucun temps saisi
+        hours_short: h
+        minutes_short: min
+        note_placeholder: Sur quoi avez-vous travaillé ? (facultatif)
+        format:
+            both: "{hours} h {minutes}"
+            hours: "{hours} h"
+            minutes: "{minutes} min"
+    thread:
+        title: Discussion
+        label: Votre message
+        placeholder: Écrire un message…
+        send: Envoyer le message
+    meta:
+        created: "Créée par {name} le {date}"
+        completed: "terminée le {date}"
+    delete:
+        label: Supprimer la tâche
+        title: Supprimer la tâche
+        text: "« {title} » et toute sa discussion seront supprimés définitivement."
+    activity:
+        system: ToApp
+        empty: aucun
+        created: "{name} a créé la tâche."
+        automatic: "{name} a créé la tâche automatiquement."
+        time: "{duration} passées"
+        title: "{name} a renommé la tâche en « {to} »."
+        status: "{name} a changé le statut : {from} → {to}."
+        status_automatic: "Statut passé à {to} automatiquement, le sujet est traité."
+        priority: "{name} a changé la priorité : {from} → {to}."
+        space: "{name} a déplacé la tâche dans {to}."
+        space_removed: "{name} a retiré la tâche de son espace."
+        due_at: "{name} a fixé l’échéance au {date}."
+        due_at_removed: "{name} a retiré l’échéance."
+        assigned: "{name} a assigné {people}."
+        unassigned: "{name} a retiré {people}."
+        link: "{name} a ajouté le lien {link}."
+        link_removed: "{name} a retiré le lien {link}."
+        delete_comment: Supprimer ce message
+        delete_time: Supprimer ce temps
+    open: "{count, plural, one {# tâche en cours} other {# tâches en cours}}"
+    mine: "{count, plural, one {# pour vous} other {# pour vous}}"
+    empty: Rien à faire pour le moment.
+    complete: "Marquer « {title} » comme terminée"
+    done_recently: Terminées récemment
+    reopen: Rouvrir
+    priority:
+        urgent: Urgente
+        high: Haute
+        normal: Normale
+        low: Basse
+    search_admin: Rechercher un administrateur
+    nobody: Personne
+    open_link: "Ouvrir « {title} »"
+    automatic:
+        badge: Automatique
+        event_report: "Traiter le signalement de « {event} » ({reason})"
+        member_report: "Traiter le signalement du membre {member} ({reason})"
+        contact: "Répondre au message de {name}"
+
+search:
+    title: Recherche
+    label: Rechercher dans l’administration
+    short: Rechercher…
+    placeholder: Nom, e-mail, référence de réservation, évènement…
+    hint: Cherchez un membre, un évènement, une réservation par sa référence, un signalement ou un message de contact.
+    too_short: Saisissez au moins deux caractères.
+    empty: "Aucun résultat pour « {query} »."
+    groups:
+        reservations: Réservations
+        users: Membres
+        events: Évènements
+        reports: Signalements d’évènements
+        member_reports: Signalements de membres
+        contacts: Messages de contact
+
+task_status:
+    created: Le statut est créé.
+    saved: Le statut est enregistré.
+    deleted: Le statut est supprimé, ses tâches ont été déplacées.
+    count: "{count, plural, =0 {Aucune tâche} one {# tâche} other {# tâches}}"
+    kind:
+        open: En cours
+        closed: Clôture
+    form:
+        title: Statut
+        preview: Aperçu
+        name_placeholder: En cours, À valider, À clôturer…
+    index:
+        title: Statuts des tâches
+        lead: Les étapes par lesquelles passent les tâches, dans cet ordre. Le premier statut ouvert est donné aux nouvelles tâches.
+        create: Nouveau statut
+        empty: Aucun statut pour le moment.
+    create:
+        title: Nouveau statut
+        submit: Créer le statut
+    delete:
+        title: Supprimer le statut
+        text: "« {name} » sera supprimé. {count, plural, =0 {Aucune tâche n’est concernée.} one {La tâche concernée passera dans un autre statut du même type.} other {Les # tâches concernées passeront dans un autre statut du même type.}}"
+
+task_space:
+    created: L’espace est créé.
+    saved: L’espace est enregistré.
+    deleted: L’espace est supprimé, ses tâches sont maintenant sans espace.
+    open: Voir les tâches
+    form:
+        title: Espace
+        preview: Aperçu
+        name_placeholder: MCO ToApp, Maintenance…
+        description_placeholder: À quoi sert cet espace ? (facultatif)
+    index:
+        title: Espaces de tâches
+        lead: Rangez les tâches par sujet. Une tâche est dans un seul espace, ou sans espace.
+        create: Nouvel espace
+        empty: Aucun espace pour le moment.
+    create:
+        title: Nouvel espace
+        submit: Créer l’espace
+    delete:
+        title: Supprimer l’espace
+        text: "« {name} » sera supprimé. {count, plural, =0 {Aucune tâche n’est concernée.} one {La tâche qu’il contient restera, sans espace.} other {Les # tâches qu’il contient resteront, sans espace.}}"

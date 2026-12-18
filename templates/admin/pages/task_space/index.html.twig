@@ -1,0 +1,39 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'task_space' %}
+{% set create = 'admin_task_space_create' %}
+{% set reorder = 'admin_task_space_reorder' %}
+{% set columns = ['space', 'tasks'] %}
+
+{% block back %}{{ ui.back(path('admin_task_index'), 'task.index.title'|trans({}, 'admin_messages')) }}{% endblock %}
+
+{% block rows %}
+    {% for space in rows %}
+        <tr data-sortable-item="{{ space.id }}" data-name="{{ space.name }}">
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(space.name, rows|length) }}
+                    <a class="task-setting-space" href="{{ path('admin_task_space_edit', {id: space.id}) }}" style="--task-color: {{ space.color }}">
+                        <span class="task-spaces__icon task-spaces__icon--color" aria-hidden="true"><i data-lucide="{{ space.icon }}"></i></span>
+                        <span>
+                            <span class="task-setting-space__name">{{ space.name }}</span>
+                            {% if space.description %}<span class="task-setting-space__description">{{ space.description }}</span>{% endif %}
+                        </span>
+                    </a>
+                </div>
+            </td>
+            <td data-label="{{ 'columns.tasks'|trans({}, 'admin_messages') }}">
+                <a class="task-setting-count" href="{{ path('admin_task_index', {space: space.id, status: 'all'}) }}">{{ 'task_status.count'|trans({count: counts[space.id] ?? 0}, 'admin_messages') }}</a>
+            </td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.icon_link(path('admin_task_index', {space: space.id}), 'list-todo', 'task_space.open'|trans({}, 'admin_messages')) }}
+                    {{ ui.edit(path('admin_task_space_edit', {id: space.id})) }}
+                    {{ ui.remove('delete-' ~ space.id, path('admin_task_space_delete', {id: space.id}), 'task_space.delete.title'|trans({}, 'admin_messages'), 'task_space.delete.text'|trans({name: space.name, count: counts[space.id] ?? 0}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'subject' %}
+{% set heading = subject.translate.name %}
+{% set back = path('admin_subject_index') %}
+
+{% block tabs %}{{ ui.tabs(subject, locales, 'admin_subject_edit', 'admin_subject_translation_edit', null) }}{% endblock %}

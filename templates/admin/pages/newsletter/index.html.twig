@@ -1,0 +1,34 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/pages/newsletter/_status.html.twig' as state %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+
+{% set resource = 'newsletter' %}
+{% set create = 'admin_newsletter_create' %}
+{% set columns = ['newsletter', 'status', 'languages', 'sent_to', 'sent_at'] %}
+
+{% block filters %}
+    {% if rows is not empty %}{{ search.field('admin-search', 'admin-list', 'newsletter.index.search'|trans({}, 'admin_messages')) }}{% endif %}
+{% endblock %}
+
+{% block rows %}
+    {% for newsletter in rows %}
+        {% set translation = newsletter.translate %}
+        {% set count = counts[newsletter.id] ?? null %}
+
+        <tr data-list-item data-search="{% for item in newsletter.translations %}{{ item.subject }} {% endfor %}">
+            <td>{{ ui.thumb(null, 'mail', translation.subject, translation.preheader, path('admin_newsletter_show', {id: newsletter.id})) }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ state.badge(newsletter) }}</td>
+            <td data-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">{{ ui.languages(newsletter, locales, 'admin_newsletter_translation_edit') }}</td>
+            <td data-label="{{ 'columns.sent_to'|trans({}, 'admin_messages') }}">{{ count ? count.sent ~ ' / ' ~ count.total : '—' }}</td>
+            <td data-label="{{ 'columns.sent_at'|trans({}, 'admin_messages') }}">{{ newsletter.sentAt ? newsletter.sentAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') : '—' }}</td>
+            <td>
+                <div class="data-table__actions">
+                    <a class="btn btn--secondary btn--sm" href="{{ path('admin_newsletter_show', {id: newsletter.id}) }}">{{ 'list.manage'|trans({}, 'admin_messages') }}</a>
+                    {% if not newsletter.sending %}{{ ui.remove('delete-' ~ newsletter.id, path('admin_newsletter_delete', {id: newsletter.id}), 'newsletter.delete.title'|trans({}, 'admin_messages'), 'newsletter.delete.text'|trans({name: translation.subject}, 'admin_messages')) }}{% endif %}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

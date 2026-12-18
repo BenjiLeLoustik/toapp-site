@@ -1,0 +1,78 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_trust.html.twig' as trusts %}
+
+{% set groups = {organizer: organizer ? [organizer] : [], participants: participants} %}
+
+{% block page_class %}site-page page-review-index{% endblock %}
+
+{% block page_title %}{{ 'review.index.title'|trans }} · {{ event.title }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            event.organizedBy(app.user)
+                ? {label: 'my_event.index.title'|trans, url: path('my_event_index')}
+                : {label: 'reservation.index.title'|trans, url: path('reservation_index')},
+            {label: event.title, url: path('event_show', {slug: event.slug})},
+            {label: 'review.index.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'review.index.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'review.index.lead'|trans({event: event.title}) }}</p>
+            </div>
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        <div class="review-sections">
+            {% for group, members in groups %}
+                {% if members is not empty %}
+                    <section class="review-section" aria-labelledby="review-{{ group }}">
+                        <div>
+                            <h2 id="review-{{ group }}" class="review-section__title">{{ ('review.index.' ~ group ~ '.title')|trans }}</h2>
+                            <p class="review-section__lead">{{ ('review.index.' ~ group ~ '.lead')|trans }}</p>
+                        </div>
+
+                        <ul class="review-list">
+                            {% for member in members %}
+                                {% set review = reviews[member.id] ?? null %}
+                                {% set name = member.fullName ?: 'event.organizer_fallback'|trans %}
+
+                                <li class="review-person">
+                                    <div class="review-person__member">
+                                        <span class="review-person__avatar" aria-hidden="true">{{ avatar.content(member) }}</span>
+                                        <div class="review-person__body">
+                                            <a class="review-person__name" href="{{ path('profile_show', {publicId: member.publicId}) }}">{{ name }}</a>
+                                            {{ trusts.badge(member) }}
+                                        </div>
+                                    </div>
+
+                                    <div class="review-person__actions">
+                                        {% if review %}{{ trusts.stars(review.rating) }}{% endif %}
+                                        <a class="btn btn--sm {{ review ? 'btn--secondary' : 'btn--primary' }}"
+                                           href="{{ path('event_review_edit', {slug: event.slug, publicId: member.publicId}) }}"
+                                           aria-label="{{ (review ? 'review.index.edit_name' : 'review.index.add_name')|trans({name: name}) }}">
+                                            <i data-lucide="{{ review ? 'pencil' : 'star' }}"></i>
+                                            {{ (review ? 'review.index.edit' : 'review.index.add')|trans }}
+                                        </a>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+            {% endfor %}
+
+            {% if organizer is null and participants is empty %}
+                <p class="search-empty">{{ 'review.index.empty'|trans }}</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

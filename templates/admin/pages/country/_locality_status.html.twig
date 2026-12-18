@@ -1,0 +1,3 @@
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{{ ui.badge(('country_locality.state.' ~ (city ? 'created' : 'missing'))|trans({}, 'admin_messages'), city ? 'published' : null) }}

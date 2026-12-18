@@ -1,0 +1,75 @@
+{% set has_map = event.latitude is not null and event.longitude is not null %}
+{% set full_address = [event.venueName, event.postalAddress, event.countryCode|country_name]|filter(part => part)|join(', ') %}
+
+<section class="event-section" aria-labelledby="event-location-title">
+    <h2 id="event-location-title" class="event-section__title">{{ 'event.location.title'|trans }}</h2>
+
+    <div class="event-location{{ has_map ? '' : ' event-location--no-map' }}">
+        {% if has_map %}
+            {% set allowed = cookie_consent().allows('external') %}
+
+            <div class="event-location__map"
+                 data-component="event-map"
+                 data-latitude="{{ event.latitude }}"
+                 data-longitude="{{ event.longitude }}"
+                 data-radius="700"
+                 data-zoom="14"
+                 data-tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+                 data-attribution="{{ 'event.location.attribution'|trans }}"
+                 data-zoom-in="{{ 'event.location.zoom_in'|trans }}"
+                 data-zoom-out="{{ 'event.location.zoom_out'|trans }}"
+                 data-consent="external">
+                <div class="event-location__canvas" data-map-canvas role="img" aria-label="{{ 'event.location.map_label'|trans({city: event.cityName}) }}"></div>
+
+                <div class="event-location__consent" data-map-consent {% if allowed %}hidden{% endif %}>
+                    <span class="event-location__consent-icon" aria-hidden="true"><i data-lucide="map"></i></span>
+                    <p class="event-location__consent-title">{{ 'event.location.consent.title'|trans }}</p>
+                    <p class="event-location__consent-text">{{ 'event.location.consent.text'|trans }}</p>
+                    <button type="button" class="btn btn--primary btn--sm" data-consent-grant="external">
+                        <i data-lucide="eye"></i>
+                        {{ 'event.location.consent.show'|trans }}
+                    </button>
+                    <p class="event-location__consent-hint">{{ 'event.location.consent.hint'|trans }}</p>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="event-location__details">
+            {% if addressVisible and event.postalAddress %}
+                <div class="event-location__place">
+                    <span class="event-location__icon" aria-hidden="true"><i data-lucide="map-pin"></i></span>
+                    <address class="event-location__address">
+                        {% if event.venueName %}<strong>{{ event.venueName }}</strong>{% endif %}
+                        <span>{{ event.address }}</span>
+                        <span>{{ event.postalCode }} {{ event.cityName }}</span>
+                        <span class="event-location__muted">{{ event.countryCode|country_name }}</span>
+                    </address>
+                </div>
+
+                <div class="event-location__actions">
+                    <a class="btn btn--primary btn--sm" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ full_address|url_encode }}" target="_blank" rel="noopener noreferrer">
+                        <i data-lucide="navigation"></i>
+                        {{ 'event.location.directions'|trans }}
+                    </a>
+                    <a class="btn btn--secondary btn--sm" href="https://www.openstreetmap.org/search?query={{ full_address|url_encode }}" target="_blank" rel="noopener noreferrer">
+                        <i data-lucide="external-link"></i>
+                        {{ 'event.location.open_osm'|trans }}
+                    </a>
+                </div>
+            {% else %}
+                <div class="event-location__place">
+                    <span class="event-location__icon event-location__icon--locked" aria-hidden="true"><i data-lucide="lock"></i></span>
+                    <div class="event-location__address">
+                        <strong>{{ event.cityName }}</strong>
+                        <span class="event-location__muted">{{ [event.region, event.countryCode|country_name]|filter(part => part)|join(', ') }}</span>
+                    </div>
+                </div>
+                <p class="event-location__note">{{ 'event.location.hidden'|trans }}</p>
+            {% endif %}
+
+            {% if has_map %}
+                <p class="event-location__hint"><i data-lucide="circle-dashed"></i>{{ 'event.location.approximate'|trans }}</p>
+            {% endif %}
+        </div>
+    </div>
+</section>

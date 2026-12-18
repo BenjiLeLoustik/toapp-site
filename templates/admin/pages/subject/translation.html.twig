@@ -1,0 +1,10 @@
+{% extends 'admin/layouts/_translation_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'subject' %}
+{% set heading = subject.translate.name %}
+{% set back = path('admin_subject_index') %}
+{% set remove = removable ? path('admin_subject_translation_delete', {id: subject.id, locale: locale.code}) : null %}
+
+{% block tabs %}{{ ui.tabs(subject, locales, 'admin_subject_edit', 'admin_subject_translation_edit', locale.code) }}{% endblock %}

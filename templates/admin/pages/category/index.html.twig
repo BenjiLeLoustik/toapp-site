@@ -1,0 +1,35 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+
+{% set resource = 'category' %}
+{% set create = 'admin_category_create' %}
+{% set reorder = 'admin_category_reorder' %}
+{% set columns = ['category', 'events', 'languages', 'status'] %}
+
+{% block filters %}{{ search.field('admin-search', 'admin-list', 'category.index.search'|trans({}, 'admin_messages')) }}{% endblock %}
+
+{% block rows %}
+    {% for category in rows %}
+        {% set name = category.translate.name %}
+
+        <tr data-sortable-item="{{ category.id }}" data-name="{{ name }}" data-list-item data-search="{% for item in category.translations %}{{ item.name }} {% endfor %}">
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(name, rows|length) }}
+                    {{ ui.thumb(null, category.icon, name, null, path('admin_category_edit', {id: category.id})) }}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.events'|trans({}, 'admin_messages') }}">{{ (eventCounts[category.id] ?? 0)|compact }}</td>
+            <td data-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">{{ ui.languages(category, locales, 'admin_category_translation_edit') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.enabled(category.enabled) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_category_edit', {id: category.id})) }}
+                    {{ ui.remove('delete-' ~ category.id, path('admin_category_delete', {id: category.id}), 'category.delete.title'|trans({}, 'admin_messages'), 'category.delete.text'|trans({name: name}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

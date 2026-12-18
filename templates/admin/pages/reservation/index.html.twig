@@ -1,0 +1,39 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'reservation' %}
+{% set columns = ['event', 'user', 'participants', 'total', 'created', 'status'] %}
+{% set searching = query or status %}
+
+{% block actions %}{{ ui.export(path('admin_reservation_export'), {q: query, status: status}) }}{% endblock %}
+
+{% block filters %}
+    {% set choices = [{value: '', label: 'list.all_statuses'|trans({}, 'admin_messages')}] %}
+    {% for item in statuses %}{% set choices = choices|merge([{value: item.value, label: item|trans_enum}]) %}{% endfor %}
+
+    {{ ui.search(query, 'reservation.index.search'|trans({}, 'admin_messages'), {}, {
+        name: 'status',
+        value: status,
+        label: 'columns.status'|trans({}, 'admin_messages'),
+        choices: choices,
+    }) }}
+{% endblock %}
+
+{% block rows %}
+    {% for reservation in rows %}
+        {% set url = path('admin_reservation_show', {id: reservation.id}) %}
+
+        <tr>
+            <td>{{ ui.thumb(reservation.event.coverPath, 'calendar-days', reservation.event.title, reservation.reference ~ ' · ' ~ reservation.event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short'), url) }}</td>
+            <td data-label="{{ 'columns.user'|trans({}, 'admin_messages') }}">{{ reservation.user.fullName ?: reservation.user.email }}</td>
+            <td data-label="{{ 'columns.participants'|trans({}, 'admin_messages') }}">{{ reservation.participants|length }}</td>
+            <td data-label="{{ 'columns.total'|trans({}, 'admin_messages') }}">{{ reservation.total|money(reservation.currency, free: true) }}</td>
+            <td data-label="{{ 'columns.created'|trans({}, 'admin_messages') }}">{{ reservation.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.badge(reservation.status|trans_enum, reservation.status.value) }}</td>
+            <td><div class="data-table__actions"><a class="btn btn--secondary btn--sm" href="{{ url }}">{{ 'list.manage'|trans({}, 'admin_messages') }}</a></div></td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_reservation_index', page, {q: query, status: status}) }}{% endblock %}

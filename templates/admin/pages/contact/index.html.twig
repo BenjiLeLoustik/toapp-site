@@ -1,0 +1,38 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/pages/contact/_status.html.twig' as state %}
+
+{% set resource = 'contact' %}
+{% set columns = ['message', 'sender', 'received', 'status'] %}
+{% set searching = query or status or subject %}
+
+{% block filters %}
+    {% set status_choices = [{value: '', label: 'list.all_statuses'|trans({}, 'admin_messages')}] %}
+    {% for item in statuses %}{% set status_choices = status_choices|merge([{value: item.value, label: ('contact.status.' ~ item.value)|trans({}, 'admin_messages')}]) %}{% endfor %}
+    {% set subject_choices = [{value: '', label: 'contact.index.all_subjects'|trans({}, 'admin_messages')}] %}
+    {% for item in subjects %}{% set subject_choices = subject_choices|merge([{value: item.id, label: item.translate.name}]) %}{% endfor %}
+
+    {{ ui.search(query, 'contact.index.search'|trans({}, 'admin_messages'), {}, [
+        {name: 'status', value: status, label: 'columns.status'|trans({}, 'admin_messages'), choices: status_choices},
+        {name: 'subject', value: subject, label: 'contact.index.subject'|trans({}, 'admin_messages'), choices: subject_choices},
+    ]) }}
+{% endblock %}
+
+{% block rows %}
+    {% for message in rows %}
+        <tr>
+            <td>{{ ui.thumb(null, message.subject.icon ?? 'message-circle', message.topic ?? 'contact.no_subject'|trans, message.message|replace({"\r": '', "\n": ' '})|slice(0, 90) ~ (message.message|length > 90 ? '…'), path('admin_contact_show', {id: message.id})) }}</td>
+            <td data-label="{{ 'columns.sender'|trans({}, 'admin_messages') }}">{{ message.name }}</td>
+            <td data-label="{{ 'columns.received'|trans({}, 'admin_messages') }}">{{ message.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ state.badge(message) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    <a class="btn btn--secondary btn--sm" href="{{ path('admin_contact_show', {id: message.id}) }}">{{ 'list.manage'|trans({}, 'admin_messages') }}</a>
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_contact_index', page, {q: query, status: status, subject: subject}) }}{% endblock %}

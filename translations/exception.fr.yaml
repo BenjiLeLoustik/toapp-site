@@ -1,0 +1,276 @@
+error:
+    generic: Une erreur est survenue.
+    not_found: Cette page est introuvable.
+
+security:
+    logout_handled_by_firewall: La déconnexion est gérée par le pare-feu.
+
+ajax:
+    required: Cette action n’est disponible qu’en AJAX.
+
+locale:
+    not_available: "La langue « {locale} » n’est pas disponible."
+    not_found: Cette langue est introuvable.
+    already_added: Cette langue est déjà ajoutée.
+    required: La langue principale ne peut être ni désactivée ni supprimée.
+    source_required: La version dans la langue principale ne peut pas être supprimée.
+
+date:
+    invalid_style: "Le style de date « {style} » est inconnu (styles possibles : {styles})."
+
+money:
+    invalid_amount: "Le montant « {amount} » est invalide."
+
+period:
+    invalid_time: "L’heure « {time} » est invalide, le format attendu est HH:MM."
+    not_available: "La période « {period} » n’est pas disponible."
+    identical: ToDay et ToNight ne peuvent pas commencer à la même heure.
+
+enum:
+    not_translatable: "La classe « {class} » n’est pas un enum traduisible."
+    
+translation:
+    locale_not_editable: "La langue « {locale} » ne peut pas être modifiée depuis l’administration."
+    unknown_domain: "Le domaine de traduction « {domain} » est inconnu."
+    directory_not_created: "Impossible de créer le dossier « {directory} »."
+    file_not_written: "Impossible d’écrire le fichier de traduction « {file} »."
+    invalid_key: Une clé contient des lettres, des chiffres, des tirets et des points, par exemple « home.title ».
+    key_exists: "La clé « {key} » existe déjà dans cette partie."
+
+register:
+    session_expired: Votre inscription a expiré, merci de recommencer.
+    code_invalid: Ce code n’est pas valide.
+    code_expired: Ce code a expiré, demandez-en un nouveau.
+    too_many_attempts: Trop de tentatives, demandez un nouveau code.
+    resend_too_soon: "Merci de patienter {seconds} secondes avant de demander un nouveau code."
+    email_taken: Un compte existe déjà avec cette adresse e-mail.
+
+locality:
+    import_failed: "Impossible d’importer les villes du pays {country}."
+    unreachable: "GeoNames ne répond pas. Vérifiez la connexion du serveur, puis réessayez."
+    file_missing: "GeoNames ne propose pas de fichier pour ce pays ({file})."
+    download_failed: "GeoNames a refusé le téléchargement de {file} (code {status})."
+    archive_invalid: "Le fichier {file} reçu de GeoNames est illisible."
+    empty: "Le fichier reçu de GeoNames ne contient aucune ville pour ce pays."
+
+city:
+    not_found: Cette ville est introuvable.
+    already_added: Cette ville est déjà ajoutée.
+    image_not_found: Cette photo n’est plus disponible. Choisissez-en une autre ou importez votre image.
+    image_unreachable: Wikimedia Commons est très demandé ou ne répond pas. Réessayez dans un instant ou importez votre image.
+    in_use: Des évènements ont lieu dans cette ville, elle ne peut pas être supprimée.
+
+country:
+    not_found: Ce pays est introuvable.
+    already_added: Ce pays est déjà ajouté.
+    in_use: Des villes de ce pays sont utilisées. Désactivez-le plutôt.
+    last: Le site a besoin d’au moins un pays activé.
+
+category:
+    not_found: Cette catégorie est introuvable.
+    in_use: Des évènements utilisent cette catégorie. Désactivez-la plutôt.
+
+article:
+    not_found: Cet article est introuvable.
+    page_not_found: Cette page du blog n’existe pas.
+    category_not_found: Cette catégorie est introuvable.
+    category_in_use: Des articles utilisent cette catégorie. Changez leur catégorie ou désactivez-la.
+
+event:
+    not_found: Cet évènement est introuvable.
+    cancelled: Cet évènement est annulé, il ne peut plus être modifié.
+    cancellation_not_sent: "L’évènement est annulé, mais l’e-mail n’a pas pu être envoyé à : {emails}."
+    not_cancellable: Seul un évènement publié et à venir peut être annulé.
+    has_reservations: Des places sont réservées pour cet évènement. Annulez-le avant de le supprimer.
+    update_not_sent: "Vos modifications sont enregistrées, mais l’e-mail n’a pas pu être envoyé à : {emails}."
+
+activity:
+    not_found: Cette action est introuvable.
+
+log:
+    not_found: Ce log est introuvable, son fichier a peut-être été supprimé.
+    no_channel: Choisissez au moins un canal.
+    no_level: Choisissez au moins un type.
+    invalid_period: La date de début doit être avant la date de fin.
+    nothing_to_export: Aucun log ne correspond à ces choix.
+    export_failed: Le fichier n’a pas pu être préparé. Réessayez.
+
+newsletter:
+    not_found: Cette newsletter est introuvable.
+    subscriber_not_found: Cet abonné est introuvable.
+    link_invalid: Ce lien n’est plus valable.
+    email_invalid: Merci d’indiquer une adresse e-mail valide.
+    city_invalid: Cette ville est introuvable.
+    too_many: Trop d’inscriptions ont été envoyées aujourd’hui depuis cette connexion. Réessayez demain.
+    welcome_not_sent: Votre abonnement est validé, mais l’e-mail de confirmation n’a pas pu être envoyé.
+    locked: L’envoi de cette newsletter a commencé, elle ne peut plus être modifiée.
+    sending: Cette newsletter est en cours d’envoi, terminez l’envoi avant de la supprimer.
+    no_subscriber: La newsletter n’a encore aucun abonné.
+    nothing_to_retry: Il n’y a aucun échec à renvoyer.
+    busy: Cette newsletter est déjà en cours d’envoi dans une autre fenêtre.
+    test_not_sent: L’e-mail de test n’a pas pu être envoyé.
+
+report:
+    not_found: Ce signalement est introuvable.
+    invalid: Votre signalement est incomplet. Choisissez une raison et indiquez une adresse e-mail valide.
+    own_event: Vous ne pouvez pas signaler votre propre évènement.
+    already_sent: Vous avez déjà signalé cet évènement, notre équipe l’examine.
+    too_many: Vous avez envoyé trop de signalements aujourd’hui. Réessayez demain.
+    already_closed: Une décision a déjà été prise pour ce signalement.
+    already_open: Ce signalement est déjà ouvert.
+    no_organizer: L’organisateur n’a plus de compte.
+    message_not_sent: Le message est gardé dans l’historique, mais l’e-mail n’a pas pu être envoyé.
+    decision_not_sent: La décision est enregistrée, mais un e-mail au moins n’a pas pu être envoyé. Voyez l’historique.
+
+reservation:
+    not_found: Cette réservation est introuvable.
+    not_editable: Cette réservation ne peut plus être modifiée.
+    last_participant: C’est le dernier participant. Annulez plutôt la réservation.
+    ticket_not_sent: "Le participant est modifié, mais son billet n’a pas pu être envoyé à {email}."
+    already_decided: Cette demande a déjà été traitée.
+    tickets_not_sent: "La réservation est acceptée, mais l’e-mail n’a pas pu être envoyé à : {emails}."
+    participant_not_found: Ce participant est introuvable dans la réservation.
+    unavailable: Les réservations ne sont pas ouvertes pour cet évènement.
+    full: Il ne reste plus assez de places pour votre réservation.
+    pending: Les billets seront disponibles une fois la réservation validée par l’organisateur.
+    message_invalid: Écrivez un message de 1 000 caractères maximum.
+    organizer_unreachable: L’organisateur ne peut plus être contacté.
+    too_many_messages: Vous avez envoyé trop de messages. Réessayez plus tard.
+    message_not_sent: Votre message n’a pas pu être envoyé. Réessayez plus tard.
+    cancellation_not_sent: La réservation est annulée, mais l’e-mail n’a pas pu être envoyé au membre.
+
+profile:
+    not_found: Ce profil est introuvable.
+    own_vote: Vous ne pouvez pas voter pour votre propre profil.
+    invalid_rating: Choisissez une note de 1 à 5.
+    review_not_found: Cet avis est introuvable.
+
+user:
+    own_account: Vous ne pouvez pas faire cette action sur votre propre compte.
+    own_role: Vous ne pouvez pas retirer votre propre accès à tout.
+    protected: Ce compte fait partie de l’équipe. Seul un rôle avec accès à tout peut le modifier.
+    admin_account: Ce compte fait partie de l’équipe. Retirez d’abord son rôle d’administration.
+
+admin_role:
+    not_found: Ce rôle est introuvable.
+    name_taken: Un autre rôle porte déjà ce nom.
+    no_access: Choisissez au moins un accès, ou activez « Accès à tout ».
+    own_access: C’est votre rôle, vous ne pouvez pas lui retirer l’accès à tout.
+    in_use: "{count, plural, one {# personne a encore ce rôle.} other {# personnes ont encore ce rôle.}} Attribuez un autre rôle avant de supprimer celui-ci."
+
+social_link:
+    not_found: Ce réseau est introuvable.
+    invalid_icon: Ce code SVG ne contient aucun tracé utilisable.
+
+page:
+    not_found: Cette page est introuvable.
+
+detail:
+    not_found: Cette information est introuvable.
+    required:
+        street: Merci d’indiquer la rue.
+        city: Merci d’indiquer la ville.
+        country: Merci de choisir un pays.
+    invalid:
+        phone: Ce numéro de téléphone n’est pas valide.
+        email: Cette adresse e-mail n’est pas valide.
+        address: Merci d’écrire une adresse.
+        link: Ce lien n’est pas valide, il doit commencer par https://.
+        text: Merci d’écrire un texte.
+
+subject:
+    not_found: Ce sujet est introuvable.
+    in_use: Des messages utilisent ce sujet, il ne peut pas être supprimé. Vous pouvez le désactiver.
+
+contact:
+    hours_invalid: "Vérifiez les horaires du {day} : chaque plage a besoin d’un début et d’une fin, dans l’ordre."
+    hours_empty: Ouvrez au moins un jour pour utiliser les horaires.
+    sender_without_email: Indiquez un e-mail de contact pour l’utiliser comme expéditeur.
+    not_found: Ce message est introuvable.
+    too_many: Vous avez envoyé trop de messages aujourd’hui. Réessayez demain.
+    invalid_type: Ce type de message n’est pas valide.
+    not_sent: Votre réponse est gardée dans l’historique, mais l’e-mail n’a pas pu être envoyé.
+    already_closed: Cette demande est déjà close.
+    already_open: Cette demande est déjà ouverte.
+
+maintenance:
+    not_found: Cette maintenance est introuvable.
+    invalid_dates: La fin doit être après le début.
+    invalid_ip: "« {ip} » n’est pas une adresse IP valide."
+
+settings:
+    wrong_password: Le mot de passe actuel est incorrect.
+
+image:
+    unreadable: Cette image ne peut pas être lue ou est trop grande.
+
+invitation:
+    required: Cet évènement est réservé aux personnes invitées.
+    already_invited: Ces personnes sont déjà invitées.
+    too_many: "Vous pouvez inviter {count} personnes au maximum pour un évènement."
+    batch: "Envoyez {count} invitations au maximum à la fois."
+    invalid: "« {email} » n’est pas une adresse e-mail valide."
+    empty: Indiquez au moins une adresse e-mail.
+    not_sent: "L’invitation est enregistrée, mais l’e-mail n’a pas pu être envoyé à : {emails}."
+    not_found: Cette invitation est introuvable.
+    already_used: Cette personne a déjà réservé.
+    closed: Les invitations sont fermées pour cet évènement.
+
+password_reset:
+    too_many: Trop de demandes ont été envoyées. Réessayez plus tard.
+    blocked: Ce compte est bloqué.
+    not_sent: L’e-mail n’a pas pu être envoyé. Réessayez plus tard.
+    invalid: Ce lien n’est plus valable. Demandez-en un nouveau.
+
+two_factor:
+    code_invalid: Ce code n’est pas valide. Vérifiez l’heure de votre téléphone, puis réessayez.
+
+member_report:
+    invalid: Votre signalement est incomplet. Choisissez un motif.
+    own: Vous ne pouvez pas vous signaler vous-même.
+    already_sent: Vous avez déjà envoyé ce signalement, notre équipe l’examine.
+    not_blockable: Ce compte ne peut pas être bloqué.
+
+currency:
+    not_found: Cette devise est introuvable.
+    already_added: Cette devise est déjà ajoutée.
+    required: La devise principale ne peut être ni désactivée ni supprimée.
+    in_use: Des évènements ou des réservations utilisent cette devise. Désactivez-la plutôt.
+    decimals_in_use: Des évènements utilisent cette devise, son nombre de décimales ne peut plus changer.
+    invalid_rate: Le taux doit être supérieur à zéro.
+    no_default: Activez au moins une devise avant de mettre à jour les taux.
+    unreachable: Le service des taux de change ne répond pas. Réessayez plus tard.
+    base_not_covered: "Le service des taux de change ne connaît pas la devise principale ({code}). Saisissez les taux à la main."
+    not_covered: "Aucun taux n’est disponible pour : {codes}. Leur taux n’a pas changé, vous pouvez le saisir à la main."
+
+reset:
+    wrong_name: Le nom du site ne correspond pas.
+
+task:
+    not_found: Cette tâche est introuvable.
+    time_empty: Indiquez un temps supérieur à zéro.
+    activity_not_found: Cette entrée de la discussion est introuvable.
+    activity_forbidden: Vous ne pouvez supprimer que vos propres messages et temps.
+    link_not_found: Ce lien est introuvable.
+
+task_status:
+    not_found: Ce statut est introuvable.
+    last_open: Gardez au moins un statut ouvert, il est donné aux nouvelles tâches.
+    last_closed: Gardez au moins un statut de clôture, il sert à terminer les tâches.
+
+task_space:
+    not_found: Cet espace est introuvable.
+
+favorite:
+    unavailable: Cet évènement ne peut pas être ajouté à vos favoris.
+
+waitlist:
+    unavailable: La liste d’attente n’est pas ouverte pour cet évènement.
+    own_event: Vous organisez cet évènement.
+    already_booked: Vous avez déjà une réservation pour cet évènement.
+
+notification:
+    not_found: Cette notification est introuvable.
+
+follow:
+    self: Vous ne pouvez pas vous suivre vous-même.

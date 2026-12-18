@@ -1,0 +1,3 @@
+{% import 'admin/pages/dashboard/_statistics.html.twig' as statistics %}
+
+{{ statistics.ranking(id, title, data|map(item => item|merge({url: path('admin_event_show', {id: item.id})}))) }}

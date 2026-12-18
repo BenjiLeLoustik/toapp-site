@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Dashboard\Enum;
+
+use App\Access\Enum\AdminPermission;
+
+enum DashboardWidget: string
+{
+    case Shortcuts = 'shortcuts';
+    case Reservations = 'reservations';
+    case Places = 'places';
+    case Users = 'users';
+    case Events = 'events';
+    case Articles = 'articles';
+    case Subscribers = 'subscribers';
+    case ReservationChart = 'reservation_chart';
+    case UserChart = 'user_chart';
+    case SubscriberChart = 'subscriber_chart';
+    case OpenReports = 'open_reports';
+    case RecentUsers = 'recent_users';
+    case TopEvents = 'top_events';
+    case TopCities = 'top_cities';
+    case ReservationStatuses = 'reservation_statuses';
+    case RecentEvents = 'recent_events';
+    case RecentArticles = 'recent_articles';
+    case RecentNewsletters = 'recent_newsletters';
+    case TranslationProgress = 'translation_progress';
+    case RecentErrors = 'recent_errors';
+    case RecentActivity = 'recent_activity';
+    case Todo = 'todo';
+
+    public const ZONES = ['figures', 'charts', 'cards'];
+
+    public static function defaults(bool $fullAccess): array
+    {
+        return array_values(array_filter(
+            self::cases(),
+            static fn (self $widget): bool => !$fullAccess || $widget->isEssential(),
+        ));
+    }
+
+    public function permission(): ?AdminPermission
+    {
+        return match ($this) {
+            self::Shortcuts, self::Todo => null,
+            self::Users, self::UserChart, self::RecentUsers => AdminPermission::Users,
+            self::OpenReports => AdminPermission::Reports,
+            self::Articles, self::RecentArticles => AdminPermission::Articles,
+            self::Subscribers, self::SubscriberChart, self::RecentNewsletters => AdminPermission::Newsletters,
+            self::TranslationProgress => AdminPermission::Translations,
+            self::RecentErrors => AdminPermission::Logs,
+            self::RecentActivity => AdminPermission::Activity,
+            default => AdminPermission::Events,
+        };
+    }
+
+    public function zone(): string
+    {
+        return match ($this) {
+            self::Reservations, self::Places, self::Users, self::Events, self::Articles, self::Subscribers => 'figures',
+            self::ReservationChart, self::UserChart, self::SubscriberChart => 'charts',
+            default => 'cards',
+        };
+    }
+
+    public function figure(): ?string
+    {
+        return match ($this) {
+            self::Reservations, self::ReservationChart => 'reservation',
+            self::Places => 'place',
+            self::Users, self::UserChart => 'user',
+            self::Events => 'event',
+            self::Articles => 'article',
+            self::Subscribers, self::SubscriberChart => 'subscriber',
+            default => null,
+        };
+    }
+
+    public function hasPeriod(): bool
+    {
+        return $this->figure() !== null
+            || in_array($this, [self::TopEvents, self::TopCities, self::ReservationStatuses], true);
+    }
+
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Shortcuts => 'zap',
+            self::Reservations => 'ticket',
+            self::Places => 'armchair',
+            self::Users => 'user-plus',
+            self::Events => 'calendar-days',
+            self::Articles => 'newspaper',
+            self::Subscribers => 'at-sign',
+            self::ReservationChart, self::UserChart, self::SubscriberChart => 'chart-column',
+            self::Todo => 'list-checks',
+            self::OpenReports => 'siren',
+            self::TopEvents => 'trophy',
+            self::TopCities => 'map-pin',
+            self::ReservationStatuses => 'chart-bar',
+            self::RecentEvents => 'calendar-plus',
+            self::RecentUsers => 'users',
+            self::RecentArticles => 'file-text',
+            self::RecentNewsletters => 'mails',
+            self::TranslationProgress => 'languages',
+            self::RecentErrors => 'scroll-text',
+            self::RecentActivity => 'history',
+        };
+    }
+
+    private function isEssential(): bool
+    {
+        return in_array($this, [
+            self::Shortcuts, self::Reservations, self::Places, self::Users, self::Events,
+            self::ReservationChart, self::UserChart, self::Todo, self::TopEvents, self::TopCities,
+            self::ReservationStatuses, self::RecentEvents, self::RecentUsers,
+        ], true);
+    }
+}

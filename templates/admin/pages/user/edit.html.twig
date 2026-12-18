@@ -1,0 +1,26 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% set resource = 'user' %}
+{% set heading = user.fullName ?: user.email %}
+{% set back = path('admin_user_show', {id: user.id}) %}
+
+{% block fields %}
+    {{ field.row(view.firstName) }}
+    {{ field.row(view.lastName) }}
+    {{ field.row(view.email) }}
+    <div class="event-form__grid">
+        {{ field.row(view.countryCode, view.countryCode.vars.choices|length > 8 ? 'city.index.search_country'|trans({}, 'admin_messages') : null) }}
+        {{ search_select.remote_row(view.locality, path('locality_search'), {
+            label: 'fields.locality'|trans({}, 'admin_messages'),
+            placeholder: 'event.create.fields.city_placeholder'|trans,
+            search: 'event.create.fields.city_search'|trans,
+            start: 'event.create.fields.city_start'|trans,
+            text: locality ? locality.name : '',
+            query: {country: view.countryCode.vars.id},
+        }) }}
+    </div>
+    {{ field.rows(view, {adminRole: 'user.role.search'|trans({}, 'admin_messages')}) }}
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_article.html.twig' as card %}
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'shared/components/macros/_role.html.twig' as role %}
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+
+{% set author = article.author and article.author.fullName ? article.author : null %}
+
+{% block page_class %}site-page page-article{% endblock %}
+
+{% block page_title %}{{ translation.title }}{% endblock %}
+
+{% block description %}{{ translation.excerpt }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    {% if not article.published %}
+        <meta name="robots" content="noindex, nofollow">
+    {% endif %}
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="{{ translation.title }}">
+    <meta property="og:description" content="{{ translation.excerpt }}">
+    <meta property="og:url" content="{{ url('blog_show', {slug: translation.slug}) }}">
+    {% if article.coverPath %}
+        <meta property="og:image" content="{{ url('home_index')|trim('/', 'right') ~ article.coverPath }}">
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'blog.index.title'|trans, url: path('blog_index')},
+            {label: translation.title},
+        ]) }}
+
+        {% if not article.published %}
+            <div class="alert article-draft" role="status">
+                <i data-lucide="eye-off"></i>
+                <p>
+                    {{ 'blog.show.draft'|trans }}
+                    <a href="{{ path('admin_article_edit', {id: article.id}) }}">{{ 'blog.show.edit'|trans }}</a>
+                </p>
+            </div>
+        {% endif %}
+
+        <article class="article" lang="{{ translation.locale|replace({'_': '-'}) }}">
+            {% if article.coverPath %}
+                <img class="article__cover" src="{{ article.coverPath }}" alt="">
+            {% endif %}
+
+            <div class="article__sheet">
+                <header class="article__head">
+                    {% if article.category %}
+                        <a class="article__category" href="{{ article.published and article.category.enabled ? path('blog_index', {category: article.category.translate.slug}) : path('blog_index') }}">{{ article.category.translate.name }}</a>
+                    {% endif %}
+
+                    <h1 class="article__title">{{ translation.title }}</h1>
+                    {% if translation.excerpt %}<p class="article__excerpt">{{ translation.excerpt }}</p>{% endif %}
+
+                    {{ card.meta(article, true) }}
+                </header>
+
+                <div class="article-content">{{ translation.content|markdown }}</div>
+
+                {% if author %}
+                    <footer class="article-author">
+                        <span class="article-author__avatar" aria-hidden="true">{{ avatar.content(author) }}</span>
+                        <div class="article-author__body">
+                            <p class="article-author__label">{{ 'blog.show.author'|trans }}</p>
+                            <div class="article-author__identity">
+                                <p class="article-author__name"><a href="{{ path('profile_show', {publicId: author.publicId}) }}">{{ author.fullName }}</a></p>
+                                {{ role.badge(author.adminRole) }}
+                            </div>
+                            {% if author.bio %}<p class="article-author__bio">{{ author.bio|nl2br }}</p>{% endif %}
+                        </div>
+                    </footer>
+                {% endif %}
+            </div>
+        </article>
+
+        {% if related is not empty %}
+            <section class="article-related" aria-labelledby="article-related-title">
+                <div class="home-section__head">
+                    <h2 id="article-related-title" class="home-section__title">{{ 'blog.show.related'|trans }}</h2>
+                    <a class="btn btn--secondary" href="{{ path('blog_index') }}">{{ 'home.latest.all'|trans }}</a>
+                </div>
+
+                <ul class="blog-grid">
+                    {% for item in related %}
+                        <li>{{ card.card(item) }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}

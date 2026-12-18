@@ -1,0 +1,52 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'currency' %}
+{% set create = 'admin_currency_create' %}
+{% set reorder = 'admin_currency_reorder' %}
+{% set columns = ['currency', 'rate', 'updated', 'status'] %}
+
+{% block actions %}
+    <form method="post" action="{{ path('admin_currency_refresh') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+        <button type="submit" class="btn btn--secondary">
+            <i data-lucide="refresh-cw"></i>
+            {{ 'currency.index.refresh'|trans({}, 'admin_messages') }}
+        </button>
+    </form>
+    {{ parent() }}
+{% endblock %}
+
+{% block rows %}
+    {% for currency in rows %}
+        {% set default = base and base.id == currency.id %}
+        {% set name = names[currency.code] %}
+
+        <tr data-sortable-item="{{ currency.id }}" data-name="{{ name }}">
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(name, rows|length) }}
+                    {{ ui.thumb(null, 'coins', name, default ? 'currency.index.default'|trans({code: currency.code}, 'admin_messages') : currency.symbol and currency.symbol != currency.code ? currency.code ~ ' · ' ~ currency.symbol : currency.code, path('admin_currency_edit', {id: currency.id})) }}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.rate'|trans({}, 'admin_messages') }}">
+                {%- if default or not base -%}
+                    {{ 'currency.index.base'|trans({}, 'admin_messages') }}
+                {%- else -%}
+                    {{ 'currency.index.rate'|trans({base: base.code, rate: currency.rate * 1, code: currency.code}, 'admin_messages') }}
+                {%- endif -%}
+            </td>
+            <td data-label="{{ 'columns.updated'|trans({}, 'admin_messages') }}">{{ currency.rateUpdatedAt ? currency.rateUpdatedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') : '—' }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.enabled(currency.enabled) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_currency_edit', {id: currency.id})) }}
+                    {% if not default %}
+                        {{ ui.remove('delete-' ~ currency.id, path('admin_currency_delete', {id: currency.id}), 'currency.delete.title'|trans({}, 'admin_messages'), 'currency.delete.text'|trans({name: name}, 'admin_messages')) }}
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

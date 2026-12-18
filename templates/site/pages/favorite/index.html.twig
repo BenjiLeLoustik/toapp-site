@@ -1,0 +1,89 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/components/macros/_event.html.twig' as event %}
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'site/components/macros/_follow.html.twig' as follow %}
+
+{% block page_class %}site-page page-favorite-index{% endblock %}
+
+{% block page_title %}{{ 'favorite.index.title'|trans }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'favorite.index.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'favorite.index.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'favorite.index.lead'|trans }}</p>
+            </div>
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        <section class="followed" aria-labelledby="followed-title">
+            <div class="followed__head">
+                <h2 id="followed-title" class="followed__title"><i data-lucide="users"></i>{{ 'follow.list.title'|trans }}</h2>
+                {% if organizers is not empty %}<span class="followed__count">{{ organizers|length|compact }}</span>{% endif %}
+            </div>
+
+            {% if organizers is not empty %}
+                <ul class="followed__list">
+                    {% for item in organizers %}
+                        {% set organizer = item.user %}
+                        <li class="followed-card">
+                            <a class="followed-card__link" href="{{ path('profile_show', {publicId: organizer.publicId}) }}">
+                                <span class="followed-card__avatar" aria-hidden="true">{{ avatar.content(organizer) }}</span>
+                                <span class="followed-card__body">
+                                    <span class="followed-card__name">{{ organizer.fullName ?: 'event.organizer_fallback'|trans }}</span>
+                                    <span class="followed-card__meta">{{ 'follow.list.upcoming'|trans({count: item.upcoming}) }}</span>
+                                </span>
+                            </a>
+                            {{ follow.button(organizer, 'sm') }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="followed__empty">{{ 'follow.list.empty'|trans }}</p>
+            {% endif %}
+        </section>
+
+        {% if upcoming is empty and past is empty %}
+            <div class="search-empty my-event-empty">
+                <p>{{ 'favorite.index.empty'|trans }}</p>
+                <a class="btn btn--primary" href="{{ path('event_index') }}">{{ 'favorite.index.explore'|trans }}</a>
+            </div>
+        {% else %}
+            {% if upcoming is not empty %}
+                <ul class="event-grid">
+                    {% for item in upcoming %}
+                        <li>{{ event.card(item) }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="search-empty">{{ 'favorite.index.no_upcoming'|trans }}</p>
+            {% endif %}
+
+            {% if past is not empty %}
+                <section class="favorite-past" aria-labelledby="favorite-past-title">
+                    <h2 id="favorite-past-title" class="favorite-past__title">{{ 'favorite.index.past'|trans }}</h2>
+                    <ul class="event-grid">
+                        {% for item in past %}
+                            <li>{{ event.card(item) }}</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}

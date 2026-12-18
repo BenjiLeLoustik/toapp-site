@@ -1,0 +1,42 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {% set view = form.view %}
+
+    <div class="admin-container admin-stack">
+        {{ ui.back(back, (resource ~ '.index.title')|trans({}, 'admin_messages')) }}
+
+        <header class="admin-head">
+            <h1>{{ heading }}</h1>
+            <div class="admin-head__actions empty:hidden">{% block actions %}{% endblock %}</div>
+        </header>
+
+        {% block tabs %}{% endblock %}
+
+        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        {{ form_start(view, {attr: {class: 'admin-stack', novalidate: true}}) }}
+            {{ form_errors(view) }}
+
+            {% block form %}
+                <div class="admin-card">{% block fields %}{{ field.rows(view) }}{% endblock %}</div>
+            {% endblock %}
+
+            <footer class="admin-save">
+                <a class="btn btn--ghost" href="{{ back }}">{{ 'form.cancel'|trans({}, 'admin_messages') }}</a>
+                <button type="submit" class="btn {{ danger ?? false ? 'btn--danger' : 'btn--primary' }}">{{ (submit ?? 'form.save')|trans({}, 'admin_messages') }}</button>
+            </footer>
+        {{ form_end(view) }}
+
+        {% block after %}{% endblock %}
+    </div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+
+{% set open = event.published and not event.past %}
+
+{% block page_class %}site-page page-my-event-invitations{% endblock %}
+
+{% block page_title %}{{ 'my_event.invitation.title'|trans }} · {{ event.title }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'my_event.index.title'|trans, url: path('my_event_index')},
+            {label: event.title, url: path('event_attendance_show', {slug: event.slug})},
+            {label: 'my_event.invitation.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'my_event.invitation.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'my_event.invitation.lead'|trans({title: event.title}) }}</p>
+            </div>
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {% if event.access.value != 'invitation' %}
+            <div class="alert alert--danger">
+                <i data-lucide="circle-alert"></i>
+                <p>{{ 'my_event.invitation.other_access'|trans }}</p>
+            </div>
+        {% endif %}
+
+        {% if open %}
+            {% set view = form.view %}
+
+            <section class="my-event-section">
+                {{ form_start(view, {attr: {class: 'settings-card invitation-form', novalidate: true}}) }}
+                    {{ form_errors(view) }}
+                    {{ form_row(view.emails, {attr: {class: 'input--textarea', placeholder: 'my_event.invitation.emails_placeholder'|trans}}) }}
+                    <button type="submit" class="btn btn--primary">
+                        <i data-lucide="send"></i>
+                        {{ 'my_event.invitation.submit'|trans }}
+                    </button>
+                {{ form_end(view) }}
+            </section>
+        {% else %}
+            <p class="search-empty">{{ 'my_event.invitation.closed'|trans }}</p>
+        {% endif %}
+
+        <section class="my-event-section" aria-labelledby="invitation-list">
+            <header class="my-event-section__head">
+                <h2 id="invitation-list" class="event-section__title">{{ 'my_event.invitation.list'|trans({count: rows|length}) }}</h2>
+            </header>
+
+            {% if rows is not empty %}
+                <div class="data-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ 'my_event.invitation.person'|trans }}</th>
+                                <th scope="col">{{ 'my_event.invitation.date'|trans }}</th>
+                                <th scope="col">{{ 'my_event.invitation.state'|trans }}</th>
+                                <th scope="col"><span class="sr-only">{{ 'my_event.index.columns.actions'|trans }}</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                                {% set invitation = row.invitation %}
+                                {% set state = row.booked ? 'booked' : (invitation.user ? 'opened' : 'sent') %}
+
+                                <tr>
+                                    <td>
+                                        <span class="my-event__body">
+                                            <span class="my-event__title">{{ invitation.email }}</span>
+                                            {% if invitation.user %}<span class="my-event__meta">{{ invitation.user.fullName }}</span>{% endif %}
+                                        </span>
+                                    </td>
+                                    <td data-label="{{ 'my_event.invitation.date'|trans }}">{{ invitation.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</td>
+                                    <td data-label="{{ 'my_event.invitation.state'|trans }}">{{ ('my_event.invitation.states.' ~ state)|trans }}</td>
+                                    <td>
+                                        <div class="data-table__actions">
+                                            {% if open and state == 'sent' %}
+                                                <form method="post" action="{{ path('event_invitation_resend', {slug: event.slug, id: invitation.id}) }}">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                                                    <button type="submit" class="btn btn--secondary btn--sm">{{ 'my_event.invitation.resend'|trans }}</button>
+                                                </form>
+                                            {% endif %}
+                                            {% if not row.booked %}
+                                                {% set label = 'my_event.invitation.remove'|trans({email: invitation.email}) %}
+                                                <form method="post" action="{{ path('event_invitation_remove', {slug: event.slug, id: invitation.id}) }}">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                                                    <button type="submit" class="btn btn--ghost btn--sm btn--icon my-event__remove" aria-label="{{ label }}" title="{{ label }}">
+                                                        <i data-lucide="trash-2"></i>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="search-empty">{{ 'my_event.invitation.empty'|trans }}</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

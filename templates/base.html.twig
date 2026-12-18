@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="{{ website('locale.code', 'fr') }}"{% block html_attributes %}{% endblock %}>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token('ajax') }}">
+
+        {% block meta %}{% endblock %}
+
+        <title>{% block title %}{{ website().metaTitle }}{% endblock %}</title>
+
+        {% if website().favicon %}
+            <link rel="icon" href="{{ website().favicon }}">
+        {% endif %}
+
+        <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+
+        <link rel="preload" href="{{ asset('fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="{{ asset('fonts/bricolage-grotesque-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+
+        {% block stylesheets %}{% endblock %}
+        {% include '_importmap.html.twig' %}
+    </head>
+
+    <body data-texts="{{ {
+        'request.error': 'js.request.error'|trans,
+        'request.timeout': 'js.request.timeout'|trans,
+        'request.network': 'js.request.network'|trans,
+    }|json_encode }}">
+        {% block body %}{% endblock %}
+        {% block javascripts %}{% endblock %}
+    </body>
+</html>

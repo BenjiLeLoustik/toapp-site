@@ -1,0 +1,205 @@
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'shared/components/macros/_role.html.twig' as role %}
+{% import 'site/components/macros/_notification.html.twig' as notification %}
+
+{% set period = website().period %}
+{% set next_period = period.isNight ? 'day' : 'night' %}
+
+<header class="site-header">
+    <div class="site-container site-header__inner">
+        <div class="site-header__brand"
+             data-component="change-period"
+             data-url="{{ path('ajax_period_update') }}"
+             data-mode="{{ period.mode }}"
+             data-period="{{ period.current.value }}"
+             data-ranges="{{ period.ranges|json_encode }}">
+            <a class="site-header__home" href="{{ path('home_index') }}" aria-label="{{ period.current.label }}">To</a>
+            <button type="button"
+                    class="site-header__period"
+                    data-period-mode="{{ next_period }}"
+                    aria-label="{{ 'layout.period_switch'|trans({period: 'To' ~ next_period|capitalize}) }}"
+                    title="{{ 'layout.period_switch'|trans({period: 'To' ~ next_period|capitalize}) }}">
+                {{- period.current.value|capitalize -}}
+            </button>
+            <p data-error role="alert" hidden></p>
+        </div>
+
+        <div class="site-header__actions">
+            <nav class="site-header__nav" aria-label="{{ 'layout.nav.label'|trans }}">
+                <a class="btn btn--ghost"
+                   href="{{ path('home_index') }}"
+                   {%- if app.current_route == 'home_index' %} aria-current="page"{% endif %}>
+                    {{ 'layout.nav.home'|trans }}
+                </a>
+                <a class="btn btn--ghost"
+                   href="{{ path('event_index') }}"
+                   {%- if app.current_route in ['event_index', 'event_show'] %} aria-current="page"{% endif %}>
+                    {{ 'layout.nav.events'|trans }}
+                </a>
+                <a class="btn btn--ghost"
+                   href="{{ path('category_index') }}"
+                   {%- if app.current_route starts with 'category_' %} aria-current="page"{% endif %}>
+                    {{ 'layout.nav.categories'|trans }}
+                </a>
+                <a class="btn btn--ghost"
+                   href="{{ path('blog_index') }}"
+                   {%- if app.current_route starts with 'blog_' %} aria-current="page"{% endif %}>
+                    {{ 'layout.nav.blog'|trans }}
+                </a>
+            </nav>
+
+            {% if app.user %}
+                {% set user_name = app.user.fullName ?? '' ?: app.user.userIdentifier %}
+                {% set account_links = [
+                    {label: 'layout.account.create_event', icon: 'calendar-plus', href: path('event_create', {step: 1})},
+                    {label: 'layout.account.profile', icon: 'user', href: path('profile_show', {publicId: app.user.publicId})},
+                    {label: 'layout.account.events', icon: 'calendar-days', href: path('my_event_index')},
+                    {label: 'layout.account.tickets', icon: 'ticket', href: path('reservation_index')},
+                    {label: 'layout.account.favorites', icon: 'heart', href: path('favorite_index')},
+                    {label: 'layout.account.settings', icon: 'settings', href: path('settings_index')},
+                ] %}
+
+                {% set inbox = notifications() %}
+                {% set inbox_label = inbox.unread ? 'notification.open_unread'|trans({count: inbox.unread}) : 'notification.open'|trans %}
+
+                <div class="dropdown notification-menu" data-component="dropdown">
+                    <button type="button"
+                            class="btn btn--ghost btn--icon site-header__bell"
+                            aria-expanded="false"
+                            aria-controls="notification-menu"
+                            aria-label="{{ inbox_label }}"
+                            title="{{ inbox_label }}"
+                            data-dropdown-toggle>
+                        <i data-lucide="bell"></i>
+                        {% if inbox.unread %}<span class="site-header__badge" aria-hidden="true">{{ inbox.unread > 9 ? '9+' : inbox.unread }}</span>{% endif %}
+                    </button>
+
+                    <div class="dropdown__menu notification-menu__panel" id="notification-menu" hidden data-dropdown-menu>
+                        <div class="notification-menu__head">
+                            <span class="dropdown__name">{{ 'notification.index.title'|trans }}</span>
+                            {% if inbox.unread %}
+                                <form method="post" action="{{ path('notification_read') }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('notifications') }}">
+                                    <button type="submit" class="notification-menu__read">{{ 'notification.read_all'|trans }}</button>
+                                </form>
+                            {% endif %}
+                        </div>
+
+                        {% if inbox.items is not empty %}
+                            <ul class="notification-menu__list">
+                                {% for item in inbox.items %}
+                                    <li>{{ notification.item(item, true) }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="notification-menu__empty">{{ 'notification.index.empty'|trans }}</p>
+                        {% endif %}
+
+                        <a class="notification-menu__all" href="{{ path('notification_index') }}">{{ 'notification.see_all'|trans }}</a>
+                    </div>
+                </div>
+
+                <div class="dropdown" data-component="dropdown">
+                    <button type="button"
+                            class="site-header__account"
+                            aria-expanded="false"
+                            aria-controls="account-menu"
+                            aria-label="{{ 'layout.account.open'|trans }}"
+                            title="{{ user_name }}"
+                            data-dropdown-toggle>
+                        <span class="site-header__avatar" aria-hidden="true">{{ avatar.content(app.user) }}</span>
+                        <i data-lucide="chevron-down"></i>
+                    </button>
+
+                    <div class="dropdown__menu" id="account-menu" hidden data-dropdown-menu>
+                        <div class="dropdown__header">
+                            <span class="dropdown__identity">
+                                <span class="dropdown__name">{{ user_name }}</span>
+                                {{ role.icon(app.user.adminRole) }}
+                            </span>
+                            <span class="dropdown__email">{{ app.user.userIdentifier }}</span>
+                        </div>
+
+                        <ul class="dropdown__list">
+                            {% for link in account_links %}
+                                <li>
+                                    <a class="dropdown__item" href="{{ link.href }}">
+                                        <i data-lucide="{{ link.icon }}"></i>
+                                        {{ link.label|trans }}
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <ul class="dropdown__list">
+                                <li>
+                                    <a class="dropdown__item" href="{{ path('admin_dashboard_index') }}">
+                                        <i data-lucide="layout-dashboard"></i>
+                                        {{ 'layout.nav.admin'|trans }}
+                                    </a>
+                                </li>
+                            </ul>
+                        {% endif %}
+
+                        <form class="dropdown__list" method="post" action="{{ logout_path() }}">
+                            <button type="submit" class="dropdown__item dropdown__item--danger">
+                                <i data-lucide="log-out"></i>
+                                {{ 'layout.nav.logout'|trans }}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <div class="site-header__auth">
+                    <a class="btn btn--secondary" href="{{ path('security_login') }}">{{ 'layout.nav.login'|trans }}</a>
+                    <a class="btn btn--primary" href="{{ path('security_register') }}">{{ 'layout.nav.register'|trans }}</a>
+                </div>
+            {% endif %}
+
+            <button type="button"
+                    class="btn btn--ghost btn--icon site-header__toggle"
+                    data-component="site-menu"
+                    aria-controls="site-menu"
+                    aria-expanded="false"
+                    aria-label="{{ 'layout.nav.open'|trans }}"
+                    data-label-open="{{ 'layout.nav.open'|trans }}"
+                    data-label-close="{{ 'layout.nav.close'|trans }}">
+                <i data-lucide="menu" class="site-header__toggle-open"></i>
+                <i data-lucide="x" class="site-header__toggle-close"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="site-menu" class="site-menu" hidden>
+        <div class="site-container site-menu__inner">
+            <nav class="site-menu__nav" aria-label="{{ 'layout.nav.label'|trans }}">
+                <a class="site-menu__link"
+                   href="{{ path('home_index') }}"
+                   {%- if app.current_route == 'home_index' %} aria-current="page"{% endif %}>
+                    {{ 'layout.nav.home'|trans }}
+                    <i data-lucide="chevron-right"></i>
+                </a>
+                <a class="site-menu__link"
+                   href="{{ path('category_index') }}"
+                   {%- if app.current_route starts with 'category_' %} aria-current="page"{% endif %}>
+                    {{ 'layout.nav.categories'|trans }}
+                    <i data-lucide="chevron-right"></i>
+                </a>
+                <a class="site-menu__link"
+                   href="{{ path('blog_index') }}"
+                   {%- if app.current_route starts with 'blog_' %} aria-current="page"{% endif %}>
+                    {{ 'layout.nav.blog'|trans }}
+                    <i data-lucide="chevron-right"></i>
+                </a>
+            </nav>
+
+            {% if not app.user %}
+                <div class="site-menu__auth">
+                    <a class="btn btn--secondary" href="{{ path('security_login') }}">{{ 'layout.nav.login'|trans }}</a>
+                    <a class="btn btn--primary" href="{{ path('security_register') }}">{{ 'layout.nav.register'|trans }}</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</header>

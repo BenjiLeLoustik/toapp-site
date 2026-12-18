@@ -1,0 +1,8 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% set resource = 'role' %}
+{% set submit = 'role.create.submit' %}
+{% set heading = 'role.create.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_role_index') %}
+
+{% block form %}{% include 'admin/pages/role/_form.html.twig' with {view: view, name: view.name.vars.value, locale: locale, permissions: permissions, widgets: widgets} only %}{% endblock %}

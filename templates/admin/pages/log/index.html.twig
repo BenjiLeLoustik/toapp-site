@@ -1,0 +1,54 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/pages/log/_level.html.twig' as level %}
+
+{% set resource = 'log' %}
+{% set columns = ['date', 'level', 'channel', 'message'] %}
+{% set searching = filter.active %}
+
+{% block actions %}
+    {% if exportForm %}
+        <button type="button" class="btn btn--secondary" data-modal-open="log-export" aria-haspopup="dialog">
+            <i data-lucide="download"></i>
+            {{ 'log.export.open'|trans({}, 'admin_messages') }}
+        </button>
+
+        {% include 'admin/pages/log/_export.html.twig' with {view: exportForm.view} only %}
+    {% endif %}
+{% endblock %}
+
+{% block filters %}
+    {% set level_choices = [{value: '', label: 'log.filters.all_levels'|trans({}, 'admin_messages')}] %}
+    {% for item in levels %}{% set level_choices = level_choices|merge([{value: item.value, label: ('log.level.' ~ item.value)|trans({}, 'admin_messages')}]) %}{% endfor %}
+
+    {% set channel_choices = [{value: '', label: 'log.filters.all_channels'|trans({}, 'admin_messages')}] %}
+    {% for item in channels %}{% set channel_choices = channel_choices|merge([{value: item, label: item}]) %}{% endfor %}
+
+    {% set period_choices = [{value: '', label: 'log.filters.all_periods'|trans({}, 'admin_messages')}] %}
+    {% for item in periods %}{% set period_choices = period_choices|merge([{value: item.value, label: ('log.period.' ~ item.value)|trans({}, 'admin_messages')}]) %}{% endfor %}
+
+    {{ ui.search(filter.query, 'log.index.search'|trans({}, 'admin_messages'), {}, [
+        {name: 'level', value: filter.level.value ?? '', label: 'columns.level'|trans({}, 'admin_messages'), choices: level_choices},
+        {name: 'channel', value: filter.channel, label: 'columns.channel'|trans({}, 'admin_messages'), choices: channel_choices},
+        {name: 'period', value: filter.period.value ?? '', label: 'log.filters.period'|trans({}, 'admin_messages'), choices: period_choices},
+    ]) }}
+{% endblock %}
+
+{% block rows %}
+    {% for log in rows %}
+        <tr>
+            <td class="log-date"><time datetime="{{ log.date|date('c') }}">{{ log.date|date('d/m/Y H:i:s') }}</time></td>
+            <td data-label="{{ 'columns.level'|trans({}, 'admin_messages') }}">{{ level.badge(log.level) }}</td>
+            <td data-label="{{ 'columns.channel'|trans({}, 'admin_messages') }}">{{ log.channel }}</td>
+            <td class="log-message"><p>{{ log.message }}</p></td>
+            <td>
+                <div class="data-table__actions">
+                    <a class="btn btn--secondary btn--sm" href="{{ path('admin_log_show', {id: log.id}) }}">{{ 'log.index.details'|trans({}, 'admin_messages') }}</a>
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_log_index', page, filter.parameters) }}{% endblock %}

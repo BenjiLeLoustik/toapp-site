@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block meta %}
+    <meta name="description" content="{% block description %}{{ website().metaDescription }}{% endblock %}">
+{% endblock %}
+
+{% block title %}{% block page_title %}{{ website().period.current.label }}{% endblock %} · {{ website().metaTitle }}{% endblock %}
+
+{% block html_attributes %} data-period="{{ website().period.current.value }}" data-period-mode="{{ website().period.mode }}"{% endblock %}
+
+{% block body %}
+    <div class="site-layout">
+        {% include 'site/templates/_header.html.twig' %}
+
+        <main class="site-main {% block page_class %}{% endblock %}">
+            {% block content %}{% endblock %}
+        </main>
+
+        {% include 'site/templates/_footer.html.twig' %}
+    </div>
+
+    {% include 'site/templates/_cookie_consent.html.twig' %}
+{% endblock %}

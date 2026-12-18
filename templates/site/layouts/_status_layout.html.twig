@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block meta %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block title %}{% block page_title %}{% endblock %} · {{ website().metaTitle }}{% endblock %}
+
+{% block html_attributes %} data-period="{{ website().period.current.value }}"{% endblock %}
+
+{% block body %}
+    <div class="status-page">
+        <div class="auth__background" aria-hidden="true">
+            <span class="auth__bubble auth__bubble--one"></span>
+            <span class="auth__bubble auth__bubble--two"></span>
+        </div>
+
+        <header class="status-page__brand">
+            <a href="{{ path('home_index') }}">
+                {% if website().logo %}
+                    <img src="{{ website().logo }}" alt="{{ website().name }}">
+                {% else %}
+                    To<em>{{ website().period.current.value|capitalize }}</em>
+                {% endif %}
+            </a>
+        </header>
+
+        <main class="status-page__main">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="status-page__footer">© {{ 'now'|date('Y') }} {{ website().name }}</footer>
+    </div>
+{% endblock %}

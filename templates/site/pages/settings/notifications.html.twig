@@ -1,0 +1,44 @@
+{% extends 'site/pages/settings/_layout.html.twig' %}
+
+{% set section = 'notifications' %}
+
+{% set groups = {
+    organizer: {new_reservation: 'ticket-plus', reservation_cancelled: 'ticket-x'},
+    member: {reservation_refused: 'circle-x', new_review: 'star', review_request: 'message-square-heart', followed_event: 'user-check'},
+} %}
+
+{% block fields %}
+    {% for group, types in groups %}
+        <fieldset class="settings-group">
+            <legend class="settings-group__title">{{ ('settings.notifications.groups.' ~ group)|trans }}</legend>
+
+            <div class="settings-card settings-card--list">
+                {% for type, icon in types %}
+                    {% set field = attribute(view, type) %}
+
+                    <label class="settings-toggle">
+                        <span class="settings-toggle__icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+                        <span class="settings-toggle__body">
+                            <span class="settings-toggle__label">{{ field.vars.label|trans }}</span>
+                            <span class="settings-toggle__help">{{ ('settings.notifications.' ~ type ~ '.help')|trans }}</span>
+                        </span>
+                        {{ form_widget(field, {attr: {class: 'switch', role: 'switch'}}) }}
+                    </label>
+                {% endfor %}
+            </div>
+        </fieldset>
+    {% endfor %}
+
+    <section class="settings-group" aria-labelledby="settings-required">
+        <h3 id="settings-required" class="settings-group__title">{{ 'settings.notifications.groups.required'|trans }}</h3>
+
+        <ul class="settings-required">
+            {% for type, icon in {tickets: 'qr-code', event_updated: 'calendar-clock', event_reminder: 'bell-ring', event_cancelled: 'calendar-x'} %}
+                <li>
+                    <i data-lucide="{{ icon }}"></i>
+                    {{ ('settings.notifications.required.' ~ type)|trans }}
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endblock %}

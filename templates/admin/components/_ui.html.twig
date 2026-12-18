@@ -1,0 +1,195 @@
+{% macro back(url, label) %}
+    <a class="admin-back" href="{{ url }}">
+        <i data-lucide="arrow-left"></i>
+        {{ label }}
+    </a>
+{% endmacro %}
+
+{% macro icon_link(url, icon, label) %}
+    <a class="btn btn--ghost btn--sm btn--icon" href="{{ url }}" aria-label="{{ label }}" title="{{ label }}">
+        <i data-lucide="{{ icon }}"></i>
+    </a>
+{% endmacro %}
+
+{% macro edit(url) %}
+    <a class="btn btn--secondary btn--sm" href="{{ url }}">
+        <i data-lucide="pencil"></i>
+        {{ 'list.edit'|trans({}, 'admin_messages') }}
+    </a>
+{% endmacro %}
+
+{% macro search(query, label, hidden, select = null) %}
+    {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+    {% set selects = select is null ? [] : (select.name is defined ? [select] : select) %}
+
+    <form class="admin-search{{ selects|length > 3 ? ' admin-search--stacked' }}" method="get" role="search" {% if selects %}data-component="auto-submit"{% endif %}>
+        {% for name, value in hidden|default({}) %}
+            {% if value %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
+        {% endfor %}
+        <div class="search-field">
+            <label class="sr-only" for="admin-query">{{ label }}</label>
+            <i data-lucide="search"></i>
+            <input id="admin-query" class="search-field__input" type="search" name="q" value="{{ query }}" placeholder="{{ label }}" autocomplete="off">
+        </div>
+        <button type="submit" class="btn btn--secondary">{{ 'list.search'|trans({}, 'admin_messages') }}</button>
+        {% for item in selects %}{{ search_select.filter('admin-filter-' ~ item.name, item.label, item.choices, item) }}{% endfor %}
+    </form>
+{% endmacro %}
+
+{% macro export(url, filters = {}) %}
+    <form method="post" action="{{ url }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+        {% for name, value in filters %}
+            {% if value %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
+        {% endfor %}
+        <button type="submit" class="btn btn--secondary">
+            <i data-lucide="download"></i>
+            {{ 'list.export'|trans({}, 'admin_messages') }}
+        </button>
+    </form>
+{% endmacro %}
+
+{% macro pagination(route, page, query) %}
+    {% if page.count > 1 %}
+        {% set parameters = query|filter(v => v != '') %}
+        <nav class="admin-pages" aria-label="{{ 'list.pages'|trans({}, 'admin_messages') }}">
+            {% if page.number > 1 %}
+                <a class="btn btn--secondary btn--sm" rel="prev" href="{{ path(route, parameters|merge({page: page.number - 1})) }}">{{ 'list.previous'|trans({}, 'admin_messages') }}</a>
+            {% endif %}
+            <span>{{ 'list.page'|trans({page: page.number, pages: page.count, total: page.total}, 'admin_messages') }}</span>
+            {% if page.number < page.count %}
+                <a class="btn btn--secondary btn--sm" rel="next" href="{{ path(route, parameters|merge({page: page.number + 1})) }}">{{ 'list.next'|trans({}, 'admin_messages') }}</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endmacro %}
+
+{% macro thumb(path, icon, title, meta, url) %}
+    <div class="my-event">
+        <span class="my-event__cover" aria-hidden="true">
+            {% if path %}<img src="{{ path }}" alt="" loading="lazy">{% else %}<i data-lucide="{{ icon }}"></i>{% endif %}
+        </span>
+        <span class="my-event__body">
+            {% if url %}<a class="my-event__title" href="{{ url }}">{{ title }}</a>{% else %}<span class="my-event__title">{{ title }}</span>{% endif %}
+            {% if meta %}<span class="my-event__meta">{{ meta }}</span>{% endif %}
+        </span>
+    </div>
+{% endmacro %}
+
+{% macro handle(name, total) %}
+    {% if total > 1 %}
+        {% set label = 'sortable.handle'|trans({name: name}, 'admin_messages') %}
+        <button type="button" class="sortable-handle" aria-label="{{ label }}" title="{{ 'sortable.title'|trans({}, 'admin_messages') }}" data-sortable-handle>
+            <i data-lucide="grip-vertical"></i>
+        </button>
+    {% endif %}
+{% endmacro %}
+
+{% macro badge(label, tone = null) %}
+    <span class="my-event-badge{{ tone ? ' my-event-badge--' ~ tone }}">{{ label }}</span>
+{% endmacro %}
+
+{% macro stat(icon, label, value, hint) %}
+    <div class="admin-stat">
+        <span class="admin-stat__icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+        <dt>{{ label }}</dt>
+        <dd>{{ value|compact }}{% if hint %}<small>{{ hint }}</small>{% endif %}</dd>
+    </div>
+{% endmacro %}
+
+{% macro enabled(value) %}
+    {{ _self.badge((value ? 'state.enabled' : 'state.disabled')|trans({}, 'admin_messages'), value ? 'published' : null) }}
+{% endmacro %}
+
+{% macro toggle(url, value, label) %}
+    <form method="post" action="{{ url }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+        <input type="hidden" name="enabled" value="{{ value ? 0 : 1 }}">
+        <button type="submit" class="switch" role="switch" aria-checked="{{ value ? 'true' : 'false' }}" aria-label="{{ label }}" title="{{ (value ? 'state.disable' : 'state.enable')|trans({}, 'admin_messages') }}"></button>
+    </form>
+{% endmacro %}
+
+{% macro languages(entity, locales, route) %}
+    {% set done = locales|filter(locale => entity.translation(locale.code) is not null) %}
+    {% set missing = locales|filter(locale => entity.translation(locale.code) is null) %}
+    {% set total = locales|length %}
+    {% set id = 'languages-' ~ route ~ '-' ~ entity.id %}
+    {% set label = 'content.progress'|trans({count: done|length, total: total}, 'admin_messages') %}
+
+    <div class="admin-languages" data-component="popover">
+        <button type="button" class="admin-languages__toggle{{ missing is empty ? ' admin-languages__toggle--done' }}" popovertarget="{{ id }}" aria-expanded="false" aria-label="{{ label }}" title="{{ label }}">
+            <span class="admin-languages__track" aria-hidden="true"><span style="width: {{ (done|length / max(1, total) * 100)|round }}%"></span></span>
+            <span class="admin-languages__count">{{ done|length|compact }} / {{ total|compact }}</span>
+            <i data-lucide="chevron-down"></i>
+        </button>
+
+        <div id="{{ id }}" class="admin-languages__panel" popover>
+            <p class="admin-languages__title">{{ label }}</p>
+            <ul class="admin-languages__list">
+                {% for locale in missing %}
+                    <li><a class="admin-languages__item" href="{{ path(route, {id: entity.id, locale: locale.code}) }}"><span>{{ locale.nativeName }}</span><span class="admin-tab__todo">{{ 'content.todo'|trans({}, 'admin_messages') }}</span></a></li>
+                {% endfor %}
+                {% for locale in done %}
+                    <li><a class="admin-languages__item" href="{{ path(route, {id: entity.id, locale: locale.code}) }}"><span>{{ locale.nativeName }}</span><i data-lucide="check"></i><span class="sr-only">{{ 'content.done'|trans({}, 'admin_messages') }}</span></a></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro tabs(entity, locales, settings, translation, current, first = {icon: 'sliders-horizontal', label: 'content.settings'}) %}
+    {% set single = settings in ['admin_config_edit', 'admin_inbox_edit'] %}
+
+    <nav class="admin-tabs" aria-label="{{ 'content.tabs'|trans({}, 'admin_messages') }}">
+        {% if settings %}
+            <a class="admin-tab" href="{{ path(settings, entity.id and not single ? {id: entity.id} : {}) }}" {% if not current %}aria-current="page"{% endif %}>
+                <i data-lucide="{{ first.icon }}"></i>
+                {{ first.label|trans({}, 'admin_messages') }}
+            </a>
+        {% endif %}
+        {% for locale in locales %}
+            {% set done = entity.translation(locale.code) is not null %}
+            <a class="admin-tab" href="{{ path(translation, single ? {locale: locale.code} : {id: entity.id, locale: locale.code}) }}" {% if current == locale.code %}aria-current="page"{% endif %}>
+                {{ locale.nativeName }}
+                {% if not done %}<span class="admin-tab__todo">{{ 'content.todo'|trans({}, 'admin_messages') }}</span>{% endif %}
+            </a>
+        {% endfor %}
+    </nav>
+{% endmacro %}
+
+{% macro confirm(id, options) %}
+    <button type="button"
+            class="btn {{ options.compact|default(false) ? 'btn--ghost btn--sm btn--icon' : (options.primary|default(false) ? 'btn--primary' : 'btn--secondary') }}{{ options.danger|default(false) ? ' my-event__remove' }}"
+            data-modal-open="{{ id }}"
+            aria-haspopup="dialog"
+            {% if options.compact|default(false) %}aria-label="{{ options.label }}" title="{{ options.label }}"{% endif %}>
+        <i data-lucide="{{ options.icon }}"></i>
+        {% if not options.compact|default(false) %}{{ options.label }}{% endif %}
+    </button>
+
+    {% embed 'shared/components/embeds/_modal.html.twig' with {id: id, options: options} only %}
+        {% block title %}{{ options.title }}{% endblock %}
+
+        {% block content %}<p class="my-event-remove">{{ options.text }}</p>{% endblock %}
+
+        {% block actions %}
+            <button type="button" class="btn btn--secondary" data-modal-close>{{ 'form.cancel'|trans({}, 'admin_messages') }}</button>
+            <form method="post" action="{{ options.url }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                <button type="submit" class="btn {{ options.danger|default(false) ? 'btn--danger' : 'btn--primary' }}">{{ options.submit|default(options.label) }}</button>
+            </form>
+        {% endblock %}
+    {% endembed %}
+{% endmacro %}
+
+{% macro remove(id, url, title, text) %}
+    {{ _self.confirm(id, {
+        label: 'list.delete'|trans({}, 'admin_messages'),
+        title: title,
+        text: text,
+        url: url,
+        icon: 'trash-2',
+        danger: true,
+        compact: true,
+    }) }}
+{% endmacro %}

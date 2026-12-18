@@ -1,0 +1,69 @@
+{% embed 'shared/components/embeds/_modal.html.twig' with {id: 'log-export', steps: true, view: view} only %}
+    {% block title %}{{ 'log.export.title'|trans({}, 'admin_messages') }}{% endblock %}
+
+    {% block content %}
+        {% import 'admin/pages/log/_options.html.twig' as options %}
+
+        {{ form_start(view, {action: path('admin_log_export'), method: 'POST', attr: {
+            id: 'log-export-form',
+            class: 'log-export',
+            'data-component': 'log-export',
+            'data-texts': {
+                'export.check_all': 'log.export.check_all'|trans({}, 'admin_messages'),
+                'export.uncheck_all': 'log.export.uncheck_all'|trans({}, 'admin_messages'),
+            }|json_encode,
+        }}) }}
+            <div class="log-export__step" role="radiogroup" aria-labelledby="log-export-scope" data-modal-step="scope">
+                <h3 id="log-export-scope" class="field__label">{{ view.scope.vars.label|trans({}, 'admin_messages') }}</h3>
+                {% for choice in view.scope.vars.choices %}
+                    <label class="choice">
+                        <input type="radio" name="{{ view.scope.vars.full_name }}" value="{{ choice.value }}" autocomplete="off" required data-export-scope {% if choice.value == view.scope.vars.value %}checked{% endif %}>
+                        <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ choice.value == 'all' ? 'files' : 'list-filter' }}"></i></span>
+                        <span class="choice__body">
+                            <span class="choice__label">{{ choice.label|trans({}, 'admin_messages') }}</span>
+                            <span class="choice__description">{{ choice.label|replace({'.label': '.description'})|trans({}, 'admin_messages') }}</span>
+                        </span>
+                    </label>
+                {% endfor %}
+                <p class="field__hint">{{ 'log.export.format'|trans({}, 'admin_messages') }}</p>
+            </div>
+            {% do view.scope.setRendered %}
+
+            <div class="log-export__filters" data-modal-step="filters" data-export-filters hidden>
+                {{ options.group(view.channels, false) }}
+                {{ options.group(view.levels, true) }}
+
+                <div class="log-export__period">
+                    <div class="log-export__dates">
+                        {{ form_row(view.from) }}
+                        {{ form_row(view.to) }}
+                    </div>
+                    <p class="field__hint">{{ 'log.export.dates'|trans({}, 'admin_messages') }}</p>
+                </div>
+            </div>
+
+            <p class="field__error empty:hidden" role="alert" data-export-error></p>
+        {{ form_end(view) }}
+    {% endblock %}
+
+    {% block actions %}
+        <button type="button" class="btn btn--secondary" data-modal-close data-modal-step-visible="scope">{{ 'form.cancel'|trans({}, 'admin_messages') }}</button>
+        <button type="submit" class="btn btn--primary log-export__download" form="log-export-form" data-modal-step-visible="scope">
+            <i data-lucide="download"></i>
+            {{ 'log.export.submit'|trans({}, 'admin_messages') }}
+        </button>
+        <button type="button" class="btn btn--primary log-export__next" data-modal-step-next data-modal-step-visible="scope">
+            {{ 'log.export.next'|trans({}, 'admin_messages') }}
+            <i data-lucide="arrow-right"></i>
+        </button>
+
+        <button type="button" class="btn btn--secondary" data-modal-step-previous data-modal-step-visible="filters" hidden>
+            <i data-lucide="arrow-left"></i>
+            {{ 'log.export.previous'|trans({}, 'admin_messages') }}
+        </button>
+        <button type="submit" class="btn btn--primary" form="log-export-form" data-modal-step-visible="filters" hidden>
+            <i data-lucide="download"></i>
+            {{ 'log.export.submit'|trans({}, 'admin_messages') }}
+        </button>
+    {% endblock %}
+{% endembed %}

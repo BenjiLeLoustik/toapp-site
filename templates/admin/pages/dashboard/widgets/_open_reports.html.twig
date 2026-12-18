@@ -1,0 +1,16 @@
+{% import 'admin/pages/report/_status.html.twig' as state %}
+
+<section class="admin-card" aria-labelledby="{{ id }}">
+    <header class="dashboard-head">
+        <h2 id="{{ id }}" class="admin-card__title">{{ title }}</h2>
+        <a href="{{ path(route) }}">{{ 'dashboard.see_all'|trans({}, 'admin_messages') }}</a>
+    </header>
+
+    <ul class="admin-list">
+        {% for report in data %}
+            <li><a href="{{ path('admin_report_show', {id: report.id}) }}">{{ report.eventTitle }}</a>{{ state.badge(report) }}</li>
+        {% else %}
+            <li class="admin-list__empty">{{ 'dashboard.nothing.open_reports'|trans({}, 'admin_messages') }}</li>
+        {% endfor %}
+    </ul>
+</section>

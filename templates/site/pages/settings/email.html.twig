@@ -1,0 +1,11 @@
+{% extends 'site/pages/settings/_panel.html.twig' %}
+
+{% import 'site/pages/settings/_row.html.twig' as settings %}
+
+{% set section = 'security' %}
+{% set panel = 'email' %}
+
+{% block rows %}
+    {{ settings.row('settings.email.new'|trans, 'settings.email.current'|trans({email: user.email}), view.email) }}
+    {{ settings.row('settings.security.current_password'|trans, 'settings.security.current_help'|trans, view.currentPassword) }}
+{% endblock %}

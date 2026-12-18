@@ -1,0 +1,33 @@
+@layer components {
+    .event-search {
+        @apply mb-10 flex flex-col gap-5 rounded-3xl border border-border bg-surface p-5 sm:p-7;
+    }
+
+    .event-search__fields {
+        @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3;
+
+        &:has(.event-search__radius[hidden]):not(:has(.event-search__country:not([hidden]))) > .field:first-child {
+            @apply sm:col-span-2 lg:col-span-2;
+        }
+    }
+
+    .event-search__actions {
+        @apply flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5;
+    }
+
+    .event-search__count {
+        @apply text-sm text-muted;
+    }
+
+    .event-search__buttons {
+        @apply flex flex-wrap gap-3;
+    }
+
+    .invitation-form {
+        @apply flex flex-col items-start gap-4 p-5 sm:p-7;
+
+        & .field {
+            @apply w-full;
+        }
+    }
+}

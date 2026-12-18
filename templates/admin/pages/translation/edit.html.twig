@@ -1,0 +1,57 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'translation' %}
+{% set heading = ('translation.domains.' ~ domain)|trans({}, 'admin_messages') %}
+{% set back = path('admin_translation_index', {locale: code}) %}
+
+{% block tabs %}
+    <nav class="admin-tabs" aria-label="{{ 'content.tabs'|trans({}, 'admin_messages') }}">
+        {% for item in codes %}
+            <a class="admin-tab" href="{{ path('admin_translation_edit', {locale: item, domain: domain}) }}" {% if item == code %}aria-current="page"{% endif %}>{{ item|upper }}</a>
+        {% endfor %}
+    </nav>
+
+    {{ ui.search(query, 'translation.edit.search'|trans({}, 'admin_messages'), {}, {
+        name: 'filter',
+        value: filter,
+        label: 'list.filter'|trans({}, 'admin_messages'),
+        choices: [
+            {value: '', label: 'translation.edit.all'|trans({}, 'admin_messages')},
+            {value: 'missing', label: 'translation.edit.missing'|trans({}, 'admin_messages')},
+        ],
+    }) }}
+{% endblock %}
+
+{% block form %}
+    <p class="admin-note"><i data-lucide="info"></i>{{ 'translation.edit.help'|trans({}, 'admin_messages') }}</p>
+
+    {% if fields is not empty %}
+        <ul class="admin-messages">
+            {% for name, key in fields %}
+                {% set input = attribute(view, name) %}
+                <li class="admin-message">
+                    <div class="admin-message__source">
+                        <code>{{ key }}</code>
+                        {% if code != source %}
+                            <p>{{ messages[key].source }}</p>
+                        {% elseif originals[key] is defined %}
+                            <p>{{ originals[key] }}</p>
+                        {% else %}
+                            <p class="admin-message__added">{{ 'translation.edit.added'|trans({}, 'admin_messages') }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="field">
+                        {{ form_widget(input, {attr: {class: 'input--textarea', lang: code|replace({'_': '-'}), 'aria-label': key}}) }}
+                        {{ form_errors(input) }}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="search-empty">{{ (filter and not query ? 'translation.edit.complete' : 'list.no_result')|trans({}, 'admin_messages') }}</p>
+    {% endif %}
+{% endblock %}
+
+{% block after %}{{ ui.pagination('admin_translation_edit', page, {locale: code, domain: domain, q: query, filter: filter}) }}{% endblock %}

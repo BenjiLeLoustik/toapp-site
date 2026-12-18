@@ -1,0 +1,49 @@
+@layer components {
+    .icon-picker__current {
+        @apply flex min-w-0 items-center gap-3;
+    }
+
+    .icon-picker__preview {
+        @apply flex size-5 shrink-0 items-center justify-center empty:hidden;
+
+        .search-select__toggle & .lucide {
+            @apply size-5 rotate-0 text-foreground;
+        }
+    }
+
+    .icon-picker__list {
+        @apply grid max-h-64 grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1 overflow-y-auto overscroll-contain p-3 outline-none empty:hidden;
+    }
+
+    .icon-picker__option {
+        @apply flex h-11 cursor-pointer items-center justify-center rounded-xl text-foreground hover:bg-surface-muted;
+
+        & .lucide {
+            @apply size-5;
+        }
+
+        &.is-active {
+            @apply bg-surface-muted outline-2 -outline-offset-2 outline-primary;
+        }
+
+        &[aria-selected="true"] {
+            @apply bg-primary/10 text-primary;
+        }
+    }
+
+    .icon-picker__status {
+        @apply border-t border-border px-5 py-3 text-xs text-muted;
+    }
+
+    .icon-picker__custom {
+        @apply mt-3 text-sm;
+
+        & summary {
+            @apply cursor-pointer font-medium text-muted hover:text-foreground;
+        }
+
+        & textarea {
+            @apply mt-3;
+        }
+    }
+}

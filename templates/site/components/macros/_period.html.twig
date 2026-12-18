@@ -1,0 +1,17 @@
+{% macro elsewhere() %}
+    {% set period = website().period %}
+    {% set other = period.current.other %}
+
+    <div class="period-empty"
+         data-component="change-period"
+         data-url="{{ path('ajax_period_update') }}"
+         data-mode="{{ period.current.value }}"
+         data-period="{{ period.current.value }}">
+        <p>{{ 'event.period.elsewhere'|trans({current: period.current.label, other: other.label}) }}</p>
+        <button type="button" class="btn btn--primary" data-period-mode="{{ other.value }}">
+            <i data-lucide="{{ other.value == 'night' ? 'moon' : 'sun' }}"></i>
+            {{ 'layout.period_switch'|trans({period: other.label}) }}
+        </button>
+        <p data-error role="alert" hidden></p>
+    </div>
+{% endmacro %}

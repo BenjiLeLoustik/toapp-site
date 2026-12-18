@@ -1,0 +1,88 @@
+{% import 'admin/pages/task/_macros.html.twig' as tasks %}
+
+{% set back = path('admin_dashboard_index') %}
+
+<section class="admin-card task-card" aria-labelledby="{{ id }}">
+    <header class="task-card__head">
+        <div>
+            <h2 id="{{ id }}" class="admin-card__title">{{ title }}</h2>
+            {% if data.open is not empty %}
+                <p class="task-card__count">
+                    {{ 'task.open'|trans({count: data.open|length}, 'admin_messages') }}
+                    {% if data.mine %} · {{ 'task.mine'|trans({count: data.mine}, 'admin_messages') }}{% endif %}
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="task-card__actions">
+            <a class="btn btn--secondary btn--sm" href="{{ path('admin_task_index') }}">{{ 'task.see_all'|trans({}, 'admin_messages') }}</a>
+            <button type="button" class="btn btn--primary btn--icon" data-modal-open="task-new" aria-haspopup="dialog" aria-label="{{ 'task.create'|trans({}, 'admin_messages') }}" title="{{ 'task.create'|trans({}, 'admin_messages') }}">
+                <i data-lucide="plus"></i>
+            </button>
+        </div>
+    </header>
+
+    {% if data.open is not empty %}
+        <ul class="task-list">
+            {% for task in data.open %}
+                {% set priority = task.priority %}
+                {% set mine = task.isAssignedTo(app.user) %}
+
+                <li class="task{{ mine ? ' task--mine' }}">
+                    <form method="post" action="{{ path('admin_task_complete', {id: task.id, _back: back}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                        <button type="submit" class="task__check" aria-label="{{ 'task.complete'|trans({title: task.title}, 'admin_messages') }}" title="{{ 'task.complete'|trans({title: task.title}, 'admin_messages') }}" {% if task.status %}style="--task-color: {{ task.status.color }}"{% endif %}>
+                            <i data-lucide="circle"></i>
+                            <i data-lucide="check"></i>
+                        </button>
+                    </form>
+
+                    <a class="task__body" href="{{ path('admin_task_index', {task: task.id}) }}">
+                        <span class="task__title">{{ task.title }}</span>
+                        <span class="task__meta">
+                            <span class="task-priority task-priority--{{ priority.value }}"><i data-lucide="{{ priority.icon }}"></i>{{ priority.label|trans({}, 'admin_messages') }}</span>
+                            {{ tasks.status(task.status) }}
+                            {% if task.space %}<span class="task-space-tag" style="--task-color: {{ task.space.color }}"><i data-lucide="{{ task.space.icon }}"></i>{{ task.space.name }}</span>{% endif %}
+                            {% if task.dueAt %}
+                                <span class="task-due{{ task.overdue ? ' task-due--late' }}"><i data-lucide="calendar"></i>{{ task.dueAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</span>
+                            {% endif %}
+                            {% if task.automatic %}<span class="task-auto"><i data-lucide="zap"></i>{{ 'task.automatic.badge'|trans({}, 'admin_messages') }}</span>{% endif %}
+                        </span>
+                    </a>
+
+                    {% if task.link %}
+                        <a class="btn btn--ghost btn--icon btn--sm task__link" href="{{ task.link }}" aria-label="{{ 'task.open_link'|trans({title: task.title}, 'admin_messages') }}" title="{{ 'task.open_link'|trans({title: task.title}, 'admin_messages') }}">
+                            <i data-lucide="arrow-up-right"></i>
+                        </a>
+                    {% endif %}
+
+                    {% if task.assignees is not empty %}{{ tasks.people(task.assignees) }}{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="dashboard-done"><i data-lucide="circle-check"></i>{{ 'task.empty'|trans({}, 'admin_messages') }}</p>
+    {% endif %}
+
+    {% if data.done is not empty %}
+        <details class="task-done">
+            <summary><i data-lucide="chevron-right"></i>{{ 'task.done_recently'|trans({}, 'admin_messages') }}</summary>
+            <ul>
+                {% for task in data.done %}
+                    <li>
+                        <a class="task-done__title" href="{{ path('admin_task_index', {task: task.id}) }}">{{ task.title }}</a>
+                        <form method="post" action="{{ path('admin_task_reopen', {id: task.id, _back: back}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                            <button type="submit" class="btn btn--ghost btn--sm">
+                                <i data-lucide="rotate-ccw"></i>
+                                {{ 'task.reopen'|trans({}, 'admin_messages') }}
+                            </button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
+</section>
+
+{% include 'admin/pages/dashboard/widgets/_task_modal.html.twig' with {id: 'task-new', form: data.form, action: path('admin_task_create', {_back: back})} only %}

@@ -1,0 +1,108 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'admin/pages/member_report/_status.html.twig' as state %}
+
+{% set heading = 'report.number'|trans({number: report.id}, 'admin_messages') %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack">
+        {{ ui.back(path('admin_member_report_index'), 'member_report.index.title'|trans({}, 'admin_messages')) }}
+
+        <header class="admin-head">
+            <div class="admin-title">
+                <h1>{{ heading }}</h1>
+                {{ state.badge(report) }}
+            </div>
+        </header>
+
+        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        <div class="admin-event-layout">
+            <div class="admin-stack">
+                <section class="admin-card" aria-labelledby="report-title">
+                    <div class="report-reason">
+                        <span class="admin-stat__icon" aria-hidden="true"><i data-lucide="{{ report.reason.icon }}"></i></span>
+                        <div>
+                            <h2 id="report-title">{{ report.reason.label|trans }}</h2>
+                            <p>{{ 'report.show.received'|trans({date: report.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}, 'admin_messages') }}</p>
+                        </div>
+                    </div>
+
+                    {% if report.message %}
+                        <blockquote class="report-quote">{{ report.message|nl2br }}</blockquote>
+                    {% else %}
+                        <p class="stat-empty">{{ 'report.show.no_message'|trans({}, 'admin_messages') }}</p>
+                    {% endif %}
+                </section>
+
+                {% if report.aboutReview %}
+                    <section class="admin-card" aria-labelledby="review-title">
+                        <h2 id="review-title" class="admin-card__title">{{ 'member_report.show.review'|trans({}, 'admin_messages') }}</h2>
+                        {% if report.reviewComment %}<blockquote class="report-quote">{{ report.reviewComment|nl2br }}</blockquote>{% else %}<p class="stat-empty">{{ 'member_report.show.no_comment'|trans({}, 'admin_messages') }}</p>{% endif %}
+                        {% if not report.review %}<p class="stat-empty">{{ 'member_report.show.review_deleted'|trans({}, 'admin_messages') }}</p>{% endif %}
+                    </section>
+                {% endif %}
+
+                <section class="admin-card" aria-labelledby="decision-title">
+                    <h2 id="decision-title" class="admin-card__title">{{ 'report.decision.title'|trans({}, 'admin_messages') }}</h2>
+
+                    {% if report.closed %}
+                        <p class="report-text">{{ 'member_report.show.closed'|trans({
+                            status: report.status.label|trans({}, 'admin_messages'),
+                            date: report.closedAt|format_datetime(dateStyle: 'long', timeStyle: 'short'),
+                            name: report.closedBy.fullName ?? 'report.show.team'|trans({}, 'admin_messages'),
+                        }, 'admin_messages') }}</p>
+                    {% else %}
+                        <form class="report-form" method="post" action="{{ path('admin_member_report_handle', {id: report.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+
+                            {% for option in [
+                                {name: 'removeReview', visible: report.review is not null},
+                                {name: 'block', visible: blockable},
+                            ]|filter(option => option.visible) %}
+                                <div class="checkbox-field">
+                                    <label class="checkbox">
+                                        <input class="switch" type="checkbox" role="switch" name="{{ option.name }}" value="1">
+                                        <span>{{ ('member_report.actions.' ~ option.name)|trans({name: report.targetName}, 'admin_messages') }}</span>
+                                    </label>
+                                </div>
+                            {% endfor %}
+
+                            <div class="report-submit">
+                                <button type="submit" class="btn btn--secondary" formaction="{{ path('admin_member_report_dismiss', {id: report.id}) }}"><i data-lucide="x"></i>{{ 'member_report.actions.dismiss'|trans({}, 'admin_messages') }}</button>
+                                <button type="submit" class="btn btn--primary"><i data-lucide="gavel"></i>{{ 'member_report.actions.handle'|trans({}, 'admin_messages') }}</button>
+                            </div>
+                        </form>
+                    {% endif %}
+                </section>
+            </div>
+
+            <aside class="admin-stack">
+                {% for role, user in {target: report.target, reporter: report.reporter} %}
+                    <section class="admin-card" aria-labelledby="party-{{ role }}">
+                        <h2 id="party-{{ role }}" class="admin-card__title">{{ ('member_report.party.' ~ role)|trans({}, 'admin_messages') }}</h2>
+                        {% if user and not user.deleted %}
+                            <div class="admin-event-organizer">
+                                <span class="admin-avatar" aria-hidden="true">{{ avatar.content(user) }}</span>
+                                <div class="admin-event-bookings__main">
+                                    <a href="{{ is_granted('admin.users') ? path('admin_user_show', {id: user.id}) : path('profile_show', {publicId: user.publicId}) }}">{{ user.fullName ?: user.email }}</a>
+                                    <span>{{ user.email }}</span>
+                                </div>
+                            </div>
+                            {% if user.blocked %}<div>{{ ui.badge('user.state.blocked'|trans({}, 'admin_messages'), 'cancelled') }}</div>{% endif %}
+                        {% else %}
+                            <p class="stat-empty">{{ 'report.show.account_deleted'|trans({}, 'admin_messages') }}</p>
+                        {% endif %}
+                    </section>
+                {% endfor %}
+            </aside>
+        </div>
+    </div>
+{% endblock %}

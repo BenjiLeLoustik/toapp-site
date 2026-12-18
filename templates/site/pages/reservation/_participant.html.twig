@@ -1,0 +1,58 @@
+{% macro card(participant, event, number) %}
+    {% set extras = participant.extras ?? null %}
+    {% set prices = event.participantOptions|reduce((carry, option) => carry|merge({('option-' ~ option.id): option.price}), {}) %}
+
+    <article class="booking-participant" data-booking-participant data-booking-index="{{ participant.vars.name }}">
+        <header class="booking-participant__head">
+            <h3 class="booking-participant__title">
+                <span class="booking-participant__icon" aria-hidden="true"><i data-lucide="user"></i></span>
+                <span>{{ 'reservation.participants.label'|trans }} <span data-booking-number>{{ number }}</span></span>
+            </h3>
+
+            <button type="button"
+                    class="btn btn--ghost btn--sm booking-participant__remove"
+                    data-booking-remove
+                    aria-label="{{ 'reservation.participants.remove'|trans }}"
+                    title="{{ 'reservation.participants.remove'|trans }}">
+                <i data-lucide="trash-2"></i>
+            </button>
+        </header>
+
+        <div class="booking-participant__fields">
+            {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+            {{ search_select.row(participant.ticket, null, 'messages', {'data-booking-ticket': ''}) }}
+            {{ form_row(participant.firstName, {attr: {autocomplete: 'given-name'}}) }}
+            {{ form_row(participant.lastName, {attr: {autocomplete: 'family-name'}}) }}
+            {{ form_row(participant.email, {attr: {autocomplete: 'email', placeholder: 'security.login.email_placeholder'|trans}}) }}
+
+            {% if participant.birthDate ?? null %}
+                {{ form_row(participant.birthDate, {help: 'reservation.form.birth_date_hint'|trans({age: event.minimumAge})}) }}
+            {% endif %}
+        </div>
+
+        {% if extras %}
+            <fieldset class="booking-participant__extras">
+                <legend class="field__label">{{ 'reservation.form.personal_extras'|trans }}</legend>
+
+                <div class="booking-chips">
+                    {% for choice in extras.vars.choices %}
+                        <label class="booking-chip">
+                            <input type="checkbox"
+                                   name="{{ extras.vars.full_name }}[]"
+                                   value="{{ choice.value }}"
+                                   data-booking-extra
+                                   {% if choice.value in extras.vars.value %}checked{% endif %}>
+                            <i data-lucide="check" class="booking-chip__check"></i>
+                            <span>{{ choice.label }}</span>
+                            <span class="booking-chip__price">+ {{ prices['option-' ~ choice.value]|money(event.currency, free: true) }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+
+                {{ form_errors(extras) }}
+            </fieldset>
+
+            {% do extras.setRendered %}
+        {% endif %}
+    </article>
+{% endmacro %}

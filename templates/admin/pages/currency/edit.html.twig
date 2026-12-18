@@ -1,0 +1,3 @@
+{% extends 'admin/pages/currency/_form.html.twig' %}
+
+{% set heading = name == currency.code ? currency.code : name ~ ' (' ~ currency.code ~ ')' %}

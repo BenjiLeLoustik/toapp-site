@@ -1,0 +1,168 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'shared/components/macros/_social.html.twig' as social %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+
+{% set email = website().contact.emailVisible ?? true ? website().contactEmail : null %}
+{% set privacy = website().pages|filter(page => page.type.value == 'privacy')|first %}
+{% set sent = app.flashes('success') %}
+
+{% block page_class %}site-page{% endblock %}
+
+{% block page_title %}{{ 'contact.title'|trans }}{% endblock %}
+
+{% block description %}{{ 'contact.lead'|trans }}{% endblock %}
+
+{% block content %}
+    {% set view = form.view %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'contact.title'|trans},
+        ]) }}
+
+        <div class="contact">
+            <div class="contact__panel">
+                <header>
+                    <h1 class="contact__heading">{{ 'contact.title'|trans }}</h1>
+                    <p class="contact__lead">{{ 'contact.lead'|trans }}</p>
+                </header>
+
+                {% if email or details is not empty %}
+                    <dl class="contact__list">
+                        {% if email %}
+                            <div>
+                                <span class="contact__icon" aria-hidden="true"><i data-lucide="mail"></i></span>
+                                <dt>{{ 'contact.details.email'|trans }}</dt>
+                                <dd><a href="mailto:{{ email }}">{{ email }}</a></dd>
+                            </div>
+                        {% endif %}
+                        {% for detail in details %}
+                            <div>
+                                <span class="contact__icon" aria-hidden="true"><i data-lucide="{{ detail.icon }}"></i></span>
+                                <dt>{{ detail.translate.name }}</dt>
+                                <dd>
+                                    {%- if detail.url -%}
+                                        <a href="{{ detail.url }}"{% if detail.type.value == 'link' %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ detail.text }}</a>
+                                    {%- else -%}
+                                        {{ detail.text|nl2br }}
+                                    {%- endif -%}
+                                </dd>
+                            </div>
+                        {% endfor %}
+                    </dl>
+                {% endif %}
+
+                {% if schedule %}
+                    <section class="contact__hours" aria-labelledby="contact-hours">
+                        <div class="contact__hours-head">
+                            <h2 id="contact-hours">{{ 'contact.hours.title'|trans }}</h2>
+                            <span class="contact__status{{ schedule.open ? ' contact__status--open' }}">{{ ('contact.hours.' ~ (schedule.open ? 'open' : 'closed'))|trans }}</span>
+                        </div>
+                        <p>
+                            {%- if schedule.open -%}
+                                {{ 'contact.hours.closes'|trans({time: schedule.closesAt}) }}
+                            {%- elseif schedule.opensToday -%}
+                                {{ 'contact.hours.opens'|trans({time: schedule.opensAt}) }}
+                            {%- else -%}
+                                {{ 'contact.hours.opens_day'|trans({day: schedule.opensDay, time: schedule.opensAt}) }}
+                            {%- endif -%}
+                        </p>
+                        <dl>
+                            {% for row in schedule.rows %}
+                                <div{% if row.today %} class="contact__today"{% endif %}>
+                                    <dt>{{ row.to ? 'contact.hours.range'|trans({from: row.from|capitalize, to: row.to}) : row.from|capitalize }}</dt>
+                                    <dd>
+                                        {% for range in row.ranges %}<span>{{ range[0] }} – {{ range[1] }}</span>{% else %}{{ 'contact.hours.closed'|trans }}{% endfor %}
+                                    </dd>
+                                </div>
+                            {% endfor %}
+                        </dl>
+                        {% if schedule.note %}<p class="contact__note"><i data-lucide="info"></i>{{ schedule.note }}</p>{% endif %}
+                    </section>
+                {% endif %}
+
+                {% if website().socialLinks is not empty %}
+                    <div class="contact__social">
+                        <p>{{ 'contact.details.social'|trans }}</p>
+                        <ul>
+                            {% for link in website().socialLinks %}
+                                {% set label = 'footer.follow'|trans({site: website().name, network: link.name}) %}
+                                <li><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ label }}" title="{{ label }}">{{ social.icon(link.icon) }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if sent is not empty %}
+                <div class="contact__success" role="status">
+                    <span class="contact__check" aria-hidden="true"><i data-lucide="check"></i></span>
+                    <h2 class="contact__title">{{ 'contact.success.title'|trans }}</h2>
+                    <p>{{ 'contact.success.text'|trans }}</p>
+                    <div class="contact__actions">
+                        <a class="btn btn--primary" href="{{ path('home_index') }}">{{ 'contact.success.home'|trans }}</a>
+                        <a class="btn btn--secondary" href="{{ path('contact_index') }}">{{ 'contact.success.again'|trans }}</a>
+                    </div>
+                </div>
+            {% else %}
+                {{ form_start(view, {attr: {class: 'contact__form', novalidate: true}}) }}
+                    <h2 class="contact__title">{{ 'contact.form.title'|trans }}</h2>
+
+                    {{ flash.messages([], app.flashes('danger')) }}
+                    {{ form_errors(view) }}
+
+                    {% if view.topic is defined %}
+                        {% set icons = {} %}
+                        {% for subject in subjects %}{% set icons = icons + {(subject.id): subject.icon} %}{% endfor %}
+                        {{ search_select.row(view.topic, null, 'messages', {}, icons) }}
+
+                        {% set detailed = subjects|filter(subject => subject.needsDetail)|map(subject => subject.id) %}
+                        {% if detailed is not empty %}
+                            <div data-condition="{{ view.topic.vars.full_name }}" data-condition-value="{{ detailed|join(' ') }}" {% if view.topic.vars.value not in detailed %}hidden{% endif %}>{{ form_row(view.detail) }}</div>
+                        {% endif %}
+                        {% do view.detail.setRendered %}
+                    {% endif %}
+
+                    {% if app.user %}
+                        <div class="contact__identity">
+                            <span class="contact__avatar" aria-hidden="true">{{ avatar.content(app.user) }}</span>
+                            <p><strong>{{ app.user.fullName ?: app.user.email }}</strong><span>{{ 'contact.form.account'|trans({email: app.user.email}) }}</span></p>
+                        </div>
+                    {% else %}
+                        <div class="contact__row">
+                            {{ form_row(view.name) }}
+                            {{ form_row(view.email) }}
+                        </div>
+                    {% endif %}
+
+                    <div class="field">
+                        {{ form_label(view.message) }}
+                        {{ form_widget(view.message, {attr: {class: 'input input--textarea', 'aria-describedby': 'contact-message-hint'}}) }}
+                        <p id="contact-message-hint" class="field__hint">{{ 'contact.form.message_hint'|trans }}</p>
+                        {{ form_errors(view.message) }}
+                        {% do view.message.setRendered %}
+                    </div>
+
+                    <div class="sr-only" aria-hidden="true">
+                        <label for="{{ view.subject.vars.id }}">{{ 'event.report.trap'|trans }}</label>
+                        <input id="{{ view.subject.vars.id }}" type="text" name="{{ view.subject.vars.full_name }}" tabindex="-1" autocomplete="off">
+                    </div>
+                    {% do view.subject.setRendered %}
+
+                    <div class="contact__submit">
+                        <p>
+                            {{ 'contact.form.privacy'|trans }}
+                            {% if privacy %}<a href="{{ path('page_show', {type: 'privacy'}) }}">{{ privacy.translate.title }}</a>{% endif %}
+                        </p>
+                        <button type="submit" class="btn btn--primary">{{ 'contact.form.submit'|trans }}<i data-lucide="send"></i></button>
+                    </div>
+                {{ form_end(view) }}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

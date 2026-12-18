@@ -1,0 +1,43 @@
+{% extends 'site/pages/settings/_layout.html.twig' %}
+
+{% set section = 'security' %}
+
+{% block fields %}
+    <section class="settings-card settings-account">
+        <span class="settings-account__icon" aria-hidden="true"><i data-lucide="mail"></i></span>
+        <div class="settings-account__body">
+            <h3 class="settings-account__label">{{ 'settings.security.email'|trans }}</h3>
+            <p class="settings-account__value">{{ user.email }}</p>
+        </div>
+        <a class="btn btn--secondary btn--sm settings-account__action" href="{{ path('settings_email') }}">{{ 'settings.security.change_email'|trans }}</a>
+    </section>
+
+    {% if user.admin %}
+        <section class="settings-card settings-account">
+            <span class="settings-account__icon" aria-hidden="true"><i data-lucide="smartphone"></i></span>
+            <div class="settings-account__body">
+                <h3 class="settings-account__label">{{ 'settings.two_factor.label'|trans }}</h3>
+                <p class="settings-account__value">{{ (user.twoFactor ? 'settings.two_factor.on' : 'settings.two_factor.off')|trans }}</p>
+            </div>
+            <a class="btn btn--secondary btn--sm settings-account__action" href="{{ path('settings_two_factor') }}">{{ (user.twoFactor ? 'settings.two_factor.manage' : 'settings.two_factor.enable')|trans }}</a>
+        </section>
+    {% endif %}
+
+    <section class="settings-card">
+        <div class="settings-row">
+            <div class="settings-row__intro">
+                <h3 class="settings-row__title">{{ 'settings.security.current_password'|trans }}</h3>
+                <p class="settings-row__help">{{ 'settings.security.current_help'|trans }}</p>
+            </div>
+            <div class="settings-row__control settings-row__control--bare">{{ form_row(view.currentPassword) }}</div>
+        </div>
+
+        <div class="settings-row">
+            <div class="settings-row__intro">
+                <h3 class="settings-row__title">{{ 'settings.security.new_password'|trans }}</h3>
+                <p class="settings-row__help">{{ 'settings.security.hint'|trans }}</p>
+            </div>
+            <div class="settings-row__control">{{ form_row(view.password) }}</div>
+        </div>
+    </section>
+{% endblock %}

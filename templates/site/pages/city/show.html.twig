@@ -1,0 +1,55 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_period.html.twig' as period %}
+{% import 'site/components/macros/_event.html.twig' as event %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+
+{% block page_class %}site-page page-city-show{% endblock %}
+
+{% block page_title %}{{ city.name }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'city.index.title'|trans, url: path('city_index')},
+            {label: city.name},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ city.name }}</h1>
+                <p class="site-page__lead">
+                    {%- if city.area %}{{ city.area }}, {% endif -%}
+                    {{ city.countryCode|country_name }} · {{ 'category.count'|trans({count: events|length}) -}}
+                </p>
+            </div>
+
+            {% if events is not empty %}
+                {{ search.field('event-search', 'event-list', 'category.search.events'|trans) }}
+            {% endif %}
+        </header>
+
+        {% if events is not empty %}
+            <ul id="event-list" class="event-grid">
+                {% for item in events %}
+                    <li data-list-item data-search="{{ item.title }} {{ item.description }} {{ item.category.translate.name }}">{{ event.card(item) }}</li>
+                {% endfor %}
+            </ul>
+
+            <p id="event-list-empty" class="search-empty" role="status" hidden>{{ 'category.search.empty'|trans }}</p>
+        {% elseif elsewhere %}
+            {{ period.elsewhere() }}
+        {% else %}
+            <p class="search-empty">{{ 'city.empty'|trans }}</p>
+        {% endif %}
+
+        {% if city.imagePath and city.imageSource %}
+            <p class="city-credit">
+                {{ 'city.credit'|trans({city: city.name}) }}
+                <a href="{{ city.imageSource }}" target="_blank" rel="noopener">{{ [city.imageAuthor, city.imageLicense, 'Wikimedia Commons']|filter(value => value)|join(', ') }}</a>
+            </p>
+        {% endif %}
+    </div>
+{% endblock %}

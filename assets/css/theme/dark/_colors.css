@@ -1,0 +1,18 @@
+[data-period="night"] {
+    color-scheme: dark;
+
+    --app-background: var(--color-neutral-950);
+    --app-surface: var(--color-neutral-900);
+    --app-surface-muted: var(--color-neutral-800);
+    --app-border: var(--color-neutral-800);
+    --app-foreground: var(--color-neutral-50);
+    --app-muted: var(--color-neutral-400);
+    --app-primary: var(--color-indigo-500);
+    --app-primary-hover: var(--color-indigo-400);
+    --app-primary-foreground: var(--color-white);
+    --app-danger: var(--color-red-500);
+    --app-success: var(--color-green-400);
+    --app-warning: var(--color-amber-400);
+    --app-rating: var(--color-amber-400);
+    --app-ring: var(--color-indigo-400);
+}

@@ -1,0 +1,34 @@
+{% set view = form.view %}
+
+{% embed 'shared/components/embeds/_modal.html.twig' with {id: id, view: view, action: action} only %}
+    {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+    {% block title %}{{ 'task.create'|trans({}, 'admin_messages') }}{% endblock %}
+
+    {% block content %}
+        {{ form_start(view, {action: action, method: 'POST', attr: {id: id ~ '-form', class: 'task-form'}}) }}
+            {{ form_row(view.title, {attr: {required: true, autofocus: true}}) }}
+
+            {% set initials = {} %}
+            {% for choice in view.assignees.vars.choices %}{% set initials = initials|merge({(choice.value): choice.label|initials}) %}{% endfor %}
+            {{ search_select.row(view.assignees, 'task.search_admin'|trans({}, 'admin_messages'), 'admin_messages', {}, {}, initials, {empty: 'task.nobody'|trans({}, 'admin_messages')}) }}
+
+            {{ form_row(view.description, {attr: {class: 'input--textarea', rows: 4}}) }}
+
+            <div class="task-form__grid">
+                {{ search_select.row(view.space, null, 'admin_messages') }}
+                {{ search_select.row(view.status, null, 'admin_messages') }}
+                {{ search_select.row(view.priority, null, 'admin_messages') }}
+                {{ form_row(view.dueAt) }}
+            </div>
+        {{ form_end(view) }}
+    {% endblock %}
+
+    {% block actions %}
+        <button type="button" class="btn btn--secondary" data-modal-close>{{ 'form.cancel'|trans({}, 'admin_messages') }}</button>
+        <button type="submit" class="btn btn--primary" form="{{ id }}-form">
+            <i data-lucide="plus"></i>
+            {{ 'task.add'|trans({}, 'admin_messages') }}
+        </button>
+    {% endblock %}
+{% endembed %}

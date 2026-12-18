@@ -1,0 +1,48 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'city' %}
+{% set create = 'admin_city_create' %}
+{% set columns = ['city', 'country', 'events', 'featured'] %}
+{% set searching = query or country %}
+
+{% block filters %}
+    {% set choices = [{value: '', label: 'city.index.all_countries'|trans({}, 'admin_messages')}] %}
+    {% for item in countries %}{% set choices = choices|merge([{value: item.code, label: item.code|country_name}]) %}{% endfor %}
+
+    {{ ui.search(query, 'city.index.search'|trans({}, 'admin_messages'), {}, {
+        name: 'country',
+        value: country,
+        label: 'columns.country'|trans({}, 'admin_messages'),
+        search: 'city.index.search_country'|trans({}, 'admin_messages'),
+        choices: choices,
+    }) }}
+{% endblock %}
+
+{% block rows %}
+    {% for city in rows %}
+        <tr>
+            <td>{{ ui.thumb(city.imagePath, 'image', city.name, city.area, path('admin_city_edit', {id: city.id})) }}</td>
+            <td data-label="{{ 'columns.country'|trans({}, 'admin_messages') }}">{{ city.countryCode|country_name }}</td>
+            <td data-label="{{ 'columns.events'|trans({}, 'admin_messages') }}">{{ (eventCounts[city.id] ?? 0)|compact }}</td>
+            <td data-label="{{ 'columns.featured'|trans({}, 'admin_messages') }}">
+                {% if city.featured %}
+                    <a class="no-underline" href="{{ path('admin_city_featured') }}" title="{{ 'city.index.reorder'|trans({}, 'admin_messages') }}">{{ ui.badge('state.yes'|trans({}, 'admin_messages'), 'published') }}<span class="sr-only"> · {{ 'city.index.reorder'|trans({}, 'admin_messages') }}</span></a>
+                {% else %}
+                    {{ ui.badge('state.no'|trans({}, 'admin_messages')) }}
+                {% endif %}
+            </td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_city_edit', {id: city.id})) }}
+                    {% if not city.imagePath %}{{ ui.icon_link(path('admin_city_images', {id: city.id}), 'images', 'city.image.search'|trans({}, 'admin_messages')) }}{% endif %}
+                    {{ ui.icon_link(path('city_show', {country: city.countryCode|lower, slug: city.slug}), 'eye', 'list.view'|trans({}, 'admin_messages')) }}
+                    {{ ui.remove('delete-' ~ city.id, path('admin_city_delete', {id: city.id}), 'city.delete.title'|trans({}, 'admin_messages'), 'city.delete.text'|trans({name: city.name}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_city_index', page, {q: query, country: country}) }}{% endblock %}

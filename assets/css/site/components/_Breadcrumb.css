@@ -1,0 +1,25 @@
+@layer components {
+    .breadcrumb__list {
+        @apply flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm;
+    }
+
+    .breadcrumb__item {
+        @apply flex min-w-0 items-center gap-1.5;
+    }
+
+    .breadcrumb__link {
+        @apply flex items-center gap-1.5 text-muted no-underline transition-colors hover:text-foreground hover:no-underline;
+
+        & .lucide {
+            @apply size-4 shrink-0;
+        }
+    }
+
+    .breadcrumb__separator {
+        @apply size-4 shrink-0 text-muted;
+    }
+
+    .breadcrumb__current {
+        @apply truncate font-semibold text-foreground;
+    }
+}

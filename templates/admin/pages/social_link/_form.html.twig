@@ -1,0 +1,39 @@
+{% import 'shared/components/macros/_social.html.twig' as social %}
+{% import 'shared/components/macros/_icon_picker.html.twig' as icon_picker %}
+
+{% set brands = {facebook: 'Facebook', instagram: 'Instagram', x: 'X', tiktok: 'TikTok', youtube: 'YouTube'} %}
+
+<div class="admin-card" data-component="social-link">
+    <div class="field" {{ icon_picker.attributes() }}>
+        {{ form_label(view.icon) }}
+        {{ icon_picker.control(view.icon.vars.id, view.icon.vars.errors is not empty) }}
+
+        <div hidden>
+            {% for brand, name in brands %}<span data-icon-picker-preset="{{ brand }}" title="{{ name }}">{{ social.icon(brand) }}</span>{% endfor %}
+        </div>
+
+        {{ form_errors(view.icon) }}
+
+        <details class="icon-picker__custom" {% if view.icon.vars.value starts with '<' or view.icon.vars.errors is not empty %}open{% endif %}>
+            <summary>{{ 'social_link.custom'|trans({}, 'admin_messages') }}</summary>
+            {{ form_widget(view.icon, {attr: {class: 'input input--textarea', spellcheck: 'false', 'data-search-select-native': '', 'data-social-icon': ''}}) }}
+            <p class="field__hint">
+                {{ 'social_link.icon_help'|trans({}, 'admin_messages') }}
+                <a href="https://simpleicons.org" target="_blank" rel="noopener noreferrer">simpleicons.org</a>
+            </p>
+        </details>
+        {% do view.icon.setRendered %}
+    </div>
+
+    <div class="event-form__grid">
+        {{ form_row(view.name, {attr: {'data-social-name': '', placeholder: 'social_link.name_placeholder'|trans({}, 'admin_messages')}}) }}
+        {{ form_row(view.url, {attr: {placeholder: 'https://'}}) }}
+    </div>
+
+    {{ form_row(view.enabled) }}
+
+    <div class="social-preview">
+        <span class="field__label">{{ 'social_link.preview'|trans({}, 'admin_messages') }}</span>
+        <span class="btn btn--secondary btn--icon" aria-hidden="true" data-social-preview>{{ social.icon(view.icon.vars.value) }}</span>
+    </div>
+</div>

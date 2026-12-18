@@ -1,0 +1,8 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% set resource = 'task_status' %}
+{% set submit = 'task_status.create.submit' %}
+{% set heading = 'task_status.create.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_task_status_index') %}
+
+{% block form %}{% include 'admin/pages/task_status/_form.html.twig' with {view: view} only %}{% endblock %}

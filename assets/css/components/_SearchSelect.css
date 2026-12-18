@@ -1,0 +1,116 @@
+@layer components {
+    .search-select {
+        @apply relative;
+    }
+
+    .search-select__toggle {
+        @apply flex cursor-pointer items-center justify-between gap-3 pr-4 text-left;
+
+        & .lucide {
+            @apply size-4 shrink-0 text-muted transition-transform;
+        }
+
+        &[aria-expanded="true"] .lucide {
+            @apply rotate-180;
+        }
+    }
+
+    .search-select__value {
+        @apply truncate;
+
+        &.is-placeholder {
+            @apply text-muted;
+        }
+    }
+
+    .search-select__panel {
+        @apply absolute inset-x-0 top-[calc(100%+0.5rem)] z-40 scroll-my-4 overflow-hidden rounded-3xl border border-border bg-surface text-foreground shadow-xl;
+
+        &.is-up {
+            @apply top-auto bottom-[calc(100%+0.5rem)];
+        }
+    }
+
+    .search-select__search {
+        @apply flex items-center gap-3 border-b border-border px-5;
+
+        & .lucide {
+            @apply size-4 shrink-0 text-muted;
+        }
+
+        & input {
+            @apply h-12 w-full min-w-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted;
+        }
+    }
+
+    .search-select__list {
+        @apply grid max-h-64 grid-cols-[minmax(0,1fr)] gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain p-2 outline-none;
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-border) transparent;
+
+        .search-select__panel:not(:has(.search-select__search)) > & {
+            @apply max-h-[26rem];
+        }
+
+        &:not(:has(> :not([hidden]))) {
+            @apply hidden;
+        }
+    }
+
+    .search-select__option {
+        @apply flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-2xl px-3 py-2 text-sm text-foreground select-none hover:bg-surface-muted;
+
+        &.is-active {
+            @apply bg-surface-muted;
+        }
+
+        & .lucide {
+            @apply invisible size-4 shrink-0 text-primary;
+        }
+
+        &[aria-selected="true"] {
+            @apply font-semibold;
+
+            & .lucide {
+                @apply visible;
+            }
+        }
+    }
+
+    .search-select__option--clear {
+        @apply mb-1 border-b border-border font-medium text-muted;
+    }
+
+    .search-select__label {
+        @apply flex min-w-0 items-center gap-3;
+    }
+
+    .search-select__icon--symbol {
+        @apply min-w-5 justify-center font-semibold text-foreground;
+    }
+
+    .search-select__icon {
+        @apply flex shrink-0;
+
+        .search-select__value & {
+            @apply mr-3 inline-flex align-middle;
+        }
+
+        .search-select__option & .lucide,
+        .search-select__toggle & .lucide {
+            @apply visible size-5 rotate-0 text-foreground;
+        }
+    }
+
+    .search-select__body {
+        @apply flex min-w-0 flex-col;
+    }
+
+    .search-select__hint {
+        @apply truncate text-xs font-normal text-muted;
+    }
+
+    .search-select__empty {
+        @apply px-5 py-6 text-center text-sm text-muted;
+    }
+}

@@ -1,0 +1,52 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ 'translation.undefined.title'|trans({}, 'admin_messages') }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack">
+        {{ ui.back(path('admin_translation_index'), 'translation.index.title'|trans({}, 'admin_messages')) }}
+
+        <header class="admin-head">
+            <div>
+                <h1>{{ 'translation.undefined.title'|trans({}, 'admin_messages') }}</h1>
+                <p class="admin-head__lead">{{ 'translation.undefined.lead'|trans({}, 'admin_messages') }}</p>
+            </div>
+        </header>
+
+        {% if rows is not empty %}
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            {% for column in ['key', 'domain', 'file'] %}<th scope="col">{{ ('columns.' ~ column)|trans({}, 'admin_messages') }}</th>{% endfor %}
+                            <th scope="col"><span class="sr-only">{{ 'columns.actions'|trans({}, 'admin_messages') }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            <tr>
+                                <td><code>{{ row.key }}</code></td>
+                                <td data-label="{{ 'columns.domain'|trans({}, 'admin_messages') }}">{{ ('translation.domains.' ~ row.domain)|trans({}, 'admin_messages') }}</td>
+                                <td data-label="{{ 'columns.file'|trans({}, 'admin_messages') }}"><span class="wrap-anywhere">{{ row.locations|first }}</span></td>
+                                <td>
+                                    <div class="data-table__actions">
+                                        <a class="btn btn--secondary btn--sm" href="{{ path('admin_translation_create', {domain: row.domain, key: row.key}) }}">
+                                            <i data-lucide="plus"></i>
+                                            {{ 'translation.undefined.add'|trans({}, 'admin_messages') }}
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="search-empty">{{ 'translation.undefined.empty'|trans({}, 'admin_messages') }}</p>
+        {% endif %}
+    </div>
+{% endblock %}

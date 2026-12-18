@@ -1,0 +1,34 @@
+{% macro menu(event, id, align = 'start') %}
+    {% set links = calendar_links(event) %}
+
+    <div class="dropdown calendar-menu calendar-menu--{{ align }}" data-component="dropdown">
+        <button type="button" class="btn btn--secondary btn--sm" aria-expanded="false" aria-controls="{{ id }}" data-dropdown-toggle>
+            <i data-lucide="calendar-plus"></i>
+            {{ 'calendar.add'|trans }}
+            <i data-lucide="chevron-down"></i>
+        </button>
+
+        <div class="dropdown__menu" id="{{ id }}" hidden data-dropdown-menu>
+            <ul class="dropdown__list">
+                <li>
+                    <a class="dropdown__item" href="{{ links.google }}" target="_blank" rel="noopener noreferrer">
+                        <i data-lucide="calendar"></i>
+                        {{ 'calendar.google'|trans }}
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown__item" href="{{ links.outlook }}" target="_blank" rel="noopener noreferrer">
+                        <i data-lucide="mail"></i>
+                        {{ 'calendar.outlook'|trans }}
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown__item" href="{{ links.ics }}" download>
+                        <i data-lucide="download"></i>
+                        {{ 'calendar.ics'|trans }}
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+{% endmacro %}

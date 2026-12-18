@@ -1,0 +1,155 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/my_event/_status.html.twig' as status %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% block page_class %}site-page page-my-event-index{% endblock %}
+
+{% block page_title %}{{ 'my_event.index.title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'my_event.index.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'my_event.index.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'my_event.index.lead'|trans }}</p>
+            </div>
+
+            <a class="btn btn--primary" href="{{ path('event_create', {step: 1}) }}">
+                <i data-lucide="plus"></i>
+                {{ 'layout.account.create_event'|trans }}
+            </a>
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {% if rows is not empty %}
+            <div class="search-bar my-events__filters">
+                {{ search.field('my-event-search', 'my-event-list', 'my_event.index.search'|trans, null, 'my-event-status') }}
+
+                {{ search_select.filter('my-event-status', 'my_event.index.status'|trans, [
+                    {value: '', label: 'my_event.index.all_statuses'|trans},
+                    {value: 'published', label: 'event_status.published'|trans({}, 'enum')},
+                    {value: 'draft', label: 'event_status.draft'|trans({}, 'enum')},
+                    {value: 'past', label: 'my_event.index.past'|trans},
+                    {value: 'cancelled', label: 'event_status.cancelled'|trans({}, 'enum')},
+                ]) }}
+            </div>
+
+            <div id="my-event-list" class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ 'my_event.index.columns.event'|trans }}</th>
+                            <th scope="col">{{ 'my_event.index.columns.date'|trans }}</th>
+                            <th scope="col">{{ 'my_event.index.columns.status'|trans }}</th>
+                            <th scope="col">{{ 'my_event.index.columns.places'|trans }}</th>
+                            <th scope="col"><span class="sr-only">{{ 'my_event.index.columns.actions'|trans }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            {% set event = row.event %}
+                            {% set manage_url = path('event_attendance_show', {slug: event.slug}) %}
+
+                            <tr data-list-item
+                                data-filter="{{ event.past and event.published ? 'past' : event.status.value }}"
+                                data-search="{{ event.title }} {{ event.cityName }} {{ event.category.translate.name }}">
+                                <td>
+                                    <div class="my-event">
+                                        <span class="my-event__cover" aria-hidden="true">
+                                            {% if event.coverPath %}
+                                                <img src="{{ event.coverPath }}" alt="" loading="lazy">
+                                            {% else %}
+                                                <i data-lucide="image"></i>
+                                            {% endif %}
+                                        </span>
+                                        <span class="my-event__body">
+                                            <a class="my-event__title" href="{{ manage_url }}">{{ event.title }}</a>
+                                            <span class="my-event__meta">{{ event.cityName }}</span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td data-label="{{ 'my_event.index.columns.date'|trans }}">{{ event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+                                <td data-label="{{ 'my_event.index.columns.status'|trans }}">{{ status.badge(event) }}</td>
+                                <td data-label="{{ 'my_event.index.columns.places'|trans }}">
+                                    <span class="my-event__places">
+                                        <span>{{ event.unlimited ? 'my_event.index.places_unlimited'|trans({held: row.held}) : row.held ~ ' / ' ~ event.capacity }}</span>
+                                        {% if row.pending > 0 and not event.cancelled %}
+                                            <a class="my-event__pending" href="{{ manage_url }}">{{ 'my_event.index.pending'|trans({count: row.pending}) }}</a>
+                                        {% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="data-table__actions">
+                                        <a class="btn btn--secondary btn--sm" href="{{ manage_url }}">
+                                            <i data-lucide="scan-qr-code"></i>
+                                            {{ 'my_event.index.manage'|trans }}
+                                        </a>
+
+                                        {% set label = 'my_event.index.view'|trans({title: event.title}) %}
+                                        <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('event_show', {slug: event.slug}) }}" aria-label="{{ label }}" title="{{ label }}">
+                                            <i data-lucide="eye"></i>
+                                        </a>
+
+                                        {% if not event.cancelled %}
+                                            {% set label = 'my_event.index.edit'|trans({title: event.title}) %}
+                                            <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('my_event_edit', {slug: event.slug, step: 1}) }}" aria-label="{{ label }}" title="{{ label }}">
+                                                <i data-lucide="pencil"></i>
+                                            </a>
+                                        {% endif %}
+
+                                        {% set label = row.deletable ? 'my_event.index.delete'|trans({title: event.title}) : 'my_event.cancel.title'|trans %}
+                                        <button type="button"
+                                                class="btn btn--ghost btn--sm btn--icon my-event__remove"
+                                                data-modal-open="my-event-remove-{{ event.id }}"
+                                                aria-haspopup="dialog"
+                                                aria-label="{{ label }}"
+                                                title="{{ label }}">
+                                            <i data-lucide="trash-2"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="my-event-list-empty" class="search-empty" role="status" hidden>{{ 'category.search.empty'|trans }}</p>
+
+            {% for row in rows %}
+                {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'my-event-remove-' ~ row.event.id, event: row.event, held: row.held, action: row.deletable ? 'delete' : 'cancel', csrfId: csrfId} only %}
+                    {% block title %}{{ ('my_event.' ~ action ~ '.title')|trans }}{% endblock %}
+
+                    {% block content %}
+                        <div class="my-event-remove">
+                            <p>{{ ('my_event.' ~ action ~ '.lead')|trans({title: event.title, count: held}) }}</p>
+                            {% if action == 'cancel' %}
+                                <p>{{ 'my_event.cancel.warning'|trans }}</p>
+                            {% endif %}
+                        </div>
+                    {% endblock %}
+
+                    {% block actions %}
+                        <button type="button" class="btn btn--secondary" data-modal-close>{{ 'my_event.index.keep'|trans }}</button>
+                        <form method="post" action="{{ path('my_event_' ~ action, {slug: event.slug}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                            <button type="submit" class="btn btn--danger">{{ ('my_event.' ~ action ~ '.submit')|trans }}</button>
+                        </form>
+                    {% endblock %}
+                {% endembed %}
+            {% endfor %}
+        {% else %}
+            <p class="search-empty">{{ 'my_event.index.empty'|trans }}</p>
+        {% endif %}
+    </div>
+{% endblock %}

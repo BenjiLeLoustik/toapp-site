@@ -1,0 +1,43 @@
+{% macro type(type) %}
+    <span class="activity-type activity-type--{{ type.tone }}">{{ ('activity.type.' ~ type.value)|trans({}, 'admin_messages') }}</span>
+{% endmacro %}
+
+{% macro section(activity) %}
+    {%- if activity.section -%}
+        {{ ('menu.' ~ activity.section.key)|trans({}, 'admin_messages') }}
+    {%- else -%}
+        {{ 'activity.index.session'|trans({}, 'admin_messages') }}
+    {%- endif -%}
+{% endmacro %}
+
+{% macro subject(activity) %}
+    {%- if activity.subjectName -%}
+        {{ activity.subjectName }}
+    {%- elseif activity.subjectId and activity.section -%}
+        {{ 'activity.index.unnamed'|trans({section: ('menu.' ~ activity.section.key)|trans({}, 'admin_messages'), id: activity.subjectId}, 'admin_messages') }}
+    {%- else -%}
+        {{ _self.section(activity) }}
+    {%- endif -%}
+{% endmacro %}
+
+{% macro value(value, field) %}
+    {%- if value is null -%}
+        {{ 'activity.values.empty'|trans({}, 'admin_messages') }}
+    {%- elseif value is same as(true) -%}
+        {{ 'activity.values.yes'|trans({}, 'admin_messages') }}
+    {%- elseif value is same as(false) -%}
+        {{ 'activity.values.no'|trans({}, 'admin_messages') }}
+    {%- elseif value is not iterable -%}
+        {{ value }}
+    {%- elseif value.enum is defined -%}
+        {{ value.enum|trans({}, 'enum') }}
+    {%- elseif value.value is defined -%}
+        {{ ('activity.values.' ~ value.value)|trans({}, 'admin_messages') }}
+    {%- elseif value.date is defined -%}
+        {{ value.date|date('d/m/Y H:i') }}
+    {%- elseif value.list is defined -%}
+        {%- for item in value.list -%}
+            {{ field == 'permissions' ? ('menu.' ~ item|replace({'admin.': ''}))|trans({}, 'admin_messages') : (field == 'dashboard' ? ('dashboard.widgets.' ~ item ~ '.label')|trans({}, 'admin_messages') : item) }}{{ loop.last ? '' : ', ' }}
+        {%- endfor -%}
+    {%- endif -%}
+{% endmacro %}

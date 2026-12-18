@@ -1,0 +1,56 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/pages/log/_level.html.twig' as level %}
+
+{% set facts = {
+    date: log.date|date('d/m/Y H:i:s'),
+    channel: log.channel,
+    request: log.request,
+    exception: log.exceptionClass,
+    source: log.exceptionFile,
+    file: log.file,
+} %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ 'log.show.title'|trans({}, 'admin_messages') }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack">
+        {{ ui.back(path('admin_log_index'), 'log.index.title'|trans({}, 'admin_messages')) }}
+
+        <header class="admin-head">
+            <div class="admin-title">
+                <h1>{{ 'log.show.title'|trans({}, 'admin_messages') }}</h1>
+                {{ level.badge(log.level) }}
+            </div>
+        </header>
+
+        <section class="admin-card" aria-labelledby="log-message-title">
+            <h2 id="log-message-title" class="admin-card__title">{{ 'columns.message'|trans({}, 'admin_messages') }}</h2>
+            <p class="log-text">{{ log.message }}</p>
+        </section>
+
+        <section class="admin-card" aria-labelledby="log-facts-title">
+            <h2 id="log-facts-title" class="admin-card__title">{{ 'log.show.facts'|trans({}, 'admin_messages') }}</h2>
+            <dl class="log-facts">
+                {% for key, value in facts %}
+                    {% if value %}
+                        <div>
+                            <dt>{{ ('log.show.' ~ key)|trans({}, 'admin_messages') }}</dt>
+                            <dd>{{ value }}</dd>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </dl>
+        </section>
+
+        {% if log.json %}
+            <section class="admin-card" aria-labelledby="log-context-title">
+                <h2 id="log-context-title" class="admin-card__title">{{ 'log.show.context'|trans({}, 'admin_messages') }}</h2>
+                <pre class="log-context" tabindex="0">{{ log.json }}</pre>
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}

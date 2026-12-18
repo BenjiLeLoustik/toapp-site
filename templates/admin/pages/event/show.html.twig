@@ -1,0 +1,175 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/my_event/_status.html.twig' as state %}
+{% import 'admin/pages/report/_status.html.twig' as report_state %}
+
+{% macro detail(icon, label, value, hint) %}
+    <div class="admin-event-detail">
+        <span class="admin-event-detail__icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+        <dt>{{ label }}</dt>
+        <dd>{{ value|compact }}{% if hint %}<small>{{ hint }}</small>{% endif %}</dd>
+    </div>
+{% endmacro %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ event.title }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack">
+        {{ ui.back(path('admin_event_index'), 'event.index.title'|trans({}, 'admin_messages')) }}
+
+        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        <header class="admin-event-card">
+            <div class="admin-event-card__cover" aria-hidden="true">
+                {% if event.coverPath %}<img src="{{ event.coverPath }}" alt="">{% else %}<i data-lucide="calendar-days"></i>{% endif %}
+            </div>
+
+            <div class="admin-event-card__body">
+                <div class="admin-title">
+                    <h1>{{ event.title }}</h1>
+                    {{ state.badge(event) }}
+                </div>
+
+                <ul class="admin-meta">
+                    <li><i data-lucide="calendar-days"></i>{{ event.startsAt|format_datetime(dateStyle: 'long', timeStyle: 'short') }}</li>
+                    <li><i data-lucide="map-pin"></i>{{ event.cityName }}, {{ event.countryCode|country_name }}</li>
+                    <li><i data-lucide="tag"></i>{{ event.category.translate.name }}</li>
+                    <li><i data-lucide="{{ event.access.value == 'public' ? 'globe' : 'lock' }}"></i>{{ event.access.translationKey|trans({}, 'enum') }}</li>
+                </ul>
+
+                <div class="admin-head__actions">
+                    <a class="btn btn--secondary" href="{{ path('event_show', {slug: event.slug}) }}">
+                        <i data-lucide="eye"></i>
+                        {{ 'list.view'|trans({}, 'admin_messages') }}
+                    </a>
+                    {% if event.published and not event.past %}
+                        {{ ui.confirm('event-cancel', {
+                            label: 'event.cancel.submit'|trans({}, 'admin_messages'),
+                            title: 'event.cancel.title'|trans({}, 'admin_messages'),
+                            text: 'event.cancel.text'|trans({}, 'admin_messages'),
+                            url: path('admin_event_cancel', {id: event.id}),
+                            icon: 'calendar-x',
+                            danger: true,
+                        }) }}
+                    {% endif %}
+                    {% if deletable %}
+                        {{ ui.confirm('event-delete', {
+                            label: 'list.delete'|trans({}, 'admin_messages'),
+                            title: 'event.delete.title'|trans({}, 'admin_messages'),
+                            text: 'event.delete.text'|trans({name: event.title}, 'admin_messages'),
+                            url: path('admin_event_delete', {id: event.id}),
+                            icon: 'trash-2',
+                            danger: true,
+                        }) }}
+                    {% endif %}
+                    {% if not event.cancelled %}
+                        <a class="btn btn--primary" href="{{ path('admin_event_edit', {id: event.id, step: 1}) }}">
+                            <i data-lucide="pencil"></i>
+                            {{ 'list.edit'|trans({}, 'admin_messages') }}
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <dl class="admin-cards">
+            {{ ui.stat('users', 'columns.places'|trans({}, 'admin_messages'), summary.held, event.capacity ? 'event.show.capacity'|trans({count: event.capacity}, 'admin_messages') : 'event.show.unlimited'|trans({}, 'admin_messages')) }}
+            {{ ui.stat('ticket', 'event.show.reservations_title'|trans({}, 'admin_messages'), reservations|length, summary.pending ? 'event.show.pending'|trans({count: summary.pending}, 'admin_messages') : null) }}
+            {{ ui.stat('wallet', 'event.show.amount'|trans({}, 'admin_messages'), summary.amount|money(event.currency), null) }}
+            {{ ui.stat('scan-line', 'event.show.entries'|trans({}, 'admin_messages'), summary.checkedIn, summary.expected ? 'event.show.expected'|trans({count: summary.expected}, 'admin_messages') : null) }}
+        </dl>
+
+        <div class="admin-event-layout">
+            <div class="admin-stack">
+                <section class="admin-card" aria-labelledby="reservations-title">
+                    <h2 id="reservations-title" class="admin-card__title">{{ 'event.show.reservations_title'|trans({}, 'admin_messages') }}</h2>
+
+                    {% if reservations is empty %}
+                        <p class="stat-empty">{{ 'event.show.reservations'|trans({count: 0}, 'admin_messages') }}</p>
+                    {% else %}
+                        <ul class="admin-event-bookings">
+                            {% for reservation in reservations %}
+                                <li>
+                                    <span class="admin-avatar" aria-hidden="true">{{ avatar.content(reservation.user) }}</span>
+                                    <div class="admin-event-bookings__main">
+                                        {% if is_granted('admin.users') and not reservation.user.deleted %}<a href="{{ path('admin_user_show', {id: reservation.user.id}) }}">{{ reservation.user.fullName ?: reservation.user.email }}</a>{% else %}<strong>{{ reservation.user.fullName ?: reservation.user.email }}</strong>{% endif %}
+                                        <span>{% if is_granted('admin.reservations') %}<a href="{{ path('admin_reservation_show', {id: reservation.id}) }}">{{ reservation.reference }}</a>{% else %}{{ reservation.reference }}{% endif %} · {{ reservation.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</span>
+                                    </div>
+                                    <div class="admin-event-bookings__side">
+                                        <strong>{{ reservation.total|money(reservation.currency, free: true) }}</strong>
+                                        <span>{{ 'user.show.places'|trans({count: reservation.participants|length}, 'admin_messages') }}</span>
+                                    </div>
+                                    <div class="admin-event-bookings__status">{{ ui.badge(reservation.status.translationKey|trans({}, 'enum'), reservation.status.value) }}</div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </section>
+
+                <section class="admin-card" aria-labelledby="details-title">
+                    <h2 id="details-title" class="admin-card__title">{{ 'event.show.details'|trans({}, 'admin_messages') }}</h2>
+                    {% set street = [event.address, (event.postalCode ~ ' ' ~ event.cityName)|trim]|filter(line => line)|join(', ') %}
+                    <dl class="admin-event-details">
+                        {{ _self.detail('calendar-days', 'event.show.when'|trans({}, 'admin_messages'), event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short'), 'event.show.until'|trans({date: event.endsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short')}, 'admin_messages')) }}
+                        {{ _self.detail('map-pin', 'event.show.place'|trans({}, 'admin_messages'), event.venueName ?: street, event.venueName ? street : null) }}
+                        {{ _self.detail('user-check', 'event.show.minimum_age'|trans({}, 'admin_messages'), event.minimumAge ? 'event.show.years'|trans({count: event.minimumAge}, 'admin_messages') : 'event.show.no_age'|trans({}, 'admin_messages'), null) }}
+                        {{ _self.detail('send', 'event.show.publication'|trans({}, 'admin_messages'), event.publishedAt ? event.publishedAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') : 'event.show.unpublished'|trans({}, 'admin_messages'), null) }}
+                    </dl>
+                </section>
+
+                {% if event.paragraphs is not empty %}
+                    <section class="admin-card" aria-labelledby="description-title">
+                        <h2 id="description-title" class="admin-card__title">{{ 'event.show.description'|trans({}, 'admin_messages') }}</h2>
+                        <div class="admin-event-description">{% for paragraph in event.paragraphs %}<p>{{ paragraph|nl2br }}</p>{% endfor %}</div>
+                    </section>
+                {% endif %}
+            </div>
+
+            <aside class="admin-stack">
+                {% if reports is not empty and is_granted('admin.reports') %}
+                    <section class="admin-card" aria-labelledby="reports-title">
+                        <h2 id="reports-title" class="admin-card__title">{{ 'report.index.title'|trans({}, 'admin_messages') }}</h2>
+                        <ul class="admin-list">
+                            {% for report in reports %}
+                                <li><a href="{{ path('admin_report_show', {id: report.id}) }}">{{ report.reason.label|trans }}</a>{{ report_state.badge(report) }}</li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+
+                <section class="admin-card" aria-labelledby="organizer-title">
+                    <h2 id="organizer-title" class="admin-card__title">{{ 'columns.organizer'|trans({}, 'admin_messages') }}</h2>
+                    <div class="admin-event-organizer">
+                        <span class="admin-avatar" aria-hidden="true">{{ avatar.content(event.organizer) }}</span>
+                        <div class="admin-event-bookings__main">
+                            {% if is_granted('admin.users') %}<a href="{{ path('admin_user_show', {id: event.organizer.id}) }}">{{ event.organizer.fullName ?: event.organizer.email }}</a>{% else %}<strong>{{ event.organizer.fullName ?: event.organizer.email }}</strong>{% endif %}
+                            <span>{{ event.organizer.email }}</span>
+                        </div>
+                    </div>
+                </section>
+
+                {% if event.tickets is not empty %}
+                    <section class="admin-card" aria-labelledby="tickets-title">
+                        <h2 id="tickets-title" class="admin-card__title">{{ 'event.show.tickets'|trans({}, 'admin_messages') }}</h2>
+                        <ul class="admin-event-tickets">
+                            {% for ticket in event.tickets %}
+                                <li>
+                                    <div class="admin-event-bookings__main">
+                                        <strong>{{ ticket.name }}</strong>
+                                        <span>{{ 'user.show.places'|trans({count: summary.tickets[ticket.id] ?? 0}, 'admin_messages') }}</span>
+                                    </div>
+                                    <strong>{{ ticket.price|money(event.currency, free: true) }}</strong>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+            </aside>
+        </div>
+    </div>
+{% endblock %}

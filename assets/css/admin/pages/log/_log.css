@@ -1,0 +1,130 @@
+@layer components {
+    .log-level {
+        @apply inline-flex items-center rounded-full px-3 py-1.5 text-xs leading-none font-semibold whitespace-nowrap;
+    }
+
+    .log-level--danger {
+        @apply bg-danger/10 text-danger;
+    }
+
+    .log-level--warning {
+        @apply bg-amber-500/15 text-amber-800 dark:text-amber-300;
+    }
+
+    .log-level--info {
+        @apply bg-primary/10 text-primary;
+    }
+
+    .log-level--neutral {
+        @apply bg-surface-muted text-muted;
+    }
+
+    .log-date {
+        @apply whitespace-nowrap tabular-nums;
+    }
+
+    .log-message {
+        @apply w-full max-lg:min-w-0;
+
+        & p {
+            @apply line-clamp-2 wrap-anywhere;
+        }
+    }
+
+    .log-text {
+        @apply text-base/relaxed wrap-anywhere whitespace-pre-wrap text-foreground;
+    }
+
+    .log-facts {
+        @apply flex flex-col divide-y divide-border text-sm;
+
+        & > div {
+            @apply grid gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4;
+        }
+
+        & dt {
+            @apply text-muted;
+        }
+
+        & dd {
+            @apply font-medium wrap-anywhere text-foreground;
+        }
+    }
+
+    .log-export {
+        @apply flex flex-col gap-4;
+    }
+
+    .log-export__step {
+        @apply flex flex-col gap-3;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .log-export__filters {
+        @apply flex flex-col gap-5;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .log-export__group {
+        @apply flex flex-col gap-3;
+    }
+
+    .log-export__head {
+        @apply flex items-center justify-between gap-4;
+    }
+
+    .log-export__toggle {
+        @apply shrink-0 cursor-pointer text-sm font-medium text-primary hover:text-primary-hover;
+    }
+
+    .log-export__options {
+        @apply grid grid-cols-2 gap-2;
+    }
+
+    .log-export__option {
+        @apply relative flex h-9 cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-surface pr-3 pl-4 text-sm font-medium text-foreground transition-colors select-none hover:border-foreground has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+
+        & input {
+            @apply sr-only;
+        }
+    }
+
+    .log-export__name {
+        @apply min-w-0 truncate;
+    }
+
+    .log-export__mark {
+        @apply flex size-5 shrink-0 items-center justify-center rounded-full border border-border text-transparent transition-colors;
+
+        & .lucide {
+            @apply size-3;
+        }
+
+        .log-export__option:has(:checked) & {
+            @apply border-primary bg-primary text-primary-foreground;
+        }
+    }
+
+    .log-export__period {
+        @apply flex flex-col gap-2;
+    }
+
+    .log-export__dates {
+        @apply grid grid-cols-2 gap-2;
+    }
+
+    .modal:has([data-export-scope][value="custom"]:checked) .log-export__download,
+    .modal:has([data-export-scope][value="all"]:checked) .log-export__next {
+        @apply hidden;
+    }
+
+    .log-context {
+        @apply max-h-[40rem] overflow-auto rounded-2xl bg-surface-muted p-5 font-mono text-xs/relaxed wrap-anywhere whitespace-pre-wrap text-foreground;
+    }
+}

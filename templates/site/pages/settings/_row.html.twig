@@ -1,0 +1,9 @@
+{% macro row(title, help, field) %}
+    <div class="settings-row">
+        <div class="settings-row__intro">
+            <h3 class="settings-row__title">{{ title }}</h3>
+            <p class="settings-row__help">{{ help }}</p>
+        </div>
+        <div class="settings-row__control settings-row__control--bare">{{ form_row(field) }}</div>
+    </div>
+{% endmacro %}

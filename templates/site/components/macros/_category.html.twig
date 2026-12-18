@@ -1,0 +1,24 @@
+{% macro card(category, count = 0) %}
+    {% set translation = category.translate %}
+    {% set url = path('category_show', {slug: translation.slug}) %}
+
+    <article class="category-card">
+        <div class="category-card__top">
+            <span class="category-card__icon" aria-hidden="true">
+                <i data-lucide="{{ category.icon ?: 'tag' }}"></i>
+            </span>
+
+            <span class="category-card__count">{{ 'category.count'|trans({count: count}) }}</span>
+        </div>
+
+        <h2 class="category-card__name">
+            <a href="{{ url }}">{{ translation.name }}</a>
+        </h2>
+
+        {% if translation.description %}
+            <p class="category-card__description">{{ translation.description }}</p>
+        {% endif %}
+
+        <a class="btn btn--secondary btn--sm category-card__button" href="{{ url }}" tabindex="-1">{{ 'category.view'|trans }}</a>
+    </article>
+{% endmacro %}

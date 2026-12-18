@@ -1,0 +1,24 @@
+{% macro button(organizer, size = null) %}
+    {% set label_follow = 'follow.follow'|trans %}
+    {% set label_following = 'follow.following'|trans %}
+    {% set label_unfollow = 'follow.unfollow'|trans({name: organizer.fullName ?: 'event.organizer_fallback'|trans}) %}
+    {% set classes = 'btn follow-button' ~ (size ? ' btn--' ~ size : '') %}
+
+    {% if app.user and app.user.id == organizer.id %}
+    {% elseif app.user %}
+        {% set active = is_following(organizer) %}
+        <form method="post" action="{{ path('profile_follow', {publicId: organizer.publicId}) }}" class="follow-form">
+            <input type="hidden" name="_token" value="{{ csrf_token('ajax') }}">
+            <button type="submit" class="{{ classes }} {{ active ? 'btn--secondary' : 'btn--primary' }}" aria-pressed="{{ active ? 'true' : 'false' }}" title="{{ active ? label_unfollow : label_follow }}">
+                <i data-lucide="user-plus" data-follow-icon="off"></i>
+                <i data-lucide="user-check" data-follow-icon="on"></i>
+                <span>{{ active ? label_following : label_follow }}</span>
+            </button>
+        </form>
+    {% else %}
+        <a class="{{ classes }} btn--primary" href="{{ path('security_login') }}" title="{{ 'follow.login'|trans }}">
+            <i data-lucide="user-plus"></i>
+            <span>{{ label_follow }}</span>
+        </a>
+    {% endif %}
+{% endmacro %}

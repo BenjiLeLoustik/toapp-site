@@ -1,0 +1,26 @@
+@import "./light/_colors.css";
+@import "./dark/_colors.css";
+
+@custom-variant dark (&:where([data-period="night"], [data-period="night"] *));
+
+@theme inline {
+    --color-background: var(--app-background);
+    --color-surface: var(--app-surface);
+    --color-surface-muted: var(--app-surface-muted);
+    --color-border: var(--app-border);
+    --color-foreground: var(--app-foreground);
+    --color-muted: var(--app-muted);
+    --color-primary: var(--app-primary);
+    --color-primary-hover: var(--app-primary-hover);
+    --color-primary-foreground: var(--app-primary-foreground);
+    --color-danger: var(--app-danger);
+    --color-success: var(--app-success);
+    --color-warning: var(--app-warning);
+    --color-rating: var(--app-rating);
+    --color-ring: var(--app-ring);
+}
+
+@theme {
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-heading: "Bricolage Grotesque", "Inter", ui-sans-serif, system-ui, sans-serif;
+}

@@ -1,0 +1,48 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+
+{% set resource = 'config' %}
+{% set heading = 'config.reset.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_config_edit') %}
+{% set submit = 'config.reset.submit' %}
+{% set danger = true %}
+
+{% block form %}
+    <section class="admin-card" aria-labelledby="reset-effects-title">
+        <div class="alert alert--danger mb-0">
+            <i data-lucide="triangle-alert"></i>
+            <p>{{ 'config.reset.warning'|trans({}, 'admin_messages') }}</p>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+            {% for group, keys in {
+                removed: ['accounts', 'events', 'content', 'settings', 'places', 'files', 'texts'],
+                kept: ['root', 'pages', 'minimum'],
+            } %}
+                <div class="site-reset">
+                    <h2 {% if loop.first %}id="reset-effects-title"{% endif %} class="admin-card__title">{{ ('config.reset.' ~ group ~ '.title')|trans({}, 'admin_messages') }}</h2>
+                    <ul class="site-reset__list site-reset__list--{{ group }}">
+                        {% for key in keys %}
+                            <li>
+                                <i data-lucide="{{ group == 'removed' ? 'x' : 'check' }}"></i>
+                                <span>{{ ('config.reset.' ~ group ~ '.' ~ key)|trans({}, 'admin_messages') }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="admin-card" aria-labelledby="reset-confirm-title">
+        <div>
+            <h2 id="reset-confirm-title" class="admin-card__title">{{ 'config.reset.confirm'|trans({}, 'admin_messages') }}</h2>
+            <p class="admin-head__lead">{{ 'config.reset.confirm_lead'|trans({name: website().name}, 'admin_messages') }}</p>
+        </div>
+        <div class="event-form__grid">
+            {{ field.row(view.siteName) }}
+            {{ field.row(view.currentPassword) }}
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'site/pages/settings/_panel.html.twig' %}
+
+{% import 'site/pages/settings/_row.html.twig' as settings %}
+
+{% set section = 'security' %}
+{% set panel = 'email_verify' %}
+
+{% block rows %}
+    {{ settings.row('security.verify.code'|trans, 'settings.email.sent'|trans({email: email, minutes: codeTtl}), view.code) }}
+{% endblock %}

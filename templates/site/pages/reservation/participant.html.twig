@@ -1,0 +1,58 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+
+{% block page_class %}site-page page-reservation-participant{% endblock %}
+
+{% block page_title %}{{ 'reservation.participant.title'|trans }}{% endblock %}
+
+{% block content %}
+    {% set form = form.view %}
+    {% set event = reservation.event %}
+    {% set reservation_url = path('reservation_show', {reference: reservation.reference}) %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'reservation.index.title'|trans, url: path('reservation_index')},
+            {label: event.title, url: reservation_url},
+            {label: 'reservation.participant.title'|trans},
+        ]) }}
+
+        <div class="event-create">
+            <header class="event-create__head">
+                <h1 class="site-page__title">{{ 'reservation.participant.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'reservation.participant.lead'|trans }}</p>
+            </header>
+
+            {{ form_start(form, {attr: {class: 'event-form', novalidate: true}}) }}
+                <div class="event-form__card">
+                    {{ form_errors(form) }}
+
+                    <div class="event-form__grid">
+                        {{ form_row(form.firstName) }}
+                        {{ form_row(form.lastName) }}
+                    </div>
+
+                    {{ form_row(form.email, {help: 'reservation.participant.email_help'}) }}
+
+                    {% if form.birthDate is defined %}
+                        {{ form_row(form.birthDate, {help: 'reservation.form.birth_date_hint'|trans({age: event.minimumAge})}) }}
+                    {% endif %}
+                </div>
+
+                <footer class="event-form__actions">
+                    <a class="btn btn--secondary" href="{{ reservation_url }}">
+                        <i data-lucide="arrow-left"></i>
+                        {{ 'reservation.cancel.keep'|trans }}
+                    </a>
+
+                    <button type="submit" class="btn btn--primary">
+                        <i data-lucide="check"></i>
+                        {{ 'reservation.participant.submit'|trans }}
+                    </button>
+                </footer>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

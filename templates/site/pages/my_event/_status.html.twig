@@ -1,0 +1,7 @@
+{% macro badge(event) %}
+    {% set past = event.past and event.published %}
+
+    <span class="my-event-badge my-event-badge--{{ past ? 'past' : event.status.value }}">
+        {{- past ? 'my_event.index.past'|trans : event.status.translationKey|trans({}, 'enum') -}}
+    </span>
+{% endmacro %}

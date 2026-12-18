@@ -1,0 +1,8 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% set resource = 'social_link' %}
+{% set submit = 'social_link.create.submit' %}
+{% set heading = 'social_link.create.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_social_link_index') %}
+
+{% block form %}{% include 'admin/pages/social_link/_form.html.twig' with {view: view} only %}{% endblock %}

@@ -1,0 +1,116 @@
+{% import 'admin/components/_field.html.twig' as field %}
+
+{% set colors = {
+    red: '#dc2626',
+    orange: '#ea580c',
+    yellow: '#ca8a04',
+    green: '#16a34a',
+    teal: '#0d9488',
+    blue: '#0284c7',
+    indigo: '#4f46e5',
+    purple: '#9333ea',
+    pink: '#db2777',
+    gray: '#525252',
+} %}
+{% set full = view.fullAccess.vars.checked ?? false %}
+
+<div class="admin-stack" data-component="role-form" style="--role-color: {{ view.color.vars.value }}">
+    <section class="admin-card" aria-labelledby="role-identity-title">
+        <div class="role-form__head">
+            <h2 id="role-identity-title" class="admin-card__title">{{ (view.children.name is defined ? 'role.form.identity' : 'role.form.appearance')|trans({}, 'admin_messages') }}</h2>
+            <span class="role-badge" aria-hidden="true"><span class="role-badge__icon" data-role-icon><i data-lucide="{{ view.icon.vars.value }}"></i></span><span data-role-name data-empty="{{ 'role.form.preview'|trans({}, 'admin_messages') }}">{{ name ?: 'role.form.preview'|trans({}, 'admin_messages') }}</span></span>
+        </div>
+
+        {% if view.children.name is defined %}
+            <p class="admin-note"><i data-lucide="languages"></i>{{ 'content.source'|trans({locale: locale.nativeName}, 'admin_messages') }}</p>
+            <div class="role-form__columns">
+                {{ field.row(view.name) }}
+                {{ field.row(view.icon) }}
+            </div>
+            {{ field.row(view.description) }}
+        {% else %}
+            {{ field.row(view.icon) }}
+        {% endif %}
+
+        <div class="field">
+            <label class="field__label" for="{{ view.color.vars.id }}">{{ view.color.vars.label|trans({}, 'admin_messages') }}</label>
+            <div class="role-colors">
+                {% for name, value in colors %}
+                    {% set label = ('role.colors.' ~ name)|trans({}, 'admin_messages') %}
+                    <button type="button" class="role-color" style="--role-color: {{ value }}" aria-label="{{ label }}" title="{{ label }}" aria-pressed="{{ value == view.color.vars.value ? 'true' : 'false' }}" data-role-color="{{ value }}"><i data-lucide="check"></i></button>
+                {% endfor %}
+                <span class="role-colors__custom">
+                    <input id="{{ view.color.vars.id }}" type="color" name="{{ view.color.vars.full_name }}" value="{{ view.color.vars.value }}" autocomplete="off" {% if view.color.vars.errors is not empty %}aria-invalid="true"{% endif %}>
+                    <span aria-hidden="true">{{ 'role.colors.custom'|trans({}, 'admin_messages') }}</span>
+                </span>
+            </div>
+            {{ form_errors(view.color) }}
+            {% do view.color.setRendered %}
+        </div>
+    </section>
+
+    <section class="admin-card" aria-labelledby="role-access-title">
+        <h2 id="role-access-title" class="admin-card__title">{{ 'role.form.access'|trans({}, 'admin_messages') }}</h2>
+
+        <label class="role-permission role-permission--full">
+            <span class="role-permission__icon" aria-hidden="true"><i data-lucide="shield-check"></i></span>
+            <span class="role-permission__body">
+                <span class="role-permission__label">{{ 'fields.fullAccess'|trans({}, 'admin_messages') }}</span>
+                <span class="role-permission__description">{{ 'fields.fullAccess_help'|trans({}, 'admin_messages') }}</span>
+            </span>
+            <input class="switch" type="checkbox" role="switch" name="{{ view.fullAccess.vars.full_name }}" value="1" autocomplete="off" data-role-full {% if full %}checked{% endif %}>
+        </label>
+        {{ form_errors(view.fullAccess) }}
+        {% do view.fullAccess.setRendered %}
+
+        <div class="role-form__access" data-role-access {% if full %}hidden{% endif %}>
+            {% for group in ['activity', 'content', 'contact', 'places', 'languages', 'website'] %}
+                <div class="role-form__group" role="group" aria-labelledby="role-group-{{ group }}">
+                    <h3 id="role-group-{{ group }}" class="field__label">{{ ('menu.groups.' ~ group)|trans({}, 'admin_messages') }}</h3>
+                    <div class="role-permissions">
+                        {% for permission in permissions|filter(permission => permission.group == group) %}
+                            <label class="role-permission">
+                                <span class="role-permission__icon" aria-hidden="true"><i data-lucide="{{ permission.icon }}"></i></span>
+                                <span class="role-permission__body">
+                                    <span class="role-permission__label">{{ ('menu.' ~ permission.key)|trans({}, 'admin_messages') }}</span>
+                                    <span class="role-permission__description">{{ ('role.access.' ~ permission.key)|trans({}, 'admin_messages') }}</span>
+                                </span>
+                                <input class="switch" type="checkbox" role="switch" name="{{ view.permissions.vars.full_name }}[]" value="{{ permission.value }}" autocomplete="off" {% if permission.value in view.permissions.vars.value %}checked{% endif %}>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        {{ form_errors(view.permissions) }}
+        {% do view.permissions.setRendered %}
+    </section>
+
+    <section class="admin-card" aria-labelledby="role-dashboard-title">
+        <div>
+            <h2 id="role-dashboard-title" class="admin-card__title">{{ 'menu.dashboard'|trans({}, 'admin_messages') }}</h2>
+            <p class="admin-head__lead">{{ 'role.form.dashboard'|trans({}, 'admin_messages') }}</p>
+        </div>
+
+        {% for zone in ['figures', 'charts', 'cards'] %}
+            <div class="role-form__group" role="group" aria-labelledby="role-zone-{{ zone }}" data-role-zone>
+                <h3 id="role-zone-{{ zone }}" class="field__label">{{ ('dashboard.zones.' ~ zone)|trans({}, 'admin_messages') }}</h3>
+                <div class="role-permissions">
+                    {% for widget in widgets|filter(widget => widget.zone == zone) %}
+                        {% set available = full or widget.permission is null or widget.permission.value in view.permissions.vars.value %}
+                        <label class="role-permission" data-role-widget="{{ widget.permission.value ?? '' }}" {% if not available %}hidden{% endif %}>
+                            <span class="role-permission__icon" aria-hidden="true"><i data-lucide="{{ widget.icon }}"></i></span>
+                            <span class="role-permission__body">
+                                <span class="role-permission__label">{{ ('dashboard.widgets.' ~ widget.value ~ '.label')|trans({}, 'admin_messages') }}</span>
+                                <span class="role-permission__description">{{ ('dashboard.widgets.' ~ widget.value ~ '.description')|trans({}, 'admin_messages') }}</span>
+                            </span>
+                            <input class="switch" type="checkbox" role="switch" name="{{ view.dashboard.vars.full_name }}[]" value="{{ widget.value }}" autocomplete="off" {% if widget.value in view.dashboard.vars.value %}checked{% endif %}>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+        {{ form_errors(view.dashboard) }}
+        {% do view.dashboard.setRendered %}
+    </section>
+</div>

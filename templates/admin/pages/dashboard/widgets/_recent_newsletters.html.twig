@@ -1,0 +1,16 @@
+{% import 'admin/pages/newsletter/_status.html.twig' as state %}
+
+<section class="admin-card" aria-labelledby="{{ id }}">
+    <header class="dashboard-head">
+        <h2 id="{{ id }}" class="admin-card__title">{{ title }}</h2>
+        <a href="{{ path(route) }}">{{ 'dashboard.see_all'|trans({}, 'admin_messages') }}</a>
+    </header>
+
+    <ul class="admin-list">
+        {% for row in data %}
+            <li><a href="{{ path('admin_newsletter_show', {id: row.newsletter.id}) }}">{{ row.newsletter.translate.subject }}</a>{% if row.newsletter.draft or not row.count %}{{ state.badge(row.newsletter) }}{% else %}<span class="dashboard-meta">{{ 'dashboard.sent'|trans({count: row.count.sent, total: row.count.total}, 'admin_messages') }}</span>{% endif %}</li>
+        {% else %}
+            <li class="admin-list__empty">{{ 'newsletter.index.empty'|trans({}, 'admin_messages') }}</li>
+        {% endfor %}
+    </ul>
+</section>

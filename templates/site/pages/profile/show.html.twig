@@ -1,0 +1,243 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'shared/components/macros/_role.html.twig' as role %}
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_event.html.twig' as event %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+
+{% import 'shared/components/macros/_trust.html.twig' as trusts %}
+{% import 'site/components/macros/_follow.html.twig' as follow %}
+
+{% set name = user.fullName ?: 'event.organizer_fallback'|trans %}
+
+{% block page_class %}site-page page-profile{% endblock %}
+
+{% block page_title %}{{ name }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: name},
+        ]) }}
+
+        <header class="profile-head">
+            <div class="profile-head__banner">
+                {% if user.bannerPath %}<img src="{{ user.bannerPath }}" alt="">{% endif %}
+            </div>
+
+            <div class="profile-head__body">
+                <span class="profile-head__avatar" aria-hidden="true">{{ avatar.content(user) }}</span>
+
+                <div class="profile-head__identity">
+                    <div class="profile-head__title">
+                        <h1 class="profile-head__name">{{ name }}</h1>
+                        {{ role.badge(user.adminRole) }}
+                    </div>
+                    <ul class="profile-head__facts">
+                        {% if user.location or user.countryCode %}
+                            <li><i data-lucide="map-pin"></i>{{ [user.location, user.countryCode|country_name]|filter(part => part)|join(', ') }}</li>
+                        {% endif %}
+                        <li><i data-lucide="calendar"></i>{{ 'profile.member_since'|trans({date: user.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'none')}) }}</li>
+                    </ul>
+                </div>
+
+                <div class="profile-head__action">
+                    {% if own %}
+                        <a class="btn btn--secondary" href="{{ path('settings_index') }}">
+                            <i data-lucide="pencil"></i>
+                            {{ 'profile.edit'|trans }}
+                        </a>
+                    {% elseif app.user %}
+                        {{ follow.button(user) }}
+                        <form method="post" action="{{ path('profile_like', {publicId: user.publicId}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                            <button type="submit" class="btn {{ liked ? 'btn--primary' : 'btn--secondary' }}" aria-pressed="{{ liked ? 'true' : 'false' }}">
+                                <i data-lucide="heart"></i>
+                                {{ (liked ? 'profile.like.done' : 'profile.like.submit')|trans }}
+                            </button>
+                        </form>
+                        <button type="button" class="btn btn--secondary btn--icon" data-modal-open="profile-report" data-modal-field="review" data-modal-value="" aria-haspopup="dialog" aria-label="{{ 'profile.report.open'|trans }}" title="{{ 'profile.report.open'|trans }}">
+                            <i data-lucide="flag"></i>
+                        </button>
+                    {% else %}
+                        {{ follow.button(user) }}
+                        <a class="btn btn--secondary" href="{{ path('security_login') }}">
+                            <i data-lucide="heart"></i>
+                            {{ 'profile.like.login'|trans }}
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <div class="profile-flashes">{{ flash.messages(app.flashes('success'), app.flashes('danger')) }}</div>
+
+        <dl class="profile-stats">
+            <div class="profile-stat">
+                <dt>{{ 'profile.stats.popularity'|trans }}</dt>
+                <dd>{{ popularity|compact }}</dd>
+                <dd class="profile-stat__hint">{{ 'profile.stats.popularity_hint'|trans({count: popularity}) }}</dd>
+            </div>
+            <div class="profile-stat">
+                <dt>{{ 'profile.stats.followers'|trans }}</dt>
+                <dd>{{ followers|compact }}</dd>
+                <dd class="profile-stat__hint">{{ 'profile.stats.followers_hint'|trans }}</dd>
+            </div>
+            <div class="profile-stat">
+                <dt>{{ 'profile.stats.trust'|trans }}</dt>
+                {% set trust = trust(user) %}
+                <dd>{{ trust.score is null ? '–' : trust.score ~ ' %' }}</dd>
+                <dd class="profile-stat__hint">
+                    {{- trust.score is null ? 'review.trust.level.unknown'|trans : ('review.trust.level.' ~ trust.level.value)|trans ~ ' · ' ~ 'profile.stats.trust_hint'|trans({count: trust.reviews}) -}}
+                </dd>
+            </div>
+            <div class="profile-stat">
+                <dt>{{ 'profile.stats.organized'|trans }}</dt>
+                <dd>{{ organizedCount|compact }}</dd>
+                <dd class="profile-stat__hint">{{ 'profile.stats.organized_hint'|trans({count: organizedCount}) }}</dd>
+            </div>
+            {% if attendedCount is not null %}
+                <div class="profile-stat">
+                    <dt>{{ 'profile.stats.attended'|trans }}</dt>
+                    <dd>{{ attendedCount|compact }}</dd>
+                    <dd class="profile-stat__hint">{{ 'profile.stats.attended_hint'|trans({count: attendedCount}) }}</dd>
+                </div>
+            {% endif %}
+        </dl>
+
+        <div class="profile-sections">
+            {% if user.bio or own %}
+                <section class="profile-section" aria-labelledby="profile-about">
+                    <h2 id="profile-about" class="profile-section__title">{{ 'profile.about.title'|trans }}</h2>
+                    {% if user.bio %}
+                        <p class="profile-bio">{{ user.bio|nl2br }}</p>
+                    {% else %}
+                        <p class="profile-empty">{{ 'profile.about.empty'|trans }}</p>
+                    {% endif %}
+                </section>
+            {% endif %}
+
+            {% for key, events in {upcoming: upcoming, organized: organized, attended: attended} %}
+                {% if events is not empty %}
+                    <section class="profile-section" aria-labelledby="profile-{{ key }}">
+                        <h2 id="profile-{{ key }}" class="profile-section__title">{{ ('profile.events.' ~ key)|trans }}</h2>
+                        <ul class="event-grid">
+                            {% for item in events %}
+                                <li>{{ event.card(item) }}</li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+            {% endfor %}
+
+            <section class="profile-section" aria-labelledby="profile-reviews">
+                <div class="profile-section__head">
+                    <div>
+                        <h2 id="profile-reviews" class="profile-section__title">{{ 'profile.review.title'|trans }}</h2>
+                        <p class="profile-section__lead">{{ 'profile.review.lead'|trans }}</p>
+                    </div>
+                    {% if commonEvent %}
+                        <a class="btn btn--secondary" href="{{ path('event_review_edit', {slug: commonEvent.slug, publicId: user.publicId}) }}">
+                            <i data-lucide="star"></i>
+                            {{ 'profile.review.add'|trans({name: user.firstName}) }}
+                        </a>
+                    {% endif %}
+                </div>
+
+                {% if reviews is empty %}
+                    <p class="profile-empty">{{ 'profile.review.empty'|trans }}</p>
+                {% else %}
+                    <div class="carousel profile-reviews" data-component="carousel">
+                        <button type="button" class="carousel__arrow carousel__arrow--previous" data-carousel-previous aria-label="{{ 'carousel.previous'|trans }}" title="{{ 'carousel.previous'|trans }}" disabled>
+                            <i data-lucide="chevron-left"></i>
+                        </button>
+
+                        <ul class="carousel__track" data-carousel-track tabindex="0" aria-label="{{ 'profile.review.title'|trans }}">
+                            {% for item in reviews %}
+                                <li class="carousel__item">
+                                    <article class="profile-review">
+                                        <header class="profile-review__head">
+                                            <a class="profile-review__author" href="{{ path('profile_show', {publicId: item.author.publicId}) }}">
+                                                <span class="profile-review__avatar" aria-hidden="true">{{ avatar.content(item.author) }}</span>
+                                                <span class="profile-review__name">{{ item.author.fullName ?: 'event.organizer_fallback'|trans }}</span>
+                                                {{ role.badge(item.author.adminRole, true) }}
+                                            </a>
+                                            {{ trusts.stars(item.rating) }}
+                                        </header>
+                                        {% if item.publicEvent %}
+                                            <p class="profile-review__event">{{ 'profile.review.event'|trans }} <a href="{{ path('event_show', {slug: item.publicEvent.slug}) }}">{{ item.publicEvent.title }}</a></p>
+                                        {% endif %}
+                                        {% if item.comment %}<p class="profile-review__comment">{{ item.comment|nl2br }}</p>{% endif %}
+                                        {% if reportForm and item.author.id != app.user.id %}
+                                            <button type="button" class="btn btn--link profile-review__report" data-modal-open="profile-report" data-modal-field="review" data-modal-value="{{ item.id }}" aria-haspopup="dialog">
+                                                <i data-lucide="flag"></i>
+                                                {{ 'profile.report.open_review'|trans }}
+                                            </button>
+                                        {% endif %}
+                                    </article>
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+                        <button type="button" class="carousel__arrow carousel__arrow--next" data-carousel-next aria-label="{{ 'carousel.next'|trans }}" title="{{ 'carousel.next'|trans }}">
+                            <i data-lucide="chevron-right"></i>
+                        </button>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+
+    {% if reportForm %}
+        {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'profile-report', steps: true, reasons: reasons, view: reportForm.view, action: path('profile_report', {publicId: user.publicId})} only %}
+            {% block title %}{{ 'profile.report.title'|trans }}{% endblock %}
+
+            {% block content %}
+                {{ form_start(view, {action: action, method: 'POST', attr: {id: 'profile-report-form', class: 'report'}}) }}
+                    <fieldset class="report__step" data-modal-step="reason">
+                        <legend class="report__lead">{{ 'profile.report.reason'|trans }}</legend>
+
+                        <div class="report__reasons">
+                            {% for reason in reasons %}
+                                <label class="choice">
+                                    <input type="radio" name="{{ view.reason.vars.full_name }}" value="{{ reason.value }}" required>
+                                    <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ reason.icon }}"></i></span>
+                                    <span class="choice__body">
+                                        <span class="choice__label">{{ reason.label|trans }}</span>
+                                        <span class="choice__description">{{ reason.description|trans }}</span>
+                                    </span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+
+                    <div class="report__step" data-modal-step="message" hidden>
+                        <p class="report__lead">{{ 'profile.report.lead'|trans }}</p>
+
+                        {{ form_row(view.message, {attr: {class: 'input--textarea', placeholder: 'event.report.message_placeholder'|trans}, help: 'event.report.message_hint'}) }}
+                    </div>
+                    {% do view.reason.setRendered %}
+                {{ form_end(view) }}
+            {% endblock %}
+
+            {% block actions %}
+                <button type="button" class="btn btn--secondary" data-modal-close data-modal-step-visible="reason">{{ 'event.report.cancel'|trans }}</button>
+                <button type="button" class="btn btn--primary" data-modal-step-next data-modal-step-visible="reason">
+                    {{ 'event.report.next'|trans }}
+                    <i data-lucide="arrow-right"></i>
+                </button>
+
+                <button type="button" class="btn btn--secondary" data-modal-step-previous data-modal-step-visible="message" hidden>
+                    <i data-lucide="arrow-left"></i>
+                    {{ 'event.report.previous'|trans }}
+                </button>
+                <button type="submit" class="btn btn--primary" form="profile-report-form" data-modal-step-visible="message" hidden>
+                    <i data-lucide="send"></i>
+                    {{ 'event.report.submit'|trans }}
+                </button>
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
+{% endblock %}

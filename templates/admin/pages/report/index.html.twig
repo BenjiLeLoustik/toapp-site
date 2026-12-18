@@ -1,0 +1,39 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/pages/report/_status.html.twig' as state %}
+
+{% set resource = 'report' %}
+{% set columns = ['event', 'reason', 'reporter', 'received', 'status'] %}
+{% set searching = query or status %}
+
+{% block filters %}
+    {% set choices = [{value: '', label: 'list.all_statuses'|trans({}, 'admin_messages')}] %}
+    {% for item in statuses %}{% set choices = choices|merge([{value: item.value, label: ('report.status.' ~ item.value)|trans({}, 'admin_messages')}]) %}{% endfor %}
+
+    {{ ui.search(query, 'report.index.search'|trans({}, 'admin_messages'), {}, {
+        name: 'status',
+        value: status,
+        label: 'columns.status'|trans({}, 'admin_messages'),
+        choices: choices,
+    }) }}
+{% endblock %}
+
+{% block rows %}
+    {% for report in rows %}
+        <tr>
+            <td>{{ ui.thumb(report.event.coverPath ?? null, 'calendar-days', report.eventTitle, 'report.number'|trans({number: report.id}, 'admin_messages'), path('admin_report_show', {id: report.id})) }}</td>
+            <td data-label="{{ 'columns.reason'|trans({}, 'admin_messages') }}">{{ report.reason.label|trans }}</td>
+            <td data-label="{{ 'columns.reporter'|trans({}, 'admin_messages') }}">{{ report.reporter.fullName ?? report.email }}</td>
+            <td data-label="{{ 'columns.received'|trans({}, 'admin_messages') }}">{{ report.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ state.badge(report) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    <a class="btn btn--secondary btn--sm" href="{{ path('admin_report_show', {id: report.id}) }}">{{ 'list.manage'|trans({}, 'admin_messages') }}</a>
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_report_index', page, {q: query, status: status}) }}{% endblock %}

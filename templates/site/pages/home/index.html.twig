@@ -1,0 +1,319 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_article.html.twig' as article %}
+{% import 'site/components/macros/_city.html.twig' as city %}
+{% import 'site/components/macros/_event.html.twig' as event %}
+{% import 'site/components/macros/_period.html.twig' as period %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% block page_class %}page-home{% endblock %}
+
+{% block content %}
+    <section class="home-hero">
+        <div class="home-hero__media" aria-hidden="true">
+            <span class="home-hero__bubble home-hero__bubble--one"></span>
+            <span class="home-hero__bubble home-hero__bubble--two"></span>
+            <span class="home-hero__bubble home-hero__bubble--three"></span>
+        </div>
+
+        <div class="site-container home-hero__inner">
+            <h1 class="home-hero__title">
+                {%- for part in (website().slogan ?: website().name)|split('*') -%}
+                    {%- if loop.index is even -%}
+                        <span class="home-hero__accent">{{ part }}</span>
+                    {%- else -%}
+                        {{ part }}
+                    {%- endif -%}
+                {%- endfor -%}
+            </h1>
+
+            {% if website().metaDescription %}
+                <p class="home-hero__text">{{ website().metaDescription }}</p>
+            {% endif %}
+
+            {% set search = searchForm.view %}
+
+            <form class="home-search" method="get" action="{{ path('event_index') }}" role="search">
+                {{ form_row(search.q, {label: 'home.hero.search.what', attr: {placeholder: 'event.search.query_placeholder'|trans}}) }}
+                {{ search_select.remote_row(search.locality, path('locality_search'), {
+                    label: 'home.hero.search.where'|trans,
+                    placeholder: 'event.search.any_city'|trans,
+                    search: 'event.create.fields.city_search'|trans,
+                    start: 'event.create.fields.city_start'|trans,
+                    text: nearby.locality ? nearby.locality.name : '',
+                    clear: 'event.search.any_city'|trans,
+                }) }}
+                {{ search_select.row(search.date) }}
+                <div class="home-search__radius" data-condition="{{ search.locality.vars.full_name }}" data-condition-value="filled" {% if not search.locality.vars.value %}hidden{% endif %}>
+                    {{ search_select.row(search.radius) }}
+                </div>
+
+                <button type="submit" class="btn btn--primary home-search__submit">
+                    <i data-lucide="search"></i>
+                    {{ 'event.search.submit'|trans }}
+                </button>
+
+                {% do search.category.setRendered %}
+                {% do search.price.setRendered %}
+                {% do search.country.setRendered %}
+            </form>
+
+            <div class="home-hero__shortcuts">
+                <span class="home-hero__shortcuts-label">{{ 'home.hero.shortcuts.label'|trans }}</span>
+                {% for shortcut in [
+                    {icon: 'sun', query: {date: 'today'}, label: 'event.search.dates.today'},
+                    {icon: 'party-popper', query: {date: 'weekend'}, label: 'event.search.dates.weekend'},
+                    {icon: 'calendar-range', query: {date: 'week'}, label: 'event.search.dates.week'},
+                    {icon: 'gift', query: {price: 'free'}, label: 'home.hero.shortcuts.free'},
+                ] %}
+                    <a class="home-hero__shortcut" href="{{ path('event_index', shortcut.query) }}">
+                        <i data-lucide="{{ shortcut.icon }}"></i>
+                        {{ shortcut.label|trans }}
+                    </a>
+                {% endfor %}
+            </div>
+
+            {% if stats.events > 0 %}
+                <ul class="home-hero__stats">
+                    <li><strong>{{ stats.events|compact }}</strong> {{ 'home.hero.stats.events'|trans({count: stats.events}) }}</li>
+                    <li><strong>{{ stats.cities|compact }}</strong> {{ 'home.hero.stats.cities'|trans({count: stats.cities}) }}</li>
+                    <li><strong>{{ categories|length|compact }}</strong> {{ 'home.hero.stats.categories'|trans({count: categories|length}) }}</li>
+                </ul>
+            {% endif %}
+        </div>
+    </section>
+
+    {% set place = nearby.locality ? nearby.locality.name : nearby.country %}
+    {% set located = nearby.found ? nearby.query : {} %}
+
+    {% if events is not empty or elsewhere or nearby.locality %}
+        <section class="home-section" aria-labelledby="home-events-title">
+            <div class="site-container">
+                <div class="home-section__head">
+                    <div>
+                        {% if nearby.found %}
+                            <p class="home-section__eyebrow"><i data-lucide="map-pin"></i>{{ nearby.locality ? 'home.nearby.around'|trans({city: place}) : place }}</p>
+                        {% endif %}
+                        <h2 id="home-events-title" class="home-section__title">{{ 'home.events.title'|trans({period: website().period.current.label}) }}</h2>
+                    </div>
+                    <a class="btn btn--secondary" href="{{ path('event_index', located) }}">{{ 'home.events.all'|trans }}</a>
+                </div>
+
+                {% if nearby.locality %}
+                    <nav class="home-radius" aria-label="{{ 'home.nearby.radius'|trans }}">
+                        <span class="home-radius__label">{{ 'home.nearby.radius'|trans }}</span>
+                        <ul class="home-radius__list">
+                            {% for value, label in nearby.radii %}
+                                <li>
+                                    <a class="home-radius__option{% if value == nearby.radius %} is-active{% endif %}" href="{{ path('home_index', {radius: value}) }}#home-events-title"{% if value == nearby.radius %} aria-current="true"{% endif %}>{{ label }}</a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </nav>
+                {% endif %}
+
+                {% if place and not nearby.found %}
+                    <p class="home-nearby-notice">
+                        <i data-lucide="map-pin-off"></i>
+                        <span>{{ nearby.locality ? 'home.nearby.empty_city'|trans({city: place, distance: nearby.radii[nearby.radius]}) : 'home.nearby.empty_country'|trans({country: place}) }}</span>
+                    </p>
+                {% elseif nearby.user and not nearby.locality %}
+                    <p class="home-nearby-notice">
+                        <i data-lucide="map-pin-plus"></i>
+                        <span>{{ (nearby.country ? 'home.nearby.add_city_distance' : 'home.nearby.add_city')|trans }} <a href="{{ path('settings_index') }}">{{ 'home.nearby.settings'|trans }}</a></span>
+                    </p>
+                {% endif %}
+
+                {% if events is not empty %}
+                    <ul class="event-grid">
+                        {% for item in events %}
+                            <li>{{ event.card(item.event, item.distance) }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    {{ period.elsewhere() }}
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if weekend is not empty %}
+        <section class="home-section" aria-labelledby="home-weekend-title">
+            <div class="site-container">
+                <div class="home-section__head">
+                    <div>
+                        <p class="home-section__eyebrow"><i data-lucide="party-popper"></i>{{ 'event.search.dates.weekend'|trans }}</p>
+                        <h2 id="home-weekend-title" class="home-section__title">{{ 'home.weekend.title'|trans }}</h2>
+                    </div>
+                    <a class="btn btn--secondary" href="{{ path('event_index', located|merge({date: 'weekend'})) }}">{{ 'home.weekend.all'|trans }}</a>
+                </div>
+
+                <ul class="event-grid">
+                    {% for item in weekend %}
+                        <li>{{ event.card(item.event, item.distance) }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+    {% endif %}
+
+    {% if categories is not empty %}
+        <section class="home-section" aria-labelledby="home-categories-title">
+            <div class="site-container">
+                <div class="home-section__head">
+                    <h2 id="home-categories-title" class="home-section__title">{{ 'home.categories.title'|trans }}</h2>
+                    <a class="btn btn--secondary" href="{{ path('category_index') }}">{{ 'home.categories.all'|trans }}</a>
+                </div>
+
+                <ul class="home-categories">
+                    {% for item in categories %}
+                        {% set translation = item.translate %}
+                        <li>
+                            <a class="home-category" href="{{ path('category_show', {slug: translation.slug}) }}">
+                                <span class="home-category__icon" aria-hidden="true"><i data-lucide="{{ item.icon ?: 'tag' }}"></i></span>
+                                <span class="home-category__body">
+                                    <span class="home-category__name">{{ translation.name }}</span>
+                                    <span class="home-category__count">{{ 'category.count'|trans({count: categoryCounts[item.id] ?? 0}) }}</span>
+                                </span>
+                                <i data-lucide="arrow-right" class="home-category__arrow"></i>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="home-section" aria-labelledby="home-steps-title">
+        <div class="site-container">
+            <div class="home-section__head">
+                <h2 id="home-steps-title" class="home-section__title">{{ 'home.steps.title'|trans }}</h2>
+            </div>
+
+            <div class="home-steps">
+                <ol class="home-steps__list">
+                    {% for step in [{key: 'find', icon: 'search'}, {key: 'book', icon: 'ticket'}, {key: 'enjoy', icon: 'sparkles'}] %}
+                        <li class="home-step">
+                            <span class="home-step__icon" aria-hidden="true"><i data-lucide="{{ step.icon }}"></i></span>
+                            <span class="home-step__number" aria-hidden="true">{{ loop.index }}</span>
+                            <h3 class="home-step__title">{{ ('home.steps.' ~ step.key ~ '.title')|trans }}</h3>
+                            <p class="home-step__text">{{ ('home.steps.' ~ step.key ~ '.text')|trans }}</p>
+                        </li>
+                    {% endfor %}
+                </ol>
+
+                <aside class="home-organizer">
+                    <span class="home-organizer__icon" aria-hidden="true"><i data-lucide="calendar-plus"></i></span>
+                    <h3 class="home-organizer__title">{{ 'home.organizer.title'|trans }}</h3>
+                    <p class="home-organizer__text">{{ 'home.organizer.text'|trans({site: website().name}) }}</p>
+
+                    <ul class="home-organizer__list">
+                        {% for item in ['publish', 'manage', 'scan'] %}
+                            <li><i data-lucide="check"></i>{{ ('home.organizer.points.' ~ item)|trans }}</li>
+                        {% endfor %}
+                    </ul>
+
+                    <a class="btn home-organizer__button" href="{{ path('event_create', {step: 1}) }}">
+                        {{ 'home.organizer.cta'|trans }}
+                        <i data-lucide="arrow-right"></i>
+                    </a>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    {% if cities is not empty %}
+        <section class="home-section" aria-labelledby="home-cities-title">
+            <div class="site-container">
+                <div class="home-section__head">
+                    <h2 id="home-cities-title" class="home-section__title">{{ 'home.cities.title'|trans }}</h2>
+                    <a class="btn btn--secondary" href="{{ path('city_index') }}">{{ 'home.cities.all'|trans }}</a>
+                </div>
+
+                <ul class="home-cities__grid">
+                    {% for item in cities %}
+                        <li>{{ city.card(item) }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+    {% endif %}
+
+    {% if articles is not empty %}
+        <section class="home-section" aria-labelledby="home-latest-title">
+            <div class="site-container">
+                <div class="home-section__head">
+                    <h2 id="home-latest-title" class="home-section__title">{{ 'home.latest.title'|trans }}</h2>
+                    <a class="btn btn--secondary" href="{{ path('blog_index') }}">{{ 'home.latest.all'|trans }}</a>
+                </div>
+
+                <div class="home-latest__grid">
+                    {% for item in articles %}
+                        {{ article.card(item, loop.first ? 'featured' : 'compact') }}
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    <section id="newsletter" class="home-section" aria-labelledby="home-newsletter-title">
+        <div class="site-container">
+            <div class="home-newsletter">
+                <div class="home-newsletter__text">
+                    <h2 id="home-newsletter-title" class="home-newsletter__title">{{ 'home.newsletter.title'|trans }}</h2>
+                    <p class="home-newsletter__lead">{{ 'home.newsletter.text'|trans }}</p>
+
+                    <ul class="home-newsletter__benefits">
+                        {% for benefit in ['weekly', 'free', 'period'] %}
+                            <li>
+                                <i data-lucide="check"></i>
+                                {{ ('home.newsletter.benefits.' ~ benefit)|trans }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                {% set newsletter = newsletterForm.view %}
+
+                {{ form_start(newsletter, {action: path('newsletter_subscribe'), method: 'POST', attr: {class: 'home-newsletter__form'}}) }}
+                    {% for message in app.flashes('newsletter_success') %}
+                        <p class="home-newsletter__message" role="status"><i data-lucide="circle-check"></i>{{ message|trans }}</p>
+                    {% endfor %}
+                    {% for message in app.flashes('newsletter_danger') %}
+                        <p class="home-newsletter__message" role="alert"><i data-lucide="circle-alert"></i>{{ message }}</p>
+                    {% endfor %}
+
+                    <label class="home-newsletter__label" for="{{ newsletter.email.vars.id }}">{{ 'home.newsletter.label'|trans }}</label>
+
+                    <div class="home-newsletter__field">
+                        <i data-lucide="at-sign"></i>
+                        <input id="{{ newsletter.email.vars.id }}"
+                               class="home-newsletter__input"
+                               type="email"
+                               name="{{ newsletter.email.vars.full_name }}"
+                               maxlength="180"
+                               autocomplete="email"
+                               placeholder="{{ 'home.newsletter.placeholder'|trans }}"
+                               required>
+                        <button type="submit" class="btn btn--primary">
+                            {{ 'home.newsletter.submit'|trans }}
+                            <i data-lucide="arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <p class="home-newsletter__notice">
+                        <i data-lucide="shield-check"></i>
+                        {{ 'home.newsletter.notice'|trans }}
+                    </p>
+
+                    <div class="sr-only" aria-hidden="true">
+                        <label for="{{ newsletter.subject.vars.id }}">{{ 'event.report.trap'|trans }}</label>
+                        <input id="{{ newsletter.subject.vars.id }}" type="text" name="{{ newsletter.subject.vars.full_name }}" tabindex="-1" autocomplete="off">
+                    </div>
+                    {% do newsletter.email.setRendered %}
+                    {% do newsletter.subject.setRendered %}
+                {{ form_end(newsletter) }}
+            </div>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% set resource = 'social_link' %}
+{% set heading = link.name %}
+{% set back = path('admin_social_link_index') %}
+
+{% block form %}{% include 'admin/pages/social_link/_form.html.twig' with {view: view} only %}{% endblock %}

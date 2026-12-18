@@ -1,0 +1,105 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_event.html.twig' as event %}
+{% import 'site/components/macros/_period.html.twig' as period %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% block page_class %}site-page page-event-index{% endblock %}
+
+{% block page_title %}{{ 'event.search.title'|trans }}{% endblock %}
+
+{% block description %}{{ 'event.search.lead'|trans }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <link rel="canonical" href="{{ url('event_index') }}">
+{% endblock %}
+
+{% block content %}
+    {% set view = form.view %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'event.search.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'event.search.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'event.search.lead'|trans }}</p>
+            </div>
+        </header>
+
+        <form class="event-search" method="get" action="{{ path('event_index') }}" role="search">
+            <div class="event-search__fields">
+                {{ form_row(view.q, {attr: {placeholder: 'event.search.query_placeholder'|trans}}) }}
+                {{ search_select.remote_row(view.locality, path('locality_search'), {
+                    label: 'event.create.fields.city'|trans,
+                    placeholder: 'event.search.any_city'|trans,
+                    search: 'event.create.fields.city_search'|trans,
+                    start: 'event.create.fields.city_start'|trans,
+                    text: locality ? locality.name : '',
+                    clear: 'event.search.any_city'|trans,
+                }) }}
+                {% if website().countries|length > 1 %}
+                    <div class="event-search__country" data-condition="{{ view.locality.vars.full_name }}" data-condition-value="" {% if view.locality.vars.value %}hidden{% endif %}>
+                        {{ search_select.row(view.country) }}
+                    </div>
+                {% else %}
+                    {% do view.country.setRendered %}
+                {% endif %}
+                <div class="event-search__radius" data-condition="{{ view.locality.vars.full_name }}" data-condition-value="filled" {% if not view.locality.vars.value %}hidden{% endif %}>
+                    {{ search_select.row(view.radius) }}
+                </div>
+                {{ search_select.row(view.date) }}
+                {{ search_select.row(view.category) }}
+                {{ search_select.row(view.price) }}
+            </div>
+
+            <div class="event-search__actions">
+                <p class="event-search__count" role="status">{{ 'event.search.count'|trans({count: result.total, period: website().period.current.label}) }}</p>
+                <div class="event-search__buttons">
+                    {% if filters is not empty %}
+                        <a class="btn btn--secondary" href="{{ path('event_index', everywhere) }}">{{ 'event.search.reset'|trans }}</a>
+                    {% endif %}
+                    <button type="submit" class="btn btn--primary">
+                        <i data-lucide="search"></i>
+                        {{ 'event.search.submit'|trans }}
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        {% if result.items is not empty %}
+            <ul class="event-grid">
+                {% for item in result.items %}
+                    <li>{{ event.card(item.event, item.distance) }}</li>
+                {% endfor %}
+            </ul>
+        {% elseif elsewhere %}
+            {{ period.elsewhere() }}
+        {% else %}
+            <p class="search-empty">{{ 'event.search.empty'|trans }}</p>
+        {% endif %}
+
+        {% if result.count > 1 %}
+            <nav class="blog-pages" aria-label="{{ 'event.search.pages'|trans }}">
+                {% if result.number > 1 %}
+                    <a class="btn btn--secondary" rel="prev" href="{{ path('event_index', result.number > 2 ? links|merge({page: result.number - 1}) : links) }}">
+                        <i data-lucide="arrow-left"></i>
+                        {{ 'blog.index.previous'|trans }}
+                    </a>
+                {% endif %}
+                <span class="blog-pages__current">{{ 'blog.index.page'|trans({page: result.number, pages: result.count}) }}</span>
+                {% if result.number < result.count %}
+                    <a class="btn btn--secondary" rel="next" href="{{ path('event_index', links|merge({page: result.number + 1})) }}">
+                        {{ 'blog.index.next'|trans }}
+                        <i data-lucide="arrow-right"></i>
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </div>
+{% endblock %}

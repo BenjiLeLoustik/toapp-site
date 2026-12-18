@@ -1,0 +1,24 @@
+distance_unit:
+    km: Kilomètres
+    mi: Miles
+
+period:
+    day: Jour
+    night: Nuit
+
+event_access:
+    public: Public
+    private: Privé
+    invitation: Sur invitation
+    validation: Sur validation
+
+event_status:
+    draft: Brouillon
+    published: Publié
+    cancelled: Annulé
+
+event_reservation_status:
+    pending: En attente
+    confirmed: Confirmée
+    refused: Refusée
+    cancelled: Annulée

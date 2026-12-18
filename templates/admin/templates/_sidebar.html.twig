@@ -1,0 +1,70 @@
+<aside id="admin-sidebar" class="admin-sidebar" data-component="admin-sidebar">
+    <div class="admin-sidebar__top">
+        <a class="admin-sidebar__brand" href="{{ path('admin_dashboard_index') }}">{{ website().name }}</a>
+
+        <button type="button"
+                class="btn btn--ghost btn--icon admin-sidebar__toggle"
+                data-sidebar-toggle
+                aria-controls="admin-sidebar"
+                aria-expanded="true"
+                aria-label="{{ 'menu.collapse'|trans({}, 'admin_messages') }}"
+                data-label-expand="{{ 'menu.expand'|trans({}, 'admin_messages') }}"
+                data-label-collapse="{{ 'menu.collapse'|trans({}, 'admin_messages') }}">
+            <i data-lucide="menu" class="admin-sidebar__toggle-expand"></i>
+            <i data-lucide="panel-left-close" class="admin-sidebar__toggle-collapse"></i>
+        </button>
+    </div>
+
+    <form class="admin-sidebar__search" role="search" method="get" action="{{ path('admin_search_index') }}">
+        <label class="sr-only" for="admin-sidebar-search">{{ 'search.label'|trans({}, 'admin_messages') }}</label>
+        <i data-lucide="search"></i>
+        <input id="admin-sidebar-search" type="search" name="q" value="{{ app.current_route == 'admin_search_index' ? app.request.query.get('q') : '' }}" placeholder="{{ 'search.short'|trans({}, 'admin_messages') }}" autocomplete="off">
+    </form>
+
+    <nav class="admin-sidebar__nav" aria-label="{{ 'menu.label'|trans({}, 'admin_messages') }}">
+        {% set label = 'search.title'|trans({}, 'admin_messages') %}
+        <a class="admin-sidebar__link admin-sidebar__search-link" href="{{ path('admin_search_index') }}" title="{{ label }}" {% if app.current_route == 'admin_search_index' %}aria-current="page"{% endif %}>
+            <i data-lucide="search"></i>
+            <span class="admin-sidebar__label">{{ label }}</span>
+        </a>
+
+        {% set label = 'menu.dashboard'|trans({}, 'admin_messages') %}
+        <a class="admin-sidebar__link" href="{{ path('admin_dashboard_index') }}" title="{{ label }}" {% if app.current_route == 'admin_dashboard_index' %}aria-current="page"{% endif %}>
+            <i data-lucide="layout-dashboard"></i>
+            <span class="admin-sidebar__label">{{ label }}</span>
+        </a>
+
+        {% set label = 'menu.tasks'|trans({}, 'admin_messages') %}
+        {% set count = admin_task_count() %}
+        <a class="admin-sidebar__link" href="{{ path('admin_task_index') }}" title="{{ label }}" {% if app.current_route starts with 'admin_task_' %}aria-current="page"{% endif %}>
+            <i data-lucide="list-todo"></i>
+            <span class="admin-sidebar__label">{{ label }}</span>
+            {% if count %}<span class="admin-sidebar__count">{{ count|compact }}<span class="sr-only"> {{ 'menu.tasks_mine'|trans({}, 'admin_messages') }}</span></span>{% endif %}
+        </a>
+
+        {% for group, permissions in admin_menu() %}
+            <p id="admin-menu-{{ group }}" class="admin-sidebar__group"><span class="admin-sidebar__label">{{ ('menu.groups.' ~ group)|trans({}, 'admin_messages') }}</span></p>
+            <ul class="admin-sidebar__links" aria-labelledby="admin-menu-{{ group }}">
+                {% for permission in permissions %}
+                    {% set label = ('menu.' ~ permission.key)|trans({}, 'admin_messages') %}
+                    {% set count = permission.key == 'reports' ? pending_reports() : (permission.key == 'contacts' ? pending_contacts() : (permission.key == 'member_reports' ? pending_member_reports() : 0)) %}
+                    <li>
+                        <a class="admin-sidebar__link" href="{{ path(permission.route) }}" title="{{ label }}" {% if app.current_route starts with permission.section %}aria-current="page"{% endif %}>
+                            <i data-lucide="{{ permission.icon }}"></i>
+                            <span class="admin-sidebar__label">{{ label }}</span>
+                            {% if count %}<span class="admin-sidebar__count">{{ count|compact }}<span class="sr-only"> {{ 'menu.pending'|trans({}, 'admin_messages') }}</span></span>{% endif %}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endfor %}
+    </nav>
+
+    <div class="admin-sidebar__bottom">
+        {% set label = 'menu.site'|trans({}, 'admin_messages') %}
+        <a class="admin-sidebar__link" href="{{ path('home_index') }}" title="{{ label }}">
+            <i data-lucide="external-link"></i>
+            <span class="admin-sidebar__label">{{ label }}</span>
+        </a>
+    </div>
+</aside>

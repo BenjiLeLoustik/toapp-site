@@ -1,0 +1,83 @@
+{% macro choice_cards(field, icons, columns = 2) %}
+    <fieldset class="event-form__choices">
+        <legend class="field__label">{{ field.vars.label|trans }}</legend>
+
+        <div class="event-form__choice-grid event-form__choice-grid--{{ columns }}">
+            {% for choice in field.vars.choices %}
+                <label class="choice">
+                    <input type="radio"
+                           name="{{ field.vars.full_name }}"
+                           value="{{ choice.value }}"
+                           required
+                           {% if choice.value == field.vars.value %}checked{% endif %}>
+                    <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ icons[choice.value] ?? 'circle' }}"></i></span>
+                    <span class="choice__body">
+                        <span class="choice__label">{{ choice.label|trans }}</span>
+                        <span class="choice__description">{{ choice.label|replace({'.label': '.description'})|trans }}</span>
+                    </span>
+                </label>
+            {% endfor %}
+        </div>
+
+        {{ form_errors(field) }}
+    </fieldset>
+
+    {% do field.setRendered %}
+{% endmacro %}
+
+{% macro ticket_card(ticket) %}
+    <article class="event-form__option" data-collection-item>
+        <header class="event-form__option-head">
+            <h3 class="event-form__option-title">
+                <span class="event-form__option-icon" aria-hidden="true"><i data-lucide="ticket"></i></span>
+                <span>{{ 'event.create.tickets.label'|trans }} <span data-collection-number></span></span>
+            </h3>
+
+            <button type="button"
+                    class="btn btn--ghost btn--sm event-form__option-remove"
+                    data-collection-remove
+                    aria-label="{{ 'event.create.tickets.remove'|trans }}"
+                    title="{{ 'event.create.tickets.remove'|trans }}">
+                <i data-lucide="trash-2"></i>
+            </button>
+        </header>
+
+        <div class="event-form__grid">
+            {{ form_row(ticket.name, {attr: {placeholder: 'event.create.fields.ticket_name_placeholder'|trans}}) }}
+            {{ form_row(ticket.price, {help: 'event.create.fields.ticket_price_help'}) }}
+            <div class="event-form__span">{{ form_row(ticket.description) }}</div>
+        </div>
+    </article>
+{% endmacro %}
+
+{% macro option_card(option) %}
+    {% import 'shared/components/macros/_icon_picker.html.twig' as icon_picker %}
+
+    <article class="event-form__option" data-collection-item>
+        <header class="event-form__option-head">
+            <h3 class="event-form__option-title">
+                <span class="event-form__option-icon" aria-hidden="true" data-icon-picker-target><i data-lucide="{{ option.icon.vars.value ?: constant('App\\Entity\\EventOption::DEFAULT_ICON') }}"></i></span>
+                <span>{{ 'event.create.options.label'|trans }} <span data-collection-number></span></span>
+            </h3>
+
+            <button type="button"
+                    class="btn btn--ghost btn--sm event-form__option-remove"
+                    data-collection-remove
+                    aria-label="{{ 'event.create.options.remove'|trans }}"
+                    title="{{ 'event.create.options.remove'|trans }}">
+                <i data-lucide="trash-2"></i>
+            </button>
+        </header>
+
+        <div class="event-form__grid">
+            {{ form_row(option.name) }}
+            {{ form_row(option.price) }}
+            {{ form_row(option.description) }}
+            {{ icon_picker.row(option.icon, constant('App\\Entity\\EventOption::DEFAULT_ICON')) }}
+            {{ form_row(option.perPerson, {help: 'event.create.fields.option_per_person_help'}) }}
+            <div data-condition="{{ option.perPerson.vars.full_name }}" data-condition-value="unchecked">
+                {{ form_row(option.max, {help: 'event.create.fields.option_max_help'}) }}
+            </div>
+        </div>
+    </article>
+{% endmacro %}

@@ -1,0 +1,97 @@
+@layer components {
+    .event-card {
+        @apply flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-surface;
+
+        &:hover .event-card__image {
+            @apply scale-105;
+        }
+    }
+
+    .event-card__media {
+        @apply relative isolate aspect-4/3 shrink-0 overflow-hidden bg-surface-muted;
+    }
+
+    .event-card__placeholder {
+        @apply absolute inset-0 -z-20 flex items-center justify-center text-muted;
+
+        & .lucide {
+            @apply size-8;
+        }
+    }
+
+    .event-card__image {
+        @apply absolute inset-0 -z-10 size-full object-cover transition-transform duration-500;
+    }
+
+    .event-card__organizer {
+        @apply absolute top-3 left-3 flex size-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground no-underline ring-2 ring-surface transition hover:no-underline hover:ring-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+
+        & .role-icon {
+            @apply absolute -right-1.5 -bottom-1.5 ring-2 ring-surface;
+        }
+    }
+
+    .event-card__avatar {
+        @apply flex size-full items-center justify-center overflow-hidden rounded-full;
+
+        & .lucide {
+            @apply size-4;
+        }
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .event-card__category {
+        @apply absolute top-3 right-3 max-w-[60%] truncate rounded-full bg-surface/90 px-3 py-1.5 text-xs leading-none font-semibold text-foreground backdrop-blur;
+    }
+
+    .event-card__body {
+        @apply flex flex-1 flex-col gap-2 p-5;
+    }
+
+    .event-card__title {
+        @apply truncate font-heading text-lg/snug font-semibold text-foreground;
+
+        & a {
+            @apply text-inherit no-underline hover:text-primary hover:no-underline;
+        }
+    }
+
+    .event-card__description {
+        @apply line-clamp-2 min-h-[2lh] text-sm/relaxed text-muted;
+    }
+
+    .event-card__location {
+        @apply flex items-center gap-1.5 text-sm font-medium text-foreground;
+
+        & .lucide {
+            @apply size-4 shrink-0 text-muted;
+        }
+    }
+
+    .event-card__place {
+        @apply min-w-0 truncate;
+    }
+
+    .event-card__country {
+        @apply text-xs text-muted;
+    }
+
+    .event-card__distance {
+        @apply ml-auto shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary;
+    }
+
+    .event-card__footer {
+        @apply mt-auto flex items-center justify-between gap-3 pt-3;
+    }
+
+    .event-card__price {
+        @apply font-heading text-lg font-bold text-foreground;
+    }
+
+    .event-grid {
+        @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-4;
+    }
+}

@@ -1,0 +1,59 @@
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/pages/report/_party.html.twig' as party %}
+
+{% set view = messageForm.view %}
+
+<section class="admin-card" aria-labelledby="messages-title">
+    <h2 id="messages-title" class="admin-card__title">{{ 'report.message.title'|trans({}, 'admin_messages') }}</h2>
+
+    {{ form_start(view, {action: path('admin_report_message', {id: report.id}), method: 'POST', attr: {class: 'report-form'}}) }}
+        {{ form_errors(view) }}
+
+        <fieldset class="report-fieldset">
+            <legend class="field__label">{{ 'report.message.recipient'|trans({}, 'admin_messages') }}</legend>
+            <div class="report-choices report-choices--parties">
+                {% for item in parties %}
+                    {% if item.value != 'organizer' or report.organizer %}
+                        {{ party.choice(view.recipient, item.value, item.icon, ('report.party.' ~ item.value)|trans({}, 'admin_messages'), ('report.party_hint.' ~ item.value)|trans({}, 'admin_messages')) }}
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {{ form_errors(view.recipient) }}
+            {% do view.recipient.setRendered %}
+        </fieldset>
+
+        {{ field.row(view.content) }}
+
+        <div class="report-submit">
+            <p>{{ contactEmail ? 'report.message.reply'|trans({email: contactEmail}, 'admin_messages') : 'report.message.no_reply'|trans({}, 'admin_messages') }}</p>
+            <button type="submit" class="btn btn--primary"><i data-lucide="send"></i>{{ 'report.message.submit'|trans({}, 'admin_messages') }}</button>
+        </div>
+    {{ form_end(view) }}
+
+    {% if report.messages is not empty %}
+        <ol class="report-history" aria-label="{{ 'report.message.history'|trans({}, 'admin_messages') }}">
+            {% for message in report.messages %}
+                <li>
+                    <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ message.content ? message.recipient.icon : (message.decision ? 'gavel' : 'rotate-ccw') }}"></i></span>
+                    <div class="report-history__body">
+                        <p class="report-history__title">
+                            <strong>
+                                {%- if message.content -%}
+                                    {{ ('report.history.' ~ message.recipient.value)|trans({}, 'admin_messages') }}
+                                {%- elseif message.decision -%}
+                                    {{ 'report.history.decision'|trans({decision: ('report.decisions.' ~ message.decision.value ~ '.label')|trans({}, 'admin_messages')}, 'admin_messages') }}
+                                {%- else -%}
+                                    {{ 'report.history.reopened'|trans({}, 'admin_messages') }}
+                                {%- endif -%}
+                            </strong>
+                            {% if not message.sent %}{{ ui.badge('report.history.not_sent'|trans({}, 'admin_messages'), 'cancelled') }}{% endif %}
+                        </p>
+                        <p class="report-history__meta">{{ message.author.fullName ?? 'report.show.team'|trans({}, 'admin_messages') }} · {{ message.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</p>
+                        {% if message.content %}<p class="report-history__content">{{ message.content|nl2br }}</p>{% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ol>
+    {% endif %}
+</section>

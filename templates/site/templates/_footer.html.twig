@@ -1,0 +1,122 @@
+{% import 'shared/components/macros/_social.html.twig' as social %}
+
+<footer class="site-footer">
+    <div class="site-container site-footer__inner">
+        <div class="site-footer__grid">
+            <div class="site-footer__about">
+                <a class="site-footer__brand" href="{{ path('home_index') }}">{% if website().logo %}<img src="{{ website().logo }}" alt="{{ website().name }}">{% else %}{{ website().name }}{% endif %}</a>
+
+                {% if website().metaDescription %}
+                    <p class="site-footer__description">{{ website().metaDescription }}</p>
+                {% endif %}
+
+                {% if website().socialLinks is not empty %}
+                    <ul class="site-footer__social" aria-label="{{ 'footer.social'|trans }}">
+                        {% for link in website().socialLinks %}
+                            {% set label = 'footer.follow'|trans({site: website().name, network: link.name}) %}
+                            <li>
+                                <a class="btn btn--secondary btn--icon"
+                                   href="{{ link.url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   aria-label="{{ label }}"
+                                   title="{{ label }}">
+                                    {{ social.icon(link.icon) }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <nav class="site-footer__column" aria-labelledby="footer-about">
+                <h2 id="footer-about" class="site-footer__title">{{ 'footer.about.title'|trans }}</h2>
+                <ul class="site-footer__links">
+                    {% for page in website().pages|filter(page => not page.type.legal) %}
+                        <li><a href="{{ path('page_show', {type: page.type.value}) }}">{{ page.translate.title }}</a></li>
+                    {% endfor %}
+                    <li><a href="{{ path('contact_index') }}">{{ 'footer.about.contact'|trans }}</a></li>
+                </ul>
+            </nav>
+
+            <nav class="site-footer__column" aria-labelledby="footer-links">
+                <h2 id="footer-links" class="site-footer__title">{{ 'footer.links.title'|trans }}</h2>
+                <ul class="site-footer__links">
+                    <li><a href="{{ path('home_index') }}">{{ 'layout.nav.home'|trans }}</a></li>
+                    <li><a href="{{ path('event_index') }}">{{ 'layout.nav.events'|trans }}</a></li>
+                    <li><a href="{{ path('category_index') }}">{{ 'layout.nav.categories'|trans }}</a></li>
+                    <li><a href="{{ path('blog_index') }}">{{ 'layout.nav.blog'|trans }}</a></li>
+                    <li><a href="{{ path('security_login') }}">{{ 'layout.nav.login'|trans }}</a></li>
+                    <li><a href="{{ path('security_register') }}">{{ 'layout.nav.register'|trans }}</a></li>
+                </ul>
+            </nav>
+
+            {% set legal_pages = website().pages|filter(page => page.type.legal) %}
+
+            {% if legal_pages is not empty %}
+                <nav class="site-footer__column" aria-labelledby="footer-legal">
+                    <h2 id="footer-legal" class="site-footer__title">{{ 'footer.legal.title'|trans }}</h2>
+                    <ul class="site-footer__links">
+                        {% for page in legal_pages %}
+                            <li><a href="{{ path('page_show', {type: page.type.value}) }}">{{ page.translate.title }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
+
+        <div class="site-footer__bottom">
+            <p class="site-footer__copyright">{{ 'footer.copyright'|trans({year: 'now'|date('Y'), site: website().name}) }}</p>
+
+            <button type="button" class="site-footer__cookies" data-modal-open="cookie-preferences" aria-haspopup="dialog">
+                <i data-lucide="cookie"></i>
+                {{ 'cookies.manage'|trans }}
+            </button>
+
+            {% if website().hasManyLocales %}
+                <button type="button"
+                        class="btn btn--secondary btn--sm"
+                        data-modal-open="locale-modal"
+                        aria-haspopup="dialog"
+                        aria-controls="locale-modal"
+                        aria-label="{{ 'footer.locale.open'|trans({locale: website().locale.nativeName ?? ''}) }}">
+                    <i data-lucide="languages"></i>
+                    {{ website().locale.nativeName ?? '' }}
+                </button>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if website().hasManyLocales %}
+        {% set current_locale = website().locale.code ?? '' %}
+
+        {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'locale-modal', search: true} %}
+            {% block title %}{{ 'footer.locale.title'|trans }}{% endblock %}
+
+            {% block content %}
+                <div data-component="change-locale" data-url="{{ path('ajax_locale_update') }}">
+                    <ul class="modal__list">
+                        {% for locale in website().locales %}
+                            {% set current = locale.code == current_locale %}
+                            <li data-modal-item data-search="{{ locale.nativeName }} {{ locale.code }}">
+                                <button type="button"
+                                        class="modal__option"
+                                        data-locale="{{ locale.code }}"
+                                        lang="{{ locale.code }}"
+                                        aria-current="{{ current ? 'true' : 'false' }}">
+                                    <span class="modal__option-label">{{ locale.nativeName }}</span>
+                                    <span class="modal__option-meta">{{ locale.code|upper }}</span>
+                                    {% if current %}
+                                        <i data-lucide="check"></i>
+                                    {% endif %}
+                                </button>
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                    <p class="modal__error" data-error role="alert" hidden></p>
+                </div>
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
+</footer>

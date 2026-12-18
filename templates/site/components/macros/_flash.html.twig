@@ -1,0 +1,15 @@
+{% macro messages(success, danger, domain = null) %}
+    {% for message in success %}
+        <div class="alert alert--success" role="status">
+            <i data-lucide="circle-check"></i>
+            <p>{{ message|trans({}, domain) }}</p>
+        </div>
+    {% endfor %}
+
+    {% for message in danger %}
+        <div class="alert alert--danger" role="alert">
+            <i data-lucide="circle-alert"></i>
+            <p>{{ message }}</p>
+        </div>
+    {% endfor %}
+{% endmacro %}

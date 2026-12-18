@@ -1,0 +1,61 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% block page_class %}page-auth{% endblock %}
+
+{% block page_title %}{{ 'security.register.title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="auth__background" aria-hidden="true">
+        <span class="auth__bubble auth__bubble--one"></span>
+        <span class="auth__bubble auth__bubble--two"></span>
+    </div>
+
+    <div class="site-container auth">
+        <div class="auth__card">
+            <header class="auth__head">
+                <p class="auth__steps">{{ 'security.register.step'|trans({current: 1, total: 2}) }}</p>
+                <h1 class="auth__title">{{ 'security.register.title'|trans }}</h1>
+                <p class="auth__lead">{{ 'security.register.lead'|trans({site: website().name}) }}</p>
+            </header>
+
+            {% set view = form.view %}
+            {{ form_start(view, {attr: {class: 'auth__form'}}) }}
+                {{ form_errors(view) }}
+
+                <div class="auth__row">
+                    {{ form_row(view.firstName) }}
+                    {{ form_row(view.lastName) }}
+                </div>
+
+                {{ form_row(view.email, {attr: {placeholder: 'security.login.email_placeholder'|trans}}) }}
+                {{ form_row(view.password) }}
+
+                {% set terms = website().pages|filter(page => page.type.value in ['terms', 'privacy']) %}
+                <div class="checkbox-field">
+                    <label class="checkbox">
+                        <input class="switch" type="checkbox" role="switch" id="{{ view.terms.vars.id }}" name="{{ view.terms.vars.full_name }}" value="1" required>
+                        <span>{{ 'security.register.terms'|trans }}</span>
+                    </label>
+                    {% if terms is not empty %}
+                        <p class="field__hint">
+                            {{ 'security.register.terms_read'|trans }}
+                            {% for page in terms %}<a class="field__link" href="{{ path('page_show', {type: page.type.value}) }}" target="_blank">{{ page.translate.title }}</a>{{ loop.last ? '' : ' · ' }}{% endfor %}
+                        </p>
+                    {% endif %}
+                    {{ form_errors(view.terms) }}
+                </div>
+                {% do view.terms.setRendered %}
+
+                <button type="submit" class="btn btn--primary auth__submit">
+                    {{ 'security.register.submit'|trans }}
+                    <i data-lucide="arrow-right"></i>
+                </button>
+            {{ form_end(view) }}
+
+            <p class="auth__footer">
+                {{ 'security.register.has_account'|trans }}
+                <a href="{{ path('security_login') }}">{{ 'layout.nav.login'|trans }}</a>
+            </p>
+        </div>
+    </div>
+{% endblock %}

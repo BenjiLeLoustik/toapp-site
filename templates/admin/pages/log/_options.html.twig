@@ -1,0 +1,20 @@
+{% macro group(field, translated) %}
+    <div class="log-export__group" role="group" aria-labelledby="{{ field.vars.id }}_title" data-export-group>
+        <div class="log-export__head">
+            <h3 id="{{ field.vars.id }}_title" class="field__label">{{ field.vars.label|trans({}, 'admin_messages') }}</h3>
+            {% if field.vars.choices|length > 1 %}<button type="button" class="log-export__toggle" data-export-toggle></button>{% endif %}
+        </div>
+
+        <div class="log-export__options">
+            {% for choice in field.vars.choices %}
+                <label class="log-export__option">
+                    <input type="checkbox" name="{{ field.vars.full_name }}[]" value="{{ choice.value }}" autocomplete="off" {% if choice.value in field.vars.value %}checked{% endif %}>
+                    <span class="log-export__name">{{ translated ? choice.label|trans({}, 'admin_messages') : choice.label }}</span>
+                    <span class="log-export__mark" aria-hidden="true"><i data-lucide="check"></i></span>
+                </label>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% do field.setRendered %}
+{% endmacro %}

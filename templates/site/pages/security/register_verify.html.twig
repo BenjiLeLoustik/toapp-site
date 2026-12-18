@@ -1,0 +1,54 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% block page_class %}page-auth{% endblock %}
+
+{% block page_title %}{{ 'security.verify.title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="auth__background" aria-hidden="true">
+        <span class="auth__bubble auth__bubble--one"></span>
+        <span class="auth__bubble auth__bubble--two"></span>
+    </div>
+
+    <div class="site-container auth">
+        <div class="auth__card">
+            <header class="auth__head">
+                <p class="auth__steps">{{ 'security.register.step'|trans({current: 2, total: 2}) }}</p>
+                <h1 class="auth__title">{{ 'security.verify.title'|trans }}</h1>
+                <p class="auth__lead">
+                    {{ 'security.verify.lead'|trans }}
+                    <span class="auth__email">{{ email }}</span>
+                </p>
+            </header>
+
+            {% for message in app.flashes('success') %}
+                <div class="alert alert--success" role="status">
+                    <i data-lucide="circle-check"></i>
+                    <p>{{ message|trans }}</p>
+                </div>
+            {% endfor %}
+
+            {% for message in app.flashes('danger') %}
+                <div class="alert alert--danger" role="alert">
+                    <i data-lucide="circle-alert"></i>
+                    <p>{{ message }}</p>
+                </div>
+            {% endfor %}
+
+            {{ form_start(form, {attr: {class: 'auth__form'}}) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.code, {help: 'security.verify.hint'|trans({minutes: codeTtl})}) }}
+
+                <button type="submit" class="btn btn--primary auth__submit">{{ 'security.verify.submit'|trans }}</button>
+            {{ form_end(form) }}
+
+            <form class="auth__resend" method="post" action="{{ path('security_register_resend') }}">
+                <span>{{ 'security.verify.not_received'|trans }}</span>
+                <input type="hidden" name="_token" value="{{ csrf_token('register_resend') }}">
+                <button type="submit">{{ 'security.verify.resend'|trans }}</button>
+                <span aria-hidden="true">·</span>
+                <a href="{{ path('security_register') }}">{{ 'security.verify.change_email'|trans }}</a>
+            </form>
+        </div>
+    </div>
+{% endblock %}

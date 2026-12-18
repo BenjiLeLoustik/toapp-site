@@ -1,0 +1,98 @@
+@layer components {
+    :root:has(.modal[open]) {
+        @apply overflow-hidden;
+    }
+
+    .modal {
+        @apply m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-surface p-0 text-foreground sm:m-auto sm:h-fit sm:max-h-[min(85dvh,48rem)] sm:max-w-lg sm:rounded-3xl sm:border sm:border-border sm:shadow-2xl;
+
+        &[open] {
+            @apply flex flex-col;
+        }
+
+        &::backdrop {
+            @apply bg-black/50 backdrop-blur-sm;
+        }
+    }
+
+    .modal__header {
+        @apply flex shrink-0 items-center justify-between gap-4 border-b border-border py-3 pr-3 pl-6;
+    }
+
+    .modal__title {
+        @apply truncate font-heading text-xl font-semibold text-foreground;
+    }
+
+    .modal__search {
+        @apply shrink-0 px-6 pt-4;
+    }
+
+    .modal__search-field {
+        @apply flex h-11 items-center gap-2 rounded-full border border-border bg-surface-muted px-4 transition-colors focus-within:border-foreground;
+
+        & .lucide {
+            @apply size-4 shrink-0 text-muted;
+        }
+    }
+
+    .modal__search-input {
+        @apply h-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted;
+
+        &::-webkit-search-cancel-button {
+            @apply hidden;
+        }
+    }
+
+    .modal__content {
+        @apply min-h-0 flex-auto overflow-y-auto px-6 py-4;
+    }
+
+    .modal__empty {
+        @apply py-6 text-center text-sm text-muted;
+    }
+
+    .modal__actions {
+        @apply flex shrink-0 flex-wrap justify-end gap-2 border-t border-border px-6 py-4;
+
+        & > .btn,
+        & > form {
+            @apply max-sm:flex-1;
+        }
+
+        & > form .btn {
+            @apply w-full;
+        }
+
+        & > [hidden] {
+            @apply hidden;
+        }
+    }
+
+    .modal__list {
+        @apply flex flex-col gap-1;
+    }
+
+    .modal__option {
+        @apply flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-medium text-foreground transition-colors hover:bg-surface-muted disabled:opacity-50;
+
+        &[aria-current="true"] {
+            @apply bg-surface-muted font-semibold;
+        }
+
+        & .lucide {
+            @apply size-5 shrink-0 text-primary;
+        }
+    }
+
+    .modal__option-label {
+        @apply min-w-0 flex-1 truncate;
+    }
+
+    .modal__option-meta {
+        @apply text-xs text-muted;
+    }
+
+    .modal__error {
+        @apply mt-3 text-sm text-danger;
+    }
+}

@@ -1,0 +1,61 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'inbox' %}
+{% set heading = 'inbox.index.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_dashboard_index') %}
+
+{% block tabs %}{{ ui.tabs(settings, locales, 'admin_inbox_edit', 'admin_inbox_translation_edit', null) }}{% endblock %}
+
+{% block form %}
+    <section class="admin-card">
+        <h2 class="admin-card__title">{{ 'inbox.sections.email'|trans({}, 'admin_messages') }}</h2>
+        {{ field.row(view.email) }}
+        {{ field.row(view.emailVisible) }}
+        {{ field.row(view.repliesAllowed) }}
+        {{ field.row(view.emailAsSender) }}
+    </section>
+
+    <section class="admin-card">
+        <div>
+            <h2 class="admin-card__title">{{ 'inbox.sections.hours'|trans({}, 'admin_messages') }}</h2>
+            <p class="admin-head__lead">{{ 'inbox.hours.lead'|trans({timezone: website().timezone}, 'admin_messages') }}</p>
+        </div>
+        {{ field.row(view.hoursVisible) }}
+
+        <ul class="opening-hours">
+            {% for day, name in days %}
+                {% set open = attribute(view, 'open' ~ day) %}
+                <li class="opening-day" role="group" aria-label="{{ name|capitalize }}">
+                    <label class="opening-day__name">
+                        <input class="switch" type="checkbox" role="switch" name="{{ open.vars.full_name }}" value="1" autocomplete="off" {% if open.vars.checked ?? open.vars.value %}checked{% endif %}>
+                        {{ name|capitalize }}
+                    </label>
+                    {% do open.setRendered %}
+                    <div class="opening-day__ranges">
+                        {% for index in [0, 1] %}
+                            <span class="opening-day__range">
+                                {% for bound in ['start', 'end'] %}
+                                    {{ form_widget(attribute(view, bound ~ day ~ index), {attr: {class: 'input', 'aria-label': ('inbox.hours.' ~ bound ~ index)|trans({}, 'admin_messages')}}) }}
+                                    {% if loop.first %}<span aria-hidden="true">–</span>{% endif %}
+                                {% endfor %}
+                            </span>
+                        {% endfor %}
+                    </div>
+                    <span class="opening-day__closed">{{ 'inbox.hours.closed'|trans({}, 'admin_messages') }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+        <p class="field__hint">{{ 'inbox.hours.help'|trans({}, 'admin_messages') }}</p>
+    </section>
+
+    <section class="admin-card">
+        <div>
+            <h2 class="admin-card__title">{{ 'inbox.sections.auto_reply'|trans({}, 'admin_messages') }}</h2>
+            <p class="admin-head__lead">{{ 'inbox.auto_reply.lead'|trans({}, 'admin_messages') }}</p>
+        </div>
+        {{ field.row(view.autoReply) }}
+    </section>
+{% endblock %}

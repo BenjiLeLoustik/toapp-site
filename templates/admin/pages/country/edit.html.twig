@@ -1,0 +1,5 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% set resource = 'country' %}
+{% set heading = country.code|country_name %}
+{% set back = path('admin_country_index') %}

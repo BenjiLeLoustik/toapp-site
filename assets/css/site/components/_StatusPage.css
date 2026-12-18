@@ -1,0 +1,143 @@
+@layer components {
+    .status-page {
+        @apply relative isolate flex min-h-dvh flex-col overflow-hidden bg-background;
+    }
+
+    .status-page--plain {
+        @apply items-center justify-center gap-6 px-4 py-10;
+    }
+
+    .status-page__brand {
+        @apply flex justify-center px-6 pt-8 sm:pt-10;
+
+        & a {
+            @apply font-heading text-3xl font-bold tracking-tight text-foreground no-underline hover:text-foreground hover:no-underline;
+        }
+
+        & em {
+            @apply text-primary not-italic;
+        }
+
+        & img {
+            @apply h-10 w-auto;
+        }
+    }
+
+    .status-page__main {
+        @apply flex flex-1 flex-col items-center justify-center gap-6 px-4 py-10;
+    }
+
+    .status-page__help {
+        @apply flex max-w-lg flex-col items-center gap-3 text-center text-sm text-muted;
+
+        & a:not(.btn) {
+            @apply font-semibold text-foreground wrap-anywhere;
+        }
+    }
+
+    .status-page__social {
+        @apply flex flex-wrap justify-center gap-2;
+    }
+
+    .status-page__footer {
+        @apply px-6 pb-8 text-center text-xs text-muted;
+    }
+
+    .status-card {
+        @apply flex w-full max-w-lg flex-col items-center rounded-3xl border border-border bg-surface/90 p-6 text-center shadow-xl shadow-black/5 backdrop-blur sm:p-10;
+    }
+
+    .status-card__icon {
+        @apply relative mb-6 flex size-16 items-center justify-center rounded-2xl bg-primary/10 text-primary;
+
+        &::before {
+            @apply absolute inset-0 animate-ping rounded-2xl bg-current opacity-15 content-[''] [animation-duration:2.5s] motion-reduce:hidden;
+        }
+
+        & .lucide {
+            @apply size-8;
+        }
+    }
+
+    .status-card__icon--danger {
+        @apply bg-danger/10 text-danger;
+    }
+
+    .status-card__icon--maintenance .lucide {
+        @apply animate-[status-wrench_3s_ease-in-out_infinite] motion-reduce:animate-none;
+    }
+
+    .status-card__eyebrow {
+        @apply text-xs font-semibold tracking-widest text-primary uppercase;
+    }
+
+    .status-card__eyebrow--danger {
+        @apply text-danger;
+    }
+
+    .status-card__title {
+        @apply mt-2 font-heading text-3xl/tight font-bold tracking-tight text-balance text-foreground sm:text-4xl/tight;
+    }
+
+    .status-card__message {
+        @apply mt-3 text-base/relaxed text-balance wrap-anywhere whitespace-pre-line text-muted;
+    }
+
+    .status-card__return {
+        @apply mt-8 flex w-full items-center gap-4 rounded-2xl border border-border bg-surface-muted/60 px-4 py-3 text-left;
+    }
+
+    .status-card__return-icon {
+        @apply flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface text-primary shadow-sm;
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .status-card__return-date {
+        @apply text-sm font-semibold text-foreground;
+    }
+
+    .status-card__return-delay {
+        @apply text-sm text-muted first-letter:uppercase;
+    }
+
+    .status-card__progress {
+        @apply mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted;
+
+        & span {
+            @apply block h-full rounded-full bg-primary;
+        }
+    }
+
+    .status-card__actions {
+        @apply mt-8 flex w-full flex-wrap justify-center gap-3 max-sm:flex-col;
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .status-card__note {
+        @apply mt-3 text-xs text-muted;
+    }
+}
+
+@keyframes status-wrench {
+    0%, 60%, 100% {
+        transform: rotate(0deg);
+    }
+
+    15% {
+        transform: rotate(-25deg);
+    }
+
+    30% {
+        transform: rotate(18deg);
+    }
+
+    45% {
+        transform: rotate(-8deg);
+    }
+}

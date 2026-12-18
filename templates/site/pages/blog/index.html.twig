@@ -1,0 +1,67 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_article.html.twig' as article %}
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% set filter = category ? {category: category.translate.slug} : {} %}
+
+{% block page_class %}site-page page-blog{% endblock %}
+
+{% block page_title %}{{ category ? category.translate.name ~ ' · ' }}{{ 'blog.index.title'|trans }}{% endblock %}
+
+{% block description %}{{ 'blog.index.lead'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'blog.index.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'blog.index.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'blog.index.lead'|trans }}</p>
+            </div>
+        </header>
+
+        {% if categories|length > 1 or category %}
+            {% set choices = [{value: '', label: 'blog.index.all'|trans}] %}
+            {% for item in categories %}{% set choices = choices|merge([{value: item.translate.slug, label: item.translate.name}]) %}{% endfor %}
+
+            <form class="blog-filters" method="get" action="{{ path('blog_index') }}" data-component="auto-submit">
+                {{ search_select.filter('blog-category', 'blog.index.filters'|trans, choices, {name: 'category', value: category ? category.translate.slug : ''}) }}
+                <noscript><button type="submit" class="btn btn--secondary">{{ 'blog.index.submit'|trans }}</button></noscript>
+            </form>
+        {% endif %}
+
+        {% if articles is not empty %}
+            <ul class="blog-grid">
+                {% for item in articles %}
+                    <li>{{ article.card(item, null, 2) }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="search-empty">{{ 'blog.index.empty'|trans }}</p>
+        {% endif %}
+
+        {% if pages > 1 %}
+            <nav class="blog-pages" aria-label="{{ 'blog.index.pages'|trans }}">
+                {% if page > 1 %}
+                    <a class="btn btn--secondary" rel="prev" href="{{ path('blog_index', page > 2 ? filter|merge({page: page - 1}) : filter) }}">
+                        <i data-lucide="arrow-left"></i>
+                        {{ 'blog.index.previous'|trans }}
+                    </a>
+                {% endif %}
+                <span class="blog-pages__current">{{ 'blog.index.page'|trans({page: page, pages: pages}) }}</span>
+                {% if page < pages %}
+                    <a class="btn btn--secondary" rel="next" href="{{ path('blog_index', filter|merge({page: page + 1})) }}">
+                        {{ 'blog.index.next'|trans }}
+                        <i data-lucide="arrow-right"></i>
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </div>
+{% endblock %}

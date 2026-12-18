@@ -1,0 +1,16 @@
+<section class="admin-card" aria-labelledby="{{ id }}">
+    <header class="dashboard-head">
+        <h2 id="{{ id }}" class="admin-card__title">{{ title }}</h2>
+        <a href="{{ path(route) }}">{{ 'dashboard.see_all'|trans({}, 'admin_messages') }}</a>
+    </header>
+
+    <ul class="ranking">
+        {% for code, language in data %}
+            <li>
+                <a class="ranking__name" href="{{ path(route, {locale: code}) }}">{{ language.name }}</a>
+                <span class="ranking__value">{{ language.percent }} %</span>
+                <span class="ranking__track" aria-hidden="true"><span style="width: {{ language.percent }}%"></span></span>
+            </li>
+        {% endfor %}
+    </ul>
+</section>

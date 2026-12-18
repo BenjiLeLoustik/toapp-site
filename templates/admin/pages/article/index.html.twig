@@ -1,0 +1,39 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+
+{% set resource = 'article' %}
+{% set create = 'admin_article_create' %}
+{% set columns = ['article', 'status', 'languages', 'published', 'views'] %}
+
+{% block filters %}
+    {% if rows is not empty %}{{ search.field('admin-search', 'admin-list', 'article.index.search'|trans({}, 'admin_messages')) }}{% endif %}
+{% endblock %}
+
+{% block rows %}
+    {% for article in rows %}
+        {% set translation = article.translate %}
+        {% set category = article.category ? article.category.translate.name : '' %}
+
+        <tr data-list-item data-search="{% for item in article.translations %}{{ item.title }} {% endfor %}{{ category }}">
+            <td>{{ ui.thumb(article.coverPath, 'image', translation.title, category, path('admin_article_edit', {id: article.id})) }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.badge(('article.status.' ~ article.status.value)|trans({}, 'admin_messages'), article.status.value) }}</td>
+            <td data-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">{{ ui.languages(article, locales, 'admin_article_translation_edit') }}</td>
+            <td data-label="{{ 'columns.published'|trans({}, 'admin_messages') }}">{{ article.publishedAt ? article.publishedAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') : '—' }}</td>
+            <td data-label="{{ 'columns.views'|trans({}, 'admin_messages') }}">
+                <span class="article-views{% if article.views == 0 %} is-empty{% endif %}">
+                    <i data-lucide="eye"></i>
+                    {{ 'article.views'|trans({count: article.views}, 'admin_messages') }}
+                </span>
+            </td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_article_edit', {id: article.id})) }}
+                    {{ ui.icon_link(path('blog_show', {slug: translation.slug}), 'eye', 'list.view'|trans({}, 'admin_messages')) }}
+                    {{ ui.remove('delete-' ~ article.id, path('admin_article_delete', {id: article.id}), 'article.delete.title'|trans({}, 'admin_messages'), 'article.delete.text'|trans({name: translation.title}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

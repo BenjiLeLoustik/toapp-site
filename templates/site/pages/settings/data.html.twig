@@ -1,0 +1,46 @@
+{% extends 'site/pages/settings/_panel.html.twig' %}
+
+{% import 'site/pages/settings/_row.html.twig' as settings %}
+
+{% set section = 'data' %}
+{% set danger = true %}
+
+{% block before %}
+    <section class="settings-card settings-account">
+        <span class="settings-account__icon" aria-hidden="true"><i data-lucide="file-down"></i></span>
+        <div class="settings-account__body">
+            <h3 class="settings-account__value">{{ 'settings.data.export'|trans }}</h3>
+            <p class="settings-account__label">{{ 'settings.data.export_help'|trans }}</p>
+        </div>
+        <a class="btn btn--secondary btn--sm settings-account__action" href="{{ path('settings_data_export') }}" download>{{ 'settings.data.download'|trans }}</a>
+    </section>
+{% endblock %}
+
+{% block card %}
+    <section class="settings-card settings-delete">
+        <h3 class="settings-account__value">{{ 'settings.data.delete'|trans }}</h3>
+
+        {% if user.admin %}
+            <div class="alert alert--danger">
+                <i data-lucide="circle-alert"></i>
+                <p>{{ 'settings.data.admin'|trans }}</p>
+            </div>
+        {% else %}
+            <div class="settings-delete__intro">
+                <p class="settings-row__help">{{ 'settings.data.delete_help'|trans }}</p>
+
+                <ul class="settings-delete__list">
+                    {% for key in ['events', 'reservations', 'profile', 'final'] %}
+                        <li>{{ ('settings.data.effects.' ~ key)|trans }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            {{ form_start(view, {attr: {class: 'settings-delete__form', novalidate: true}}) }}
+                {{ form_errors(view) }}
+                {{ form_row(view.currentPassword) }}
+                <button type="submit" class="btn btn--danger">{{ 'settings.sections.data.submit'|trans }}</button>
+            {{ form_end(view) }}
+        {% endif %}
+    </section>
+{% endblock %}

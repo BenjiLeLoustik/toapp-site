@@ -1,0 +1,4 @@
+{% macro badge(newsletter) %}
+    {% import 'admin/components/_ui.html.twig' as ui %}
+    {{ ui.badge(('newsletter.status.' ~ newsletter.status.value)|trans({}, 'admin_messages'), newsletter.draft ? null : (newsletter.sending ? 'cancelled' : 'published')) }}
+{% endmacro %}

@@ -1,0 +1,74 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'shared/components/macros/_trust.html.twig' as trusts %}
+
+{% set name = target.fullName ?: 'event.organizer_fallback'|trans %}
+{% set title = (review ? 'review.form.edit' : 'review.form.add')|trans({name: name}) %}
+
+{% block page_class %}site-page page-review-edit{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+    {% set view = form.view %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'review.index.title'|trans, url: path('event_review_index', {slug: event.slug})},
+            {label: name},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ title }}</h1>
+                <p class="site-page__lead">{{ 'review.form.lead'|trans({event: event.title}) }}</p>
+            </div>
+        </header>
+
+        {{ form_start(view, {attr: {class: 'review-form', novalidate: true}}) }}
+            {{ form_errors(view) }}
+
+            <div class="review-person__member">
+                <span class="review-person__avatar" aria-hidden="true">{{ avatar.content(target) }}</span>
+                <div class="review-person__body">
+                    <span class="review-person__name">{{ name }}</span>
+                    {{ trusts.badge(target) }}
+                </div>
+            </div>
+
+            <fieldset class="review-form__choices">
+                <legend class="field__label">{{ (event.organizedBy(target) ? 'review.form.rating_organizer' : 'review.form.rating_participant')|trans }}</legend>
+                <div class="rating-input">
+                    {% for choice in view.rating.vars.choices %}
+                        <label class="rating-input__star" title="{{ choice.label|trans }}">
+                            <input type="radio" name="{{ view.rating.vars.full_name }}" value="{{ choice.value }}" {% if choice.value == view.rating.vars.value %}checked{% endif %}>
+                            <i data-lucide="star"></i>
+                            <span class="sr-only">{{ choice.label|trans }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {{ form_errors(view.rating) }}
+            </fieldset>
+            {% do view.rating.setRendered %}
+
+            {{ form_row(view.comment, {attr: {class: 'input--textarea', placeholder: 'review.form.comment_placeholder'|trans}, help: 'review.form.public'}) }}
+
+            <div class="review-form__actions">
+                {% if review %}
+                    <button type="submit" class="btn btn--ghost" form="review-remove">{{ 'review.form.remove'|trans }}</button>
+                {% endif %}
+                <a class="btn btn--secondary" href="{{ path('event_review_index', {slug: event.slug}) }}">{{ 'review.form.back'|trans }}</a>
+                <button type="submit" class="btn btn--primary">{{ 'review.form.submit'|trans }}</button>
+            </div>
+        {{ form_end(view) }}
+
+        {% if review %}
+            <form id="review-remove" method="post" action="{{ path('event_review_remove', {slug: event.slug, publicId: target.publicId}) }}" hidden>
+                <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% macro card(role, user, email, facts) %}
+    {% import 'admin/components/_ui.html.twig' as ui %}
+    {% import 'site/components/macros/_avatar.html.twig' as avatar %}
+
+    <section class="admin-card" aria-labelledby="party-{{ role }}">
+        <h2 id="party-{{ role }}" class="admin-card__title">{{ ('report.party.' ~ role)|trans({}, 'admin_messages') }}</h2>
+
+        {% if user %}
+            <div class="admin-event-organizer">
+                <span class="admin-avatar" aria-hidden="true">{{ avatar.content(user) }}</span>
+                <div class="admin-event-bookings__main">
+                    {% if is_granted('admin.users') %}<a href="{{ path('admin_user_show', {id: user.id}) }}">{{ user.fullName ?: user.email }}</a>{% else %}<strong>{{ user.fullName ?: user.email }}</strong>{% endif %}
+                    <span>{{ user.email }}</span>
+                </div>
+            </div>
+            {% if user.blocked %}<div>{{ ui.badge('user.state.blocked'|trans({}, 'admin_messages'), 'cancelled') }}</div>{% endif %}
+        {% elseif email %}
+            <p class="report-text"><strong>{{ email }}</strong></p>
+            <p class="stat-empty">{{ 'report.show.guest'|trans({}, 'admin_messages') }}</p>
+        {% else %}
+            <p class="stat-empty">{{ 'report.show.account_deleted'|trans({}, 'admin_messages') }}</p>
+        {% endif %}
+
+        {% if facts is not empty %}
+            <ul class="report-facts">{% for fact in facts %}<li>{{ fact }}</li>{% endfor %}</ul>
+        {% endif %}
+    </section>
+{% endmacro %}
+
+{% macro choice(field, value, icon, label, description) %}
+    <label class="choice">
+        <input type="radio" name="{{ field.vars.full_name }}" value="{{ value }}" required {% if field.vars.value == value %}checked{% endif %}>
+        <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+        <span class="choice__body">
+            <span class="choice__label">{{ label }}</span>
+            {% if description %}<span class="choice__description">{{ description }}</span>{% endif %}
+        </span>
+    </label>
+{% endmacro %}

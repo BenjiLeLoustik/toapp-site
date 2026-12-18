@@ -1,0 +1,24 @@
+{% macro badge(user) %}
+    {%- set trust = trust(user) -%}
+    {%- set level = trust.level.value -%}
+    {%- set label = ('review.trust.level.' ~ level)|trans -%}
+    <span class="trust-badge trust-badge--{{ level }}" title="{{ 'review.trust.hint'|trans({count: trust.reviews}) }}">
+        <i data-lucide="{{ trust.level.icon }}"></i>
+        {%- if trust.score is null -%}
+            <span>{{ label }}</span>
+        {%- else -%}
+            <span>{{ 'review.trust.score'|trans({score: trust.score}) }}</span>
+            <span class="trust-badge__level">{{ label }}</span>
+        {%- endif -%}
+    </span>
+{% endmacro %}
+
+{% macro stars(rating) %}
+    {%- if rating -%}
+        <span class="rating" role="img" aria-label="{{ 'review.stars'|trans({rating: rating}) }}" title="{{ 'review.stars'|trans({rating: rating}) }}">
+            {%- for star in 1..5 -%}
+                <i data-lucide="star"{% if star <= rating %} class="rating__star--full"{% endif %}></i>
+            {%- endfor -%}
+        </span>
+    {%- endif -%}
+{% endmacro %}

@@ -1,0 +1,57 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% set state = subscriber.subscribed ? 'active' : 'done' %}
+
+{% block page_class %}page-auth{% endblock %}
+
+{% block page_title %}{{ ('newsletter.' ~ state ~ '.title')|trans }}{% endblock %}
+
+{% block content %}
+    <div class="auth__background" aria-hidden="true">
+        <span class="auth__bubble auth__bubble--one"></span>
+        <span class="auth__bubble auth__bubble--two"></span>
+    </div>
+
+    <div class="site-container auth">
+        <div class="auth__card">
+            <header class="auth__head">
+                <h1 class="auth__title">{{ ('newsletter.' ~ state ~ '.title')|trans }}</h1>
+                <p class="auth__lead">{{ ('newsletter.' ~ state ~ '.text')|trans }} <span class="auth__email">{{ subscriber.email }}</span></p>
+            </header>
+
+            {% for message in app.flashes('newsletter_success') %}
+                <div class="alert alert--success" role="status"><i data-lucide="circle-check"></i><p>{{ message|trans }}</p></div>
+            {% endfor %}
+            {% for message in app.flashes('newsletter_danger') %}
+                <div class="alert alert--danger" role="alert"><i data-lucide="circle-alert"></i><p>{{ message }}</p></div>
+            {% endfor %}
+
+            {% if subscriber.subscribed %}
+                {% set view = localityForm.view %}
+
+                <section class="newsletter-city" aria-labelledby="newsletter-city-title">
+                    <h2 id="newsletter-city-title" class="newsletter-city__title"><i data-lucide="map-pin"></i>{{ 'newsletter.city.title'|trans }}</h2>
+                    <p class="newsletter-city__text">{{ 'newsletter.city.text'|trans }}</p>
+
+                    {{ form_start(view, {action: path('newsletter_locality', {token: subscriber.token}), method: 'POST', attr: {class: 'newsletter-city__form'}}) }}
+                        {{ search_select.remote_row(view.locality, path('locality_search'), {
+                            label: 'newsletter.city.label'|trans,
+                            placeholder: 'newsletter.city.none'|trans,
+                            search: 'event.create.fields.city_search'|trans,
+                            start: 'event.create.fields.city_start'|trans,
+                            text: subscriber.locality ? subscriber.locality.name : '',
+                            clear: 'newsletter.city.none'|trans,
+                        }) }}
+                        <button type="submit" class="btn btn--secondary">{{ 'newsletter.city.submit'|trans }}</button>
+                    {{ form_end(view) }}
+                </section>
+            {% endif %}
+
+            <form class="auth__form" method="post" action="{{ path(subscriber.subscribed ? 'newsletter_unsubscribe' : 'newsletter_resubscribe', {token: subscriber.token}) }}">
+                <button type="submit" class="btn {{ subscriber.subscribed ? 'btn--primary' : 'btn--secondary' }} auth__submit">{{ ('newsletter.' ~ state ~ '.submit')|trans }}</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

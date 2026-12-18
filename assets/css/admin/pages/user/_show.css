@@ -1,0 +1,81 @@
+@layer components {
+    .user-card {
+        @apply overflow-hidden rounded-3xl border border-border bg-surface;
+    }
+
+    .user-card__banner {
+        @apply h-28 bg-linear-to-r from-primary/25 to-primary/5 sm:h-36;
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .user-card__body {
+        @apply px-5 pb-6 sm:px-7 sm:pb-7;
+    }
+
+    .user-card__avatar {
+        @apply relative -mt-12 flex size-24 items-center justify-center overflow-hidden rounded-full border-4 border-surface bg-surface-muted font-heading text-3xl font-bold text-foreground;
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .user-toolbar {
+        @apply flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between;
+
+        & .admin-head__actions {
+            @apply xl:justify-end;
+        }
+    }
+
+    .user-card__main {
+        @apply mt-4;
+    }
+
+    .user-card__identity {
+        @apply flex min-w-0 flex-col gap-3;
+    }
+
+    .user-card__bio {
+        @apply mt-5 border-t border-border pt-5 text-sm/relaxed whitespace-pre-line text-foreground;
+    }
+
+    .user-rows {
+        @apply flex flex-col divide-y divide-border;
+    }
+
+    .user-row {
+        @apply flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0 max-sm:flex-col max-sm:items-start;
+    }
+
+    .user-row__side {
+        @apply flex shrink-0 flex-col items-end gap-2 text-xs text-muted max-sm:flex-row max-sm:items-center;
+    }
+
+    .user-review {
+        @apply flex items-start gap-4 py-4 text-sm text-foreground first:pt-0 last:pb-0;
+
+        & .admin-review {
+            @apply flex-1;
+
+            & > p:first-child {
+                @apply flex flex-wrap items-center gap-2 font-semibold;
+            }
+        }
+    }
+
+    .user-more {
+        @apply -mt-2 border-t border-border pt-4 text-sm;
+
+        & summary {
+            @apply cursor-pointer font-medium text-muted hover:text-foreground;
+        }
+
+        & .user-rows {
+            @apply mt-4;
+        }
+    }
+}

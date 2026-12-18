@@ -1,0 +1,18 @@
+{% extends 'admin/layouts/_translation_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'admin/components/_markdown.html.twig' as markdown %}
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'newsletter' %}
+{% set heading = newsletter.translate.subject %}
+{% set back = path('admin_newsletter_index') %}
+{% set remove = removable ? path('admin_newsletter_translation_delete', {id: newsletter.id, locale: locale.code}) : null %}
+
+{% block tabs %}{{ ui.tabs(newsletter, locales, 'admin_newsletter_show', 'admin_newsletter_translation_edit', locale.code, {icon: 'send', label: 'newsletter.show.tab'}) }}{% endblock %}
+
+{% block fields %}
+    {{ field.row(view.subject) }}
+    {{ field.row(view.preheader) }}
+    {{ markdown.editor(view.content, 'newsletter.content_help') }}
+{% endblock %}

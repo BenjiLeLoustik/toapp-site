@@ -1,0 +1,15 @@
+{% import 'admin/components/_field.html.twig' as field %}
+
+<div class="article-head">
+    <div class="article-head__cover">
+        {{ field.image(view.cover, cover, remove, 'image-input--tile') }}
+    </div>
+
+    <div class="article-head__fields">
+        {% if view.title is defined %}
+            <div class="article-head__wide">{{ field.row(view.title) }}</div>
+        {% endif %}
+        <div class="{{ view.title is defined ? '' : 'article-head__wide' }}">{{ field.row(view.status) }}</div>
+        <div class="{{ view.title is defined ? '' : 'article-head__wide' }}">{{ field.row(view.category, 'blog_category.index.search'|trans({}, 'admin_messages')) }}</div>
+    </div>
+</div>

@@ -1,0 +1,16 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'admin/components/_markdown.html.twig' as markdown %}
+
+{% set resource = 'newsletter' %}
+{% set submit = 'newsletter.create.submit' %}
+{% set heading = 'newsletter.create.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_newsletter_index') %}
+
+{% block fields %}
+    <p class="admin-note"><i data-lucide="languages"></i>{{ 'content.source'|trans({locale: locale.nativeName}, 'admin_messages') }}</p>
+    {{ field.row(view.subject) }}
+    {{ field.row(view.preheader) }}
+    {{ markdown.editor(view.content, 'newsletter.content_help') }}
+{% endblock %}

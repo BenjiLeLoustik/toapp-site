@@ -1,0 +1,39 @@
+{% macro meta(article, views = false) %}
+    <p class="article-meta">
+        {% if article.publishedAt %}
+            <time datetime="{{ article.publishedAt|date('Y-m-d') }}">{{ article.publishedAt|format_datetime(dateStyle: 'long', timeStyle: 'none') }}</time>
+            <span aria-hidden="true">·</span>
+        {% endif %}
+        <span>{{ 'blog.reading_time'|trans({minutes: article.translate.readingTime}) }}</span>
+        {% if views and article.views > 0 %}
+            <span aria-hidden="true">·</span>
+            <span>{{ 'blog.views'|trans({count: article.views}) }}</span>
+        {% endif %}
+    </p>
+{% endmacro %}
+
+{% macro card(article, variant = null, level = 3) %}
+    {% set translation = article.translate %}
+
+    <article class="article-card{{ variant ? ' article-card--' ~ variant }}">
+        <div class="article-card__media">
+            {% if article.coverPath %}
+                <img class="article-card__image" src="{{ article.coverPath }}" alt="" loading="lazy">
+            {% else %}
+                <i data-lucide="newspaper"></i>
+            {% endif %}
+
+            {% if article.category %}
+                <span class="article-card__category">{{ article.category.translate.name }}</span>
+            {% endif %}
+        </div>
+
+        <div class="article-card__body">
+            {{ _self.meta(article) }}
+            <h{{ level }} class="article-card__title">
+                <a href="{{ path('blog_show', {slug: translation.slug}) }}">{{ translation.title }}</a>
+            </h{{ level }}>
+            <p class="article-card__excerpt">{{ translation.excerpt }}</p>
+        </div>
+    </article>
+{% endmacro %}

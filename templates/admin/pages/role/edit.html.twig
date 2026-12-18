@@ -1,0 +1,34 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+
+{% set resource = 'role' %}
+{% set heading = role.translate.name %}
+{% set back = path('admin_role_index') %}
+
+{% block tabs %}{{ ui.tabs(role, locales, 'admin_role_edit', 'admin_role_translation_edit', null) }}{% endblock %}
+
+{% block form %}{% include 'admin/pages/role/_form.html.twig' with {view: view, name: role.translate.name, locale: null, permissions: permissions, widgets: widgets} only %}{% endblock %}
+
+{% block after %}
+    <section class="admin-card" aria-labelledby="role-members-title">
+        <h2 id="role-members-title" class="admin-card__title">{{ 'role.members.title'|trans({count: members|length}, 'admin_messages') }}</h2>
+
+        {% if members is not empty %}
+            <ul class="role-members">
+                {% for user in members %}
+                    <li class="admin-event-organizer">
+                        <span class="admin-avatar" aria-hidden="true">{{ avatar.content(user) }}</span>
+                        <div class="admin-event-bookings__main">
+                            <a href="{{ path('admin_user_show', {id: user.id}) }}">{{ user.fullName ?: user.email }}</a>
+                            <span>{{ user.email }}</span>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <p class="admin-note"><i data-lucide="info"></i>{{ 'role.members.help'|trans({}, 'admin_messages') }}</p>
+    </section>
+{% endblock %}

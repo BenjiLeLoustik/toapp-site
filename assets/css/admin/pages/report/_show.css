@@ -1,0 +1,97 @@
+@layer components {
+    .report-reason {
+        @apply flex items-center gap-4 text-sm text-muted;
+
+        & :is(h2, .report-reason__title) {
+            @apply font-heading text-lg font-bold text-foreground;
+        }
+    }
+
+    .report-quote {
+        @apply rounded-2xl bg-surface-muted p-4 text-sm/relaxed wrap-anywhere text-foreground;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .report-text {
+        @apply text-sm wrap-anywhere text-foreground;
+    }
+
+    .report-row {
+        @apply flex flex-wrap items-center justify-between gap-3;
+    }
+
+    .report-others {
+        @apply flex flex-col gap-3 border-t border-border pt-4 text-sm text-muted;
+    }
+
+    .report-facts {
+        @apply flex flex-col gap-1 border-t border-border pt-4 text-sm text-muted;
+    }
+
+    .report-form {
+        @apply flex flex-col gap-6;
+    }
+
+    .report-fieldset {
+        @apply m-0 flex min-w-0 flex-col gap-3 border-0 p-0;
+
+        & > legend {
+            @apply mb-3 p-0;
+        }
+    }
+
+    .report-choices {
+        @apply grid gap-3 sm:grid-cols-2;
+    }
+
+    .report-choices--parties {
+        @apply lg:grid-cols-3;
+    }
+
+    .report-notice {
+        @apply flex flex-col gap-4 rounded-2xl border border-border p-4;
+    }
+
+    .report-notice__body {
+        @apply flex flex-col gap-4;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .report-submit {
+        @apply flex flex-wrap items-center justify-end gap-x-6 gap-y-3 text-sm text-muted;
+
+        & > p {
+            @apply min-w-0 flex-1 basis-60 wrap-anywhere;
+        }
+    }
+
+    .report-history {
+        @apply flex flex-col divide-y divide-border border-t border-border text-sm;
+
+        & > li {
+            @apply flex items-start gap-4 py-5 last:pb-0;
+        }
+    }
+
+    .report-history__body {
+        @apply flex min-w-0 flex-1 flex-col gap-1;
+    }
+
+    .report-history__title {
+        @apply flex flex-wrap items-center gap-2 text-foreground;
+    }
+
+    .report-history__meta {
+        @apply text-xs text-muted;
+    }
+
+    .report-history__content {
+        @apply mt-2 leading-relaxed wrap-anywhere text-foreground;
+    }
+}

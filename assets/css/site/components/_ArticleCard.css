@@ -1,0 +1,75 @@
+@layer components {
+    .article-card {
+        @apply relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-surface transition-colors hover:border-foreground/30 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+
+        &:hover .article-card__image {
+            @apply scale-105;
+        }
+    }
+
+    .article-card__media {
+        @apply relative flex aspect-16/10 shrink-0 items-center justify-center overflow-hidden bg-surface-muted text-muted;
+
+        & .lucide {
+            @apply size-8;
+        }
+    }
+
+    .article-card__image {
+        @apply absolute inset-0 size-full object-cover transition-transform duration-500 motion-reduce:transition-none;
+    }
+
+    .article-card__category {
+        @apply absolute top-3 left-3 max-w-[80%] truncate rounded-full bg-surface/90 px-3 py-1.5 text-xs leading-none font-semibold text-foreground backdrop-blur;
+    }
+
+    .article-card__body {
+        @apply flex flex-1 flex-col gap-2 p-5 sm:p-6;
+    }
+
+    .article-card__title {
+        @apply line-clamp-3 font-heading text-xl/snug font-semibold wrap-anywhere text-foreground;
+
+        & a {
+            @apply text-inherit no-underline outline-none after:absolute after:inset-0 after:content-[''] hover:text-primary hover:no-underline;
+        }
+    }
+
+    .article-card__excerpt {
+        @apply line-clamp-3 text-sm/relaxed wrap-anywhere text-muted;
+    }
+
+    .article-meta {
+        @apply flex flex-wrap items-center gap-x-2 text-sm text-muted;
+    }
+
+    .article-card--featured {
+        & .article-card__media {
+            @apply lg:aspect-auto lg:min-h-72 lg:flex-1;
+        }
+
+        & .article-card__body {
+            @apply lg:flex-none lg:p-8;
+        }
+
+        & .article-card__title {
+            @apply text-2xl/tight font-bold sm:text-3xl/tight;
+        }
+
+        & .article-card__excerpt {
+            @apply text-base/relaxed;
+        }
+    }
+
+    .article-card--compact {
+        @apply sm:flex-row;
+
+        & .article-card__media {
+            @apply sm:aspect-auto sm:min-h-56 sm:w-2/5;
+        }
+
+        & .article-card__body {
+            @apply min-w-0 sm:justify-center;
+        }
+    }
+}

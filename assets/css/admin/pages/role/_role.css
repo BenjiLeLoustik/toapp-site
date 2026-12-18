@@ -1,0 +1,128 @@
+@layer components {
+    .role-identity {
+        @apply flex min-w-0 items-center gap-4;
+    }
+
+    .role-identity__icon {
+        @apply flex size-11 shrink-0 items-center justify-center rounded-xl;
+        background-color: color-mix(in srgb, var(--role-color) 14%, transparent);
+        color: var(--role-color);
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .role-identity__body {
+        @apply flex min-w-0 flex-col gap-0.5;
+    }
+
+    .role-identity__name {
+        @apply font-semibold text-foreground no-underline wrap-anywhere hover:text-primary hover:no-underline;
+    }
+
+    .role-identity__description {
+        @apply text-sm text-muted wrap-anywhere;
+    }
+
+    .role-access {
+        @apply flex flex-wrap gap-1.5;
+    }
+
+    .role-form__head {
+        @apply flex flex-wrap items-center justify-between gap-3;
+    }
+
+    .role-form__columns {
+        @apply grid gap-6 md:grid-cols-2;
+    }
+
+    .role-colors {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    .role-color {
+        @apply flex size-9 cursor-pointer items-center justify-center rounded-full text-white outline-offset-2 transition-shadow focus-visible:outline-2 focus-visible:outline-primary;
+        background-color: var(--role-color);
+
+        & .lucide {
+            @apply hidden size-4;
+        }
+
+        &[aria-pressed="true"] .lucide {
+            @apply block;
+        }
+    }
+
+    .role-colors__custom {
+        @apply relative ml-1 inline-flex h-9 items-center gap-2 rounded-full border border-border pr-4 pl-1.5 text-sm font-medium text-foreground transition-colors hover:border-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+
+        & input {
+            @apply size-6 cursor-pointer appearance-none overflow-hidden rounded-full border-0 bg-transparent p-0 outline-none before:absolute before:inset-0 before:content-[''];
+
+            &::-webkit-color-swatch-wrapper {
+                @apply p-0;
+            }
+
+            &::-webkit-color-swatch {
+                @apply rounded-full border-0;
+            }
+
+            &::-moz-color-swatch {
+                @apply rounded-full border-0;
+            }
+        }
+    }
+
+    .role-form__access {
+        @apply flex flex-col gap-6;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .role-form__group {
+        @apply flex flex-col gap-3;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .role-permissions {
+        @apply grid gap-3 lg:grid-cols-2;
+    }
+
+    .role-permission {
+        @apply flex cursor-pointer items-center gap-4 rounded-2xl border border-border bg-surface p-4 transition-colors hover:border-foreground has-checked:border-primary has-checked:bg-primary/5;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .role-permission__icon {
+        @apply flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-muted;
+
+        & .lucide {
+            @apply size-4.5;
+        }
+    }
+
+    .role-permission__body {
+        @apply flex min-w-0 flex-1 flex-col gap-0.5;
+    }
+
+    .role-permission__label {
+        @apply text-sm font-semibold text-foreground;
+    }
+
+    .role-permission__description {
+        @apply text-xs/relaxed text-muted;
+    }
+
+    .role-members {
+        @apply grid gap-4 md:grid-cols-2;
+    }
+}

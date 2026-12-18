@@ -1,0 +1,49 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_role.html.twig' as role_badge %}
+
+{% set resource = 'user' %}
+{% set create = 'admin_user_create' %}
+{% set columns = ['user', 'role', 'events', 'created', 'status'] %}
+{% set searching = query or filter %}
+
+{% block actions %}
+    {{ ui.export(path('admin_user_export'), {q: query, filter: filter}) }}
+    {{ parent() }}
+{% endblock %}
+
+{% block filters %}
+    {% set choices = [
+        {value: '', label: 'user.filters.all'|trans({}, 'admin_messages')},
+        {value: 'admin', label: 'user.filters.admin'|trans({}, 'admin_messages')},
+    ] %}
+    {% for role in roles %}{% set choices = choices|merge([{value: 'role-' ~ role.id, label: role.translate.name}]) %}{% endfor %}
+    {% set choices = choices|merge([{value: 'blocked', label: 'user.filters.blocked'|trans({}, 'admin_messages')}]) %}
+
+    {{ ui.search(query, 'user.index.search'|trans({}, 'admin_messages'), {}, {
+        name: 'filter',
+        value: filter,
+        label: 'list.filter'|trans({}, 'admin_messages'),
+        choices: choices,
+    }) }}
+{% endblock %}
+
+{% block rows %}
+    {% for user in rows %}
+        <tr>
+            <td>{{ ui.thumb(user.avatarPath, 'user', user.fullName ?: user.email, user.email, path('admin_user_show', {id: user.id})) }}</td>
+            <td data-label="{{ 'columns.role'|trans({}, 'admin_messages') }}">{{ user.adminRole ? role_badge.badge(user.adminRole) : 'user.role.member'|trans({}, 'admin_messages') }}</td>
+            <td data-label="{{ 'columns.events'|trans({}, 'admin_messages') }}">{{ (eventCounts[user.id] ?? 0)|compact }}</td>
+            <td data-label="{{ 'columns.created'|trans({}, 'admin_messages') }}">{{ user.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ user.blocked ? ui.badge('user.state.blocked'|trans({}, 'admin_messages'), 'cancelled') : ui.badge('user.state.active'|trans({}, 'admin_messages'), 'published') }}</td>
+            <td>
+                <div class="data-table__actions">
+                    <a class="btn btn--secondary btn--sm" href="{{ path('admin_user_show', {id: user.id}) }}">{{ 'list.manage'|trans({}, 'admin_messages') }}</a>
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_user_index', page, {q: query, filter: filter}) }}{% endblock %}

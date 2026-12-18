@@ -1,0 +1,57 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'country_locality' %}
+{% set columns = ['locality', 'postal_code', 'city'] %}
+{% set searching = query or status %}
+{% set name = country.code|country_name %}
+
+{% block page_title %}{{ 'country_locality.index.title'|trans({name: country.code|country_name}, 'admin_messages') }}{% endblock %}
+
+{% block wrapper %}data-component="city-create"{% endblock %}
+
+{% block back %}{{ ui.back(path('admin_country_index'), 'country.index.title'|trans({}, 'admin_messages')) }}{% endblock %}
+
+{% block heading %}
+    <h1>{{ 'country_locality.index.title'|trans({name: name}, 'admin_messages') }}</h1>
+    <p class="admin-head__lead">{{ 'country_locality.index.lead'|trans({localities: localityCount, cities: cityCount}, 'admin_messages') }}</p>
+{% endblock %}
+
+{% block filters %}
+    {{ ui.search(query, 'country_locality.index.search'|trans({}, 'admin_messages'), {}, {
+        name: 'status',
+        value: status,
+        label: 'list.filter'|trans({}, 'admin_messages'),
+        choices: [
+            {value: '', label: 'country_locality.filters.all'|trans({}, 'admin_messages')},
+            {value: 'created', label: 'country_locality.filters.created'|trans({}, 'admin_messages')},
+            {value: 'missing', label: 'country_locality.filters.missing'|trans({}, 'admin_messages')},
+        ],
+    }) }}
+
+    {% if not country.enabled %}<p class="admin-head__lead">{{ 'country_locality.index.disabled'|trans({}, 'admin_messages') }}</p>{% endif %}
+{% endblock %}
+
+{% block rows %}
+    {% for row in rows %}
+        {% set locality = row.locality %}
+
+        <tr data-city-row>
+            <td>{{ ui.thumb(row.city ? row.city.imagePath : null, 'map-pin', locality.name, [locality.department, locality.region != locality.department ? locality.region : null]|filter(v => v)|join(' · ')) }}</td>
+            <td data-label="{{ 'columns.postal_code'|trans({}, 'admin_messages') }}">
+                {% if row.postalCode is null %}—{% elseif row.total > 1 %}{{ 'country_locality.postal_codes'|trans({code: row.postalCode, count: row.total - 1}, 'admin_messages') }}{% else %}{{ row.postalCode }}{% endif %}
+            </td>
+            <td data-label="{{ 'columns.city'|trans({}, 'admin_messages') }}">
+                <div data-city-status>{% include 'admin/pages/country/_locality_status.html.twig' with {city: row.city} only %}</div>
+            </td>
+            <td>
+                <div class="data-table__actions" data-city-actions>
+                    {% include 'admin/pages/country/_locality_actions.html.twig' with {city: row.city, locality: locality, country: country} only %}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_country_localities', page, {id: country.id, q: query, status: status}) }}{% endblock %}

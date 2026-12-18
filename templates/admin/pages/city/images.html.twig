@@ -1,0 +1,55 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ 'city.image.title'|trans({name: city.name}, 'admin_messages') }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack">
+        {{ ui.back(path('admin_city_edit', {id: city.id}), city.name) }}
+
+        <header class="admin-head">
+            <div>
+                <h1>{{ 'city.image.title'|trans({name: city.name}, 'admin_messages') }}</h1>
+                <p class="admin-head__lead">{{ 'city.image.lead'|trans({}, 'admin_messages') }}</p>
+            </div>
+
+            <div class="admin-head__actions">
+                <a class="btn btn--secondary" href="{{ path('admin_city_edit', {id: city.id}) }}">
+                    <i data-lucide="upload"></i>
+                    {{ 'city.image.import'|trans({}, 'admin_messages') }}
+                </a>
+            </div>
+        </header>
+
+        {{ ui.search(query, 'city.image.query'|trans({name: city.name}, 'admin_messages'), {}) }}
+
+        {% if error %}
+            <div class="alert alert--danger" role="alert"><i data-lucide="circle-alert"></i><div><p>{{ error }}</p></div></div>
+        {% elseif images is empty %}
+            <p class="search-empty">{{ 'city.image.empty'|trans({}, 'admin_messages') }}</p>
+        {% else %}
+            <form method="post" action="{{ path('admin_city_image', {id: city.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+
+                <ul class="photo-grid">
+                    {% for image in images %}
+                        <li class="photo">
+                            <button type="submit" class="photo__choose" name="file" value="{{ image.id }}" aria-label="{{ 'city.image.choose'|trans({title: image.title}, 'admin_messages') }}">
+                                <img src="{{ image.url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+                                <span class="photo__check" aria-hidden="true"><i data-lucide="check"></i></span>
+                            </button>
+                            <p class="photo__title" title="{{ image.title }}">{{ image.title }}</p>
+                            <p class="photo__credit">
+                                <span>{{ [image.author, image.license]|filter(value => value)|join(', ') }}</span>
+                                <a href="{{ image.source }}" target="_blank" rel="noopener" aria-label="{{ 'city.image.source'|trans({}, 'admin_messages') }} : {{ image.title }}" title="{{ 'city.image.source'|trans({}, 'admin_messages') }}"><i data-lucide="external-link"></i></a>
+                            </p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

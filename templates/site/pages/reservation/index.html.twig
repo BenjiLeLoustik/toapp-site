@@ -1,0 +1,146 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/reservation/_state.html.twig' as states %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% block page_class %}site-page page-reservation-index{% endblock %}
+
+{% block page_title %}{{ 'reservation.index.title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'reservation.index.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'reservation.index.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'reservation.index.lead'|trans }}</p>
+            </div>
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {% if reviewable is not empty %}
+            <section class="review-invite" aria-labelledby="review-invite-title">
+                <div>
+                    <h2 id="review-invite-title" class="review-invite__title">{{ 'review.invite.title'|trans({count: reviewable|length}) }}</h2>
+                    <p class="review-invite__lead">{{ 'review.invite.lead'|trans }}</p>
+                </div>
+
+                <ul class="review-invite__list">
+                    {% for event in reviewable %}
+                        <li>
+                            <span class="my-event__body">
+                                <a class="my-event__title" href="{{ path('event_show', {slug: event.slug}) }}">{{ event.title }}</a>
+                                <span class="my-event__meta">{{ event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }} · {{ event.cityName }}</span>
+                            </span>
+                            <a class="btn btn--primary btn--sm" href="{{ path('event_review_index', {slug: event.slug}) }}">
+                                <i data-lucide="star"></i>
+                                {{ 'review.invite.submit'|trans }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if rows is not empty %}
+            <div class="search-bar my-events__filters">
+                {{ search.field('ticket-search', 'ticket-list', 'reservation.index.search'|trans, null, 'ticket-status') }}
+
+                {{ search_select.filter('ticket-status', 'reservation.index.status'|trans, [
+                    {value: '', label: 'reservation.index.all_statuses'|trans},
+                    {value: 'confirmed', label: 'event_reservation_status.confirmed'|trans({}, 'enum')},
+                    {value: 'pending', label: 'event_reservation_status.pending'|trans({}, 'enum')},
+                    {value: 'past', label: 'reservation.state.past'|trans},
+                    {value: 'closed', label: 'reservation.index.closed'|trans},
+                ]) }}
+            </div>
+
+            <div id="ticket-list" class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ 'reservation.index.columns.event'|trans }}</th>
+                            <th scope="col">{{ 'reservation.index.columns.date'|trans }}</th>
+                            <th scope="col">{{ 'reservation.index.columns.status'|trans }}</th>
+                            <th scope="col">{{ 'reservation.index.columns.participants'|trans }}</th>
+                            <th scope="col">{{ 'reservation.index.columns.total'|trans }}</th>
+                            <th scope="col"><span class="sr-only">{{ 'reservation.index.columns.actions'|trans }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            {% set reservation = row.reservation %}
+                            {% set event = reservation.event %}
+                            {% set url = path('reservation_show', {reference: reservation.reference}) %}
+                            {% set names = reservation.participants|map(participant => participant.fullName)|join(', ') %}
+
+                            <tr data-list-item
+                                data-filter="{{ row.state in ['refused', 'cancelled', 'event_cancelled'] ? 'closed' : row.state }}"
+                                data-search="{{ event.title }} {{ event.cityName }} {{ reservation.reference }} {{ names }}">
+                                <td>
+                                    <div class="my-event">
+                                        <span class="my-event__cover" aria-hidden="true">
+                                            {% if event.coverPath %}
+                                                <img src="{{ event.coverPath }}" alt="" loading="lazy">
+                                            {% else %}
+                                                <i data-lucide="image"></i>
+                                            {% endif %}
+                                        </span>
+                                        <span class="my-event__body">
+                                            <a class="my-event__title" href="{{ url }}">{{ event.title }}</a>
+                                            <span class="my-event__meta">{{ event.cityName }} · {{ reservation.reference }}</span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td data-label="{{ 'reservation.index.columns.date'|trans }}">{{ event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+                                <td data-label="{{ 'reservation.index.columns.status'|trans }}">{{ states.badge(row.state) }}</td>
+                                <td data-label="{{ 'reservation.index.columns.participants'|trans }}">
+                                    <span title="{{ names }}">{{ 'reservation.index.count'|trans({count: reservation.participants|length}) }}</span>
+                                </td>
+                                <td data-label="{{ 'reservation.index.columns.total'|trans }}">{{ reservation.total|money(reservation.currency, free: true) }}</td>
+                                <td>
+                                    <div class="data-table__actions">
+                                        <a class="btn btn--secondary btn--sm" href="{{ url }}">
+                                            <i data-lucide="{{ row.state == 'confirmed' ? 'qr-code' : 'eye' }}"></i>
+                                            {{ ('reservation.index.' ~ ({confirmed: 'manage', pending: 'follow'}[row.state] ?? 'details'))|trans }}
+                                        </a>
+
+                                        {% if row.cancellable %}
+                                            <button type="button"
+                                                    class="btn btn--ghost btn--sm btn--icon my-event__remove"
+                                                    data-modal-open="reservation-cancel-{{ reservation.reference }}"
+                                                    aria-haspopup="dialog"
+                                                    aria-label="{{ 'reservation.cancel.title'|trans }}"
+                                                    title="{{ 'reservation.cancel.title'|trans }}">
+                                                <i data-lucide="trash-2"></i>
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="ticket-list-empty" class="search-empty" role="status" hidden>{{ 'category.search.empty'|trans }}</p>
+
+            {% for row in rows|filter(row => row.cancellable) %}
+                {% include 'site/pages/reservation/_cancel.html.twig' with {id: 'reservation-cancel-' ~ row.reservation.reference, reservation: row.reservation, csrfId: csrfId} only %}
+            {% endfor %}
+        {% else %}
+            <div class="search-empty my-event-empty">
+                <p>{{ 'reservation.index.empty'|trans }}</p>
+                <a class="btn btn--primary" href="{{ path('category_index') }}">{{ 'reservation.index.explore'|trans }}</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

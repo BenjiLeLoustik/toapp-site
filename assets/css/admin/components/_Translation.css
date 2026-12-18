@@ -1,0 +1,81 @@
+@layer components {
+    .admin-messages {
+        @apply flex flex-col divide-y divide-border rounded-3xl border border-border bg-surface;
+    }
+
+    .admin-message {
+        @apply grid items-start gap-3 p-5 xl:grid-cols-2 xl:gap-6;
+    }
+
+    .admin-message__source {
+        @apply flex min-w-0 flex-col gap-2 text-sm/relaxed wrap-anywhere text-foreground;
+
+        & code {
+            @apply text-xs text-muted;
+        }
+    }
+
+    .admin-message__added {
+        @apply text-muted italic;
+    }
+
+    .admin-progress {
+        @apply flex items-center gap-4 text-sm max-lg:justify-end;
+    }
+
+    .admin-progress__bar {
+        @apply h-2 w-28 shrink-0 appearance-none overflow-hidden rounded-full border-0 bg-surface-muted sm:w-48;
+
+        &::-webkit-progress-bar {
+            @apply bg-surface-muted;
+        }
+
+        &::-webkit-progress-value {
+            @apply rounded-full bg-primary;
+        }
+
+        &::-moz-progress-bar {
+            @apply rounded-full bg-primary;
+        }
+    }
+
+    .admin-progress__missing {
+        @apply font-medium whitespace-nowrap text-danger hover:text-danger;
+    }
+
+    .admin-progress__complete {
+        @apply text-muted;
+    }
+
+    .admin-todo {
+        @apply flex flex-col gap-4 rounded-3xl border border-border bg-surface p-5 sm:p-7;
+    }
+
+    .admin-todo__done {
+        @apply flex items-center gap-3 text-sm text-muted;
+
+        & .lucide {
+            @apply size-5 shrink-0 text-primary;
+        }
+    }
+
+    .admin-todo__list {
+        @apply grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3;
+    }
+
+    .admin-todo__item {
+        @apply flex h-full items-center gap-3 rounded-2xl bg-surface-muted px-4 py-3 text-sm font-medium text-foreground no-underline transition-colors hover:bg-primary/10 hover:text-primary hover:no-underline;
+
+        & .lucide {
+            @apply size-5 shrink-0 text-muted;
+        }
+    }
+
+    .admin-todo__label {
+        @apply min-w-0 flex-1;
+    }
+
+    .admin-todo__count {
+        @apply rounded-full bg-danger/10 px-2.5 py-1 text-xs leading-none font-semibold text-danger tabular-nums;
+    }
+}

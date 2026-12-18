@@ -1,0 +1,27 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'maintenance' %}
+{% set create = 'admin_maintenance_create' %}
+{% set columns = ['maintenance', 'starts', 'ends', 'languages', 'status'] %}
+
+{% block rows %}
+    {% for maintenance in rows %}
+        {% set title = maintenance.translate.title ?? ('maintenance.untitled'|trans({}, 'admin_messages')) %}
+
+        <tr>
+            <td>{{ ui.thumb(null, 'wrench', title, null, path('admin_maintenance_edit', {id: maintenance.id})) }}</td>
+            <td data-label="{{ 'columns.starts'|trans({}, 'admin_messages') }}">{{ maintenance.startsAt ? maintenance.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') : '—' }}</td>
+            <td data-label="{{ 'columns.ends'|trans({}, 'admin_messages') }}">{{ maintenance.endsAt ? maintenance.endsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') : '—' }}</td>
+            <td data-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">{{ ui.languages(maintenance, locales, 'admin_maintenance_translation_edit') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ maintenance.active ? ui.badge('maintenance.state.active'|trans({}, 'admin_messages'), 'cancelled') : ui.enabled(maintenance.enabled) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_maintenance_edit', {id: maintenance.id})) }}
+                    {{ ui.remove('delete-' ~ maintenance.id, path('admin_maintenance_delete', {id: maintenance.id}), 'maintenance.delete.title'|trans({}, 'admin_messages'), 'maintenance.delete.text'|trans({name: title}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

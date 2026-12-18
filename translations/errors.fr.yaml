@@ -1,0 +1,89 @@
+eyebrow: "Erreur {status}"
+help: "Le problème persiste ? Écrivez-nous à"
+
+actions:
+    home: Retour à l’accueil
+    categories: Parcourir les catégories
+    login: Se connecter
+    retry: Réessayer
+    administration: Retour à l’administration
+
+status_400:
+    title: Demande incorrecte
+    message: Votre demande n’a pas pu être comprise. Vérifiez l’adresse ou recommencez.
+
+status_401:
+    title: Connexion nécessaire
+    message: Connectez-vous à votre compte pour accéder à cette page.
+
+status_403:
+    title: Accès refusé
+    message: Vous n’avez pas l’autorisation d’accéder à cette page.
+
+status_404:
+    title: Page introuvable
+    message: Cette page n’existe pas ou n’existe plus. L’adresse contient peut-être une erreur.
+
+status_405:
+    title: Action impossible
+    message: Cette page ne peut pas être ouverte de cette façon. Repassez par le site pour y accéder.
+
+status_408:
+    title: Délai dépassé
+    message: Votre demande a mis trop de temps à arriver. Vérifiez votre connexion et réessayez.
+
+status_409:
+    title: Modification en conflit
+    message: Ce contenu a changé entre-temps. Rechargez la page avant de recommencer.
+
+status_410:
+    title: Page supprimée
+    message: Cette page a été retirée définitivement.
+
+status_413:
+    title: Envoi trop volumineux
+    message: Les fichiers envoyés sont trop lourds. Réduisez leur taille et recommencez.
+
+status_415:
+    title: Format non accepté
+    message: Le format envoyé n’est pas pris en charge.
+
+status_422:
+    title: Informations invalides
+    message: Certaines informations envoyées ne sont pas valides. Vérifiez-les et recommencez.
+
+status_429:
+    title: Trop de demandes
+    message: Vous avez fait beaucoup de demandes en peu de temps. Patientez un instant avant de réessayer.
+
+status_500:
+    title: Une erreur est survenue
+    message: Le problème vient de notre côté, pas du vôtre. Réessayez dans quelques instants.
+
+status_501:
+    title: Fonction indisponible
+    message: Cette fonction n’est pas encore disponible.
+
+status_502:
+    title: Service injoignable
+    message: Un service dont nous dépendons ne répond pas correctement. Réessayez dans quelques instants.
+
+status_503:
+    title: Site momentanément indisponible
+    message: Le site revient très vite. Réessayez dans quelques instants.
+
+status_504:
+    title: Réponse trop longue
+    message: Le site a mis trop de temps à répondre. Réessayez dans quelques instants.
+
+expired:
+    title: Page expirée
+    message: Cette page est restée ouverte trop longtemps. Revenez en arrière, rechargez-la, puis recommencez.
+
+client:
+    title: Demande impossible
+    message: Votre demande n’a pas pu aboutir. Vérifiez l’adresse ou recommencez.
+
+server:
+    title: Une erreur est survenue
+    message: Le problème vient de notre côté, pas du vôtre. Réessayez dans quelques instants.

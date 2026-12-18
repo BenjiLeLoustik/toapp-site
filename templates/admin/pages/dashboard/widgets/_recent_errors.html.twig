@@ -1,0 +1,21 @@
+<section class="admin-card" aria-labelledby="{{ id }}">
+    <header class="dashboard-head">
+        <h2 id="{{ id }}" class="admin-card__title">{{ title }}</h2>
+        <a href="{{ path(route) }}">{{ 'dashboard.see_all'|trans({}, 'admin_messages') }}</a>
+    </header>
+
+    <ul class="admin-list">
+        {% for error in data %}
+            <li>
+                <span class="dashboard-item__icon dashboard-item__icon--danger" aria-hidden="true"><i data-lucide="triangle-alert"></i></span>
+                <span class="dashboard-item">
+                    <a class="dashboard-item__title dashboard-item__title--long" href="{{ path('admin_log_show', {id: error.log.id}) }}" title="{{ error.log.summary }}">{{ error.log.summary }}</a>
+                    <span class="dashboard-item__meta">{% if error.log.type %}<span>{{ error.log.type }}</span>{% endif %}<time datetime="{{ error.log.date|date('c') }}">{{ error.log.date|date('d/m H:i') }}</time></span>
+                </span>
+                {% if error.count > 1 %}<span class="dashboard-item__count">{{ 'dashboard.times'|trans({count: error.count}, 'admin_messages') }}</span>{% endif %}
+            </li>
+        {% else %}
+            <li class="admin-list__empty">{{ 'dashboard.nothing.recent_errors'|trans({}, 'admin_messages') }}</li>
+        {% endfor %}
+    </ul>
+</section>

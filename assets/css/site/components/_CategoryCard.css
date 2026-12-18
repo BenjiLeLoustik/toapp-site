@@ -1,0 +1,41 @@
+@layer components {
+    .category-card {
+        @apply flex h-full flex-col rounded-3xl border border-border bg-surface p-6 transition-colors hover:border-foreground;
+
+        &:hover .category-card__icon {
+            @apply bg-primary text-primary-foreground;
+        }
+    }
+
+    .category-card__top {
+        @apply flex items-start justify-between gap-3;
+    }
+
+    .category-card__icon {
+        @apply flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors;
+
+        & .lucide {
+            @apply size-6;
+        }
+    }
+
+    .category-card__count {
+        @apply rounded-full bg-surface-muted px-3 py-1.5 text-xs leading-none font-semibold whitespace-nowrap text-foreground;
+    }
+
+    .category-card__name {
+        @apply mt-6 truncate font-heading text-xl font-semibold text-foreground;
+
+        & a {
+            @apply text-inherit no-underline hover:text-primary hover:no-underline;
+        }
+    }
+
+    .category-card__description {
+        @apply mt-2 line-clamp-2 min-h-[2lh] text-sm/relaxed text-muted;
+    }
+
+    .category-card__button {
+        @apply mt-6 self-start;
+    }
+}

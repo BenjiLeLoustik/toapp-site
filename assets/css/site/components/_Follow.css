@@ -1,0 +1,87 @@
+@layer components {
+    .follow-form {
+        @apply contents;
+    }
+
+    .follow-button {
+        & [data-follow-icon="on"] {
+            @apply hidden;
+        }
+
+        &[aria-pressed="true"] [data-follow-icon="on"] {
+            @apply inline-block;
+        }
+
+        &[aria-pressed="true"] [data-follow-icon="off"] {
+            @apply hidden;
+        }
+    }
+
+    .event-show__follow {
+        @apply inline-flex;
+    }
+
+    .followed {
+        @apply mb-10 flex flex-col gap-4;
+    }
+
+    .followed__head {
+        @apply flex items-center gap-3;
+    }
+
+    .followed__title {
+        @apply flex items-center gap-2 font-heading text-xl font-semibold text-foreground;
+
+        & .lucide {
+            @apply size-5 text-primary;
+        }
+    }
+
+    .followed__count {
+        @apply rounded-full bg-surface-muted px-2.5 py-0.5 text-sm font-semibold text-muted tabular-nums;
+    }
+
+    .followed__list {
+        @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3;
+    }
+
+    .followed__empty {
+        @apply rounded-3xl border border-dashed border-border px-5 py-6 text-sm text-muted;
+    }
+
+    .followed-card {
+        @apply flex items-center gap-3 rounded-3xl border border-border bg-surface p-3 pr-4 transition-shadow hover:shadow-md;
+    }
+
+    .followed-card__link {
+        @apply flex min-w-0 flex-1 items-center gap-3 text-foreground no-underline hover:no-underline;
+    }
+
+    .followed-card__avatar {
+        @apply flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-sm font-bold text-primary-foreground;
+
+        & img {
+            @apply size-full object-cover;
+        }
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .followed-card__body {
+        @apply flex min-w-0 flex-col;
+    }
+
+    .followed-card__name {
+        @apply truncate font-semibold;
+
+        .followed-card__link:hover & {
+            @apply text-primary;
+        }
+    }
+
+    .followed-card__meta {
+        @apply text-xs text-muted;
+    }
+}

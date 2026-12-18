@@ -1,0 +1,46 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'role' %}
+{% set create = 'admin_role_create' %}
+{% set reorder = 'admin_role_reorder' %}
+{% set columns = ['role', 'access', 'languages'] %}
+
+{% block rows %}
+    {% for role in rows %}
+        {% set content = role.translate %}
+        {% set name = content.name %}
+
+        <tr data-sortable-item="{{ role.id }}" data-name="{{ name }}">
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(name, rows|length) }}
+                    <div class="role-identity" style="--role-color: {{ role.color }}">
+                        <span class="role-identity__icon" aria-hidden="true"><i data-lucide="{{ role.icon }}"></i></span>
+                        <div class="role-identity__body">
+                            <a class="role-identity__name" href="{{ path('admin_role_edit', {id: role.id}) }}">{{ name }}</a>
+                            {% if content.description %}<span class="role-identity__description">{{ content.description }}</span>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </td>
+            <td data-label="{{ 'columns.access'|trans({}, 'admin_messages') }}">
+                {% if role.hasFullAccess %}
+                    {{ ui.badge('role.index.full'|trans({}, 'admin_messages'), 'published') }}
+                {% else %}
+                    <span class="role-access">{% for permission in role.permissions %}{{ ui.badge(('menu.' ~ permission.key)|trans({}, 'admin_messages')) }}{% endfor %}</span>
+                {% endif %}
+            </td>
+            <td data-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">{{ ui.languages(role, locales, 'admin_role_translation_edit') }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_role_edit', {id: role.id})) }}
+                    {% if members[role.id] is not defined %}
+                        {{ ui.remove('delete-' ~ role.id, path('admin_role_delete', {id: role.id}), 'role.delete.title'|trans({}, 'admin_messages'), 'role.delete.text'|trans({name: name}, 'admin_messages')) }}
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

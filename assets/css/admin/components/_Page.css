@@ -1,0 +1,97 @@
+@layer components {
+    .admin-page {
+        @apply py-8 lg:py-10;
+    }
+
+    .admin-stack {
+        @apply flex flex-col gap-6;
+    }
+
+    .admin-head {
+        @apply flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between;
+    }
+
+    .admin-head__lead {
+        @apply mt-1 text-base text-muted;
+    }
+
+    .admin-head__actions {
+        @apply flex flex-wrap gap-2;
+    }
+
+    .admin-back {
+        @apply inline-flex items-center gap-2 self-start text-sm font-medium text-muted no-underline hover:text-foreground hover:no-underline;
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .admin-title {
+        @apply flex min-w-0 flex-wrap items-center gap-3 wrap-anywhere;
+    }
+
+    .admin-avatar {
+        @apply flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-muted font-semibold text-foreground;
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .admin-card {
+        @apply flex min-w-0 flex-col gap-6 rounded-3xl border border-border bg-surface p-5 sm:p-7;
+    }
+
+    .admin-card__title {
+        @apply font-heading text-lg font-bold text-foreground;
+    }
+
+    .site-reset-card {
+        @apply border-danger/30 sm:flex-row sm:items-center sm:justify-between;
+
+        & .btn {
+            @apply shrink-0;
+        }
+    }
+
+    .site-reset {
+        @apply flex flex-col gap-4;
+    }
+
+    .site-reset__list {
+        @apply flex flex-col gap-2.5 text-sm/relaxed text-foreground;
+
+        & li {
+            @apply flex items-start gap-3;
+        }
+
+        & .lucide {
+            @apply mt-1 size-4 shrink-0;
+        }
+    }
+
+    .site-reset__list--removed .lucide {
+        @apply text-danger;
+    }
+
+    .site-reset__list--kept .lucide {
+        @apply text-primary;
+    }
+
+    .admin-note {
+        @apply flex items-start gap-3 rounded-2xl bg-surface-muted px-4 py-3 text-sm text-muted;
+
+        & .lucide {
+            @apply mt-0.5 size-4 shrink-0;
+        }
+    }
+
+    .admin-save {
+        @apply flex flex-wrap justify-end gap-2;
+    }
+
+    .admin-columns {
+        @apply grid items-start gap-6 xl:grid-cols-2;
+    }
+}

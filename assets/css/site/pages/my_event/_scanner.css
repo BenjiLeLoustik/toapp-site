@@ -1,0 +1,212 @@
+@layer components {
+    .scanner {
+        @apply mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8;
+    }
+
+    .scanner__head {
+        @apply mt-8 flex flex-col gap-2;
+    }
+
+    .scanner__main,
+    .scanner__side {
+        @apply flex min-w-0 flex-col gap-4;
+    }
+
+    .scanner__camera {
+        @apply relative isolate overflow-hidden rounded-3xl bg-neutral-950;
+
+        & neo-qr-reader {
+            --qr-valid: var(--color-emerald-400);
+            --qr-invalid: var(--color-red-500);
+            --qr-radius: 0;
+            max-width: none;
+        }
+
+        & neo-qr-reader:not(:defined) {
+            @apply block aspect-square sm:aspect-4/3;
+        }
+
+        & neo-qr-reader::part(camera) {
+            @apply aspect-square sm:aspect-4/3;
+        }
+
+        & neo-qr-reader::part(frame) {
+            inset: 50% auto auto 50%;
+            width: min(64%, 20rem);
+            aspect-ratio: 1;
+            box-sizing: border-box;
+            border-radius: 1.75rem;
+            transform: translate(-50%, -50%);
+        }
+
+        & neo-qr-reader::part(status),
+        & neo-qr-reader::part(tools),
+        & neo-qr-reader::part(form),
+        & neo-qr-reader::part(message) {
+            display: none;
+        }
+    }
+
+    .scanner__overlay {
+        @apply absolute inset-0 z-10 flex flex-col items-center justify-center gap-5 bg-neutral-950 px-6 text-center text-white;
+
+        .scanner[data-camera="live"] & {
+            @apply hidden;
+        }
+    }
+
+    .scanner__overlay-icon {
+        @apply flex size-16 items-center justify-center rounded-full bg-white/10;
+
+        & .lucide {
+            @apply size-7;
+        }
+
+        .scanner[data-camera="loading"] & {
+            @apply motion-safe:animate-pulse;
+        }
+    }
+
+    .scanner__notice {
+        @apply max-w-sm text-base/relaxed text-white/80;
+    }
+
+    .scanner__start {
+        .scanner[data-camera="loading"] &,
+        .scanner[data-camera="unsupported"] & {
+            @apply hidden;
+        }
+    }
+
+    .scanner__live {
+        @apply pointer-events-none absolute inset-0 z-10 hidden flex-col items-center justify-between p-4;
+
+        .scanner[data-camera="live"] & {
+            @apply flex;
+        }
+    }
+
+    .scanner__controls {
+        @apply pointer-events-auto flex gap-2 self-end;
+    }
+
+    .scanner__control {
+        @apply flex size-11 cursor-pointer items-center justify-center rounded-full bg-black/55 text-white backdrop-blur transition-colors hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white;
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .scanner__hint {
+        @apply rounded-full bg-black/55 px-4 py-2 text-sm font-medium text-white backdrop-blur;
+    }
+
+    .scanner-result {
+        @apply flex min-h-24 items-center gap-4 rounded-3xl border border-border bg-surface p-5 text-foreground transition-colors;
+
+        &[data-state="valid"] {
+            @apply border-emerald-600 bg-emerald-600 text-white;
+        }
+
+        &[data-state="already"],
+        &[data-state="not_confirmed"] {
+            @apply border-amber-400 bg-amber-400 text-neutral-950;
+        }
+
+        &[data-state="invalid"],
+        &[data-state="unknown_code"],
+        &[data-state="wrong_event"],
+        &[data-state="error"] {
+            @apply border-red-600 bg-red-600 text-white;
+        }
+    }
+
+    .scanner-result__icon {
+        @apply flex size-12 shrink-0 items-center justify-center rounded-full bg-current/10;
+
+        & .lucide {
+            @apply size-6;
+        }
+    }
+
+    .scanner-result__body {
+        @apply flex min-w-0 flex-col gap-0.5;
+    }
+
+    .scanner-result__title {
+        @apply font-heading text-xl/tight font-bold;
+    }
+
+    .scanner-result__message {
+        @apply text-base wrap-anywhere opacity-90;
+    }
+
+    .scanner-card {
+        @apply flex flex-col gap-4 rounded-3xl border border-border bg-surface p-5;
+    }
+
+    .scanner-card__head {
+        @apply flex items-center justify-between gap-4;
+    }
+
+    .scanner-card__title {
+        @apply text-sm font-semibold text-foreground;
+    }
+
+    .scanner-card__link {
+        @apply text-sm font-medium text-muted no-underline hover:text-primary hover:no-underline;
+    }
+
+    .scanner-progress__value {
+        @apply flex flex-wrap items-baseline gap-x-2 text-sm text-muted;
+
+        & strong {
+            @apply font-heading text-5xl leading-none font-bold text-foreground tabular-nums;
+        }
+    }
+
+    .scanner-progress__track {
+        @apply h-2 overflow-hidden rounded-full bg-surface-muted;
+
+        & > span {
+            @apply block h-full rounded-full bg-primary transition-[width] duration-300;
+        }
+    }
+
+    .scanner-manual__row {
+        @apply flex gap-2;
+
+        & .input {
+            @apply font-mono uppercase placeholder:normal-case;
+        }
+    }
+
+    .scanner-entries {
+        @apply flex flex-col;
+
+        &:empty {
+            @apply hidden;
+        }
+    }
+
+    .scanner-entry {
+        @apply flex items-center justify-between gap-4 border-b border-border py-3 first:pt-0 last:border-b-0 last:pb-0;
+    }
+
+    .scanner-entry__body {
+        @apply flex min-w-0 flex-col;
+    }
+
+    .scanner-entry__name {
+        @apply truncate text-sm font-semibold text-foreground;
+    }
+
+    .scanner-entry__ticket {
+        @apply truncate text-xs text-muted;
+    }
+
+    .scanner-entry__time {
+        @apply shrink-0 text-sm text-muted tabular-nums;
+    }
+}

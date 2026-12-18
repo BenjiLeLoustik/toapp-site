@@ -1,0 +1,68 @@
+{% extends 'site/pages/settings/_layout.html.twig' %}
+
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+{% import 'site/pages/settings/_choices.html.twig' as choices %}
+
+{% set section = 'display' %}
+
+{% block fields %}
+    <section class="settings-preview" aria-labelledby="settings-preview-title">
+        <div class="settings-preview__intro">
+            <h3 id="settings-preview-title" class="settings-preview__title">{{ 'settings.display.preview.title'|trans }}</h3>
+            <p class="settings-preview__lead">{{ 'settings.display.preview.lead'|trans }}</p>
+        </div>
+
+        <div class="settings-preview__card" aria-live="polite">
+            <p class="settings-preview__event">{{ 'settings.display.preview.event'|trans }}</p>
+            <ul class="settings-preview__facts">
+                {% for name, icon in {dateFormat: 'calendar', timeFormat: 'clock', distanceUnit: 'map-pin'} %}
+                    <li>
+                        <i data-lucide="{{ icon }}"></i>
+                        <span data-settings-preview="{{ name }}">{{ (examples[name][attribute(view, name).vars.value] ?? examples[name][''])['preview'] }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+
+    <section class="settings-card">
+        <div class="settings-row settings-row--stacked">
+            <div class="settings-row__intro">
+                <h3 class="settings-row__title">{{ 'settings.display.date.label'|trans }}</h3>
+            </div>
+            <div class="settings-row__control">{{ choices.options(view.dateFormat, examples.dateFormat, 'cards') }}</div>
+        </div>
+
+        <div class="settings-row">
+            <div class="settings-row__intro">
+                <h3 class="settings-row__title">{{ 'settings.display.time.label'|trans }}</h3>
+                <p class="settings-row__help">{{ 'settings.display.time.help'|trans }}</p>
+            </div>
+            <div class="settings-row__control">{{ choices.options(view.timeFormat, examples.timeFormat, 'segments') }}</div>
+        </div>
+
+        <div class="settings-row">
+            <div class="settings-row__intro">
+                <h3 class="settings-row__title">{{ 'settings.display.distance.label'|trans }}</h3>
+                <p class="settings-row__help">{{ 'settings.display.distance.help'|trans }}</p>
+            </div>
+            <div class="settings-row__control">{{ choices.options(view.distanceUnit, examples.distanceUnit, 'segments') }}</div>
+        </div>
+
+        <div class="settings-row">
+            <div class="settings-row__intro">
+                <h3 class="settings-row__title" aria-hidden="true">{{ 'settings.display.currency.label'|trans }}</h3>
+                <p class="settings-row__help">{{ 'settings.display.currency.help'|trans }}</p>
+            </div>
+            <div class="settings-row__control settings-row__control--bare">{{ search_select.row(view.currency, 'settings.display.currency.search'|trans, 'messages', {}, {}, symbols) }}</div>
+        </div>
+
+        <div class="settings-row">
+            <div class="settings-row__intro">
+                <h3 class="settings-row__title" aria-hidden="true">{{ 'settings.display.timezone.label'|trans }}</h3>
+                <p class="settings-row__help">{{ 'settings.display.timezone.help'|trans }}</p>
+            </div>
+            <div class="settings-row__control settings-row__control--bare">{{ search_select.row(view.timezone, 'settings.display.timezone.search'|trans) }}</div>
+        </div>
+    </section>
+{% endblock %}

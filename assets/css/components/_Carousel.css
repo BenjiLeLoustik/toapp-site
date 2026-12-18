@@ -1,0 +1,37 @@
+@layer components {
+    .carousel {
+        @apply relative;
+    }
+
+    .carousel__track {
+        @apply -my-2 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth py-2 outline-none [scrollbar-width:none] focus-visible:rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:scroll-auto;
+
+        &::-webkit-scrollbar {
+            @apply hidden;
+        }
+    }
+
+    .carousel__item {
+        @apply min-w-0 shrink-0 snap-start;
+    }
+
+    .carousel__arrow {
+        @apply absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-lg shadow-black/10 transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-0;
+
+        .carousel.is-scrollable & {
+            @apply sm:flex;
+        }
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .carousel__arrow--previous {
+        @apply -left-5;
+    }
+
+    .carousel__arrow--next {
+        @apply -right-5;
+    }
+}

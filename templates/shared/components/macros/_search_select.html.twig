@@ -1,0 +1,153 @@
+{% macro control(id, label, choices, search_label = null, invalid = false) %}
+    <button type="button"
+            id="{{ id }}_toggle"
+            class="input search-select__toggle"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-controls="{{ id }}_panel"
+            {% if invalid %}aria-invalid="true" aria-describedby="{{ id }}_errors"{% endif %}
+            data-search-select-toggle
+            hidden>
+        <span id="{{ id }}_value" class="search-select__value" data-search-select-value></span>
+        <i data-lucide="chevron-down"></i>
+    </button>
+
+    <div id="{{ id }}_panel" class="search-select__panel" data-search-select-panel hidden>
+        {% if search_label %}
+            <div class="search-select__search">
+                <i data-lucide="search"></i>
+                <input type="text"
+                       role="combobox"
+                       autocomplete="off"
+                       spellcheck="false"
+                       placeholder="{{ search_label }}"
+                       aria-label="{{ search_label }}"
+                       aria-autocomplete="list"
+                       aria-expanded="true"
+                       aria-controls="{{ id }}_list"
+                       data-search-select-input>
+            </div>
+        {% endif %}
+
+        <ul id="{{ id }}_list" class="search-select__list" role="listbox" aria-label="{{ label }}" {% if not search_label %}tabindex="-1"{% endif %} data-search-select-list>
+            {% for choice in choices %}
+                <li id="{{ id }}_option_{{ loop.index }}"
+                    class="search-select__option"
+                    role="option"
+                    aria-selected="false"
+                    data-search-select-option="{{ choice.value }}">
+                    <span class="search-select__label">{% if choice.icon ?? null %}<span class="search-select__icon" aria-hidden="true" data-search-select-icon><i data-lucide="{{ choice.icon }}"></i></span>{% elseif choice.symbol ?? null %}<span class="search-select__icon search-select__icon--symbol" aria-hidden="true" data-search-select-icon>{{ choice.symbol }}</span>{% endif %}<span>{{ choice.label }}</span></span>
+                    <i data-lucide="check"></i>
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if search_label %}
+            <p class="search-select__empty" role="status" data-search-select-empty hidden>{{ 'category.search.empty'|trans }}</p>
+        {% endif %}
+    </div>
+{% endmacro %}
+
+{% macro row(field, search_label = null, domain = 'messages', attr = {}, icons = {}, symbols = {}, texts = {}) %}
+    {% set translated = field.vars.translation_domain is same as(false) %}
+    {% set choices = [] %}
+    {% if field.vars.placeholder and not field.vars.required %}
+        {% set choices = [{value: '', label: translated ? field.vars.placeholder : field.vars.placeholder|trans({}, domain)}] %}
+    {% endif %}
+    {% for choice in field.vars.choices %}
+        {% set choices = choices|merge([{value: choice.value, label: translated ? choice.label : choice.label|trans({}, domain), icon: icons[choice.value] ?? null, symbol: symbols[choice.value] ?? null}]) %}
+    {% endfor %}
+
+    <div class="field">
+        {{ form_label(field) }}
+
+        <div class="search-select" data-component="search-select"{% if field.vars.multiple ?? false %} data-empty="{{ texts.empty ?? 'search_select.empty'|trans }}" data-more-one="{{ texts.more_one ?? 'search_select.more_one'|trans }}" data-more-other="{{ texts.more_other ?? 'search_select.more_other'|trans }}"{% endif %}>
+            {{ form_widget(field, {attr: {class: 'input input--select', 'data-search-select-native': ''}|merge(attr)}) }}
+            {{ _self.control(field.vars.id, translated ? field.vars.label : field.vars.label|trans({}, domain), choices, search_label, field.vars.errors is not empty) }}
+        </div>
+
+        {{ form_errors(field) }}
+    </div>
+
+    {% do field.setRendered %}
+{% endmacro %}
+
+{% macro filter(id, label, choices, options = {}) %}
+    <div class="search-select search-bar__select" data-component="search-select">
+        <label class="sr-only" for="{{ id }}">{{ label }}</label>
+        <select id="{{ id }}" class="input input--select" autocomplete="off" {% if options.name is defined %}name="{{ options.name }}"{% endif %} data-search-select-native>
+            {% for choice in choices %}<option value="{{ choice.value }}" {% if choice.value == (options.value ?? '') %}selected{% endif %}>{{ choice.label }}</option>{% endfor %}
+        </select>
+        {{ _self.control(id, label, choices, options.search ?? null) }}
+    </div>
+{% endmacro %}
+
+{% macro remote_row(field, url, options) %}
+    {% set id = field.vars.id %}
+    {% set invalid = field.vars.errors is not empty %}
+    {% set text = options.text|default('') %}
+
+    <div class="field">
+        <label id="{{ id }}_label" class="field__label" for="{{ id }}_toggle">{{ options.label }}</label>
+
+        <div class="search-select"
+             data-component="remote-select"
+             data-url="{{ url }}"
+             data-fill="{{ options.fill|default({})|json_encode }}"
+             data-query="{{ options.query|default({})|json_encode }}"
+             data-text-placeholder="{{ options.placeholder }}"
+             data-text-start="{{ options.start }}"
+             data-text-empty="{{ 'category.search.empty'|trans }}"{% if options.clear is defined %}
+             data-text-clear="{{ options.clear }}"{% endif %}>
+            {{ form_widget(field, {attr: {'data-search-select-native': ''}}) }}
+
+            <button type="button"
+                    id="{{ id }}_toggle"
+                    class="input search-select__toggle"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-controls="{{ id }}_panel"
+                    aria-labelledby="{{ id }}_label {{ id }}_value"
+                    {% if invalid %}aria-invalid="true" aria-describedby="{{ id }}_errors"{% endif %}
+                    data-search-select-toggle
+                    hidden>
+                <span id="{{ id }}_value" class="search-select__value{% if not text %} is-placeholder{% endif %}" data-search-select-value>{{ text ?: options.placeholder }}</span>
+                <i data-lucide="chevron-down"></i>
+            </button>
+
+            <div id="{{ id }}_panel" class="search-select__panel" data-search-select-panel hidden>
+                <div class="search-select__search">
+                    <i data-lucide="search"></i>
+                    <input type="text"
+                           role="combobox"
+                           autocomplete="off"
+                           spellcheck="false"
+                           placeholder="{{ options.search }}"
+                           aria-label="{{ options.search }}"
+                           aria-autocomplete="list"
+                           aria-expanded="true"
+                           aria-controls="{{ id }}_list"
+                           data-search-select-input>
+                </div>
+
+                <ul id="{{ id }}_list" class="search-select__list" role="listbox" aria-label="{{ options.label }}" data-search-select-list></ul>
+
+                <p class="search-select__empty" role="status" data-search-select-empty hidden></p>
+
+                <template data-remote-select-template>
+                    <li class="search-select__option" role="option" aria-selected="false" data-search-select-option>
+                        <span class="search-select__body">
+                            <span data-remote-select-label></span>
+                            <span class="search-select__hint" data-remote-select-hint></span>
+                        </span>
+                        <i data-lucide="check"></i>
+                    </li>
+                </template>
+            </div>
+        </div>
+
+        {{ form_errors(field) }}
+    </div>
+
+    {% do field.setRendered %}
+{% endmacro %}

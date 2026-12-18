@@ -1,0 +1,67 @@
+{% extends layout %}
+
+{% set icons = {
+    401: 'lock',
+    403: 'shield-x',
+    404: 'map-pin-off',
+    405: 'ban',
+    408: 'timer-off',
+    409: 'git-compare',
+    410: 'archive-x',
+    413: 'file-warning',
+    415: 'file-x',
+    422: 'circle-alert',
+    429: 'hourglass',
+    501: 'construction',
+    503: 'construction',
+    504: 'timer-off',
+} %}
+{% set icon = icons[status] ?? (status >= 500 ? 'server-crash' : 'circle-alert') %}
+{% set danger = status >= 500 %}
+
+{% block page_class %}status-page status-page--plain{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+    <section class="status-card">
+        {% if not plain %}
+            <span class="status-card__icon{{ danger ? ' status-card__icon--danger' }}" aria-hidden="true">
+                <i data-lucide="{{ icon }}"></i>
+            </span>
+        {% endif %}
+
+        <p class="status-card__eyebrow{{ danger ? ' status-card__eyebrow--danger' }}">{{ 'eyebrow'|trans({status: status}, 'errors') }}</p>
+        <h1 class="status-card__title">{{ title }}</h1>
+        <p class="status-card__message">{{ message }}</p>
+
+        <div class="status-card__actions">
+            {% if retry %}
+                <a class="btn btn--primary" href="">
+                    {% if not plain %}<i data-lucide="rotate-cw"></i>{% endif %}
+                    {{ 'actions.retry'|trans({}, 'errors') }}
+                </a>
+            {% elseif status == 401 %}
+                <a class="btn btn--primary" href="{{ path('security_login') }}">
+                    {% if not plain %}<i data-lucide="log-in"></i>{% endif %}
+                    {{ 'actions.login'|trans({}, 'errors') }}
+                </a>
+            {% endif %}
+
+            {% if not plain and administration and is_granted('ROLE_ADMIN') %}
+                <a class="btn {{ retry ? 'btn--secondary' : 'btn--primary' }}" href="{{ path('admin_dashboard_index') }}">{{ 'actions.administration'|trans({}, 'errors') }}</a>
+            {% else %}
+                <a class="btn {{ retry or status == 401 ? 'btn--secondary' : 'btn--primary' }}" href="{{ path('home_index') }}">{{ 'actions.home'|trans({}, 'errors') }}</a>
+                {% if status in [404, 410] %}
+                    <a class="btn btn--secondary" href="{{ path('category_index') }}">{{ 'actions.categories'|trans({}, 'errors') }}</a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </section>
+
+    {% if not plain and danger and website().contactEmail %}
+        <aside class="status-page__help">
+            <p>{{ 'help'|trans({}, 'errors') }} <a href="mailto:{{ website().contactEmail }}">{{ website().contactEmail }}</a></p>
+        </aside>
+    {% endif %}
+{% endblock %}

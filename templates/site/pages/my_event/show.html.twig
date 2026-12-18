@@ -1,0 +1,218 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'shared/components/macros/_role.html.twig' as role %}
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/my_event/_status.html.twig' as status %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+{% import 'shared/components/macros/_trust.html.twig' as trusts %}
+
+{% block page_class %}site-page page-my-event-show{% endblock %}
+
+{% block page_title %}{{ event.title }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'my_event.index.title'|trans, url: path('my_event_index')},
+            {label: event.title},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <div>{{ status.badge(event) }}</div>
+                <h1 class="site-page__title">{{ event.title }}</h1>
+                <p class="site-page__lead">{{ event.startsAt|format_datetime(dateStyle: 'full', timeStyle: 'short') }} · {{ event.cityName }}</p>
+            </div>
+
+            <div class="my-event-actions">
+                <form method="post" action="{{ path('my_event_duplicate', {slug: event.slug}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token(duplicateCsrfId) }}">
+                    <button type="submit" class="btn btn--secondary">
+                        <i data-lucide="copy"></i>
+                        {{ 'my_event.manage.duplicate'|trans }}
+                    </button>
+                </form>
+                {% if event.access.value == 'invitation' %}
+                    <a class="btn btn--secondary" href="{{ path('event_invitation_index', {slug: event.slug}) }}">
+                        <i data-lucide="mail-plus"></i>
+                        {{ 'my_event.manage.invitations'|trans }}
+                    </a>
+                {% endif %}
+                <a class="btn btn--secondary" href="{{ path('event_show', {slug: event.slug}) }}">
+                    <i data-lucide="eye"></i>
+                    {{ 'my_event.manage.view'|trans }}
+                </a>
+                {% if event.past and event.published and checkedIn %}
+                    <a class="btn btn--secondary" href="{{ path('event_review_index', {slug: event.slug}) }}">
+                        <i data-lucide="star"></i>
+                        {{ 'my_event.manage.review'|trans }}
+                    </a>
+                {% endif %}
+                {% if not event.cancelled %}
+                    <a class="btn btn--secondary" href="{{ path('my_event_edit', {slug: event.slug, step: 1}) }}">
+                        <i data-lucide="pencil"></i>
+                        {{ 'my_event.manage.edit'|trans }}
+                    </a>
+                    <a class="btn btn--primary" href="{{ path('event_attendance_scan', {slug: event.slug}) }}">
+                        <i data-lucide="scan-qr-code"></i>
+                        {{ 'my_event.manage.scan'|trans }}
+                    </a>
+                {% endif %}
+            </div>
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {% if event.cancelled %}
+            <div class="alert alert--danger">
+                <i data-lucide="circle-alert"></i>
+                <p>{{ 'my_event.manage.cancelled'|trans }}</p>
+            </div>
+        {% endif %}
+
+        <dl class="my-event-stats">
+            <div class="my-event-stat">
+                <dt>{{ 'my_event.manage.stats.held'|trans }}</dt>
+                <dd>{{ event.unlimited ? held|compact : held|compact ~ ' / ' ~ event.capacity|compact }}</dd>
+            </div>
+            <div class="my-event-stat">
+                <dt>{{ 'my_event.manage.stats.checked_in'|trans }}</dt>
+                <dd>{{ checkedIn|compact }} / {{ participants|length|compact }}</dd>
+            </div>
+            <div class="my-event-stat">
+                <dt>{{ 'my_event.manage.stats.pending'|trans }}</dt>
+                <dd>{{ pending|length }}</dd>
+            </div>
+        </dl>
+
+        {% if pending is not empty and not event.cancelled %}
+            <section class="my-event-section" aria-labelledby="my-event-pending">
+                <header class="event-section__head">
+                    <h2 id="my-event-pending" class="event-section__title">{{ 'my_event.manage.pending.title'|trans }}</h2>
+                    <p class="event-section__lead">{{ 'my_event.manage.pending.lead'|trans }}</p>
+                </header>
+
+                <ul class="my-event-requests">
+                    {% for reservation in pending %}
+                        <li class="my-event-request">
+                            <div class="my-event-request__body">
+                                <p class="my-event-request__title">
+                                    <a class="my-event__title" href="{{ path('profile_show', {publicId: reservation.user.publicId}) }}">{{ 'my_event.manage.pending.by'|trans({name: reservation.user.fullName ?: reservation.user.email}) }}</a>
+                                    {{ role.badge(reservation.user.adminRole, true) }}
+                                    {{ trusts.badge(reservation.user) }}
+                                </p>
+                                <ul class="my-event-request__people">
+                                    {% for participant in reservation.participants %}
+                                        <li>{{ participant.fullName }} · {{ participant.ticketName }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% if reservation.message %}
+                                    <p class="my-event-request__message">{{ reservation.message|nl2br }}</p>
+                                {% endif %}
+                            </div>
+
+                            <div class="my-event-request__actions">
+                                {% for decision in ['refuse', 'accept'] %}
+                                    <form method="post" action="{{ path('event_attendance_decide', {slug: event.slug, reference: reservation.reference, decision: decision}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                                        <button type="submit" class="btn btn--sm btn--{{ decision == 'accept' ? 'primary' : 'secondary' }}">
+                                            <i data-lucide="{{ decision == 'accept' ? 'check' : 'x' }}"></i>
+                                            {{ ('my_event.manage.pending.' ~ decision)|trans }}
+                                        </button>
+                                    </form>
+                                {% endfor %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        <section class="my-event-section" aria-labelledby="my-event-participants">
+            <header class="my-event-section__head">
+                <h2 id="my-event-participants" class="event-section__title">{{ 'my_event.manage.participants.title'|trans }}</h2>
+
+                {% if participants is not empty %}
+                    <div class="my-event-section__tools">
+                        {{ search.field('participant-search', 'participant-list', 'my_event.manage.participants.search'|trans) }}
+                        <a class="btn btn--secondary" href="{{ path('event_attendance_export', {slug: event.slug}) }}" download>
+                            <i data-lucide="download"></i>
+                            {{ 'my_event.manage.export'|trans }}
+                        </a>
+                    </div>
+                {% endif %}
+            </header>
+
+            {% if participants is not empty %}
+                <div id="participant-list" class="data-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ 'my_event.manage.participants.name'|trans }}</th>
+                                <th scope="col">{{ 'my_event.manage.participants.holder'|trans }}</th>
+                                <th scope="col">{{ 'my_event.manage.participants.ticket'|trans }}</th>
+                                <th scope="col">{{ 'my_event.manage.participants.code'|trans }}</th>
+                                <th scope="col">{{ 'my_event.manage.participants.entry'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for participant in participants %}
+                                {% set code = participant.reservation.reference ~ '-' ~ participant.id %}
+                                {% set extras = participant.options|map(option => option.name)|join(', ') %}
+
+                                <tr data-list-item data-search="{{ participant.fullName }} {{ participant.email }} {{ code }}">
+                                    <td>
+                                        <span class="my-event__body">
+                                            <span class="my-event__title">{{ participant.fullName }}</span>
+                                            <span class="my-event__meta">{{ participant.email }}</span>
+                                        </span>
+                                    </td>
+                                    <td data-label="{{ 'my_event.manage.participants.holder'|trans }}">
+                                        {% set holder = participant.reservation.user %}
+                                        <span class="my-event__holder">
+                                            <a class="my-event__title" href="{{ path('profile_show', {publicId: holder.publicId}) }}">{{ holder.fullName ?: holder.email }}</a>
+                                            {{ trusts.badge(holder) }}
+                                        </span>
+                                    </td>
+                                    <td data-label="{{ 'my_event.manage.participants.ticket'|trans }}">
+                                        <span class="my-event__body">
+                                            <span>{{ participant.ticketName }}</span>
+                                            {% if extras %}<span class="my-event__meta">{{ extras }}</span>{% endif %}
+                                        </span>
+                                    </td>
+                                    <td data-label="{{ 'my_event.manage.participants.code'|trans }}"><code>{{ code }}</code></td>
+                                    <td>
+                                        <form class="my-event-entry" method="post" action="{{ path('event_attendance_toggle', {slug: event.slug, participant: participant.id, state: participant.checkedIn ? 'out' : 'in'}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+
+                                            {% if participant.checkedIn %}
+                                                <span class="my-event-entry__time">
+                                                    <i data-lucide="circle-check"></i>
+                                                    {{ participant.checkedInAt|format_datetime(dateStyle: 'short', timeStyle: 'short') }}
+                                                </span>
+                                                {% if not event.cancelled %}
+                                                    {% set label = 'my_event.manage.participants.check_out'|trans({name: participant.fullName}) %}
+                                                    <button type="submit" class="btn btn--ghost btn--sm btn--icon" aria-label="{{ label }}" title="{{ label }}">
+                                                        <i data-lucide="undo-2"></i>
+                                                    </button>
+                                                {% endif %}
+                                            {% elseif not event.cancelled %}
+                                                <button type="submit" class="btn btn--secondary btn--sm">{{ 'my_event.manage.participants.check_in'|trans }}</button>
+                                            {% endif %}
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <p id="participant-list-empty" class="search-empty" role="status" hidden>{{ 'category.search.empty'|trans }}</p>
+            {% else %}
+                <p class="search-empty">{{ 'my_event.manage.participants.empty'|trans }}</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

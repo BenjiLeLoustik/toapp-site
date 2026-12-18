@@ -1,0 +1,456 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'shared/components/macros/_role.html.twig' as role %}
+{% import 'shared/components/macros/_trust.html.twig' as trusts %}
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_calendar.html.twig' as calendar %}
+{% import 'site/components/macros/_favorite.html.twig' as favorite %}
+{% import 'site/components/macros/_follow.html.twig' as follow %}
+
+{% set category = event.category %}
+{% set category_name = category.translate.name %}
+{% set category_url = path('category_show', {slug: category.translate.slug}) %}
+{% set organizer_name = event.organizer.fullName ?: 'event.organizer_fallback'|trans %}
+{% set closed_reason = event.status.value == 'draft' ? 'draft' : (event.status.value == 'cancelled' ? 'cancelled' : (event.past ? 'past' : (invited ? 'full' : 'invitation'))) %}
+
+{% block page_class %}site-page page-event-show{% endblock %}
+
+{% block page_title %}{{ event.title }}{% endblock %}
+
+{% block description %}{{ event.description|excerpt(160) }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    {% if not event.listed %}
+        <meta name="robots" content="noindex, nofollow">
+    {% endif %}
+    <link rel="canonical" href="{{ url('event_show', {slug: event.slug}) }}">
+    <meta property="og:site_name" content="{{ website().name }}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ event.title }}">
+    <meta property="og:description" content="{{ event.startsAt|format_datetime(dateStyle: 'full', timeStyle: 'short') }} · {{ event.cityName }}. {{ event.description|excerpt(160) }}">
+    <meta property="og:url" content="{{ url('event_show', {slug: event.slug}) }}">
+    <meta name="twitter:card" content="{{ event.coverPath ? 'summary_large_image' : 'summary' }}">
+    {% if event.coverPath ?: website().logo %}
+        <meta property="og:image" content="{{ url('home_index')|trim('/', 'right') ~ (event.coverPath ?: website().logo) }}">
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'category.index.title'|trans, url: path('category_index')},
+            {label: category_name, url: category_url},
+            {label: event.title},
+        ]) }}
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert--success event-show__flash" role="status">
+                <i data-lucide="circle-check"></i>
+                <p>{{ message|trans }}</p>
+            </div>
+        {% endfor %}
+
+        {% for message in app.flashes('danger') %}
+            <div class="alert alert--danger event-show__flash" role="alert">
+                <i data-lucide="circle-alert"></i>
+                <p>{{ message }}</p>
+            </div>
+        {% endfor %}
+
+        <div class="event-hero">
+            <span class="event-hero__placeholder" aria-hidden="true">
+                <i data-lucide="image"></i>
+            </span>
+
+            {% if event.coverPath %}
+                <img class="event-hero__image" src="{{ event.coverPath }}" alt="">
+            {% endif %}
+
+            <a class="event-hero__category" href="{{ category_url }}">
+                <i data-lucide="{{ category.icon }}"></i>
+                {{ category_name }}
+            </a>
+
+            {% if event.published %}
+                <div class="event-hero__favorite">{{ favorite.button(event, true) }}</div>
+            {% endif %}
+        </div>
+
+        <div class="event-show"
+             {% if bookable %}data-component="reservation"{% endif %}
+             data-locale="{{ website('locale.code', 'fr') }}"
+             data-currency="{{ event.currency }}"
+             data-decimals="{{ website().findCurrency(event.currency).decimals ?? 2 }}"
+             data-conversion="{{ currency_conversion(event.currency) }}"
+             data-free="{{ 0|money(free: true) }}">
+            <div class="event-show__content">
+                <header class="event-show__head">
+                    <h1 class="event-show__title">{{ event.title }}</h1>
+
+                    <div class="event-show__host">
+                        <a class="event-show__organizer" href="{{ path('profile_show', {publicId: event.organizer.publicId}) }}">
+                            <span class="event-show__avatar" aria-hidden="true">{{ avatar.content(event.organizer) }}</span>
+                            <span>{{ 'event.show.organizer'|trans({name: organizer_name}) }}</span>
+                            {{ role.badge(event.organizer.adminRole) }}
+                        </a>
+                        {{ trusts.badge(event.organizer) }}
+                        <span class="event-show__follow">{{ follow.button(event.organizer, 'sm') }}</span>
+                    </div>
+
+                </header>
+
+                <dl class="event-facts">
+                    {% set start_day = event.startsAt|format_datetime(dateStyle: 'full', timeStyle: 'none') %}
+                    {% set end_day = event.endsAt|format_datetime(dateStyle: 'full', timeStyle: 'none') %}
+                    {% set start_time = event.startsAt|format_datetime(dateStyle: 'none', timeStyle: 'short') %}
+                    {% set end_time = event.endsAt|format_datetime(dateStyle: 'none', timeStyle: 'short') %}
+
+                    <div class="event-fact">
+                        <dt class="event-fact__label">
+                            <span class="event-fact__icon" aria-hidden="true"><i data-lucide="calendar"></i></span>
+                            {{ 'event.show.date'|trans }}
+                        </dt>
+                        <dd class="event-fact__value">
+                            {% if start_day == end_day %}
+                                <span class="event-fact__date">{{ start_day }}</span>
+                                <span class="event-fact__hint">{{ 'event.show.time_range'|trans({start: start_time, end: end_time}) }}</span>
+                            {% else %}
+                                <span class="event-fact__date">{{ 'event.show.date_from'|trans({date: start_day, time: start_time}) }}</span>
+                                <span class="event-fact__date">{{ 'event.show.date_to'|trans({date: end_day, time: end_time}) }}</span>
+                            {% endif %}
+                            {% if not event.past and not event.cancelled and event.published %}
+                                <span class="event-fact__action">{{ calendar.menu(event, 'event-calendar') }}</span>
+                            {% endif %}
+                        </dd>
+                    </div>
+
+                    <div class="event-fact">
+                        <dt class="event-fact__label">
+                            <span class="event-fact__icon" aria-hidden="true"><i data-lucide="map-pin"></i></span>
+                            {{ 'event.show.location'|trans }}
+                        </dt>
+                        <dd class="event-fact__value">
+                            {% if addressVisible and event.postalAddress %}
+                                <span class="event-fact__date">{{ event.venueName ?: event.postalAddress }}</span>
+                                <span class="event-fact__hint">{{ event.venueName ? event.postalAddress ~ ', ' : '' }}{{ event.countryCode|country_name }}</span>
+                            {% else %}
+                                <span>{{ event.cityName }}<span class="event-fact__hint">, {{ event.countryCode|country_name }}</span></span>
+                            {% endif %}
+                        </dd>
+                    </div>
+
+                    <div class="event-fact">
+                        <dt class="event-fact__label">
+                            <span class="event-fact__icon" aria-hidden="true"><i data-lucide="users"></i></span>
+                            {{ 'event.show.places'|trans }}
+                        </dt>
+                        <dd class="event-fact__value">
+                            <span>
+                                {% if event.capacity is null %}
+                                    {{ 'event.show.places_unlimited'|trans }}
+                                {% else %}
+                                    {{ 'event.show.places_left'|trans({remaining: remaining}) }}
+                                    <span class="event-fact__hint">/ {{ 'event.show.places_total'|trans({capacity: event.capacity}) }}</span>
+                                {% endif %}
+                            </span>
+                        </dd>
+                    </div>
+
+                    <div class="event-fact">
+                        <dt class="event-fact__label">
+                            <span class="event-fact__icon" aria-hidden="true"><i data-lucide="ticket"></i></span>
+                            {{ 'event.show.price'|trans }}
+                        </dt>
+                        <dd class="event-fact__value">
+                            {%- if event.minPrice > 0 -%}
+                                {{ 'event.show.price_from'|trans({price: event.minPrice|money(event.currency)}) }}
+                            {%- else -%}
+                                {{ 0|money(free: true) }}
+                            {%- endif -%}
+                            {% set converted = event.minPrice|converted_money(event.currency) %}
+                            {% if converted %}<span class="event-fact__hint">{{ converted }}</span>{% endif %}
+                            {% if event.minPrice > 0 %}<span class="event-fact__hint">{{ 'event.show.payment_on_site'|trans }}</span>{% endif %}
+                        </dd>
+                    </div>
+
+                    {% if event.minimumAge %}
+                        <div class="event-fact">
+                            <dt class="event-fact__label">
+                                <span class="event-fact__icon" aria-hidden="true"><i data-lucide="id-card"></i></span>
+                                {{ 'event.show.age'|trans }}
+                            </dt>
+                            <dd class="event-fact__value">{{ 'event.show.age_value'|trans({age: event.minimumAge}) }}</dd>
+                        </div>
+                    {% endif %}
+                </dl>
+
+                <section class="event-section" aria-labelledby="event-description-title">
+                    <h2 id="event-description-title" class="event-section__title">{{ 'event.show.description'|trans }}</h2>
+
+                    <div class="event-description">
+                        {% for paragraph in event.paragraphs %}
+                            <p>{{ paragraph }}</p>
+                        {% endfor %}
+                    </div>
+                </section>
+
+                {% include 'site/pages/event/_location.html.twig' with {event: event, addressVisible: addressVisible} only %}
+
+                {% if event.options is not empty %}
+                    <section class="event-section" aria-labelledby="event-extras-title">
+                        <div class="event-section__head">
+                            <h2 id="event-extras-title" class="event-section__title">{{ 'event.show.extras'|trans }}</h2>
+                            <p class="event-section__lead">{{ 'event.show.extras_lead'|trans }}</p>
+                        </div>
+
+                        <ul class="event-extras">
+                            {% for extra in event.options %}
+                                <li class="event-extra"
+                                    data-reservation-item="option-{{ extra.id }}"
+                                    data-price="{{ extra.price }}"
+                                    {% if extra.perParticipant %}data-per-person{% elseif extra.maxQuantity %}data-max="{{ extra.maxQuantity }}"{% endif %}>
+                                    <span class="event-extra__icon" aria-hidden="true"><i data-lucide="{{ extra.icon }}"></i></span>
+
+                                    <div class="event-extra__body">
+                                        <h3 class="event-extra__name">{{ extra.name }}</h3>
+                                        {% if extra.description %}
+                                            <p class="event-extra__description">{{ extra.description }}</p>
+                                        {% endif %}
+                                        {% if extra.perParticipant or extra.maxQuantity %}
+                                            <p class="event-extra__limit">
+                                                <i data-lucide="info"></i>
+                                                {%- if extra.perParticipant -%}
+                                                    {{ 'event.show.extra_per_person'|trans }}
+                                                {%- else -%}
+                                                    {{ 'event.show.extra_limit'|trans({max: extra.maxQuantity}) }}
+                                                {%- endif -%}
+                                            </p>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="event-extra__side">
+                                        <span class="event-extra__price">{{ extra.price|money(event.currency, free: true) }}<span class="event-extra__converted">{{ extra.price|converted_money(event.currency) }}</span></span>
+                                        {% if bookable %}
+                                            <div class="stepper">
+                                                <button type="button" class="stepper__button" data-step="-1" aria-label="{{ 'event.reservation.decrease'|trans({name: extra.name}) }}">
+                                                    <i data-lucide="minus"></i>
+                                                </button>
+                                                <input class="stepper__value"
+                                                       type="number"
+                                                       form="reservation"
+                                                       name="extras[{{ extra.id }}]"
+                                                       value="0"
+                                                       min="0"
+                                                       {% if extra.maxQuantity %}max="{{ extra.maxQuantity }}"{% endif %}
+                                                       readonly
+                                                       aria-label="{{ extra.name }}"
+                                                       data-reservation-quantity>
+                                                <button type="button" class="stepper__button" data-step="1" aria-label="{{ 'event.reservation.increase'|trans({name: extra.name}) }}">
+                                                    <i data-lucide="plus"></i>
+                                                </button>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+
+                {% if reportForm %}
+                    <div class="event-show__report">
+                        <button type="button" class="btn btn--link" data-modal-open="report-modal">
+                            <i data-lucide="flag"></i>
+                            {{ 'event.report.open'|trans }}
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+
+            <aside class="event-show__aside">
+                {% if bookable %}
+                    <form class="reservation" id="reservation" method="get" action="{{ path('reservation_create', {slug: event.slug}) }}" aria-labelledby="reservation-title">
+                        <header class="reservation__head">
+                            <h2 id="reservation-title" class="reservation__title">{{ 'event.reservation.title'|trans }}</h2>
+                            <span class="reservation__places">
+                                <i data-lucide="users"></i>
+                                {%- if event.capacity is null -%}
+                                    {{ 'event.show.places_per_reservation'|trans({max: participantLimit}) }}
+                                {%- else -%}
+                                    {{ 'event.show.places_left'|trans({remaining: remaining}) }}
+                                {%- endif -%}
+                            </span>
+                        </header>
+
+                        <fieldset class="reservation__group" data-reservation-tickets data-max="{{ participantLimit }}">
+                            <legend class="reservation__legend">{{ 'event.reservation.tickets'|trans }}</legend>
+
+                            {% for ticket in event.tickets %}
+                                {% set quantity = loop.first ? 1 : 0 %}
+
+                                <div class="reservation__line" data-reservation-item="ticket-{{ ticket.id }}" data-price="{{ ticket.price }}" data-max="{{ participantLimit }}">
+                                    <div class="reservation__info">
+                                        <span class="reservation__name">{{ ticket.name }}</span>
+                                        {% if ticket.description %}
+                                            <span class="reservation__description">{{ ticket.description }}</span>
+                                        {% endif %}
+                                        <span class="reservation__price">{{ ticket.price|money(event.currency, free: true) }} {{ ticket.price|converted_money(event.currency) }}</span>
+                                    </div>
+
+                                    <div class="stepper">
+                                        <button type="button" class="stepper__button" data-step="-1" aria-label="{{ 'event.reservation.decrease'|trans({name: ticket.name}) }}">
+                                            <i data-lucide="minus"></i>
+                                        </button>
+                                        <input class="stepper__value"
+                                               type="number"
+                                               name="tickets[{{ ticket.id }}]"
+                                               value="{{ quantity }}"
+                                               min="0"
+                                               max="{{ participantLimit }}"
+                                               readonly
+                                               aria-label="{{ ticket.name }}"
+                                               data-reservation-quantity>
+                                        <button type="button" class="stepper__button" data-step="1" aria-label="{{ 'event.reservation.increase'|trans({name: ticket.name}) }}">
+                                            <i data-lucide="plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </fieldset>
+
+                        <ul class="reservation__summary" aria-live="polite">
+                            {% for ticket in event.tickets %}
+                                <li class="reservation__summary-line" data-reservation-summary="ticket-{{ ticket.id }}" {% if not loop.first %}hidden{% endif %}>
+                                    <span><span data-reservation-summary-quantity>{{ loop.first ? 1 : 0 }}</span> × {{ ticket.name }}</span>
+                                    <span data-reservation-summary-amount>{{ (loop.first ? ticket.price : 0)|money(event.currency, free: true) }}</span>
+                                </li>
+                            {% endfor %}
+
+                            {% for extra in event.options %}
+                                <li class="reservation__summary-line" data-reservation-summary="option-{{ extra.id }}" hidden>
+                                    <span><span data-reservation-summary-quantity>0</span> × {{ extra.name }}</span>
+                                    <span data-reservation-summary-amount></span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+                        <div class="reservation__total">
+                            <span>{{ 'event.reservation.total'|trans }}</span>
+                            <strong data-reservation-total aria-live="polite">{{ (event.tickets|first).price|money(event.currency, free: true) }}</strong>
+                        </div>
+                        <p class="reservation__converted" data-reservation-converted></p>
+
+                        <button type="submit" class="btn btn--primary reservation__submit">
+                            {{ 'event.reservation.submit'|trans }}
+                            <i data-lucide="arrow-right"></i>
+                        </button>
+
+                        <p class="reservation__payment">
+                            <i data-lucide="wallet"></i>
+                            {{ 'event.reservation.note'|trans }}
+                        </p>
+                    </form>
+                {% else %}
+                    <div class="reservation">
+                        <h2 class="reservation__title">{{ 'event.show.closed.title'|trans }}</h2>
+                        <p class="reservation__note">
+                            <i data-lucide="info"></i>
+                            {{ ('event.show.closed.' ~ closed_reason)|trans }}
+                        </p>
+                        {% if closed_reason == 'invitation' and not app.user %}
+                            <a class="btn btn--secondary reservation__submit" href="{{ path('security_login') }}">{{ 'event.show.closed.login'|trans }}</a>
+                        {% endif %}
+                        {% if waitlist and waitlist.open and not event.isOrganizedBy(app.user) %}
+                            <div class="waitlist">
+                                {% if waitlist.joined %}
+                                    <p class="waitlist__status">
+                                        <i data-lucide="list-ordered"></i>
+                                        {{ 'waitlist.position'|trans({position: waitlist.position}) }}
+                                    </p>
+                                    <p class="waitlist__hint">{{ 'waitlist.hint_joined'|trans }}</p>
+                                    <form method="post" action="{{ path('event_waitlist_leave', {slug: event.slug}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('event_waitlist') }}">
+                                        <button type="submit" class="btn btn--secondary reservation__submit">{{ 'waitlist.leave'|trans }}</button>
+                                    </form>
+                                {% else %}
+                                    <p class="waitlist__hint">{{ 'waitlist.hint'|trans({count: waitlist.count}) }}</p>
+                                    {% if app.user %}
+                                        <form method="post" action="{{ path('event_waitlist_join', {slug: event.slug}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('event_waitlist') }}">
+                                            <button type="submit" class="btn btn--primary reservation__submit">
+                                                <i data-lucide="bell-ring"></i>
+                                                {{ 'waitlist.join'|trans }}
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <a class="btn btn--primary reservation__submit" href="{{ path('security_login') }}">{{ 'waitlist.login'|trans }}</a>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </aside>
+        </div>
+    </div>
+
+    {% if reportForm %}
+    {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'report-modal', steps: true, reasons: reasons, view: reportForm.view, reportUrl: path('event_report_create', {slug: event.slug})} %}
+        {% block title %}{{ 'event.report.title'|trans }}{% endblock %}
+
+        {% block content %}
+            {{ form_start(view, {action: reportUrl, method: 'POST', attr: {id: 'report-form', class: 'report'}}) }}
+                <fieldset class="report__step" data-modal-step="reason">
+                    <legend class="report__lead">{{ 'event.report.reason'|trans }}</legend>
+
+                    <div class="report__reasons">
+                        {% for reason in reasons %}
+                            <label class="choice">
+                                <input type="radio" name="{{ view.reason.vars.full_name }}" value="{{ reason.value }}" required>
+                                <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ reason.icon }}"></i></span>
+                                <span class="choice__body">
+                                    <span class="choice__label">{{ reason.label|trans }}</span>
+                                    <span class="choice__description">{{ reason.description|trans }}</span>
+                                </span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <div class="report__step" data-modal-step="message" hidden>
+                    <p class="report__lead">{{ 'event.report.lead'|trans }}</p>
+
+                    {{ form_row(view.message, {attr: {class: 'input--textarea', placeholder: 'event.report.message_placeholder'|trans}, help: 'event.report.message_hint'}) }}
+                    {% if view.email is defined %}{{ form_row(view.email, {help: 'event.report.email_hint'}) }}{% endif %}
+                </div>
+                <div class="report__trap" aria-hidden="true">
+                    <label for="{{ view.subject.vars.id }}">{{ 'event.report.trap'|trans }}</label>
+                    <input id="{{ view.subject.vars.id }}" type="text" name="{{ view.subject.vars.full_name }}" tabindex="-1" autocomplete="off">
+                </div>
+                {% do view.subject.setRendered %}
+                {% do view.reason.setRendered %}
+            {{ form_end(view) }}
+        {% endblock %}
+
+        {% block actions %}
+            <button type="button" class="btn btn--secondary" data-modal-close data-modal-step-visible="reason">{{ 'event.report.cancel'|trans }}</button>
+            <button type="button" class="btn btn--primary" data-modal-step-next data-modal-step-visible="reason">
+                {{ 'event.report.next'|trans }}
+                <i data-lucide="arrow-right"></i>
+            </button>
+
+            <button type="button" class="btn btn--secondary" data-modal-step-previous data-modal-step-visible="message" hidden>
+                <i data-lucide="arrow-left"></i>
+                {{ 'event.report.previous'|trans }}
+            </button>
+            <button type="submit" class="btn btn--primary" form="report-form" data-modal-step-visible="message" hidden>
+                <i data-lucide="send"></i>
+                {{ 'event.report.submit'|trans }}
+            </button>
+        {% endblock %}
+    {% endembed %}
+    {% endif %}
+{% endblock %}

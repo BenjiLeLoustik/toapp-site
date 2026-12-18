@@ -1,0 +1,33 @@
+@layer components {
+    .role-badge {
+        @apply inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-xs leading-none font-semibold whitespace-nowrap text-foreground;
+        background-color: color-mix(in srgb, var(--role-color) 14%, transparent);
+
+        & .lucide {
+            @apply size-3.5 shrink-0;
+            color: var(--role-color);
+        }
+    }
+
+    .role-badge__icon {
+        @apply contents;
+    }
+
+    .role-badge--compact {
+        @apply max-sm:size-6.5 max-sm:justify-center max-sm:p-0;
+
+        & .role-badge__name {
+            @apply max-sm:sr-only;
+        }
+    }
+
+    .role-icon {
+        @apply relative inline-flex size-5 shrink-0 items-center justify-center rounded-full;
+        background-color: color-mix(in srgb, var(--role-color) 14%, var(--color-surface));
+
+        & .lucide {
+            @apply size-3 shrink-0;
+            color: var(--role-color);
+        }
+    }
+}

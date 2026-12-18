@@ -1,0 +1,80 @@
+{% set consent = cookie_consent() %}
+{% set policy = website().pages|filter(page => page.type.value == 'cookies')|first %}
+{% set categories = {
+    external: {icon: 'map', examples: 'OpenStreetMap'},
+    audience: {icon: 'chart-no-axes-column', examples: null},
+} %}
+
+<div class="cookie-consent"
+     data-component="cookie-consent"
+     data-cookie="{{ constant('App\\Website\\Consent\\CookieConsent::COOKIE') }}"
+     data-version="{{ constant('App\\Website\\Consent\\CookieConsent::VERSION') }}"
+     data-lifetime="{{ constant('App\\Website\\Consent\\CookieConsent::LIFETIME') }}">
+    <section class="cookie-banner" data-consent-banner aria-labelledby="cookie-banner-title" {% if consent.decided %}hidden{% endif %}>
+        <div class="cookie-banner__head">
+            <span class="cookie-banner__icon" aria-hidden="true"><i data-lucide="cookie"></i></span>
+            <h2 id="cookie-banner-title" class="cookie-banner__title">{{ 'cookies.banner.title'|trans }}</h2>
+        </div>
+
+        <p class="cookie-banner__text">
+            {{ 'cookies.banner.text'|trans({site: website().name}) }}
+            {% if policy %}<a href="{{ path('page_show', {type: policy.type.value}) }}">{{ 'cookies.banner.policy'|trans }}</a>{% endif %}
+        </p>
+
+        <div class="cookie-banner__actions">
+            <button type="button" class="btn btn--ghost btn--sm cookie-banner__customize" data-modal-open="cookie-preferences" aria-haspopup="dialog">{{ 'cookies.customize'|trans }}</button>
+            <button type="button" class="btn btn--primary btn--sm" data-consent-refuse>{{ 'cookies.refuse_all'|trans }}</button>
+            <button type="button" class="btn btn--primary btn--sm" data-consent-accept>{{ 'cookies.accept_all'|trans }}</button>
+        </div>
+    </section>
+
+    {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'cookie-preferences', categories: categories, policy: policy} only %}
+        {% block title %}{{ 'cookies.preferences.title'|trans }}{% endblock %}
+
+        {% block content %}
+            <p class="cookie-preferences__lead">{{ 'cookies.preferences.lead'|trans }}</p>
+
+            <ul class="cookie-preferences">
+                <li class="cookie-category">
+                    <span class="cookie-category__icon" aria-hidden="true"><i data-lucide="shield-check"></i></span>
+                    <span class="cookie-category__body">
+                        <span class="cookie-category__label">{{ 'cookies.categories.necessary.label'|trans }}</span>
+                        <span class="cookie-category__help">{{ 'cookies.categories.necessary.help'|trans }}</span>
+                    </span>
+                    <span class="cookie-category__always">{{ 'cookies.always_on'|trans }}</span>
+                </li>
+
+                {% for name, category in categories %}
+                    <li>
+                        <label class="cookie-category">
+                            <span class="cookie-category__icon" aria-hidden="true"><i data-lucide="{{ category.icon }}"></i></span>
+                            <span class="cookie-category__body">
+                                <span class="cookie-category__label">{{ ('cookies.categories.' ~ name ~ '.label')|trans }}</span>
+                                <span class="cookie-category__help">{{ ('cookies.categories.' ~ name ~ '.help')|trans }}</span>
+                                {% if category.examples %}<span class="cookie-category__examples">{{ 'cookies.used_by'|trans({services: category.examples}) }}</span>{% endif %}
+                            </span>
+                            <input type="checkbox" class="switch" role="switch" data-consent-category="{{ name }}">
+                        </label>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            {% if policy %}
+                <a class="cookie-policy" href="{{ path('page_show', {type: policy.type.value}) }}">
+                    <span class="cookie-policy__icon" aria-hidden="true"><i data-lucide="file-text"></i></span>
+                    <span class="cookie-policy__body">
+                        <span class="cookie-policy__label">{{ 'cookies.preferences.policy'|trans }}</span>
+                        <span class="cookie-policy__help">{{ 'cookies.preferences.policy_help'|trans }}</span>
+                    </span>
+                    <i data-lucide="arrow-up-right" class="cookie-policy__arrow" aria-hidden="true"></i>
+                </a>
+            {% endif %}
+        {% endblock %}
+
+        {% block actions %}
+            <button type="button" class="btn btn--secondary cookie-action cookie-action--refuse" data-consent-refuse>{{ 'cookies.refuse_all'|trans }}</button>
+            <button type="button" class="btn btn--secondary cookie-action cookie-action--accept" data-consent-accept>{{ 'cookies.accept_all'|trans }}</button>
+            <button type="button" class="btn btn--primary cookie-action cookie-action--save" data-consent-save>{{ 'cookies.save'|trans }}</button>
+        {% endblock %}
+    {% endembed %}
+</div>

@@ -1,0 +1,18 @@
+relative:
+    now: "à l’instant"
+    past:
+        second: "{count, plural, one {il y a # seconde} other {il y a # secondes}}"
+        minute: "{count, plural, one {il y a # minute} other {il y a # minutes}}"
+        hour: "{count, plural, one {il y a # heure} other {il y a # heures}}"
+        day: "{count, plural, one {hier} other {il y a # jours}}"
+        week: "{count, plural, one {il y a # semaine} other {il y a # semaines}}"
+        month: "{count, plural, one {il y a # mois} other {il y a # mois}}"
+        year: "{count, plural, one {il y a # an} other {il y a # ans}}"
+    future:
+        second: "{count, plural, one {dans # seconde} other {dans # secondes}}"
+        minute: "{count, plural, one {dans # minute} other {dans # minutes}}"
+        hour: "{count, plural, one {dans # heure} other {dans # heures}}"
+        day: "{count, plural, one {demain} other {dans # jours}}"
+        week: "{count, plural, one {dans # semaine} other {dans # semaines}}"
+        month: "{count, plural, one {dans # mois} other {dans # mois}}"
+        year: "{count, plural, one {dans # an} other {dans # ans}}"

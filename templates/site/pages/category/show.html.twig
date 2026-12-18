@@ -1,0 +1,55 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_period.html.twig' as period %}
+{% import 'site/components/macros/_event.html.twig' as event %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+
+{% block page_class %}site-page page-category-show{% endblock %}
+
+{% set translation = category.translate %}
+
+{% block page_title %}{{ translation.name }}{% endblock %}
+
+{% block description %}{{ translation.description ?: parent() }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'category.index.title'|trans, url: path('category_index')},
+            {label: translation.name},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="category-show__intro">
+                <span class="category-show__icon" aria-hidden="true">
+                    <i data-lucide="{{ category.icon }}"></i>
+                </span>
+
+                <div>
+                    <h1 class="site-page__title">{{ translation.name }}</h1>
+                    <p class="category-show__count">{{ 'category.count'|trans({count: events|length}) }}</p>
+                </div>
+            </div>
+
+            {% if events is not empty %}
+                {{ search.field('event-search', 'event-list', 'category.search.events'|trans) }}
+            {% endif %}
+        </header>
+
+        {% if events is not empty %}
+            <ul id="event-list" class="event-grid">
+                {% for item in events %}
+                    <li data-list-item data-search="{{ item.title }} {{ item.description }} {{ item.cityName }}">{{ event.card(item) }}</li>
+                {% endfor %}
+            </ul>
+
+            <p id="event-list-empty" class="search-empty" hidden>{{ 'category.search.empty'|trans }}</p>
+        {% elseif elsewhere %}
+            {{ period.elsewhere() }}
+        {% else %}
+            <p class="category-show__empty">{{ 'category.empty'|trans }}</p>
+        {% endif %}
+    </div>
+{% endblock %}

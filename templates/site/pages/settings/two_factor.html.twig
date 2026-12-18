@@ -1,0 +1,50 @@
+{% extends 'site/pages/settings/_panel.html.twig' %}
+
+{% import 'site/pages/settings/_row.html.twig' as settings %}
+
+{% set section = 'security' %}
+{% set panel = enabled ? 'two_factor_disable' : 'two_factor' %}
+{% set danger = enabled %}
+
+{% block card %}
+    {% if codes is empty %}
+        {{ parent() }}
+    {% else %}
+        <div class="settings-form">
+            <div class="alert alert--success" role="status">
+                <i data-lucide="circle-check"></i>
+                <p>{{ 'settings.two_factor.enabled'|trans }}</p>
+            </div>
+
+            <section class="settings-card settings-codes-card">
+                <h3 class="settings-row__title">{{ 'settings.two_factor.backup'|trans }}</h3>
+                <p class="settings-row__help">{{ 'settings.two_factor.backup_help'|trans }}</p>
+                <ul class="settings-codes">
+                    {% for code in codes %}<li>{{ code }}</li>{% endfor %}
+                </ul>
+            </section>
+
+            <footer class="settings-panel__actions">
+                <a class="btn btn--primary" href="{{ path('settings_security') }}">{{ 'settings.two_factor.saved'|trans }}</a>
+            </footer>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block rows %}
+    {% if enabled %}
+        {{ settings.row('settings.security.current_password'|trans, 'settings.security.current_help'|trans, view.currentPassword) }}
+    {% else %}
+        <div class="settings-row">
+            <div class="settings-row__intro">
+                <h3 class="settings-row__title">{{ 'settings.two_factor.scan'|trans }}</h3>
+                <p class="settings-row__help">{{ 'settings.two_factor.scan_help'|trans }}</p>
+            </div>
+            <div class="settings-row__control settings-qr">
+                <div class="settings-qr__code">{{ qr_code(uri) }}</div>
+                <p class="settings-qr__text">{{ 'settings.two_factor.manual'|trans }} <code>{{ secret }}</code></p>
+            </div>
+        </div>
+        {{ settings.row('settings.two_factor.code'|trans, 'settings.two_factor.code_help'|trans, view.code) }}
+    {% endif %}
+{% endblock %}

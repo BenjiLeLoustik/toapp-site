@@ -1,0 +1,32 @@
+{% macro event(event, details, badge) %}
+    {% import 'admin/components/_ui.html.twig' as ui %}
+
+    <li class="user-row">
+        {{ ui.thumb(event.coverPath, 'calendar-days', event.title, event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') ~ ' · ' ~ event.cityName, is_granted('admin.events') ? path('admin_event_show', {id: event.id}) : null) }}
+        <div class="user-row__side">
+            {{ badge }}
+            <span>{{ details }}</span>
+        </div>
+    </li>
+{% endmacro %}
+
+{% macro listing(id, title, rows, empty) %}
+    {% set limit = 5 %}
+
+    <section class="admin-card" aria-labelledby="{{ id }}">
+        <h2 id="{{ id }}" class="admin-card__title">{{ title }}</h2>
+
+        {% if rows is empty %}
+            <p class="stat-empty">{{ empty }}</p>
+        {% else %}
+            <ul class="user-rows">{% for row in rows|slice(0, limit) %}{{ row }}{% endfor %}</ul>
+
+            {% if rows|length > limit %}
+                <details class="user-more">
+                    <summary>{{ 'user.show.more'|trans({count: rows|length - limit}, 'admin_messages') }}</summary>
+                    <ul class="user-rows">{% for row in rows|slice(limit) %}{{ row }}{% endfor %}</ul>
+                </details>
+            {% endif %}
+        {% endif %}
+    </section>
+{% endmacro %}

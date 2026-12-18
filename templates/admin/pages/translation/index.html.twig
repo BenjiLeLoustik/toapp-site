@@ -1,0 +1,68 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'translation' %}
+{% set create = 'admin_translation_create' %}
+{% set columns = ['domain', 'keys', 'progress'] %}
+{% set icons = {undefined: 'key-round', interface: 'panels-top-left', article: 'newspaper', category: 'tags', blog_category: 'tag', page: 'file-text', subject: 'messages-square', detail: 'contact', inbox: 'settings-2', role: 'shield-check', config: 'settings'} %}
+
+{% block filters %}
+    {% if languages|length > 1 %}
+        <nav class="admin-tabs" aria-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">
+            {% for code, language in languages %}
+                <a class="admin-tab" href="{{ path('admin_translation_index', {locale: code}) }}" {% if code == current %}aria-current="page"{% endif %}>
+                    {{ language.name }}
+                    <span class="{{ language.percent < 100 ? 'admin-tab__todo' : 'admin-tab__done' }}">{{ language.percent }} %</span>
+                </a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+
+    <section class="admin-todo" aria-labelledby="translation-todo">
+        <h2 id="translation-todo" class="admin-card__title">{{ 'translation.index.todo'|trans({language: languages[current].name}, 'admin_messages') }}</h2>
+
+        {% set todo = languages[current].todo %}
+        {% if todo is empty %}
+            <p class="admin-todo__done"><i data-lucide="circle-check"></i>{{ 'translation.index.done'|trans({language: languages[current].name}, 'admin_messages') }}</p>
+        {% else %}
+            <ul class="admin-todo__list">
+                {% for type, count in todo %}
+                    {% set access = {article: 'admin.articles', category: 'admin.categories', blog_category: 'admin.blog_categories', page: 'admin.pages', subject: 'admin.contact_subjects', detail: 'admin.contact_details', inbox: 'admin.contact_settings', role: 'admin.roles', config: 'admin.config'}[type] ?? null %}
+                    {% set tag = access is null or is_granted(access) ? 'a' : 'span' %}
+                    <li>
+                        <{{ tag }} class="admin-todo__item" {% if tag == 'a' %}href="{{ type == 'interface' ? '#admin-list' : path({undefined: 'admin_translation_undefined', config: 'admin_config_edit'}[type] ?? ('admin_' ~ type ~ '_index')) }}"{% endif %}>
+                            <i data-lucide="{{ icons[type] }}"></i>
+                            <span class="admin-todo__label">{{ ('translation.index.contents.' ~ type)|trans({}, 'admin_messages') }}</span>
+                            <span class="admin-todo__count">{{ count|compact }}</span>
+                        </{{ tag }}>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endblock %}
+
+{% block rows %}
+    {% for domain, row in rows %}
+        {% set name = ('translation.domains.' ~ domain)|trans({}, 'admin_messages') %}
+
+        <tr>
+            <td><strong>{{ name }}</strong></td>
+            <td data-label="{{ 'columns.keys'|trans({}, 'admin_messages') }}">{{ row.total }}</td>
+            <td data-label="{{ 'columns.progress'|trans({}, 'admin_messages') }}">
+                <div class="admin-progress">
+                    <progress class="admin-progress__bar" value="{{ row.total - row.missing }}" max="{{ max(1, row.total) }}" aria-label="{{ name }}"></progress>
+                    {% if row.missing > 0 %}
+                        <a class="admin-progress__missing" href="{{ path('admin_translation_edit', {locale: current, domain: domain, filter: 'missing'}) }}">{{ 'translation.index.missing'|trans({count: row.missing}, 'admin_messages') }}</a>
+                    {% else %}
+                        <span class="admin-progress__complete">{{ 'translation.index.complete'|trans({}, 'admin_messages') }}</span>
+                    {% endif %}
+                </div>
+            </td>
+            <td>
+                <div class="data-table__actions">{{ ui.edit(path('admin_translation_edit', {locale: current, domain: domain})) }}</div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

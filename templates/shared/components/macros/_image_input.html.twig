@@ -1,0 +1,16 @@
+{% macro input(field, path, texts) %}
+    <label class="image-input {{ texts.class ?? '' }}" data-component="image-preview">
+        {{ form_widget(field, {attr: {class: 'sr-only', 'data-image-preview-input': '', 'aria-label': texts.label}}) }}
+
+        <span class="image-input__thumb" aria-hidden="true">
+            <i data-lucide="image-plus"></i>
+            <img src="{{ path ?? '' }}" alt="" data-image-preview-image {% if not path %}hidden{% endif %}>
+        </span>
+
+        <span class="image-input__body">
+            <span class="image-input__title" data-image-preview-placeholder {% if path %}hidden{% endif %}>{{ texts.choose }}</span>
+            <span class="image-input__title" data-image-preview-change {% if not path %}hidden{% endif %}>{{ texts.change }}</span>
+            <span class="image-input__hint" data-image-preview-name>{{ texts.help }}</span>
+        </span>
+    </label>
+{% endmacro %}

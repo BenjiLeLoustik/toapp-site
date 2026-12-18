@@ -1,0 +1,139 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+
+{% block page_class %}site-page page-my-event-scan{% endblock %}
+
+{% block page_title %}{{ 'my_event.scan.title'|trans }} · {{ event.title }}{% endblock %}
+
+{% block content %}
+    {% set manage_url = path('event_attendance_show', {slug: event.slug}) %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'my_event.index.title'|trans, url: path('my_event_index')},
+            {label: event.title, url: manage_url},
+            {label: 'my_event.scan.title'|trans},
+        ]) }}
+
+        <header class="scanner__head">
+            <h1 class="site-page__title">{{ 'my_event.scan.title'|trans }}</h1>
+            <p class="site-page__lead">{{ event.title }} · {{ event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</p>
+        </header>
+
+        <div class="scanner"
+             data-component="ticket-scanner"
+             data-camera="loading"
+             data-detector="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/ponyfill/+esm">
+            <div class="scanner__main">
+                <div class="scanner__camera">
+                    {{ qr_reader(path('event_attendance_scan', {slug: event.slug}), {
+                        manual: false,
+                        autostart: false,
+                        csrf_token: csrf_token(csrfId),
+                    }) }}
+
+                    <div class="scanner__overlay">
+                        <span class="scanner__overlay-icon" aria-hidden="true"><i data-lucide="camera"></i></span>
+                        <p class="scanner__notice"
+                           role="status"
+                           data-scanner-notice
+                           data-loading="{{ 'my_event.scan.camera.loading'|trans }}"
+                           data-off="{{ 'my_event.scan.camera.off'|trans }}"
+                           data-denied="{{ 'my_event.scan.camera.denied'|trans }}"
+                           data-unsupported="{{ 'my_event.scan.camera.unsupported'|trans }}">{{ 'my_event.scan.camera.loading'|trans }}</p>
+                        <button type="button" class="btn btn--primary scanner__start" data-scanner-start>{{ 'my_event.scan.start'|trans }}</button>
+                    </div>
+
+                    <div class="scanner__live">
+                        <div class="scanner__controls">
+                            <button type="button"
+                                    class="scanner__control"
+                                    data-scanner-torch
+                                    aria-label="{{ 'my_event.scan.torch'|trans }}"
+                                    title="{{ 'my_event.scan.torch'|trans }}"
+                                    hidden>
+                                <i data-lucide="flashlight"></i>
+                            </button>
+                            <button type="button"
+                                    class="scanner__control"
+                                    data-scanner-stop
+                                    aria-label="{{ 'my_event.scan.stop'|trans }}"
+                                    title="{{ 'my_event.scan.stop'|trans }}">
+                                <i data-lucide="camera-off"></i>
+                            </button>
+                        </div>
+
+                        <span class="scanner__hint">{{ 'my_event.scan.hint'|trans }}</span>
+                    </div>
+                </div>
+
+                <div class="scanner-result"
+                     role="status"
+                     data-scanner-result
+                     data-state="ready"
+                     data-error-title="{{ 'my_event.scan.error.title'|trans }}"
+                     data-error-message="{{ 'my_event.scan.error.message'|trans }}">
+                    <span class="scanner-result__icon" aria-hidden="true"><i data-lucide="scan-qr-code"></i></span>
+                    <span class="scanner-result__body">
+                        <strong class="scanner-result__title" data-scanner-title>{{ 'my_event.scan.ready.title'|trans }}</strong>
+                        <span class="scanner-result__message" data-scanner-message>{{ 'my_event.scan.ready.message'|trans }}</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="scanner__side">
+                <section class="scanner-card" aria-labelledby="scanner-progress-title">
+                    <h2 id="scanner-progress-title" class="scanner-card__title">{{ 'my_event.scan.progress.title'|trans }}</h2>
+                    <p class="scanner-progress__value">
+                        <strong data-scanner-count>{{ checkedIn|compact }}</strong>
+                        <span>{{ 'my_event.scan.progress.expected'|trans({count: expected}) }}</span>
+                    </p>
+                    <div class="scanner-progress__track" aria-hidden="true">
+                        <span data-scanner-bar style="width: {{ expected > 0 ? (checkedIn / expected * 100)|round : 0 }}%"></span>
+                    </div>
+                </section>
+
+                <form class="scanner-card" data-scanner-form>
+                    <div class="field">
+                        <label class="scanner-card__title" for="scanner-code">{{ 'my_event.scan.manual.label'|trans }}</label>
+                        <div class="scanner-manual__row">
+                            <input id="scanner-code"
+                                   class="input"
+                                   type="text"
+                                   name="code"
+                                   maxlength="24"
+                                   placeholder="ABCD2345-12"
+                                   autocomplete="off"
+                                   autocapitalize="characters"
+                                   spellcheck="false"
+                                   aria-describedby="scanner-code-hint">
+                            <button type="submit" class="btn btn--primary">{{ 'my_event.scan.manual.submit'|trans }}</button>
+                        </div>
+                        <p id="scanner-code-hint" class="field__hint">{{ 'my_event.scan.manual.hint'|trans }}</p>
+                    </div>
+                </form>
+
+                <section class="scanner-card" aria-labelledby="scanner-entries-title">
+                    <header class="scanner-card__head">
+                        <h2 id="scanner-entries-title" class="scanner-card__title">{{ 'my_event.scan.entries.title'|trans }}</h2>
+                        <a class="scanner-card__link" href="{{ manage_url }}">{{ 'my_event.scan.entries.list'|trans }}</a>
+                    </header>
+
+                    <ul class="scanner-entries" data-scanner-entries>
+                        {%- for entry in entries -%}
+                            {% include 'site/pages/my_event/_entry.html.twig' with {entry: entry} only %}
+                        {%- endfor -%}
+                    </ul>
+
+                    <p class="field__hint" data-scanner-empty {% if entries is not empty %}hidden{% endif %}>{{ 'my_event.scan.entries.empty'|trans }}</p>
+
+                    <template data-scanner-template>
+                        {% include 'site/pages/my_event/_entry.html.twig' with {entry: {}} only %}
+                    </template>
+                </section>
+            </div>
+        </div>
+    </div>
+{% endblock %}

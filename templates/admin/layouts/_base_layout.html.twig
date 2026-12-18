@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block html_attributes %} data-sidebar="expanded"{% endblock %}
+
+{% block meta %}
+    <meta name="robots" content="noindex, nofollow">
+    <script>document.documentElement.dataset.sidebar = localStorage.getItem('admin-sidebar') === 'collapsed' ? 'collapsed' : 'expanded';</script>
+{% endblock %}
+
+{% block title %}{% block page_title %}{{ 'title'|trans({}, 'admin_messages') }}{% endblock %} · {{ website().name }}{% endblock %}
+
+{% block body %}
+    <div class="admin-layout">
+        {% include 'admin/templates/_sidebar.html.twig' %}
+
+        <main class="admin-main {% block page_class %}{% endblock %}">
+            {% if app.user.hasDefaultPassword ?? false %}
+                <div class="admin-container">
+                    <div class="alert alert--danger" role="status">
+                        <i data-lucide="triangle-alert"></i>
+                        <p>
+                            {{ 'security.default_password'|trans({}, 'admin_messages') }}
+                            <a class="font-semibold text-danger underline hover:text-danger" href="{{ path('settings_security') }}">{{ 'security.change_password'|trans({}, 'admin_messages') }}</a>
+                        </p>
+                    </div>
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+{% endblock %}

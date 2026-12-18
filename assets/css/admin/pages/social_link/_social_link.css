@@ -1,0 +1,13 @@
+@layer components {
+    .social-link {
+        @apply flex min-w-0 items-center gap-3;
+    }
+
+    .social-link__url {
+        @apply text-sm wrap-anywhere text-muted no-underline hover:text-primary;
+    }
+
+    .social-preview {
+        @apply flex items-center justify-between gap-4 border-t border-border pt-6;
+    }
+}

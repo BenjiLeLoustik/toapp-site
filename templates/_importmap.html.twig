@@ -1,0 +1,55 @@
+{% set importmap = {
+    imports: {
+        'lucide': asset('js/vendor/lucide.js'),
+        'leaflet': asset('js/vendor/leaflet.js'),
+        '@core/website/CookieConsent': asset('js/core/website/_CookieConsent.js'),
+        '@core/website/EventMap': asset('js/core/website/_EventMap.js'),
+        '@helper/LucideIcon': asset('js/helper/_LucideIcon.js'),
+        '@helper/Request': asset('js/helper/_Request.js'),
+        '@helper/Text': asset('js/helper/_Text.js'),
+        '@helper/Money': asset('js/helper/_Money.js'),
+        '@helper/NumberFormat': asset('js/helper/_NumberFormat.js'),
+        '@core/shared/Modal': asset('js/core/shared/_Modal.js'),
+        '@core/shared/ModalSteps': asset('js/core/shared/_ModalSteps.js'),
+        '@core/shared/Collection': asset('js/core/shared/_Collection.js'),
+        '@core/shared/ConditionalField': asset('js/core/shared/_ConditionalField.js'),
+        '@core/shared/ImagePreview': asset('js/core/shared/_ImagePreview.js'),
+        '@core/shared/ListFilter': asset('js/core/shared/_ListFilter.js'),
+        '@core/shared/Dropdown': asset('js/core/shared/_Dropdown.js'),
+        '@core/shared/Popover': asset('js/core/shared/_Popover.js'),
+        '@core/shared/SearchSelect': asset('js/core/shared/_SearchSelect.js'),
+        '@core/shared/RemoteSelect': asset('js/core/shared/_RemoteSelect.js'),
+        '@core/shared/Carousel': asset('js/core/shared/_Carousel.js'),
+        '@core/website/ChangeLocale': asset('js/core/website/_ChangeLocale.js'),
+        '@core/website/ChangePeriod': asset('js/core/website/_ChangePeriod.js'),
+        '@core/website/SiteMenu': asset('js/core/website/_SiteMenu.js'),
+        '@core/website/Reservation': asset('js/core/website/_Reservation.js'),
+        '@core/website/Booking': asset('js/core/website/_Booking.js'),
+        '@core/website/TicketScanner': asset('js/core/website/_TicketScanner.js'),
+        '@core/website/Favorite': asset('js/core/website/_Favorite.js'),
+        '@core/website/SettingsForm': asset('js/core/website/_SettingsForm.js'),
+        '@core/admin/ColorField': asset('js/core/admin/_ColorField.js'),
+        '@core/admin/TaskBoard': asset('js/core/admin/_TaskBoard.js'),
+        '@core/admin/AdminSidebar': asset('js/core/admin/_AdminSidebar.js'),
+        '@core/admin/MarkdownEditor': asset('js/core/admin/_MarkdownEditor.js'),
+        '@core/admin/MarkdownEmphasis': asset('js/core/admin/_MarkdownEmphasis.js'),
+        '@core/admin/SocialLink': asset('js/core/admin/_SocialLink.js'),
+        '@core/admin/CountryImport': asset('js/core/admin/_CountryImport.js'),
+        '@core/admin/CityCreate': asset('js/core/admin/_CityCreate.js'),
+        '@core/admin/Sortable': asset('js/core/admin/_Sortable.js'),
+        '@core/admin/AutoSubmit': asset('js/core/admin/_AutoSubmit.js'),
+        '@core/admin/ReportDecision': asset('js/core/admin/_ReportDecision.js'),
+        '@core/admin/NewsletterSending': asset('js/core/admin/_NewsletterSending.js'),
+        '@core/admin/LogExport': asset('js/core/admin/_LogExport.js'),
+        '@core/admin/RoleForm': asset('js/core/admin/_RoleForm.js'),
+        '@core/admin/PhoneInput': asset('js/core/admin/_PhoneInput.js'),
+        '@core/admin/EmailInput': asset('js/core/admin/_EmailInput.js'),
+        '@core/shared/IconPicker': asset('js/core/shared/_IconPicker.js'),
+    }
+} %}
+
+<script type="importmap">{{ importmap|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG'))|raw }}</script>
+{% for url in importmap.imports %}
+    <link rel="modulepreload" href="{{ url }}">
+{% endfor %}
+<script type="module" src="{{ asset('js/app.js') }}"></script>

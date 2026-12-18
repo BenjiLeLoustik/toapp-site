@@ -1,0 +1,21 @@
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set state = country.localitiesState %}
+{% set tones = {missing: 'cancelled', outdated: 'draft', current: 'published'} %}
+
+<div class="country-import" data-pending="{{ state.isPending ? 'true' : 'false' }}">
+    <div class="country-import__state">
+        {{ ui.badge(('country.localities.state.' ~ state.value)|trans({}, 'admin_messages'), tones[state.value]) }}
+        {% if country.localitiesImportedAt %}
+            <span class="my-event__meta">{{ 'country.localities.detail'|trans({count: count, date: country.localitiesImportedAt|format_datetime(dateStyle: 'medium', timeStyle: 'none')}, 'admin_messages') }}</span>
+        {% endif %}
+    </div>
+
+    <form method="post" action="{{ path('admin_country_import', {id: country.id}) }}" data-import-form>
+        <input type="hidden" name="_token" value="{{ token ?? csrf_token('admin_action') }}">
+        <button type="submit" class="btn {{ state.isPending ? 'btn--secondary' : 'btn--ghost' }} btn--sm" data-import-button>
+            <i data-lucide="{{ state.value == 'missing' ? 'download' : 'refresh-cw' }}"></i>
+            {{ (state.value == 'missing' ? 'country.localities.download' : 'country.localities.update')|trans({}, 'admin_messages') }}
+        </button>
+    </form>
+</div>

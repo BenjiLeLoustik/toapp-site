@@ -1,0 +1,26 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'page' %}
+{% set columns = ['page', 'languages', 'updated', 'visible'] %}
+
+{% block rows %}
+    {% for page in rows %}
+        {% set translation = page.translate %}
+
+        <tr>
+            <td>{{ ui.thumb(null, page.type.icon, translation.title, path('page_show', {type: page.type.value}), path('admin_page_edit', {id: page.id})) }}</td>
+            <td data-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">{{ ui.languages(page, locales, 'admin_page_translation_edit') }}</td>
+            <td data-label="{{ 'columns.updated'|trans({}, 'admin_messages') }}">{{ translation.lastModifiedAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</td>
+            <td data-label="{{ 'columns.visible'|trans({}, 'admin_messages') }}">{{ ui.toggle(path('admin_page_toggle', {id: page.id}), page.enabled, 'page.toggle'|trans({name: translation.title}, 'admin_messages')) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {% if missing[page.id] > 0 %}{{ ui.badge('page.missing'|trans({count: missing[page.id]}, 'admin_messages'), 'cancelled') }}{% endif %}
+                    {{ ui.icon_link(path('page_show', {type: page.type.value}), 'eye', 'list.view'|trans({}, 'admin_messages')) }}
+                    {{ ui.edit(path('admin_page_edit', {id: page.id})) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

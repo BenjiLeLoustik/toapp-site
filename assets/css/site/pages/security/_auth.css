@@ -1,0 +1,106 @@
+@layer components {
+    .page-auth {
+        @apply relative isolate overflow-hidden;
+    }
+
+    .auth__background {
+        @apply absolute inset-0 -z-10 overflow-hidden;
+    }
+
+    .auth__bubble {
+        @apply absolute rounded-full opacity-70 blur-3xl animate-[home-hero-float_20s_ease-in-out_infinite] motion-reduce:animate-none dark:opacity-50;
+    }
+
+    .auth__bubble--one {
+        @apply -top-24 -left-24 size-112 bg-primary/30;
+    }
+
+    .auth__bubble--two {
+        @apply -right-32 -bottom-32 size-128 bg-indigo-300/40 [animation-delay:-10s] dark:bg-indigo-900/60;
+    }
+
+    .auth {
+        @apply flex min-h-[calc(100dvh-var(--site-header-height))] items-center justify-center py-12;
+    }
+
+    .auth__card {
+        @apply w-full max-w-md rounded-3xl border border-border bg-surface p-6 shadow-xl shadow-black/5 sm:p-10;
+    }
+
+    .auth__head {
+        @apply mb-8 text-center;
+    }
+
+    .auth__title {
+        @apply font-heading text-3xl font-bold tracking-tight text-foreground;
+    }
+
+    .auth__lead {
+        @apply mt-2 text-sm/relaxed text-muted;
+    }
+
+    .newsletter-city {
+        @apply mb-6 flex flex-col gap-3 rounded-2xl border border-border bg-surface-muted p-4;
+    }
+
+    .newsletter-city__title {
+        @apply flex items-center gap-2 text-base font-semibold text-foreground;
+
+        & .lucide {
+            @apply size-4 text-primary;
+        }
+    }
+
+    .newsletter-city__text {
+        @apply text-sm text-muted;
+    }
+
+    .newsletter-city__form {
+        @apply flex flex-col gap-3;
+
+        & .btn {
+            @apply self-start;
+        }
+    }
+
+    .auth__form {
+        @apply flex flex-col gap-5;
+    }
+
+    .auth__submit {
+        @apply mt-1 w-full;
+    }
+
+    .auth__footer {
+        @apply mt-8 text-center text-sm text-muted;
+
+        & a {
+            @apply font-semibold text-primary no-underline hover:underline;
+        }
+    }
+
+    .auth__steps {
+        @apply mb-3 text-xs font-semibold tracking-wide text-primary uppercase;
+    }
+
+    .auth__row {
+        @apply grid gap-5 sm:grid-cols-2;
+    }
+
+    .auth__code {
+        @apply h-16 text-center font-heading text-3xl font-bold tracking-[0.5em] uppercase indent-[0.5em];
+    }
+
+    .auth__email {
+        @apply font-semibold text-foreground;
+    }
+
+    .auth__resend {
+        @apply mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-sm text-muted;
+
+        & button,
+        & a {
+            @apply cursor-pointer font-semibold text-primary no-underline hover:underline;
+        }
+    }
+}

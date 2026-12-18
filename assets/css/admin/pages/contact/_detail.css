@@ -1,0 +1,34 @@
+@layer components {
+    .detail-value {
+        @apply flex flex-col gap-6;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .detail-phone {
+        @apply grid items-start gap-6 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)];
+    }
+
+    .phone-input {
+        @apply flex flex-wrap gap-2;
+
+        & .input {
+            @apply px-2 text-center tabular-nums;
+            width: calc(var(--phone-digits) * 1ch + 2.5rem);
+        }
+    }
+
+    .detail-email {
+        @apply grid items-start gap-x-3 gap-y-6 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)];
+    }
+
+    .detail-email__at {
+        @apply hidden h-11 items-center text-lg font-semibold text-muted sm:mt-7 sm:flex;
+    }
+
+    .detail-address {
+        @apply grid items-start gap-6 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)];
+    }
+}

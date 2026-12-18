@@ -1,0 +1,21 @@
+{% macro button(event, full = false) %}
+    {% set active = is_favorite(event) %}
+    {% set label_add = 'favorite.add'|trans %}
+    {% set label_remove = 'favorite.remove'|trans %}
+    {% set classes = full ? 'favorite-button favorite-button--full' : 'favorite-button favorite-button--icon' %}
+
+    {% if app.user %}
+        <form method="post" action="{{ path('event_favorite_toggle', {slug: event.slug}) }}" class="favorite-form" data-component="favorite" data-label-add="{{ label_add }}" data-label-remove="{{ label_remove }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('ajax') }}">
+            <button type="submit" class="{{ classes }}" aria-pressed="{{ active ? 'true' : 'false' }}" title="{{ active ? label_remove : label_add }}" {% if not full %}aria-label="{{ active ? label_remove : label_add }}"{% endif %} data-favorite-button>
+                <i data-lucide="heart"></i>
+                {% if full %}<span data-favorite-label>{{ active ? label_remove : label_add }}</span>{% endif %}
+            </button>
+        </form>
+    {% else %}
+        <a class="{{ classes }}" href="{{ path('security_login') }}" title="{{ 'favorite.login'|trans }}" {% if not full %}aria-label="{{ 'favorite.login'|trans }}"{% endif %}>
+            <i data-lucide="heart"></i>
+            {% if full %}<span>{{ label_add }}</span>{% endif %}
+        </a>
+    {% endif %}
+{% endmacro %}

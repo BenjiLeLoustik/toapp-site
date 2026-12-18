@@ -1,0 +1,13 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+
+{% set resource = 'category' %}
+{% set submit = 'category.create.submit' %}
+{% set heading = 'category.create.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_category_index') %}
+
+{% block fields %}
+    <p class="admin-note"><i data-lucide="languages"></i>{{ 'content.source'|trans({locale: locale.nativeName}, 'admin_messages') }}</p>
+    {{ field.rows(view) }}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% embed 'shared/components/embeds/_modal.html.twig' with {id: id, reservation: reservation, csrfId: csrfId} only %}
+    {% block title %}{{ 'reservation.cancel.title'|trans }}{% endblock %}
+
+    {% block content %}
+        <p class="my-event-remove">{{ 'reservation.cancel.lead'|trans({event: reservation.event.title}) }}</p>
+    {% endblock %}
+
+    {% block actions %}
+        <button type="button" class="btn btn--secondary" data-modal-close>{{ 'reservation.cancel.keep'|trans }}</button>
+        <form method="post" action="{{ path('reservation_cancel', {reference: reservation.reference}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+            <button type="submit" class="btn btn--danger">{{ 'reservation.cancel.submit'|trans }}</button>
+        </form>
+    {% endblock %}
+{% endembed %}

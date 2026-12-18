@@ -1,0 +1,33 @@
+@layer components {
+    .newsletter-stats {
+        @apply xl:grid-cols-3;
+    }
+
+    .newsletter-envelope {
+        @apply grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm;
+
+        & dt {
+            @apply text-muted;
+        }
+
+        & dd {
+            @apply font-medium wrap-anywhere text-foreground;
+        }
+    }
+
+    .newsletter-preview {
+        @apply block h-[42rem] w-full rounded-2xl border border-border bg-white;
+    }
+
+    .newsletter-language {
+        @apply flex min-w-0 flex-col font-medium;
+
+        & small {
+            @apply text-xs font-normal text-muted;
+        }
+    }
+
+    .newsletter-action {
+        @apply w-full;
+    }
+}

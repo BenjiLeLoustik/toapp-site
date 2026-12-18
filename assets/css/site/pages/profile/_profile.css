@@ -1,0 +1,157 @@
+@layer components {
+    .profile-head {
+        @apply mt-8;
+    }
+
+    .profile-head__banner {
+        @apply h-40 overflow-hidden rounded-3xl bg-linear-to-br from-primary/60 to-primary/15 sm:h-56 lg:h-72;
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .profile-head__body {
+        @apply flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:gap-6 sm:px-8;
+    }
+
+    .profile-head__avatar {
+        @apply relative -mt-14 flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-heading text-3xl font-bold text-primary-foreground ring-4 ring-background sm:size-36 sm:text-4xl;
+
+        & img {
+            @apply size-full object-cover;
+        }
+
+        & .lucide {
+            @apply size-12;
+        }
+    }
+
+    .profile-head__identity {
+        @apply flex min-w-0 flex-1 flex-col gap-2 sm:pt-5;
+    }
+
+    .profile-head__title {
+        @apply flex flex-wrap items-center gap-x-4 gap-y-2;
+    }
+
+    .profile-head__name {
+        @apply font-heading text-3xl/tight font-bold wrap-anywhere text-foreground sm:text-4xl/tight;
+    }
+
+    .profile-head__facts {
+        @apply flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted;
+
+        & li {
+            @apply flex items-center gap-1.5;
+        }
+
+        & .lucide {
+            @apply size-4 shrink-0;
+        }
+    }
+
+    .profile-head__action {
+        @apply flex shrink-0 flex-wrap items-center gap-2;
+    }
+
+    .profile-flashes {
+        @apply mt-6 empty:hidden;
+    }
+
+    .profile-stats {
+        @apply mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none;
+    }
+
+    .profile-stat {
+        @apply flex flex-col gap-1 rounded-3xl border border-border bg-surface p-5;
+
+        & dt {
+            @apply text-sm font-medium text-muted;
+        }
+
+        & dd {
+            @apply m-0 font-heading text-3xl font-bold text-foreground tabular-nums;
+        }
+
+        & .trust-badge {
+            @apply font-sans tracking-normal;
+        }
+
+        & .profile-stat__hint {
+            @apply font-sans text-sm font-normal text-muted;
+        }
+    }
+
+    .profile-sections {
+        @apply mt-12 flex flex-col gap-12;
+    }
+
+    .profile-section {
+        @apply flex flex-col gap-5;
+    }
+
+    .profile-section__title {
+        @apply font-heading text-2xl font-semibold text-foreground;
+    }
+
+    .profile-section__lead {
+        @apply mt-1 text-base text-muted;
+    }
+
+    .profile-bio {
+        @apply max-w-prose text-base/relaxed wrap-anywhere text-foreground;
+    }
+
+    .profile-empty {
+        @apply text-base text-muted;
+    }
+
+    .profile-section__head {
+        @apply flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between;
+    }
+
+    .profile-reviews .carousel__item {
+        @apply basis-[85%] sm:basis-[calc((100%-1rem)/2)] xl:basis-[calc((100%-2rem)/3)];
+    }
+
+    .profile-review {
+        @apply flex h-full flex-col gap-3 rounded-3xl border border-border bg-surface p-5;
+    }
+
+    .profile-review__head {
+        @apply flex items-center justify-between gap-3;
+    }
+
+    .profile-review__author {
+        @apply flex min-w-0 items-center gap-3 text-foreground no-underline hover:text-primary hover:no-underline;
+    }
+
+    .profile-review__avatar {
+        @apply flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-primary-foreground;
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .profile-review__name {
+        @apply truncate text-base font-semibold;
+    }
+
+    .profile-review__report {
+        @apply mt-auto self-end text-xs text-muted;
+
+        & svg {
+            @apply size-3.5;
+        }
+    }
+
+    .profile-review__event {
+        @apply w-full text-sm text-muted;
+    }
+
+    .profile-review__comment {
+        @apply w-full text-base/relaxed wrap-anywhere text-foreground;
+    }
+}

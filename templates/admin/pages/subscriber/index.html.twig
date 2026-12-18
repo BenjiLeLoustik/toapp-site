@@ -1,0 +1,40 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'subscriber' %}
+{% set columns = ['subscriber', 'locale', 'subscribed_at', 'status'] %}
+{% set searching = query or filter %}
+
+{% block actions %}{{ ui.export(path('admin_subscriber_export'), {q: query, filter: filter}) }}{% endblock %}
+
+{% block filters %}
+    {{ ui.search(query, 'subscriber.index.search'|trans({}, 'admin_messages'), {}, {
+        name: 'filter',
+        value: filter,
+        label: 'list.filter'|trans({}, 'admin_messages'),
+        choices: [
+            {value: '', label: 'subscriber.filters.all'|trans({}, 'admin_messages')},
+            {value: 'active', label: 'subscriber.filters.active'|trans({}, 'admin_messages')},
+            {value: 'unsubscribed', label: 'subscriber.filters.unsubscribed'|trans({}, 'admin_messages')},
+        ],
+    }) }}
+{% endblock %}
+
+{% block rows %}
+    {% for subscriber in rows %}
+        <tr>
+            <td>{{ subscriber.email }}</td>
+            <td data-label="{{ 'columns.locale'|trans({}, 'admin_messages') }}">{{ subscriber.locale|upper }}</td>
+            <td data-label="{{ 'columns.subscribed_at'|trans({}, 'admin_messages') }}">{{ subscriber.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.badge(('subscriber.state.' ~ (subscriber.subscribed ? 'active' : 'unsubscribed'))|trans({}, 'admin_messages'), subscriber.subscribed ? 'published' : null) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.remove('delete-' ~ subscriber.id, path('admin_subscriber_delete', {id: subscriber.id}), 'subscriber.delete.title'|trans({}, 'admin_messages'), 'subscriber.delete.text'|trans({email: subscriber.email}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_subscriber_index', page, {q: query, filter: filter}) }}{% endblock %}

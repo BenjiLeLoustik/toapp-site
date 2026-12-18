@@ -1,0 +1,95 @@
+{% macro duration(minutes) %}
+    {%- set hours = minutes // 60 -%}
+    {%- set rest = minutes % 60 -%}
+    {%- if hours and rest -%}
+        {{ 'task.time.format.both'|trans({hours: hours, minutes: rest < 10 ? '0' ~ rest : rest}, 'admin_messages') }}
+    {%- elseif hours -%}
+        {{ 'task.time.format.hours'|trans({hours: hours}, 'admin_messages') }}
+    {%- else -%}
+        {{ 'task.time.format.minutes'|trans({minutes: rest}, 'admin_messages') }}
+    {%- endif -%}
+{% endmacro %}
+
+{% macro status(status) %}
+    {% if status %}
+        <span class="task-status-badge{{ status.closed ? ' task-status-badge--closed' }}" style="--task-color: {{ status.color }}"><span class="task-status-badge__dot" aria-hidden="true"></span>{{ status.name }}</span>
+    {% else %}
+        <span class="task-status-badge">—</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro people(users, limit = 3) %}
+    {% import 'site/components/macros/_avatar.html.twig' as avatar %}
+
+    {% if users is not empty %}
+        <span class="task__people">
+            {% for user in users|slice(0, limit) %}
+                <span class="task__avatar" title="{{ user.fullName ?: user.email }}">{{ avatar.content(user) }}</span>
+            {% endfor %}
+            {% if users|length > limit %}<span class="task__avatar task__avatar--more">+{{ users|length - limit }}</span>{% endif %}
+        </span>
+    {% else %}
+        <span class="task-muted">—</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro activity(activity, task, token, back) %}
+    {% import 'site/components/macros/_avatar.html.twig' as avatar %}
+    {% import _self as tasks %}
+
+    {% set type = activity.type.value %}
+    {% set author = activity.author %}
+    {% set name = author ? (author.fullName ?: author.email) : 'task.activity.system'|trans({}, 'admin_messages') %}
+    {% set params = activity.parameters %}
+    {% set date = activity.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') %}
+
+    {% if activity.type.message %}
+        {% set mine = activity.writtenBy(app.user) %}
+        <li class="task-message{{ mine ? ' task-message--mine' }}{{ type == 'time' ? ' task-message--time' }}">
+            <span class="task-message__avatar" aria-hidden="true">{% if author %}{{ avatar.content(author) }}{% else %}<i data-lucide="bot"></i>{% endif %}</span>
+            <div class="task-message__body">
+                <p class="task-message__head">
+                    <strong>{{ name }}</strong>
+                    <time datetime="{{ activity.createdAt|date('c') }}">{{ date }}</time>
+                </p>
+                {% if type == 'time' %}
+                    <p class="task-message__time"><i data-lucide="timer"></i>{{ 'task.activity.time'|trans({duration: tasks.duration(activity.minutes)|trim}, 'admin_messages') }}</p>
+                {% endif %}
+                {% if activity.content %}<p class="task-message__content">{{ activity.content|nl2br }}</p>{% endif %}
+            </div>
+            {% if mine %}
+                <form class="task-message__remove" method="post" action="{{ path('admin_task_activity_delete', {id: task.id, activity: activity.id, _back: back}) }}">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <button type="submit" class="btn btn--ghost btn--icon btn--sm" aria-label="{{ ('task.activity.delete_' ~ type)|trans({}, 'admin_messages') }}" title="{{ ('task.activity.delete_' ~ type)|trans({}, 'admin_messages') }}"><i data-lucide="trash-2"></i></button>
+                </form>
+            {% endif %}
+        </li>
+    {% else %}
+        {% set empty_label = 'task.activity.empty'|trans({}, 'admin_messages') %}
+        {% if type == 'priority' %}
+            {% set text = 'task.activity.priority'|trans({name: name, from: ('task.priority.' ~ params.from)|trans({}, 'admin_messages'), to: ('task.priority.' ~ params.to)|trans({}, 'admin_messages')}, 'admin_messages') %}
+        {% elseif type == 'status' %}
+            {% set text = (params.automatic ?? false ? 'task.activity.status_automatic' : 'task.activity.status')|trans({name: name, from: params.from ?? empty_label, to: params.to ?? empty_label}, 'admin_messages') %}
+        {% elseif type == 'space' %}
+            {% set text = (params.to ? 'task.activity.space' : 'task.activity.space_removed')|trans({name: name, to: params.to ?? ''}, 'admin_messages') %}
+        {% elseif type == 'due_at' %}
+            {% set text = (params.to ? 'task.activity.due_at' : 'task.activity.due_at_removed')|trans({name: name, date: params.to ? params.to|format_datetime(dateStyle: 'long', timeStyle: 'none') : ''}, 'admin_messages') %}
+        {% elseif type == 'assignees' %}
+            {% set parts = [] %}
+            {% if params.added is not empty %}{% set parts = parts|merge(['task.activity.assigned'|trans({name: name, people: params.added|join(', ')}, 'admin_messages')]) %}{% endif %}
+            {% if params.removed is not empty %}{% set parts = parts|merge(['task.activity.unassigned'|trans({name: name, people: params.removed|join(', ')}, 'admin_messages')]) %}{% endif %}
+            {% set text = parts|join(' · ') %}
+        {% elseif type == 'link' %}
+            {% set text = (params.removed ? 'task.activity.link_removed' : 'task.activity.link')|trans({name: name, link: params.label ?: params.url}, 'admin_messages') %}
+        {% elseif type == 'title' %}
+            {% set text = 'task.activity.title'|trans({name: name, to: params.to}, 'admin_messages') %}
+        {% else %}
+            {% set text = ('task.activity.' ~ type)|trans({name: name}, 'admin_messages') %}
+        {% endif %}
+
+        <li class="task-event">
+            <span class="task-event__icon" aria-hidden="true" {% if params.color ?? false %}style="--task-color: {{ params.color }}"{% endif %}><i data-lucide="{{ activity.type.icon }}"></i></span>
+            <p class="task-event__text">{{ text }} <time datetime="{{ activity.createdAt|date('c') }}">{{ date }}</time></p>
+        </li>
+    {% endif %}
+{% endmacro %}

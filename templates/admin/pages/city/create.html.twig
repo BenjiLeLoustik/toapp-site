@@ -1,0 +1,25 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% set resource = 'city' %}
+{% set submit = 'city.create.submit' %}
+{% set heading = 'city.create.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_city_index') %}
+
+{% block fields %}
+    <div class="grid gap-6 lg:grid-cols-2">
+        {{ field.row(view.countryCode, 'city.index.search_country'|trans({}, 'admin_messages')) }}
+        {{ search_select.remote_row(view.locality, path('locality_search'), {
+            label: 'fields.locality'|trans({}, 'admin_messages'),
+            placeholder: 'event.create.fields.city_placeholder'|trans,
+            search: 'event.create.fields.city_search'|trans,
+            start: 'event.create.fields.city_start'|trans,
+            text: locality ? locality.name : '',
+            query: {country: view.countryCode.vars.id},
+        }) }}
+    </div>
+    {{ field.row(view.featured) }}
+    {{ field.image(view.image, null, null) }}
+{% endblock %}

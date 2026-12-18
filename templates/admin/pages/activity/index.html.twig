@@ -1,0 +1,50 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/pages/activity/_activity.html.twig' as item %}
+{% import 'shared/components/macros/_role.html.twig' as role_badge %}
+
+{% set resource = 'activity' %}
+{% set columns = ['date', 'user', 'role', 'activity', 'subject'] %}
+{% set searching = filter.active %}
+
+{% block filters %}
+    {% set type_choices = [{value: '', label: 'activity.filters.all_types'|trans({}, 'admin_messages')}] %}
+    {% for type in types %}{% set type_choices = type_choices|merge([{value: type.value, label: ('activity.type.' ~ type.value)|trans({}, 'admin_messages')}]) %}{% endfor %}
+
+    {% set section_choices = [{value: '', label: 'activity.filters.all_sections'|trans({}, 'admin_messages')}] %}
+    {% for section in sections %}{% set section_choices = section_choices|merge([{value: section.key, label: ('menu.' ~ section.key)|trans({}, 'admin_messages')}]) %}{% endfor %}
+
+    {% set role_choices = [{value: '', label: 'activity.filters.all_roles'|trans({}, 'admin_messages')}] %}
+    {% for role in roles %}{% set role_choices = role_choices|merge([{value: role.id, label: role.translate.name}]) %}{% endfor %}
+
+    {% set period_choices = [{value: '', label: 'log.filters.all_periods'|trans({}, 'admin_messages')}] %}
+    {% for period in periods %}{% set period_choices = period_choices|merge([{value: period.value, label: ('log.period.' ~ period.value)|trans({}, 'admin_messages')}]) %}{% endfor %}
+
+    {{ ui.search(filter.query, 'activity.index.search'|trans({}, 'admin_messages'), {}, [
+        {name: 'type', value: filter.type.value ?? '', label: 'columns.activity'|trans({}, 'admin_messages'), choices: type_choices},
+        {name: 'section', value: filter.section.key ?? '', label: 'activity.filters.section'|trans({}, 'admin_messages'), choices: section_choices},
+        {name: 'role', value: filter.role.id ?? '', label: 'columns.role'|trans({}, 'admin_messages'), choices: role_choices},
+        {name: 'period', value: filter.period.value ?? '', label: 'log.filters.period'|trans({}, 'admin_messages'), choices: period_choices},
+    ]) }}
+{% endblock %}
+
+{% block rows %}
+    {% for activity in rows %}
+        {% set section = item.section(activity) ~ (activity.locale ? ' · ' ~ activity.locale|upper) %}
+        <tr>
+            <td class="log-date"><time datetime="{{ activity.createdAt|date('c') }}">{{ activity.createdAt|date('d/m/Y H:i:s') }}</time></td>
+            <td data-label="{{ 'columns.user'|trans({}, 'admin_messages') }}">{{ activity.userName }}</td>
+            <td data-label="{{ 'columns.role'|trans({}, 'admin_messages') }}">{{ role_badge.badge(activity.role) }}</td>
+            <td data-label="{{ 'columns.activity'|trans({}, 'admin_messages') }}">{{ item.type(activity.type) }}</td>
+            <td>{{ ui.thumb(null, activity.section.icon ?? 'user', item.subject(activity), activity.subjectName or activity.subjectId or activity.locale ? section : null) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    <a class="btn btn--secondary btn--sm" href="{{ path('admin_activity_show', {id: activity.id}) }}">{{ 'activity.index.details'|trans({}, 'admin_messages') }}</a>
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_activity_index', page, filter.parameters) }}{% endblock %}

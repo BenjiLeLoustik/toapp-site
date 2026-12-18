@@ -1,0 +1,29 @@
+@layer components {
+    .page-missing strong {
+        @apply font-semibold;
+    }
+
+    .page-variables > summary {
+        @apply cursor-pointer;
+    }
+
+    .page-variables__list {
+        @apply grid gap-x-10 text-sm lg:grid-cols-2;
+
+        & > div {
+            @apply flex flex-col gap-2 border-b border-border py-3;
+        }
+
+        & dt {
+            @apply flex flex-wrap items-center gap-x-3 gap-y-1 text-foreground;
+        }
+
+        & dd {
+            @apply wrap-anywhere text-muted;
+        }
+
+        & code {
+            @apply rounded-md bg-surface-muted px-1.5 py-0.5 text-xs;
+        }
+    }
+}

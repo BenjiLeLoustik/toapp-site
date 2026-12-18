@@ -1,0 +1,170 @@
+@layer components {
+    .blog-filters {
+        @apply mb-8 flex flex-col gap-2 sm:flex-row;
+    }
+
+    .blog-grid {
+        @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-3;
+    }
+
+    .blog-pages {
+        @apply mt-12 flex flex-wrap items-center justify-center gap-4;
+    }
+
+    .blog-pages__current {
+        @apply text-sm text-muted tabular-nums;
+    }
+
+    .article-draft {
+        @apply mt-6;
+    }
+
+    .article {
+        @apply mt-6;
+    }
+
+    .article__cover {
+        @apply aspect-4/3 w-full rounded-3xl object-cover sm:aspect-video lg:aspect-[21/8];
+    }
+
+    .article__sheet {
+        @apply relative mx-auto flex w-full max-w-4xl flex-col gap-8 rounded-3xl border border-border bg-surface px-5 py-8 sm:px-10 sm:py-12 lg:gap-12 lg:px-16 lg:py-14;
+
+        .article__cover + & {
+            @apply -mt-10 w-[calc(100%-1.5rem)] shadow-xl shadow-black/5 sm:-mt-20 sm:w-[calc(100%-4rem)] lg:-mt-28;
+        }
+    }
+
+    .article__head {
+        @apply flex flex-col items-center gap-5 border-b border-border pb-8 text-center lg:pb-12;
+    }
+
+    .article__category {
+        @apply rounded-full bg-primary/10 px-3.5 py-2 text-sm leading-none font-semibold text-primary no-underline hover:bg-primary hover:text-primary-foreground hover:no-underline;
+    }
+
+    .article__title {
+        @apply max-w-full font-heading text-3xl/tight font-bold tracking-tight text-balance wrap-anywhere text-foreground sm:text-4xl/tight lg:text-5xl/tight;
+    }
+
+    .article__excerpt {
+        @apply max-w-2xl text-lg/relaxed text-balance wrap-anywhere text-muted;
+    }
+
+    .article-author {
+        @apply flex flex-col gap-4 rounded-3xl bg-surface-muted p-6 sm:flex-row sm:items-center sm:gap-5;
+
+        &:has(.article-author__bio) {
+            @apply sm:items-start;
+        }
+    }
+
+    .article-author__avatar {
+        @apply flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-base font-bold text-primary-foreground;
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .article-author__body {
+        @apply flex min-w-0 flex-col gap-1;
+    }
+
+    .article-author__label {
+        @apply text-sm text-muted;
+    }
+
+    .article-author__identity {
+        @apply flex flex-wrap items-center gap-x-3 gap-y-1.5;
+    }
+
+    .article-author__name {
+        @apply font-heading text-lg/snug font-semibold wrap-anywhere text-foreground;
+
+        & a {
+            @apply text-inherit no-underline hover:text-primary hover:no-underline;
+        }
+    }
+
+    .article-author__bio {
+        @apply mt-1 text-sm/relaxed wrap-anywhere text-muted;
+    }
+
+    .article-related {
+        @apply mt-16 lg:mt-24;
+    }
+
+    .article-content {
+        @apply text-lg/relaxed wrap-anywhere text-foreground;
+
+        & > * + * {
+            @apply mt-5;
+        }
+
+        & > h1,
+        & > h2 {
+            @apply mt-12 text-3xl/tight font-bold;
+        }
+
+        & > h3 {
+            @apply mt-10 text-2xl/snug;
+        }
+
+        & > :is(h1, h2, h3, h4) + * {
+            @apply mt-4;
+        }
+
+        & > :first-child {
+            @apply mt-0;
+        }
+
+        & a {
+            @apply font-medium underline;
+        }
+
+        & ul {
+            @apply list-disc pl-6;
+        }
+
+        & ol {
+            @apply list-decimal pl-6;
+        }
+
+        & li {
+            @apply pl-1 marker:text-primary;
+
+            & + li {
+                @apply mt-2;
+            }
+        }
+
+        & blockquote {
+            @apply rounded-3xl bg-surface-muted px-6 py-5 font-heading text-xl/relaxed font-medium;
+        }
+
+        & img {
+            @apply h-auto max-w-full rounded-3xl;
+        }
+
+        & code {
+            @apply rounded-md bg-surface-muted px-1.5 py-0.5 text-[0.875em];
+        }
+
+        & pre {
+            @apply overflow-x-auto rounded-3xl bg-surface-muted p-5 text-sm wrap-normal;
+
+            & code {
+                @apply bg-transparent p-0;
+            }
+        }
+
+        & table {
+            @apply block w-full overflow-x-auto border-collapse text-left text-base;
+        }
+
+        & :is(th, td) {
+            @apply border-b border-border px-4 py-3;
+        }
+    }
+}

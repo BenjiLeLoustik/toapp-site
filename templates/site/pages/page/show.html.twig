@@ -1,0 +1,68 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+
+{% set legal = page.type.legal %}
+
+{% block page_class %}site-page{% endblock %}
+
+{% block page_title %}{{ translation.title }}{% endblock %}
+
+{% block description %}{{ translation.description }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    {% if not page.enabled %}<meta name="robots" content="noindex, nofollow">{% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: translation.title},
+        ]) }}
+
+        {% if not page.enabled %}
+            <div class="alert article-draft" role="status">
+                <i data-lucide="eye-off"></i>
+                <p>{{ 'page.hidden'|trans }} <a href="{{ path('admin_page_edit', {id: page.id}) }}">{{ 'page.edit'|trans }}</a></p>
+            </div>
+        {% endif %}
+
+        <div class="{{ legal ? 'info-page info-page--legal' : 'info-page' }}">
+            {% if legal %}
+                <nav class="info-nav" aria-labelledby="info-nav-title">
+                    <h2 id="info-nav-title" class="info-nav__title">{{ 'footer.legal.title'|trans }}</h2>
+                    <ul class="info-nav__list">
+                        {% for item in website().pages|filter(item => item.type.legal) %}
+                            <li>
+                                <a class="info-nav__link" href="{{ path('page_show', {type: item.type.value}) }}" {% if item.id == page.id %}aria-current="page"{% endif %}>
+                                    <i data-lucide="{{ item.type.icon }}"></i>
+                                    {{ item.translate.title }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+            {% endif %}
+
+            <div class="info-page__main" lang="{{ translation.locale|replace({'_': '-'}) }}">
+                <header class="info-page__head">
+                    <h1 class="site-page__title">{{ translation.title }}</h1>
+                    <p class="site-page__lead">{{ translation.description }}</p>
+                    {% if legal %}<p class="info-page__date">{{ 'page.updated'|trans({date: translation.lastModifiedAt|format_datetime(dateStyle: 'long', timeStyle: 'none')}) }}</p>{% endif %}
+                </header>
+
+                <article class="info-page__sheet article-content">{{ content|markdown }}</article>
+
+                <aside class="info-contact" aria-labelledby="info-contact-title">
+                    <div>
+                        <h2 id="info-contact-title" class="info-contact__title">{{ 'page.contact.title'|trans }}</h2>
+                        <p>{{ 'page.contact.text'|trans }}</p>
+                    </div>
+                    <a class="btn btn--primary" href="{{ path('contact_index') }}"><i data-lucide="mail"></i>{{ 'footer.about.contact'|trans }}</a>
+                </aside>
+            </div>
+        </div>
+    </div>
+{% endblock %}

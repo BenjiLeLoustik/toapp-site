@@ -1,0 +1,80 @@
+{% extends 'site/layouts/_status_layout.html.twig' %}
+{% import 'shared/components/macros/_social.html.twig' as social %}
+
+{% set title = translation.title ?? 'maintenance.title'|trans %}
+{% set message = translation.message ?? 'maintenance.message'|trans %}
+{% set ends_at = maintenance ? maintenance.endsAt : null %}
+{% set starts_at = maintenance ? maintenance.startsAt : null %}
+{% set contact_email = website().contactEmail %}
+{% set progress = null %}
+
+{% if ends_at and starts_at and ends_at.timestamp > starts_at.timestamp %}
+    {% set elapsed = (date().timestamp - starts_at.timestamp) / (ends_at.timestamp - starts_at.timestamp) * 100 %}
+    {% set progress = min(96, max(4, elapsed))|round %}
+{% endif %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta http-equiv="refresh" content="60">
+{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+    <section class="status-card">
+        <span class="status-card__icon status-card__icon--maintenance" aria-hidden="true">
+            <i data-lucide="wrench"></i>
+        </span>
+
+        <p class="status-card__eyebrow">{{ 'maintenance.eyebrow'|trans }}</p>
+        <h1 class="status-card__title">{{ title }}</h1>
+        <p class="status-card__message">{{ message }}</p>
+
+        {% if ends_at %}
+            <div class="status-card__return">
+                <span class="status-card__return-icon" aria-hidden="true"><i data-lucide="clock"></i></span>
+                <div>
+                    <p class="status-card__return-date">{{ 'maintenance.back_at'|trans({date: format_datetime(ends_at)}) }}</p>
+                    <p class="status-card__return-delay">{{ ends_at|time_ago }}</p>
+                </div>
+            </div>
+
+            {% if progress is not null %}
+                <div class="status-card__progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress }}" aria-label="{{ 'maintenance.progress'|trans }}">
+                    <span style="width: {{ progress }}%"></span>
+                </div>
+            {% endif %}
+        {% endif %}
+
+        <div class="status-card__actions">
+            <a class="btn btn--primary" href="{{ path('home_index') }}">
+                <i data-lucide="rotate-cw"></i>
+                {{ 'maintenance.retry'|trans }}
+            </a>
+        </div>
+
+        <p class="status-card__note">{{ 'maintenance.auto_refresh'|trans }}</p>
+    </section>
+
+    {% if contact_email or website().socialLinks is not empty %}
+        <aside class="status-page__help">
+            {% if contact_email %}
+                <p>{{ 'maintenance.contact'|trans }} <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+            {% endif %}
+
+            {% if website().socialLinks is not empty %}
+                <p>{{ 'maintenance.follow'|trans }}</p>
+                <ul class="status-page__social">
+                    {% for link in website().socialLinks %}
+                        {% set label = 'footer.follow'|trans({site: website().name, network: link.name}) %}
+                        <li>
+                            <a class="btn btn--secondary btn--icon" href="{{ link.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ label }}" title="{{ label }}">
+                                {{ social.icon(link.icon) }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </aside>
+    {% endif %}
+{% endblock %}

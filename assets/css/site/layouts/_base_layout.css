@@ -1,0 +1,33 @@
+@layer components {
+    .site-layout {
+        --site-header-height: 5rem;
+    }
+
+    .site-main {
+        @apply min-h-[calc(100dvh-var(--site-header-height))];
+    }
+
+    .site-container {
+        @apply mx-auto w-full max-w-7xl px-6 md:px-10;
+    }
+
+    .site-page {
+        @apply pt-8 pb-16 lg:pb-24;
+    }
+
+    .site-page__head {
+        @apply mt-8 mb-10 flex flex-col gap-6 lg:mb-12 lg:flex-row lg:items-end lg:justify-between;
+    }
+
+    .site-page__intro {
+        @apply flex min-w-0 flex-col gap-3;
+    }
+
+    .site-page__title {
+        @apply font-heading text-4xl font-bold tracking-tight text-foreground md:text-5xl;
+    }
+
+    .site-page__lead {
+        @apply max-w-2xl text-lg/relaxed text-muted;
+    }
+}

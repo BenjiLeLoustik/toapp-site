@@ -1,0 +1,74 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ (resource ~ '.index.title')|trans({}, 'admin_messages') }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack" {% block wrapper %}{% endblock %}>
+        {% block back %}{% endblock %}
+
+        <header class="admin-head">
+            <div>
+                {% block heading %}
+                    <h1>{{ (resource ~ '.index.title')|trans({}, 'admin_messages') }}</h1>
+                    <p class="admin-head__lead">{{ (resource ~ '.index.lead')|trans({}, 'admin_messages') }}</p>
+                {% endblock %}
+            </div>
+
+            <div class="admin-head__actions">
+                {% block actions %}
+                    {% if create is defined %}
+                        <a class="btn btn--primary" href="{{ path(create) }}">
+                            <i data-lucide="plus"></i>
+                            {{ (resource ~ '.index.create')|trans({}, 'admin_messages') }}
+                        </a>
+                    {% endif %}
+                {% endblock %}
+            </div>
+        </header>
+
+        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        {% block filters %}{% endblock %}
+
+        {% if rows is not empty %}
+            {% set sortable = reorder is defined and rows|length > 1 %}
+
+            {% if sortable %}
+                <div class="admin-stack" data-component="sortable" data-url="{{ path(reorder) }}" data-texts="{{ {
+                    'sortable.moved': 'sortable.moved'|trans({}, 'admin_messages'),
+                    'sortable.saved': 'sortable.saved'|trans({}, 'admin_messages'),
+                    'sortable.failed': 'sortable.failed'|trans({}, 'admin_messages'),
+                }|json_encode }}">
+                <p class="sortable-status" role="status" data-sortable-status>{{ 'sortable.hint'|trans({}, 'admin_messages') }}</p>
+            {% endif %}
+
+            <div id="admin-list" class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            {% for column in columns %}
+                                <th scope="col">{{ ('columns.' ~ column)|trans({}, 'admin_messages') }}</th>
+                            {% endfor %}
+                            <th scope="col"><span class="sr-only">{{ 'columns.actions'|trans({}, 'admin_messages') }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>{% block rows %}{% endblock %}</tbody>
+                </table>
+            </div>
+
+            {% if sortable %}</div>{% endif %}
+
+            <p id="admin-list-empty" class="search-empty" role="status" hidden>{{ 'list.no_result'|trans({}, 'admin_messages') }}</p>
+
+            {% block pagination %}{% endblock %}
+        {% else %}
+            <p class="search-empty">{{ (searching ?? false ? 'list.no_result' : resource ~ '.index.empty')|trans({}, 'admin_messages') }}</p>
+        {% endif %}
+    </div>
+{% endblock %}

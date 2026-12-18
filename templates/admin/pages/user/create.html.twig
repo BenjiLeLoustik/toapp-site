@@ -1,0 +1,10 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+
+{% set resource = 'user' %}
+{% set submit = 'user.create.submit' %}
+{% set heading = 'user.create.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_user_index') %}
+
+{% block fields %}{{ field.rows(view, {adminRole: 'user.role.search'|trans({}, 'admin_messages')}) }}{% endblock %}

@@ -1,0 +1,23 @@
+{% import 'admin/pages/activity/_activity.html.twig' as item %}
+
+<section class="admin-card" aria-labelledby="{{ id }}">
+    <header class="dashboard-head">
+        <h2 id="{{ id }}" class="admin-card__title">{{ title }}</h2>
+        <a href="{{ path(route) }}">{{ 'dashboard.see_all'|trans({}, 'admin_messages') }}</a>
+    </header>
+
+    <ul class="admin-list">
+        {% for activity in data %}
+            <li>
+                <span class="dashboard-item__icon" aria-hidden="true" title="{{ item.section(activity) }}"><i data-lucide="{{ activity.section.icon ?? (activity.type.value == 'login' ? 'log-in' : 'log-out') }}"></i></span>
+                <span class="dashboard-item">
+                    <a class="dashboard-item__title" href="{{ path('admin_activity_show', {id: activity.id}) }}">{{ activity.section ? item.subject(activity) : activity.userName }}</a>
+                    <span class="dashboard-item__meta">{% if activity.section %}<span>{{ activity.userName }}</span>{% endif %}<time datetime="{{ activity.createdAt|date('c') }}">{{ activity.createdAt|date('d/m H:i') }}</time></span>
+                </span>
+                {{ item.type(activity.type) }}
+            </li>
+        {% else %}
+            <li class="admin-list__empty">{{ 'activity.index.empty'|trans({}, 'admin_messages') }}</li>
+        {% endfor %}
+    </ul>
+</section>

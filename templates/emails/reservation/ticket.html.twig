@@ -1,0 +1,51 @@
+{% extends 'emails/template/_base_mail.html.twig' %}
+
+{% block subject %}{{ 'email.reservation.subject'|trans({event: event.title}) }}{% endblock %}
+
+{% block preheader %}{{ 'email.reservation.preheader'|trans({event: event.title, reference: reservation.reference}) }}{% endblock %}
+
+{% block content %}
+    <h1 style="margin:0 0 16px;font-family:'Bricolage Grotesque',Inter,Arial,Helvetica,sans-serif;font-size:24px;line-height:1.3;font-weight:700;color:#171717;">
+        {{ 'email.reservation.greeting'|trans({name: participant.firstName}) }}
+    </h1>
+
+    <p style="margin:0 0 24px;">{{ 'email.reservation.intro'|trans({event: event.title}) }}</p>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+            <td align="center" style="background-color:#eef2ff;border-radius:16px;padding:24px 16px;">
+                <img src="{{ qrCode }}" width="220" height="220" alt="{{ 'email.reservation.qr_alt'|trans }}" style="display:block;width:220px;height:220px;border:0;border-radius:8px;background-color:#ffffff;">
+                <p style="margin:16px 0 0;font-family:'Courier New',Courier,monospace;font-size:16px;font-weight:700;letter-spacing:4px;color:#4f46e5;">{{ reservation.reference }}-{{ participant.id }}</p>
+            </td>
+        </tr>
+    </table>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 0;font-size:14px;">
+        <tr>
+            <td style="padding:8px 0;color:#737373;">{{ 'email.reservation.participant'|trans }}</td>
+            <td align="right" style="padding:8px 0;font-weight:600;color:#171717;">{{ participant.fullName }}</td>
+        </tr>
+        <tr>
+            <td style="padding:8px 0;border-top:1px solid #e5e5e5;color:#737373;">{{ 'email.reservation.ticket'|trans }}</td>
+            <td align="right" style="padding:8px 0;border-top:1px solid #e5e5e5;font-weight:600;color:#171717;">{{ participant.ticketName }}</td>
+        </tr>
+        {% if participant.options is not empty %}
+            <tr>
+                <td style="padding:8px 0;border-top:1px solid #e5e5e5;color:#737373;">{{ 'email.reservation.extras'|trans }}</td>
+                <td align="right" style="padding:8px 0;border-top:1px solid #e5e5e5;font-weight:600;color:#171717;">{{ participant.options|map(option => option.name)|join(', ') }}</td>
+            </tr>
+        {% endif %}
+        <tr>
+            <td style="padding:8px 0;border-top:1px solid #e5e5e5;color:#737373;">{{ 'email.reservation.date'|trans }}</td>
+            <td align="right" style="padding:8px 0;border-top:1px solid #e5e5e5;font-weight:600;color:#171717;">{{ event.startsAt|format_datetime(dateStyle: 'full', timeStyle: 'short') }}</td>
+        </tr>
+        <tr>
+            <td style="padding:8px 0;border-top:1px solid #e5e5e5;color:#737373;">{{ 'email.reservation.location'|trans }}</td>
+            <td align="right" style="padding:8px 0;border-top:1px solid #e5e5e5;font-weight:600;color:#171717;">{% if event.venueName %}{{ event.venueName }}<br>{% endif %}{{ event.postalAddress ?: event.cityName }}, {{ event.countryCode|country_name }}</td>
+        </tr>
+    </table>
+
+    <p style="margin:24px 0 0;">{{ 'email.reservation.instructions'|trans }}</p>
+
+    <p style="margin:16px 0 0;font-size:13px;color:#737373;">{{ 'email.reservation.payment'|trans }}</p>
+{% endblock %}

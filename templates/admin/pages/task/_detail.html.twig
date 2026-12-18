@@ -1,0 +1,177 @@
+{% import 'admin/pages/task/_macros.html.twig' as tasks %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set view = form.view %}
+{% set token = csrf_token('admin_action') %}
+
+<header class="modal__header task-detail__header">
+    <div class="task-detail__crumbs">
+        {% if task.space %}
+            <span class="task-space-tag" style="--task-color: {{ task.space.color }}"><i data-lucide="{{ task.space.icon }}"></i>{{ task.space.name }}</span>
+        {% else %}
+            <span class="task-space-tag task-space-tag--none"><i data-lucide="inbox"></i>{{ 'task.no_space'|trans({}, 'admin_messages') }}</span>
+        {% endif %}
+        <span class="task-detail__number">#{{ task.id }}</span>
+        {% if task.automatic %}<span class="task-auto"><i data-lucide="zap"></i>{{ 'task.automatic.badge'|trans({}, 'admin_messages') }}</span>{% endif %}
+    </div>
+
+    <h2 id="task-detail-title" class="sr-only">{{ task.title }}</h2>
+
+    <button type="button" class="btn btn--ghost btn--icon modal__close" data-modal-close aria-label="{{ 'modal.close'|trans }}">
+        <i data-lucide="x"></i>
+    </button>
+</header>
+
+<div class="task-detail">
+    <div class="task-detail__main">
+        {{ form_start(view, {action: path('admin_task_edit', {id: task.id, _back: back}), method: 'POST', attr: {id: 'task-detail-form', class: 'task-detail__form'}}) }}
+            <label class="sr-only" for="{{ view.title.vars.id }}">{{ 'fields.title'|trans({}, 'admin_messages') }}</label>
+            <input id="{{ view.title.vars.id }}"
+                   class="task-detail__title"
+                   type="text"
+                   name="{{ view.title.vars.full_name }}"
+                   value="{{ view.title.vars.value }}"
+                   maxlength="150"
+                   required>
+            {% do view.title.setRendered %}
+
+            <dl class="task-props">
+                <div class="task-prop">
+                    <dt><i data-lucide="circle-dot"></i>{{ 'fields.status'|trans({}, 'admin_messages') }}</dt>
+                    <dd>{{ search_select.row(view.status, null, 'admin_messages') }}</dd>
+                </div>
+                <div class="task-prop">
+                    <dt><i data-lucide="flag"></i>{{ 'fields.priority'|trans({}, 'admin_messages') }}</dt>
+                    <dd>{{ search_select.row(view.priority, null, 'admin_messages') }}</dd>
+                </div>
+                <div class="task-prop">
+                    <dt><i data-lucide="folder"></i>{{ 'fields.space'|trans({}, 'admin_messages') }}</dt>
+                    <dd>{{ search_select.row(view.space, null, 'admin_messages') }}</dd>
+                </div>
+                <div class="task-prop">
+                    <dt><i data-lucide="calendar"></i>{{ 'fields.dueAt'|trans({}, 'admin_messages') }}</dt>
+                    <dd>{{ form_row(view.dueAt) }}</dd>
+                </div>
+                <div class="task-prop task-prop--wide">
+                    <dt><i data-lucide="users"></i>{{ 'fields.assignees'|trans({}, 'admin_messages') }}</dt>
+                    <dd>
+                        {% set initials = {} %}
+                        {% for choice in view.assignees.vars.choices %}{% set initials = initials|merge({(choice.value): choice.label|initials}) %}{% endfor %}
+                        {{ search_select.row(view.assignees, 'task.search_admin'|trans({}, 'admin_messages'), 'admin_messages', {}, {}, initials, {empty: 'task.nobody'|trans({}, 'admin_messages')}) }}
+                    </dd>
+                </div>
+            </dl>
+
+            {{ form_row(view.description, {attr: {class: 'input--textarea', placeholder: 'task.description_placeholder'|trans({}, 'admin_messages')}}) }}
+
+            <div class="task-detail__save">
+                <button type="submit" class="btn btn--primary">
+                    <i data-lucide="check"></i>
+                    {{ 'task.save'|trans({}, 'admin_messages') }}
+                </button>
+            </div>
+        {{ form_end(view) }}
+
+        <section class="task-block" aria-labelledby="task-links-title">
+            <h3 id="task-links-title" class="task-block__title"><i data-lucide="link"></i>{{ 'task.links.title'|trans({}, 'admin_messages') }}</h3>
+
+            {% if task.link or task.links is not empty %}
+                <ul class="task-links">
+                    {% if task.link %}
+                        <li class="task-link">
+                            <a href="{{ task.link }}"><i data-lucide="zap"></i><span>{{ ('task.links.source.' ~ task.source)|trans({}, 'admin_messages') }}</span></a>
+                        </li>
+                    {% endif %}
+                    {% for link in task.links %}
+                        <li class="task-link">
+                            <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">
+                                <i data-lucide="external-link"></i>
+                                <span>{{ link.label ?: link.url|replace({'https://': '', 'http://': '', 'www.': ''})|trim('/', 'right') }}</span>
+                            </a>
+                            <form method="post" action="{{ path('admin_task_link_delete', {id: task.id, index: loop.index0, _back: back}) }}">
+                                <input type="hidden" name="_token" value="{{ token }}">
+                                <button type="submit" class="btn btn--ghost btn--icon btn--sm task-link__remove" aria-label="{{ 'task.links.remove'|trans({}, 'admin_messages') }}" title="{{ 'task.links.remove'|trans({}, 'admin_messages') }}"><i data-lucide="x"></i></button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% set link_view = linkForm.view %}
+            {{ form_start(link_view, {action: path('admin_task_link', {id: task.id, _back: back}), method: 'POST', attr: {class: 'task-inline-form'}}) }}
+                <label class="sr-only" for="{{ link_view.url.vars.id }}">{{ 'fields.url'|trans({}, 'admin_messages') }}</label>
+                <input id="{{ link_view.url.vars.id }}" class="input" type="url" name="{{ link_view.url.vars.full_name }}" placeholder="https://" maxlength="500" required>
+                <label class="sr-only" for="{{ link_view.label.vars.id }}">{{ 'fields.label'|trans({}, 'admin_messages') }}</label>
+                <input id="{{ link_view.label.vars.id }}" class="input" type="text" name="{{ link_view.label.vars.full_name }}" placeholder="{{ 'task.links.label_placeholder'|trans({}, 'admin_messages') }}" maxlength="80">
+                <button type="submit" class="btn btn--secondary"><i data-lucide="plus"></i>{{ 'task.add'|trans({}, 'admin_messages') }}</button>
+                {% do link_view.url.setRendered %}
+                {% do link_view.label.setRendered %}
+            {{ form_end(link_view) }}
+        </section>
+
+        <section class="task-block" aria-labelledby="task-time-title">
+            <div class="task-block__head">
+                <h3 id="task-time-title" class="task-block__title"><i data-lucide="timer"></i>{{ 'task.time.title'|trans({}, 'admin_messages') }}</h3>
+                <span class="task-time-total">{{ task.minutesSpent ? tasks.duration(task.minutesSpent) : 'task.time.none'|trans({}, 'admin_messages') }}</span>
+            </div>
+
+            {% set time_view = timeForm.view %}
+            {{ form_start(time_view, {action: path('admin_task_time', {id: task.id, _back: back}), method: 'POST', attr: {class: 'task-inline-form task-inline-form--time'}}) }}
+                <span class="task-duration-input">
+                    <input id="{{ time_view.hours.vars.id }}" class="input" type="number" name="{{ time_view.hours.vars.full_name }}" min="0" max="99" inputmode="numeric" placeholder="0" aria-label="{{ 'fields.hours'|trans({}, 'admin_messages') }}">
+                    <span aria-hidden="true">{{ 'task.time.hours_short'|trans({}, 'admin_messages') }}</span>
+                </span>
+                <span class="task-duration-input">
+                    <input id="{{ time_view.minutes.vars.id }}" class="input" type="number" name="{{ time_view.minutes.vars.full_name }}" min="0" max="59" step="5" inputmode="numeric" placeholder="0" aria-label="{{ 'fields.minutes'|trans({}, 'admin_messages') }}">
+                    <span aria-hidden="true">{{ 'task.time.minutes_short'|trans({}, 'admin_messages') }}</span>
+                </span>
+                <label class="sr-only" for="{{ time_view.note.vars.id }}">{{ 'fields.note'|trans({}, 'admin_messages') }}</label>
+                <input id="{{ time_view.note.vars.id }}" class="input" type="text" name="{{ time_view.note.vars.full_name }}" placeholder="{{ 'task.time.note_placeholder'|trans({}, 'admin_messages') }}" maxlength="255">
+                <button type="submit" class="btn btn--secondary"><i data-lucide="plus"></i>{{ 'task.add'|trans({}, 'admin_messages') }}</button>
+                {% do time_view.hours.setRendered %}
+                {% do time_view.minutes.setRendered %}
+                {% do time_view.note.setRendered %}
+            {{ form_end(time_view) }}
+        </section>
+
+        <footer class="task-detail__footer">
+            <p class="task-detail__meta">
+                {{ 'task.meta.created'|trans({
+                    name: task.author ? (task.author.fullName ?: task.author.email) : 'task.activity.system'|trans({}, 'admin_messages'),
+                    date: task.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short'),
+                }, 'admin_messages') }}
+                {% if task.done and task.completedAt %}· {{ 'task.meta.completed'|trans({date: task.completedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short')}, 'admin_messages') }}{% endif %}
+            </p>
+
+            {{ ui.confirm('task-delete-' ~ task.id, {
+                label: 'task.delete.label'|trans({}, 'admin_messages'),
+                title: 'task.delete.title'|trans({}, 'admin_messages'),
+                text: 'task.delete.text'|trans({title: task.title}, 'admin_messages'),
+                url: path('admin_task_delete', {id: task.id, _back: back}),
+                icon: 'trash-2',
+                danger: true,
+            }) }}
+        </footer>
+    </div>
+
+    <aside class="task-thread" aria-labelledby="task-thread-title">
+        <h3 id="task-thread-title" class="task-block__title"><i data-lucide="messages-square"></i>{{ 'task.thread.title'|trans({}, 'admin_messages') }}</h3>
+
+        <ol class="task-thread__list" data-task-thread>
+            {% for activity in activities %}
+                {{ tasks.activity(activity, task, token, back) }}
+            {% endfor %}
+        </ol>
+
+        {% set comment_view = commentForm.view %}
+        {{ form_start(comment_view, {action: path('admin_task_comment', {id: task.id, _back: back}), method: 'POST', attr: {class: 'task-thread__form'}}) }}
+            <span class="task-thread__avatar" aria-hidden="true">{{ avatar.content(app.user) }}</span>
+            <label class="sr-only" for="{{ comment_view.content.vars.id }}">{{ 'task.thread.label'|trans({}, 'admin_messages') }}</label>
+            <textarea id="{{ comment_view.content.vars.id }}" class="input input--textarea" name="{{ comment_view.content.vars.full_name }}" rows="2" maxlength="5000" placeholder="{{ 'task.thread.placeholder'|trans({}, 'admin_messages') }}" required></textarea>
+            <button type="submit" class="btn btn--primary btn--icon" aria-label="{{ 'task.thread.send'|trans({}, 'admin_messages') }}" title="{{ 'task.thread.send'|trans({}, 'admin_messages') }}"><i data-lucide="send"></i></button>
+            {% do comment_view.content.setRendered %}
+        {{ form_end(comment_view) }}
+    </aside>
+</div>

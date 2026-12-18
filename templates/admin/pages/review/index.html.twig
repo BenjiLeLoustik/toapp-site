@@ -1,0 +1,37 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_trust.html.twig' as trusts %}
+
+{% set resource = 'review' %}
+{% set columns = ['author', 'target', 'comment', 'created', 'opinion'] %}
+{% set searching = query or opinion %}
+
+{% block filters %}
+    {% set choices = [{value: '', label: 'review.index.all'|trans({}, 'admin_messages')}] %}
+    {% for item in opinions %}{% set choices = choices|merge([{value: item, label: ('user.review.' ~ item)|trans({}, 'admin_messages')}]) %}{% endfor %}
+
+    {{ ui.search(query, 'review.index.search'|trans({}, 'admin_messages'), {}, {
+        name: 'opinion',
+        value: opinion,
+        label: 'columns.opinion'|trans({}, 'admin_messages'),
+        choices: choices,
+    }) }}
+{% endblock %}
+
+{% block rows %}
+    {% for review in rows %}
+        {% set linked = is_granted('admin.users') %}
+
+        <tr>
+            <td>{{ ui.thumb(review.author.avatarPath, 'user', review.author.fullName ?: review.author.email, null, linked ? path('admin_user_show', {id: review.author.id}) : null) }}</td>
+            <td data-label="{{ 'columns.target'|trans({}, 'admin_messages') }}"><a class="my-event__title" href="{{ path('profile_show', {publicId: review.target.publicId}) }}">{{ review.target.fullName ?: review.target.email }}</a></td>
+            <td data-label="{{ 'columns.comment'|trans({}, 'admin_messages') }}"><span class="admin-review-comment">{{ review.comment ?: '—' }}</span>{% if review.event %}<span class="my-event__meta">{{ review.event.title }}</span>{% endif %}</td>
+            <td data-label="{{ 'columns.created'|trans({}, 'admin_messages') }}">{{ review.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</td>
+            <td data-label="{{ 'columns.opinion'|trans({}, 'admin_messages') }}">{{ trusts.stars(review.rating) }}</td>
+            <td><div class="data-table__actions">{{ ui.remove('delete-' ~ review.id, path('admin_review_delete', {id: review.id}), 'user.review.title'|trans({}, 'admin_messages'), 'user.review.text'|trans({}, 'admin_messages')) }}</div></td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_review_index', page, {q: query, opinion: opinion}) }}{% endblock %}

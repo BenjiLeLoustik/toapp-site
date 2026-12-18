@@ -1,0 +1,3 @@
+{% macro badge(level) %}
+    <span class="log-level log-level--{{ level.tone }}">{{ ('log.level.' ~ level.value)|trans({}, 'admin_messages') }}</span>
+{% endmacro %}

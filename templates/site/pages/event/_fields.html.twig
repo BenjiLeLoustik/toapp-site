@@ -1,0 +1,125 @@
+{% import 'site/pages/event/_create.html.twig' as create %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+{% import 'shared/components/macros/_image_input.html.twig' as image_input %}
+
+{% if step == 1 %}
+    {{ form_row(form.title, {attr: {placeholder: 'event.create.fields.title_placeholder'|trans}}) }}
+    {{ search_select.row(form.category, 'category.search.categories'|trans) }}
+    {{ form_row(form.description, {attr: {class: 'input--textarea', placeholder: 'event.create.fields.description_placeholder'|trans}}) }}
+
+    <div class="field">
+        <span class="field__label">{{ 'event.create.fields.cover'|trans }}</span>
+
+        {{ image_input.input(form.cover, cover ?? null, {
+            label: 'event.create.fields.cover'|trans,
+            choose: 'event.create.fields.cover_cta'|trans,
+            change: 'event.create.fields.cover_change'|trans,
+            help: 'event.create.fields.cover_help'|trans,
+        }) }}
+
+        {{ form_errors(form.cover) }}
+    </div>
+
+    <div class="event-form__grid">
+        {{ form_row(form.startsAt) }}
+        {{ form_row(form.endsAt) }}
+    </div>
+
+    {{ create.choice_cards(form.access, {
+        public: 'globe',
+        private: 'link',
+        invitation: 'mail',
+        validation: 'shield-check',
+    }) }}
+{% elseif step == 2 %}
+    <div class="event-form__group">
+        {{ form_row(form.unlimited, {help: 'event.create.fields.unlimited_help'}) }}
+
+        <div data-condition="{{ form.unlimited.vars.full_name }}" data-condition-value="unchecked">
+            {{ form_row(form.capacity, {attr: {placeholder: '150'}}) }}
+        </div>
+    </div>
+
+    <section class="event-form__section" data-component="collection" data-min="1" data-max="10" aria-labelledby="event-tickets-title">
+        <div class="event-form__section-head">
+            <h3 id="event-tickets-title" class="field__label">{{ 'event.create.tickets.title'|trans }}</h3>
+            <p class="field__hint">{{ 'event.create.tickets.lead'|trans }}</p>
+        </div>
+
+        {{ form_errors(form.tickets) }}
+
+        {% if form.currency is defined %}{{ search_select.row(form.currency) }}{% endif %}
+
+        <div class="event-form__options" data-collection-list>
+            {% for ticket in form.tickets %}
+                {{ create.ticket_card(ticket) }}
+            {% endfor %}
+        </div>
+
+        <template data-collection-template data-prototype-name="{{ form.tickets.vars.prototype_name }}">
+            {{ create.ticket_card(form.tickets.vars.prototype) }}
+        </template>
+
+        <button type="button" class="booking-add" data-collection-add>
+            <i data-lucide="plus"></i>
+            {{ 'event.create.tickets.add'|trans }}
+        </button>
+
+        {% do form.tickets.setRendered %}
+    </section>
+
+    <div class="event-form__grid">
+        {{ form_row(form.maxPerReservation) }}
+        {{ form_row(form.minimumAge, {attr: {placeholder: '18'}}) }}
+    </div>
+{% elseif step == 3 %}
+    {{ form_row(form.venue, {attr: {placeholder: 'event.create.fields.venue_placeholder'|trans}}) }}
+
+    <div class="event-form__grid">
+        {{ search_select.remote_row(form.locality, path('locality_search'), {
+            label: 'event.create.fields.city'|trans,
+            placeholder: 'event.create.fields.city_placeholder'|trans,
+            search: 'event.create.fields.city_search'|trans,
+            start: 'event.create.fields.city_start'|trans,
+            text: locality ? locality.name : '',
+            fill: {postalCode: form.postalCode.vars.id},
+        }) }}
+        {{ form_row(form.postalCode) }}
+    </div>
+
+    {{ form_row(form.address) }}
+    {{ form_row(form.addressVisible) }}
+{% else %}
+    <section class="event-form__section" data-component="collection" aria-labelledby="event-options-title">
+        <div class="event-form__section-head">
+            <h3 id="event-options-title" class="field__label">{{ 'event.create.options.title'|trans }}</h3>
+            <p class="field__hint">{{ 'event.create.options.lead'|trans }}</p>
+        </div>
+
+        {{ form_errors(form.options) }}
+
+        <div class="event-form__options" data-collection-list>
+            {% for option in form.options %}
+                {{ create.option_card(option) }}
+            {% endfor %}
+        </div>
+
+        <p class="event-form__empty" data-collection-empty {% if form.options|length > 0 %}hidden{% endif %}>
+            <i data-lucide="sparkles"></i>
+            {{ 'event.create.options.empty'|trans }}
+        </p>
+
+        <template data-collection-template data-prototype-name="{{ form.options.vars.prototype_name }}">
+            {{ create.option_card(form.options.vars.prototype) }}
+        </template>
+
+        <button type="button" class="booking-add" data-collection-add>
+            <i data-lucide="plus"></i>
+            {{ 'event.create.options.add'|trans }}
+        </button>
+
+        {% do form.options.setRendered %}
+    </section>
+
+    {{ create.choice_cards(form.status, {draft: 'file-pen-line', published: 'rocket'}) }}
+{% endif %}

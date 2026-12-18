@@ -1,0 +1,1335 @@
+home:
+    hero:
+        search:
+            what: Quoi ?
+            where: Où ?
+        shortcuts:
+            label: "Envie de sortir :"
+            free: Gratuit
+        stats:
+            events: "{count, plural, one {évènement à venir} other {évènements à venir}}"
+            cities: "{count, plural, one {ville} other {villes}}"
+            categories: "{count, plural, one {catégorie} other {catégories}}"
+    weekend:
+        title: Ce week-end, on sort
+        all: Tout le week-end
+    categories:
+        title: Explorer par catégorie
+        all: Toutes les catégories
+    steps:
+        title: Comment ça marche
+        find:
+            title: Trouvez votre sortie
+            text: Cherchez par ville, par date ou par catégorie, de jour comme de nuit.
+        book:
+            title: Réservez en quelques clics
+            text: Chaque participant reçoit son propre billet avec un QR code, par e-mail.
+        enjoy:
+            title: Profitez sur place
+            text: Présentez votre billet à l’entrée. Pour un évènement payant, vous réglez sur place.
+    organizer:
+        title: Vous organisez un évènement ?
+        text: Publiez-le sur {site} et retrouvez tout au même endroit, du premier inscrit au dernier billet scanné.
+        points:
+            publish: Une création guidée, étape par étape
+            manage: Les réservations et les participants en un coup d’œil
+            scan: Le scan des billets à l’entrée depuis votre téléphone
+        cta: Créer un évènement
+    latest:
+        title: Derniers articles
+        all: Voir tous les articles
+    cities:
+        title: Villes en avant
+        all: Voir toutes les villes
+    events:
+        title: "Évènements {period}"
+        all: Voir tous les évènements
+        view: Voir
+    nearby:
+        around: "Autour de {city}"
+        radius: Dans un rayon de
+        empty_city: "Aucun évènement à moins de {distance} de {city} pour le moment. Élargissez la zone ou découvrez les prochains évènements, partout."
+        empty_country: "Aucun évènement pour le moment dans votre pays ({country}). Voici les prochains évènements, partout."
+        add_city: Indiquez votre ville pour voir en premier les évènements près de chez vous.
+        add_city_distance: Indiquez votre ville pour voir les évènements autour de vous et leur distance.
+        settings: Modifier mes réglages
+    newsletter:
+        title: Ne ratez plus aucune sortie
+        text: Recevez chaque semaine une sélection d’évènements près de chez vous, le jour comme la nuit.
+        label: Adresse e-mail
+        placeholder: vous@exemple.fr
+        submit: S’inscrire
+        notice: Pas de spam, désinscription en un clic.
+        benefits:
+            weekly: Une sélection de sorties chaque semaine
+            free: Les évènements gratuits en avant-première
+            period: Le meilleur du jour comme de la nuit
+
+newsletter:
+    subscribed: C’est noté ! Si cette adresse n’était pas déjà inscrite, un e-mail vient de confirmer l’abonnement.
+    resubscribed: Votre abonnement est de nouveau actif, un e-mail vient de le confirmer.
+    active:
+        title: Se désinscrire de la newsletter
+        text: "Vous ne recevrez plus nos newsletters à l’adresse"
+        submit: Me désinscrire
+    done:
+        title: Vous êtes désinscrit(e)
+        text: "Nous n’enverrons plus de newsletter à l’adresse"
+        submit: Me réinscrire
+    city:
+        title: Votre ville
+        text: Chaque jeudi, vous recevez les sorties des 7 prochains jours autour de cette ville.
+        label: Ville
+        none: Aucune ville, des sorties partout
+        submit: Enregistrer
+        saved: Votre ville est enregistrée.
+
+blog:
+    reading_time: "{minutes} min de lecture"
+    views: "{count, plural, one {# vue} other {# vues}}"
+    index:
+        title: Blog
+        lead: Idées de sorties, conseils et nouveautés, de jour comme de nuit.
+        filters: Filtrer les articles par catégorie
+        submit: Filtrer
+        all: Toutes les catégories
+        empty: Aucun article pour le moment.
+        pages: Pages du blog
+        page: "Page {page} sur {pages}"
+        previous: Articles plus récents
+        next: Articles plus anciens
+    show:
+        draft: Cet article n’est pas publié, seule l’équipe qui gère les articles peut le voir.
+        edit: Modifier l’article
+        related: À lire aussi
+        author: Écrit par
+
+breadcrumb:
+    label: Fil d’Ariane
+
+category:
+    index:
+        title: Catégories
+        lead: Concerts, soirées, ateliers… trouvez votre prochaine sortie par thème.
+        empty: Aucune catégorie pour le moment.
+    count: "{count, plural, =0 {Aucun évènement} one {# évènement} other {# évènements}}"
+    empty: Aucun évènement dans cette catégorie pour le moment.
+    search:
+        categories: Rechercher une catégorie
+        events: Rechercher un évènement
+        empty: Aucun résultat pour cette recherche.
+    view: Voir
+
+city:
+    index:
+        title: Villes
+        lead: Trouvez votre prochaine sortie près de chez vous ou là où vous allez.
+        empty: Aucune ville n’a d’évènement à venir pour le moment.
+    empty: Aucun évènement à venir dans cette ville pour le moment.
+    credit: "Photo de {city}, recadrée :"
+    search:
+        cities: Rechercher une ville
+        country: Filtrer par pays
+        all_countries: Tous les pays
+
+event:
+    card:
+        distance: "à {distance}"
+    location:
+        title: Lieu
+        map_label: "Carte de la zone autour de {city}"
+        attribution: "© <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">contributeurs OpenStreetMap</a>"
+        zoom_in: Zoomer
+        zoom_out: Dézoomer
+        directions: Itinéraire
+        open_osm: Voir sur OpenStreetMap
+        approximate: La zone indiquée sur la carte est approximative.
+        hidden: L’adresse exacte vous sera communiquée une fois votre réservation confirmée.
+        consent:
+            title: Carte OpenStreetMap
+            text: Afficher la carte charge du contenu depuis OpenStreetMap, qui reçoit alors votre adresse IP.
+            show: Afficher la carte
+            hint: Votre choix est mémorisé, vous pouvez le changer à tout moment avec « Gérer les cookies » en bas de page.
+    organizer_fallback: un membre de la communauté
+    period:
+        elsewhere: "Aucun évènement {current} à venir ici pour le moment, mais il y en a en {other}."
+    show:
+        organizer: Organisé par {name}
+        starts: Début
+        ends: Fin
+        location: Lieu
+        places: Places
+        places_left: "{remaining, plural, =0 {Complet} one {# place restante} other {# places restantes}}"
+        places_total: "{capacity} au total"
+        places_unlimited: Places illimitées
+        places_per_reservation: "{max} max. par réservation"
+        price: Tarif
+        price_from: À partir de {price}
+        age: Âge minimum
+        age_value: "{age} ans"
+        description: Description
+        extras: Options
+        extras_lead: Complétez votre soirée, à ajouter directement à votre réservation.
+        extra_limit: "{max, plural, one {Limité à # par réservation} other {Jusqu’à # par réservation}}"
+        extra_per_person: Un par participant au maximum
+        closed:
+            title: Réservations fermées
+            full: Il n’y a plus de places disponibles pour cet évènement.
+            past: Cet évènement est terminé.
+            cancelled: Cet évènement a été annulé par l’organisateur.
+            draft: Cet évènement est un brouillon, visible par vous seul. Publiez-le pour ouvrir les réservations.
+            invitation: Cet évènement est réservé aux personnes invitées par l’organisateur.
+            login: Vous êtes invité ? Connectez-vous
+        date: Date
+        time_range: "De {start} à {end}"
+        date_from: "Du {date} à {time}"
+        date_to: "Au {date} à {time}"
+        payment_on_site: Réglé sur place
+    create:
+        title: Créer un évènement
+        lead: Quatre étapes pour mettre votre évènement en ligne. Vous pourrez revenir en arrière à tout moment.
+        step: "Étape {current} sur {total}"
+        steps:
+            1:
+                title: Informations
+                lead: Présentez votre évènement, ses dates et qui peut y accéder.
+            2:
+                title: Billets
+                lead: Le nombre de places, les tarifs et les limites par réservation.
+            3:
+                title: Lieu
+                lead: Où se déroule votre évènement ?
+            4:
+                title: Options
+                lead: Proposez des options à vos participants, puis choisissez comment enregistrer l’évènement.
+        fields:
+            title: Titre
+            title_placeholder: "Ex. : Nuit électro au port"
+            category: Catégorie
+            category_placeholder: Choisir une catégorie
+            description: Description
+            description_help: Laissez une ligne vide pour commencer un nouveau paragraphe.
+            description_placeholder: Programme, ambiance, infos pratiques…
+            cover: Image de couverture
+            cover_help: JPEG, PNG ou WebP, 5 Mo maximum. Format paysage conseillé.
+            cover_cta: Cliquez ou déposez une image
+            cover_change: Changer l’image
+            starts_at: Début
+            ends_at: Fin
+            access: Type d’accès
+            unlimited: Places illimitées
+            unlimited_help: Aucune limite au nombre de participants.
+            capacity: Nombre de places
+            max_per_reservation: Participants max. par réservation
+            max_per_reservation_help: "Ex. : 3 pour limiter chaque réservation à 3 personnes."
+            minimum_age: Âge minimum
+            minimum_age_help: Facultatif. La date de naissance sera demandée à la réservation.
+            ticket_name: Nom du tarif
+            ticket_name_placeholder: "Ex. : Tarif réduit"
+            ticket_description: Description
+            ticket_price: Prix
+            ticket_price_help: Mettez 0 pour un tarif gratuit.
+            venue: Nom du lieu
+            venue_help: Facultatif.
+            venue_placeholder: "Ex. : Le Ponton"
+            address: Adresse
+            postal_code: Code postal
+            city: Ville
+            city_placeholder: Choisir une ville
+            city_search: Nom de la ville ou code postal
+            city_start: Tapez au moins 2 caractères.
+            option_name: Nom
+            option_description: Description
+            option_icon: Icône
+            option_price: Prix
+            option_per_person: Option par participant
+            option_per_person_help: "Ex. : un vestiaire, choisi pour chaque participant."
+            option_max: Quantité max. par réservation
+            option_max_help: "Ex. : 1 pour une table VIP."
+            status: Enregistrement
+            currency: Devise
+            address_visible: Afficher l’adresse complète sur la page de l’évènement
+            address_visible_help: Sinon, seuls la ville et le pays sont affichés. L’adresse complète est toujours indiquée sur le billet.
+        access:
+            public:
+                label: Public
+                description: Visible par tous et réservable librement.
+            private:
+                label: Privé
+                description: Accessible uniquement avec le lien de l’évènement.
+            invitation:
+                label: Sur invitation
+                description: Seules les personnes invitées peuvent réserver.
+            validation:
+                label: Sur validation
+                description: Vous acceptez ou refusez chaque réservation.
+        tickets:
+            title: Tarifs
+            lead: Un ou plusieurs tarifs, réglés sur place le jour de l’évènement.
+            label: Tarif
+            add: Ajouter un tarif
+            remove: Supprimer ce tarif
+        status:
+            draft:
+                label: Brouillon
+                description: Enregistré mais invisible, à publier plus tard.
+            published:
+                label: Publier
+                description: En ligne immédiatement et ouvert aux réservations.
+        options:
+            title: Options
+            lead: Une option par participant (vestiaire…) ou pour toute la réservation (table VIP…).
+            label: Option
+            add: Ajouter une option
+            remove: Supprimer cette option
+            empty: Aucune option pour le moment, elles sont facultatives.
+        cancel: Abandonner
+        previous: Précédent
+        next: Continuer
+        submit: Créer l’évènement
+        default_ticket: Entrée
+        success:
+            draft: Votre évènement est enregistré en brouillon.
+            published: Votre évènement est en ligne !
+    report:
+        open: Signaler cet évènement
+        title: Signaler l’évènement
+        lead: Ajoutez des précisions si vous le souhaitez. Votre signalement reste anonyme pour l’organisateur et notre équipe le vérifiera rapidement.
+        reason: Pour quelle raison signalez-vous cet évènement ?
+        reasons:
+            scam:
+                label: Arnaque ou fraude
+                description: Faux évènement, billets frauduleux, demande de paiement suspecte.
+            inappropriate:
+                label: Contenu inapproprié
+                description: Propos choquants, discriminatoires ou illégaux.
+            wrong_info:
+                label: Informations erronées
+                description: Date, lieu ou prix incorrects.
+            cancelled:
+                label: Évènement annulé
+                description: L’évènement n’aura pas lieu ou a été reporté.
+            duplicate:
+                label: Doublon ou spam
+                description: Évènement publié plusieurs fois ou publicité.
+            other:
+                label: Autre
+                description: Un autre problème à nous signaler.
+        message: Message (facultatif)
+        message_placeholder: Donnez-nous plus de détails…
+        message_hint: 1 000 caractères maximum.
+        cancel: Annuler
+        next: Continuer
+        previous: Retour
+        submit: Envoyer le signalement
+        email: Votre adresse e-mail
+        email_hint: Elle sert seulement à vous répondre et n’est jamais transmise à l’organisateur.
+        trap: Laissez ce champ vide
+        sent: Merci, votre signalement est envoyé. Notre équipe va l’examiner et vous préviendra de sa décision.
+    reservation:
+        title: Réserver
+        tickets: Billets
+        decrease: Retirer « {name} »
+        increase: Ajouter « {name} »
+        total: Total
+        submit: Réserver
+        note: "Paiement uniquement sur place, le jour de l’évènement. ToApp ne vous demandera jamais de payer en ligne."
+    search:
+        title: Évènements
+        lead: "Trouvez une sortie près de chez vous : choisissez une ville, une date et un budget."
+        query: Recherche
+        query_placeholder: Nom d’un évènement ou d’un lieu
+        any_city: Toutes les villes
+        radius: Distance
+        around: "Jusqu’à {distance}"
+        date: Date
+        any_date: Toutes les dates
+        dates:
+            today: Aujourd’hui
+            tomorrow: Demain
+            weekend: Ce week-end
+            week: Dans les 7 jours
+            month: Dans les 30 jours
+        category: Catégorie
+        any_category: Toutes les catégories
+        country: Pays
+        any_country: Tous les pays
+        price: Prix
+        any_price: Tous les prix
+        free: Gratuit
+        under: "Moins de {price}"
+        count: "{count, plural, =0 {Aucun évènement} one {# évènement} other {# évènements}}"
+        reset: Effacer
+        submit: Rechercher
+        empty: Aucun évènement ne correspond à votre recherche. Essayez une autre date ou une distance plus grande.
+        pages: Pages de résultats
+
+my_event:
+    index:
+        title: Mes évènements
+        lead: Modifiez vos évènements, suivez les réservations et gérez les entrées.
+        empty: Vous n’avez pas encore créé d’évènement.
+        search: Rechercher un évènement
+        status: Filtrer par statut
+        all_statuses: Tous les statuts
+        past: Terminé
+        columns:
+            event: Évènement
+            date: Date
+            status: Statut
+            places: Places réservées
+            actions: Actions
+        places_unlimited: "{held} / illimité"
+        pending: "{count, plural, one {# demande à valider} other {# demandes à valider}}"
+        manage: Gérer
+        view: Voir {title}
+        edit: Modifier {title}
+        delete: Supprimer {title}
+        keep: Retour
+    cancel:
+        title: Annuler l’évènement
+        lead: "{count, plural, one {# place est déjà réservée} other {# places sont déjà réservées}} pour « {title} ». Vous ne pouvez pas le supprimer, mais vous pouvez l’annuler."
+        warning: L’annulation est définitive. La page de l’évènement indiquera qu’il est annulé et les participants seront prévenus par e-mail.
+        submit: Annuler l’évènement
+        success: L’évènement est annulé.
+    delete:
+        title: Supprimer l’évènement
+        lead: "« {title} » ne sera plus visible sur le site. Les personnes qui avaient réservé gardent leur réservation dans leur historique."
+        submit: Supprimer
+        success: L’évènement est supprimé.
+    edit:
+        title: Modifier l’évènement
+        submit: Enregistrer
+        success: Vos modifications sont enregistrées.
+    manage:
+        scan: Scanner les billets
+        edit: Modifier
+        view: Voir la page
+        cancelled: Cet évènement est annulé, les réservations et les entrées ne peuvent plus être modifiées.
+        stats:
+            held: Places réservées
+            checked_in: Entrées validées
+            pending: Demandes à valider
+        pending:
+            title: Demandes à valider
+            lead: Ces places sont retenues jusqu’à votre réponse. Si vous acceptez, chaque participant reçoit son billet par e-mail.
+            by: "Demande de {name}"
+            accept: Accepter
+            refuse: Refuser
+            accept_success: La réservation est acceptée.
+            refuse_success: La réservation est refusée.
+        participants:
+            title: Participants
+            search: Nom, e-mail ou code du billet
+            empty: Aucun participant confirmé pour le moment.
+            name: Participant
+            ticket: Billet
+            code: Code
+            entry: Entrée
+            check_in: Valider l’entrée
+            check_out: Annuler l’entrée de {name}
+            in_success: L’entrée est validée.
+            out_success: L’entrée est annulée.
+            holder: Réservé par
+        duplicate: Dupliquer
+        invitations: Invitations
+        export: Exporter les participants
+        review: Noter les participants
+    scan:
+        title: Scanner les billets
+        start: Démarrer la caméra
+        stop: Arrêter la caméra
+        torch: Allumer ou éteindre la lampe
+        hint: Placez le QR code dans le cadre
+        camera:
+            loading: Ouverture de la caméra…
+            off: La caméra est arrêtée.
+            denied: La caméra n’est pas accessible. Autorisez-la dans votre navigateur, ou saisissez le code du billet.
+            unsupported: Ce navigateur ne peut pas lire les QR codes. Saisissez le code du billet.
+        ready:
+            title: Prêt à scanner
+            message: L’entrée est validée dès que le billet est reconnu.
+        error:
+            title: Vérification impossible
+            message: Vérifiez votre connexion, puis réessayez.
+        manual:
+            label: Code du billet
+            hint: Il est écrit sous le QR code.
+            submit: Valider
+        progress:
+            title: Entrées validées
+            expected: "{count, plural, =0 {Aucun participant attendu} one {sur # participant attendu} other {sur # participants attendus}}"
+        entries:
+            title: Dernières entrées
+            empty: Les personnes entrées apparaîtront ici.
+            list: Tous les participants
+        result:
+            valid:
+                title: Entrée validée
+                message: "{name} · {ticket}"
+            already:
+                title: Billet déjà utilisé
+                message: "{name}, entrée validée le {time}"
+            invalid:
+                title: Billet non reconnu
+                message: Ce QR code n’est pas un billet valide.
+            unknown_code:
+                title: Code introuvable
+                message: Vérifiez le code écrit sous le QR code.
+            wrong_event:
+                title: Mauvais évènement
+                message: Ce billet est pour un autre évènement.
+            not_confirmed:
+                title: Réservation non confirmée
+                message: "La réservation de {name} n’est pas confirmée."
+    duplicate:
+        success: "L’évènement est copié en brouillon. Choisissez ses nouvelles dates, puis publiez-le."
+    export:
+        reference: Réservation
+        last_name: Nom
+        first_name: Prénom
+        email: E-mail
+        birth_date: Date de naissance
+        ticket: Billet
+        options: Options
+        status: Statut
+        booked_at: Réservé le
+        checked_in_at: Entrée validée le
+    invitation:
+        title: Invitations
+        lead: "Choisissez qui peut réserver pour « {title} »."
+        emails: Adresses e-mail
+        emails_help: Une adresse par ligne, ou séparées par des virgules.
+        emails_placeholder: camille@exemple.fr
+        submit: Envoyer les invitations
+        sent: Les invitations sont envoyées.
+        resent: L’invitation est renvoyée.
+        removed: L’invitation est retirée.
+        closed: Les invitations sont fermées pour cet évènement.
+        other_access: "Cet évènement n’est pas « Sur invitation » : il est aussi possible de réserver sans être invité."
+        list: "{count, plural, =0 {Aucune personne invitée} one {# personne invitée} other {# personnes invitées}}"
+        person: Personne
+        date: Invitée le
+        state: Réponse
+        states:
+            sent: Envoyée
+            opened: Ouverte
+            booked: A réservé
+        resend: Renvoyer
+        remove: "Retirer l’invitation de {email}"
+        empty: Vous n’avez encore invité personne.
+
+reservation:
+    index:
+        title: Mes tickets
+        lead: Retrouvez vos billets, modifiez les participants ou annulez une réservation.
+        empty: Vous n’avez pas encore de réservation.
+        explore: Découvrir les évènements
+        search: Rechercher un évènement ou un participant
+        status: Filtrer par statut
+        all_statuses: Tous les statuts
+        closed: Annulée ou refusée
+        columns:
+            event: Évènement
+            date: Date
+            status: Statut
+            participants: Participants
+            total: Total
+            actions: Actions
+        count: "{count, plural, one {# participant} other {# participants}}"
+        manage: Voir les billets
+        follow: Voir la demande
+        details: Voir le détail
+    state:
+        past: Terminé
+        event_cancelled: Évènement annulé
+    cancel:
+        title: Annuler la réservation
+        lead: "Votre réservation pour « {event} » sera annulée et les billets de tous les participants ne seront plus valables."
+        submit: Annuler la réservation
+        keep: Retour
+        success: Votre réservation est annulée.
+    participant:
+        edit: Modifier {name}
+        title: Modifier le participant
+        lead: Le tarif et les options de ce billet ne changent pas.
+        email_help: Si vous changez l’adresse, l’ancien QR code ne sera plus valable et un nouveau billet sera créé pour ce participant.
+        submit: Enregistrer
+        updated: Le participant est modifié.
+        transferred: "Le participant est modifié. Son nouveau billet a été envoyé à {email} et l’ancien QR code n’est plus valable."
+        remove: Retirer {name}
+        remove_title: Retirer le participant
+        remove_lead: "{name} sera retiré de la réservation et son billet ne sera plus valable. La place sera libérée."
+        remove_submit: Retirer
+        removed: Le participant est retiré de la réservation.
+        checked_in: Entrée validée
+    create:
+        title: Réservation
+        lead: Renseignez chaque participant, choisissez vos options et validez. Le paiement se fait sur place.
+        submit: Confirmer la réservation
+    participants:
+        title: Participants
+        lead: Chaque participant reçoit son propre billet avec un QR code.
+        label: Participant
+        add: Ajouter un participant
+        remove: Retirer ce participant
+    form:
+        ticket: Billet
+        birth_date: Date de naissance
+        birth_date_hint: "Évènement réservé aux {age} ans et plus."
+        personal_extras: Options pour ce participant
+        message: Message pour l’organisateur
+        message_placeholder: Une précision, une demande particulière…
+    extras:
+        title: Options de la réservation
+        lead: Ces options sont partagées par tout le groupe.
+    message:
+        title: Message pour l’organisateur
+        lead: Facultatif, il sera transmis à {organizer}.
+    show:
+        reference: Réservation
+        participants: Participants
+        confirmed:
+            title: Réservation confirmée !
+            lead: "Vos places pour « {event} » sont réservées. Présentez le QR code de chaque participant à l’entrée."
+            participants: Affichez le QR code d’un participant ou envoyez-lui son billet par e-mail.
+        pending:
+            title: Demande envoyée
+            lead: "L’organisateur de « {event} » doit valider votre demande. Les billets apparaîtront ici dès qu’elle sera acceptée."
+            participants: Les QR codes seront disponibles après la validation de l’organisateur.
+            badge: En attente
+        refused:
+            title: Demande refusée
+            lead: "L’organisateur de « {event} » n’a pas accepté votre demande."
+        cancelled:
+            title: Réservation annulée
+            lead: "Vous avez annulé votre réservation pour « {event} »."
+        event_cancelled:
+            title: Évènement annulé
+            lead: "« {event} » a été annulé par l’organisateur. Vos billets ne sont plus valables."
+        past:
+            title: Évènement terminé
+            lead: "« {event} » est terminé, merci de votre participation."
+        qr: Afficher le QR code de {name}
+        qr_hint: Ce QR code est personnel. Présentez-le à l’entrée, depuis votre téléphone ou imprimé.
+        send: Envoyer le billet à {email}
+        send_short: Envoyer par e-mail
+        sent: Le billet a bien été envoyé à {email}.
+        back: Retour à l’évènement
+    contact:
+        open: Écrire à l’organisateur
+        title: Écrire à l’organisateur
+        message: Votre message
+        help: L’organisateur voit votre nom et votre adresse e-mail pour vous répondre.
+        submit: Envoyer
+        sent: Votre message est envoyé à l’organisateur.
+
+security:
+    login:
+        title: Connexion
+        lead: Ravi de vous revoir sur {site}.
+        email: Adresse e-mail
+        email_placeholder: vous@exemple.fr
+        password: Mot de passe
+        forgot: Mot de passe oublié ?
+        remember: Se souvenir de moi
+        submit: Se connecter
+        no_account: Pas encore de compte ?
+        site_reset: Le site est réinitialisé. Connectez-vous avec l’identifiant « root » et le mot de passe « root ».
+    register:
+        title: Créer un compte
+        lead: Rejoignez {site} pour ne plus rater aucune sortie.
+        step: Étape {current} sur {total}
+        first_name: Prénom
+        last_name: Nom
+        password_confirm: Confirmation du mot de passe
+        password_hint: 8 caractères minimum.
+        submit: Recevoir mon code
+        has_account: Déjà un compte ?
+        code_sent: Un nouveau code vient de vous être envoyé.
+        terms: J’accepte les conditions d’utilisation et la politique de confidentialité.
+        terms_read: "À lire :"
+    verify:
+        title: Vérifiez votre e-mail
+        lead: "Nous avons envoyé un code de 6 caractères à :"
+        code: Code de vérification
+        hint: Le code est valable {minutes} minutes.
+        submit: Valider mon inscription
+        not_received: Pas reçu ?
+        resend: Renvoyer le code
+        change_email: Modifier l’adresse
+    password:
+        back: Retour à la connexion
+        sent: Si un compte existe avec cette adresse, un lien vient de lui être envoyé.
+        saved: Votre mot de passe est modifié, vous pouvez vous connecter.
+        request:
+            title: Mot de passe oublié
+            lead: Indiquez votre adresse e-mail, nous vous enverrons un lien pour choisir un nouveau mot de passe.
+            submit: Recevoir le lien
+        reset:
+            title: Nouveau mot de passe
+            lead: Choisissez un mot de passe d’au moins 8 caractères.
+            submit: Enregistrer
+    two_factor:
+        title: Vérification en deux étapes
+        lead: Ouvrez votre application d’authentification et saisissez le code affiché.
+        hint: Téléphone indisponible ? Saisissez un code de secours.
+        submit: Valider
+        leave: Se déconnecter
+
+profile:
+    member_since: "Membre depuis le {date}"
+    edit: Modifier mon profil
+    like:
+        submit: J’aime ce profil
+        done: Vous aimez ce profil
+        login: Se connecter pour voter
+    stats:
+        popularity: Popularité
+        popularity_hint: "{count, plural, =0 {Aucun vote pour le moment} one {membre aime ce profil} other {membres aiment ce profil}}"
+        trust: Confiance
+        trust_hint: "{count, plural, =0 {Pas encore d’avis} one {sur # avis} other {sur # avis}}"
+        organized: Organisation
+        organized_hint: "{count, plural, =0 {évènement organisé} one {évènement organisé} other {évènements organisés}}"
+        followers: Abonnés
+        followers_hint: suivent ses évènements
+        attended: Participation
+        attended_hint: "{count, plural, =0 {évènement suivi} one {évènement suivi} other {évènements suivis}}"
+    about:
+        title: À propos
+        empty: Vous n’avez pas encore écrit de présentation.
+    events:
+        upcoming: Prochains évènements organisés
+        organized: Évènements organisés
+        attended: A participé à
+    review:
+        title: Avis
+        lead: Les avis viennent d’organisateurs et de participants qui se sont croisés lors d’un évènement.
+        add: "Noter {name}"
+        event: "Évènement :"
+        empty: Aucun avis pour le moment.
+    deleted: Compte supprimé
+    report:
+        open: Signaler ce profil
+        open_review: Signaler cet avis
+        title: Signaler
+        lead: Ajoutez des précisions si vous le souhaitez. Votre signalement est transmis à notre équipe et la personne concernée ne saura pas qui l’a envoyé.
+        reason: Pour quelle raison faites-vous ce signalement ?
+        reasons:
+            offensive:
+                label: Propos insultants ou haineux
+                description: Insultes, menaces ou propos discriminatoires.
+            false_information:
+                label: Informations fausses
+                description: Le profil ou l’avis contient des affirmations inexactes.
+            impersonation:
+                label: Usurpation d’identité
+                description: Cette personne se fait passer pour quelqu’un d’autre.
+            spam:
+                label: Publicité ou arnaque
+                description: Démarchage, lien suspect ou demande d’argent.
+            other:
+                label: Autre raison
+                description: Un autre problème à nous signaler.
+
+settings:
+    title: Paramètres
+    saved: Vos paramètres sont enregistrés.
+    unsaved: Modifications non enregistrées
+    view_profile: Voir mon profil
+    sections:
+        index:
+            title: Profil
+            hint: Photo, nom, présentation
+            lead: Voici ce que les autres membres voient de vous.
+            submit: Enregistrer
+        display:
+            title: Affichage
+            hint: Dates, distances, devise
+            lead: Lisez les évènements dans le format qui vous convient.
+            submit: Enregistrer
+        notifications:
+            title: Notifications
+            hint: E-mails reçus
+            lead: Choisissez les e-mails que vous voulez recevoir.
+            submit: Enregistrer
+        security:
+            title: Sécurité
+            hint: Connexion, mot de passe
+            lead: Gérez l’accès à votre compte.
+            submit: Changer le mot de passe
+        data:
+            title: Mes données
+            hint: Téléchargement, suppression
+            lead: Récupérez vos données ou supprimez votre compte.
+            submit: Supprimer mon compte
+        email:
+            title: Changer d’adresse e-mail
+            lead: Nous enverrons un code à la nouvelle adresse pour la vérifier.
+            submit: Recevoir le code
+        email_verify:
+            title: Vérifiez votre nouvelle adresse
+            lead: Votre adresse actuelle reste utilisée jusqu’à la validation du code.
+            submit: Valider
+        two_factor:
+            title: Activer la vérification en deux étapes
+            lead: Un code de votre téléphone sera demandé à chaque connexion, en plus du mot de passe.
+            submit: Activer
+        two_factor_disable:
+            title: Désactiver la vérification en deux étapes
+            lead: Votre compte ne sera plus protégé que par votre mot de passe.
+            submit: Désactiver
+    profile:
+        identity: Identité
+        identity_help: Votre nom apparaît sur vos évènements et vos avis.
+        bio_help: Ce que vous aimez, ce que vous organisez, comment vous êtes.
+    display:
+        preview:
+            title: Voici comment vous verrez les évènements
+            lead: L’aperçu suit vos choix. Enregistrez pour les appliquer à tout le site.
+            event: Soirée du Nouvel An
+            distance: "À {distance} de vous"
+        distance:
+            label: Distances
+            help: En kilomètres ou en miles.
+            automatic: Automatique
+            km: Kilomètres
+            mi: Miles
+        date:
+            label: Format de date
+            automatic: Automatique
+            day_first: Jour, mois, année
+            month_first: Mois, jour, année
+            year_first: Année, mois, jour
+        time:
+            label: Heure
+            help: Sur 24 heures ou 12 heures.
+            automatic: Automatique
+            24h: 24 h
+            12h: 12 h
+        timezone:
+            label: Fuseau horaire
+            help: Les heures sont converties dans ce fuseau.
+            automatic: Automatique (celui de votre appareil)
+            search: Rechercher une ville
+        currency:
+            label: Devise
+            help: Les prix sont convertis à titre indicatif. Le paiement se fait dans la devise de l’évènement.
+            search: Rechercher une devise
+    notifications:
+        groups:
+            organizer: Vos évènements
+            member: Votre compte
+            required: Toujours envoyés
+        new_reservation:
+            label: Nouvelles réservations
+            help: Quand quelqu’un réserve ou demande une place à l’un de vos évènements.
+        reservation_cancelled:
+            label: Annulations
+            help: Quand quelqu’un annule sa réservation ou retire un participant.
+        reservation_refused:
+            label: Demandes refusées
+            help: Quand un organisateur n’accepte pas votre demande.
+        new_review:
+            label: Nouveaux avis
+            help: Quand quelqu’un publie un avis sur votre profil.
+        review_request:
+            label: Invitations à noter
+            help: Après un évènement auquel vous avez participé, pour noter l’organisateur et les participants.
+        followed_event:
+            label: Organisateurs suivis
+            help: Quand un organisateur que vous suivez publie un nouvel évènement.
+        required:
+            tickets: Vos billets
+            event_cancelled: L’annulation d’un évènement auquel vous participez
+            event_updated: Les changements de date ou de lieu
+            event_reminder: Le rappel avant un évènement
+    security:
+        email: Adresse de connexion
+        current_password: Mot de passe actuel
+        current_help: Pour vérifier que c’est bien vous.
+        new_password: Nouveau mot de passe
+        hint: Vos autres appareils seront déconnectés.
+        saved: Votre mot de passe est modifié.
+        change_email: Modifier
+    fields:
+        images: Photo et bannière
+        images_help: JPEG, PNG ou WebP, 5 Mo maximum par image.
+        banner: Bannière
+        change_banner: Changer la bannière
+        remove_banner: Retirer la bannière
+        avatar: Photo de profil
+        remove_avatar: Retirer la photo
+        location: Ville
+        bio: Présentation
+        bio_placeholder: Présentez-vous en quelques mots
+        attendance: Afficher mes participations
+        attendance_help: Les évènements publics terminés auxquels vous avez participé apparaissent sur votre profil.
+        country: Pays
+        country_none: Aucun pays
+        country_search: Rechercher un pays
+    back: Retour
+    email:
+        new: Nouvelle adresse e-mail
+        current: "Adresse actuelle : {email}"
+        sent: "Nous avons envoyé un code à {email}. Il est valable {minutes} minutes."
+        saved: Votre adresse e-mail est modifiée.
+    two_factor:
+        label: Vérification en deux étapes
+        on: Activée
+        off: Désactivée
+        enable: Activer
+        manage: Gérer
+        scan: Scannez ce QR code
+        scan_help: Utilisez une application d’authentification, par exemple Google Authenticator, 2FAS ou Bitwarden.
+        manual: "Vous ne pouvez pas scanner ? Saisissez cette clé :"
+        code: Code à 6 chiffres
+        code_help: Il est affiché par l’application après le scan.
+        enabled: La vérification en deux étapes est activée.
+        disabled: La vérification en deux étapes est désactivée.
+        backup: Vos codes de secours
+        backup_help: Gardez-les en lieu sûr. Chaque code permet de vous connecter une fois si vous perdez votre téléphone. Ils ne seront plus affichés.
+        saved: J’ai noté mes codes
+    data:
+        export: Télécharger mes données
+        export_help: "Un fichier avec votre profil, vos évènements, vos réservations et vos avis."
+        download: Télécharger
+        delete: Supprimer mon compte
+        delete_help: "Voici ce qui se passe quand vous supprimez votre compte :"
+        admin: Votre compte fait partie de l’équipe. Retirez d’abord votre rôle d’administration pour pouvoir le supprimer.
+        effects:
+            events: Vos évènements à venir sont annulés et les participants sont prévenus par e-mail.
+            reservations: Vos réservations à venir sont annulées et vos places sont libérées.
+            profile: Votre nom, votre adresse e-mail, vos photos et votre présentation sont effacés.
+            final: La suppression est définitive, votre compte ne pourra pas être récupéré.
+
+email:
+    footer:
+        automatic: Cet e-mail vous a été envoyé automatiquement, merci de ne pas y répondre.
+    register:
+        subject: "Votre code d’inscription {site}"
+        preheader: "Votre code : {code}. Il expire dans {minutes} minutes."
+        greeting: Bonjour {name},
+        intro: "Merci de vous être inscrit sur {site} ! Voici votre code pour confirmer votre adresse e-mail :"
+        expires: Ce code est valable {minutes} minutes. Saisissez-le sur la page d’inscription pour activer votre compte.
+        ignore: Si vous n’êtes pas à l’origine de cette demande, ignorez simplement cet e-mail.
+    reservation:
+        subject: "Votre billet pour {event}"
+        preheader: "Votre billet pour {event}, réservation {reference}."
+        greeting: Bonjour {name},
+        intro: "Votre place pour « {event} » est confirmée. Présentez ce QR code à l’entrée :"
+        qr_alt: QR code de votre billet
+        participant: Participant
+        ticket: Billet
+        extras: Options
+        date: Date
+        location: Lieu
+        instructions: Ce QR code est personnel. Gardez cet e-mail sur votre téléphone ou imprimez-le.
+        payment: Le paiement de votre billet et de vos options se fait sur place.
+    notification:
+        settings: Gérer mes notifications
+        new_reservation:
+            subject: "Nouvelle réservation pour {event}"
+            content: "{name} a réservé {count, plural, one {# place} other {# places}} pour « {event} ».\n\n{trust}"
+            action: Voir les participants
+        new_request:
+            subject: "Nouvelle demande pour {event}"
+            content: "{name} demande {count, plural, one {# place} other {# places}} pour « {event} ». Acceptez ou refusez sa demande.\n\n{trust}"
+            action: Voir la demande
+        reservation_cancelled:
+            subject: "Réservation annulée pour {event}"
+            content: "{name} a annulé sa réservation de {count, plural, one {# place} other {# places}} pour « {event} »."
+            action: Voir les participants
+        participant_removed:
+            subject: "Un participant en moins pour {event}"
+            content: "{name} a retiré {participant} de sa réservation pour « {event} »."
+            action: Voir les participants
+        reservation_refused:
+            subject: "Votre demande pour {event}"
+            content: "L’organisateur de « {event} » n’a pas accepté votre demande de réservation."
+            action: Voir la demande
+        new_review:
+            subject: Vous avez reçu un nouvel avis
+            content: "{author} a publié un avis sur votre profil."
+            action: Voir mon profil
+        event_cancelled:
+            subject: "Évènement annulé : {event}"
+            content: "« {event} », prévu le {date}, a été annulé par l’organisateur. Votre billet n’est plus valable."
+            action: Voir l’évènement
+        event_cancelled_by_team:
+            subject: "Évènement annulé : {event}"
+            content: "« {event} », prévu le {date}, a été annulé par notre équipe. Votre billet n’est plus valable."
+            action: Voir l’évènement
+        event_updated:
+            subject: "Changement pour {event}"
+            content: "L’organisateur a modifié « {event} ».\n\n{changes}\n\nVotre réservation reste valable. Si vous n’êtes plus disponible, annulez-la pour libérer votre place."
+            action: Voir ma réservation
+            date: "Nouvelle date : du {start} au {end}."
+            place: "Nouveau lieu : {place}."
+        event_reminder:
+            subject: "C’est bientôt : {event}"
+            content: "« {event} » commence le {date}.\n\nLieu : {place}.\n\nPensez à préparer votre QR code pour l’entrée."
+            action: Voir mes billets
+        invitation:
+            subject: "{name} vous invite à {event}"
+            content: "{name} vous invite à « {event} », le {date} à {city}. Ouvrez l’invitation pour voir l’évènement et réserver votre place."
+            action: Voir l’invitation
+        organizer_message:
+            subject: "Message d’un participant à {event}"
+            content: "{name} (réservation {reference}) vous a écrit au sujet de « {event} » :"
+            reply: "Répondez à cet e-mail pour lui écrire à {email}."
+            action: Voir les participants
+        reservation_cancelled_by_team:
+            subject: "Réservation annulée : {event}"
+            content: "Votre réservation {reference} pour « {event} » a été annulée par notre équipe. Vos billets ne sont plus valables."
+            action: Voir la réservation
+        password_reset:
+            subject: "Choisissez un nouveau mot de passe – {site}"
+            content: "Une demande de nouveau mot de passe a été faite pour votre compte {site}. Ce lien est valable {minutes} minutes.\n\nSi vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail."
+            action: Choisir un mot de passe
+        email_changed:
+            subject: "Votre adresse e-mail a été modifiée – {site}"
+            content: "L’adresse e-mail de votre compte {site} vient d’être modifiée. Si vous n’êtes pas à l’origine de ce changement, contactez-nous sans attendre."
+            action: Nous contacter
+        review_request:
+            subject: "Comment s’est passé {event} ?"
+            content: "Vous avez participé à « {event} », organisé par {name}.\n\nNotez l’organisateur et les autres participants : vos avis aident la communauté à savoir à qui faire confiance."
+            action: Donner mon avis
+        followed_event:
+            subject: "{name} publie un nouvel évènement : {event}"
+            content: "{name}, que vous suivez, vient de publier « {event} » à {city}, le {date}."
+            action: Voir l’évènement
+        task_assigned:
+            subject: "Nouvelle tâche : {title}"
+            content: "{name} vous a confié une tâche : « {title} »."
+            action: Voir la tâche
+        task_comment:
+            subject: "Nouveau message sur « {title} »"
+            content: "{name} a écrit sur la tâche « {title} » :"
+            action: Répondre
+        waitlist_available:
+            subject: "Une place s’est libérée : {event}"
+            content: "Bonne nouvelle, une place vient de se libérer pour « {event} » ({date}). Les places partent vite : réservez dès maintenant si vous êtes toujours intéressé."
+            action: Réserver ma place
+    newsletter:
+        reason: "Vous recevez cet e-mail car cette adresse est inscrite à la newsletter de {site}."
+        unsubscribe: Se désinscrire
+        test: "[Test] {subject}"
+        welcome:
+            subject: "Votre abonnement à la newsletter {site} est validé"
+            content: "Merci ! Vous recevrez désormais nos sélections d’évènements, le jour comme la nuit. Si vous n’êtes pas à l’origine de cette inscription, vous pouvez vous désinscrire avec le lien en bas de cet e-mail."
+            action: Découvrir les évènements
+        digest:
+            subject: "Vos sorties de la semaine sur {site}"
+            subject_city: "Vos sorties de la semaine autour de {city}"
+            intro: "Voici {count, plural, one {# idée de sortie} other {# idées de sorties}} pour les 7 prochains jours."
+            intro_city: "Voici {count, plural, one {# idée de sortie} other {# idées de sorties}} autour de {city} pour les 7 prochains jours."
+            intro_none_nearby: "Rien de prévu près de {nearby} cette semaine, mais voici {count, plural, one {# idée de sortie} other {# idées de sorties}} un peu plus loin."
+            view: Voir l’évènement
+            action: Voir toutes les sorties
+            change_city: Pas la bonne ville ?
+            add_city: Indiquez votre ville pour recevoir les sorties près de chez vous.
+            manage: Gérer mon abonnement
+    report:
+        greeting: Bonjour,
+        action: Voir l’évènement
+        reply: "Pour nous répondre, écrivez à {email}."
+        received:
+            subject: "Nouveau signalement n° {number} : {event}"
+            content: "« {event} » a été signalé. Motif : {reason}."
+            action: Traiter le signalement
+        blocked: Votre compte a aussi été bloqué, vous ne pouvez plus vous connecter.
+        subject:
+            reporter: "Votre signalement n° {number} : {event}"
+            organizer: "Votre évènement {event} (signalement n° {number})"
+        decision:
+            reporter:
+                dismissed: "Nous avons examiné votre signalement de « {event} ». Nous n’avons pas constaté de problème justifiant une action de notre part. Merci de votre vigilance."
+                correction: "Nous avons examiné votre signalement de « {event} ». Nous avons demandé à l’organisateur de corriger son annonce. Merci de votre aide."
+                warning: "Nous avons examiné votre signalement de « {event} ». L’organisateur a reçu un avertissement. Merci de votre aide."
+                cancelled: "Nous avons examiné votre signalement de « {event} ». L’évènement a été annulé. Merci de votre aide."
+            organizer:
+                dismissed: "Votre évènement « {event} » a fait l’objet d’un signalement ({reason}). Après vérification, nous n’avons pas constaté de problème. Vous n’avez rien à faire."
+                correction: "Votre évènement « {event} » a fait l’objet d’un signalement ({reason}). Après vérification, merci de corriger votre annonce dès que possible."
+                warning: "Votre évènement « {event} » a fait l’objet d’un signalement ({reason}). Après vérification, nous vous adressons un avertissement. En cas de récidive, vos évènements pourront être annulés et votre compte bloqué."
+                cancelled: "Votre évènement « {event} » a fait l’objet d’un signalement ({reason}). Après vérification, nous l’avons annulé. Les personnes qui avaient réservé sont prévenues."
+        message: "Notre équipe vous écrit au sujet du signalement n° {number} (« {event} ») :"
+    contact:
+        received:
+            subject: "Nouveau message n° {number} : {subject}"
+            content: "{name} ({email}) vous a écrit."
+            action: Répondre
+        reply:
+            subject: "Réponse à votre message n° {number} – {site}"
+            original: "Votre message du {date} :"
+            content: "Voici la réponse de notre équipe :"
+        automatic:
+            subject: "Nous avons bien reçu votre message n° {number} – {site}"
+            content: Merci de nous avoir écrit. Votre message est bien arrivé, nous vous répondrons dès que possible.
+        no_reply: Pour nous écrire à nouveau, passez par la page de contact.
+        write: Nous contacter
+    email_change:
+        subject: "Votre code pour changer d’adresse e-mail – {site}"
+        intro: "Vous avez demandé à utiliser cette adresse pour votre compte {site}. Voici votre code :"
+        expires: "Ce code est valable {minutes} minutes. Saisissez-le dans vos paramètres pour confirmer le changement."
+        ignore: Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail. Rien ne sera modifié.
+    member_report:
+        subject: "Nouveau signalement de membre : {name}"
+        profile: "Le profil de {name} a été signalé. Motif : {reason}."
+        review: "Un avis écrit par {name} a été signalé. Motif : {reason}."
+
+page:
+    hidden: Cette page est masquée, seule l’équipe la voit.
+    edit: Modifier la page
+    updated: "Dernière mise à jour le {date}"
+    contact:
+        title: Une question ?
+        text: Écrivez-nous, nous vous répondrons par e-mail.
+
+contact:
+    title: Nous contacter
+    lead: Une question, un problème, une idée ? Dites-nous tout.
+    sent: Votre message est envoyé.
+    no_subject: Sans sujet
+    success:
+        title: Message envoyé
+        text: Merci de nous avoir écrit. Nous vous répondrons par e-mail.
+        home: Retour à l’accueil
+        again: Envoyer un autre message
+    form:
+        account: "Nous vous répondrons à {email}"
+        name: Votre nom
+        email: Votre adresse e-mail
+        title: Écrivez-nous
+        subject: Sujet
+        subject_placeholder: Choisissez un sujet
+        detail: Précisez votre sujet
+        message: Votre message
+        message_hint: 3 000 caractères maximum.
+        privacy: Ces informations servent seulement à répondre à votre demande.
+        submit: Envoyer
+    details:
+        social: Suivez-nous
+        email: E-mail
+    hours:
+        title: Horaires
+        open: Ouvert
+        closed: Fermé
+        closes: "Nous fermons à {time}."
+        opens: "Nous ouvrons à {time}."
+        opens_day: "Nous ouvrons {day} à {time}."
+        range: "{from} – {to}"
+
+maintenance:
+    title: Maintenance en cours
+    message: Le site est momentanément indisponible. Il revient très vite.
+    back_at: "Retour prévu le {date}"
+    eyebrow: Maintenance
+    progress: Avancement de la maintenance
+    retry: Réessayer
+    auto_refresh: Cette page se recharge toute seule chaque minute.
+    contact: "Une question urgente ? Écrivez-nous à"
+    follow: Suivez-nous pour savoir quand le site revient.
+
+layout:
+    locale: Langue
+    period: Période
+    period_auto: Auto
+    period_switch: "Passer en {period}"
+    nav:
+        label: Navigation principale
+        home: Accueil
+        categories: Catégorie
+        blog: Blog
+        login: Connexion
+        register: Inscription
+        logout: Déconnexion
+        admin: Administration
+        open: Ouvrir le menu
+        close: Fermer le menu
+        events: Évènements
+    account:
+        open: Ouvrir le menu du compte
+        create_event: Créer un évènement
+        profile: Profil
+        events: Mes évènements
+        tickets: Mes tickets
+        settings: Paramètres
+        favorites: Mes favoris
+
+footer:
+    locale:
+        title: Choisir la langue
+        open: "Changer de langue ({locale})"
+    social: Réseaux sociaux
+    follow: "{site} sur {network}"
+    about:
+        title: À propos
+        contact: Nous contacter
+    links:
+        title: Liens rapides
+    legal:
+        title: Informations légales
+    copyright: "© {year} {site}. Tous droits réservés."
+
+modal:
+    close: Fermer
+    search: Rechercher…
+    empty: Aucun résultat
+
+js:
+    request:
+        error: Une erreur est survenue, merci de réessayer.
+        timeout: Le serveur met trop de temps à répondre.
+        network: Connexion impossible, vérifiez votre connexion internet.
+
+icon:
+    search: Rechercher une icône
+    list: Icônes
+    placeholder: Choisir une icône
+    custom: Logo personnalisé
+    empty: "Aucune icône trouvée. Essayez un autre mot, en français ou en anglais."
+    limited: "Les {count} premières icônes sur {total}. Précisez la recherche pour voir les autres."
+    keywords: "musique,son,concert,chanson:music audio volume headphones mic guitar drum piano speaker;micro,chant,karaoke:mic;guitare:guitar;batterie:drum battery;danse,disco:disc footprints music;fete,soiree,anniversaire:party cake balloon gift sparkles martini;cadeau:gift;gateau:cake;boisson,bar,aperitif:martini wine beer coffee cup glass bottle;vin:wine grape;biere:beer;cafe,the:coffee cup;repas,restaurant,cuisine,nourriture,manger:utensils pizza chef cooking soup salad sandwich;fruit:apple banana cherry citrus grape;legume:carrot salad;viande:beef ham drumstick;glace:ice-cream;theatre,spectacle,comedie:theater drama ticket;cinema,film,video:film clapperboard video projector tv;photo,appareil:camera image aperture;art,peinture,dessin,exposition,musee:palette brush paintbrush pencil frame landmark;livre,lecture,litterature:book library;ecole,etude,formation,cours,atelier:school graduation presentation pencil hammer;travail,entreprise,affaire:briefcase building handshake;conference,reunion:presentation users mic;personne,utilisateur,gens,groupe,communaute:user users person;enfant,bebe,famille:baby toy users;coeur,amour,rencontre:heart;sport,ballon,football:volleyball trophy dumbbell goal medal;musculation:dumbbell biceps;velo:bike;course,marche,randonnee:footprints mountain route;montagne,ski:mountain snowflake;camping,tente:tent caravan;foret,arbre,nature,jardin:tree trees leaf flower sprout shrub;fleur:flower rose;plante:leaf sprout clover;soleil,ete:sun;lune,nuit:moon;etoile:star sparkle;nuage,meteo,pluie:cloud umbrella;neige,hiver:snowflake;feu,flamme:flame;eau,piscine,natation:waves droplet;mer,plage,bateau:ship sailboat anchor waves umbrella;poisson,peche:fish;animal,chien,chat:paw dog cat bird rabbit;oiseau:bird;jeu,jeux:gamepad dice puzzle joystick;puzzle:puzzle;magasin,marche,boutique,achat,shopping:store shopping;argent,paiement,prix:banknote coins wallet credit euro;billet,ticket,reservation:ticket;maison,logement:house home;hotel,lit:hotel bed;ville,immeuble,batiment:building landmark;eglise,religion:church cross;carte,lieu,adresse,position:map navigation compass;voyage,avion:plane luggage globe;voiture,auto:car;train,metro:train tram;bus:bus;camion:truck;monde,langue:globe languages earth;calendrier,date:calendar;heure,horloge,temps:clock alarm timer hourglass;telephone:phone smartphone;ordinateur,informatique,numerique:laptop monitor computer code cpu;internet,reseau:wifi globe network;message,discussion:message mail;courrier,email:mail;partage,partager:share;lien:link;recherche:search;reglage,parametre:settings sliders;outil,bricolage:wrench hammer drill;cle:key;cadenas,securite:lock shield;sante,medical,medecin:stethoscope hospital pill activity;beaute,mode,vetement:shirt scissors gem;bijou:gem;couronne:crown;medaille,victoire,trophee:medal trophy award;drapeau:flag;fleche:arrow;idee,lumiere,ampoule:lightbulb lamp;science,chimie:flask atom microscope;espace,fusee:rocket orbit;journal,actualite:newspaper;etiquette,promotion:tag percent badge;alerte,attention:alert triangle bell;valide,coche:check;robot:bot;magie,magicien:wand sparkles;fantome,halloween:ghost skull"
+
+review:
+    saved: Votre avis est publié.
+    removed: Votre avis est supprimé.
+    stars: "{rating} sur 5"
+    ratings:
+        1: Très mauvais
+        2: Mauvais
+        3: Correct
+        4: Bien
+        5: Excellent
+    trust:
+        score: "Confiance {score} %"
+        hint: "{count, plural, =0 {Pas encore d’avis} one {D’après # avis} other {D’après # avis}}"
+        level:
+            unknown: Pas encore d’avis
+            unconfirmed: À confirmer
+            risky: À risque
+            average: Moyenne
+            trusted: De confiance
+        sentence:
+            unknown: "Score de confiance : pas encore d’avis."
+            known: "Score de confiance : {score} % ({level}), d’après {count} avis."
+    invite:
+        title: "{count, plural, one {Un évènement à noter} other {# évènements à noter}}"
+        single: Comment s’est passé l’évènement ?
+        lead: Notez l’organisateur et les participants que vous avez croisés.
+        submit: Donner mon avis
+    index:
+        title: Donner mon avis
+        lead: "Notez les personnes que vous avez croisées à « {event} »."
+        organizer:
+            title: L’organisateur
+            lead: Accueil, organisation, respect de ce qui était annoncé.
+        participants:
+            title: Les participants
+            lead: Comportement, respect des autres et du lieu.
+        add: Noter
+        edit: Modifier
+        add_name: "Noter {name}"
+        edit_name: "Modifier l’avis sur {name}"
+        empty: Il n’y a personne à noter pour cet évènement.
+    form:
+        add: "Noter {name}"
+        edit: "Modifier l’avis sur {name}"
+        lead: "Évènement : {event}"
+        rating: Note
+        rating_organizer: Que pensez-vous de l’organisation ?
+        rating_participant: Que pensez-vous de son comportement ?
+        comment: Commentaire (facultatif)
+        comment_placeholder: Comment s’est passé l’évènement ?
+        public: Votre avis et votre nom sont visibles sur son profil.
+        submit: Publier
+        remove: Supprimer mon avis
+        back: Retour
+
+search_select:
+    empty: Aucune sélection
+    more_one: "+{count} autre"
+    more_other: "+{count} autres"
+
+carousel:
+    previous: Précédent
+    next: Suivant
+
+calendar:
+    add: Ajouter à mon agenda
+    google: Google Agenda
+    outlook: Outlook
+    ics: Apple Calendrier ou autre (.ics)
+
+favorite:
+    add: Ajouter aux favoris
+    remove: Retirer des favoris
+    login: Connectez-vous pour enregistrer cet évènement
+    index:
+        title: Mes favoris
+        lead: Les évènements que vous avez mis de côté, du plus proche au plus lointain.
+        empty: Vous n’avez encore aucun favori. Touchez le cœur d’un évènement pour le retrouver ici.
+        explore: Découvrir les évènements
+        no_upcoming: Aucun de vos favoris n’est à venir.
+        past: Passés ou annulés
+
+waitlist:
+    join: Rejoindre la liste d’attente
+    leave: Quitter la liste d’attente
+    login: Connectez-vous pour rejoindre la liste d’attente
+    joined: Vous êtes sur la liste d’attente. Nous vous écrirons dès qu’une place se libère.
+    left: Vous avez quitté la liste d’attente.
+    position: "{position, plural, =1 {Vous êtes 1ᵉʳ sur la liste d’attente} other {Vous êtes #ᵉ sur la liste d’attente}}"
+    hint: "{count, plural, =0 {Soyez prévenu par e-mail dès qu’une place se libère.} one {# personne attend déjà. Soyez prévenu par e-mail dès qu’une place se libère.} other {# personnes attendent déjà. Soyez prévenu par e-mail dès qu’une place se libère.}}"
+    hint_joined: Dès qu’une place se libère, nous prévenons les premiers inscrits par e-mail. Premier arrivé, premier servi.
+
+notification:
+    open: Notifications
+    open_unread: "{count, plural, one {Notifications, # non lue} other {Notifications, # non lues}}"
+    unread: Non lue
+    read_all: Tout marquer comme lu
+    see_all: Voir toutes les notifications
+    index:
+        title: Notifications
+        lead: Réservations, messages, avis et rappels liés à votre compte.
+        empty: Aucune notification pour le moment.
+        kept: Les notifications sont conservées six mois.
+
+follow:
+    follow: Suivre
+    following: Abonné
+    unfollow: "Ne plus suivre {name}"
+    login: Connectez-vous pour suivre cet organisateur
+    list:
+        title: Organisateurs suivis
+        empty: Vous ne suivez encore personne. Depuis le profil d’un organisateur, cliquez sur « Suivre » pour être prévenu de ses nouveaux évènements.
+        upcoming: "{count, plural, =0 {Aucun évènement à venir} one {# évènement à venir} other {# évènements à venir}}"
+
+cookies:
+    manage: Gérer les cookies
+    customize: Personnaliser
+    accept_all: Tout accepter
+    refuse_all: Tout refuser
+    save: Enregistrer mes choix
+    always_on: Toujours actifs
+    used_by: "Utilisé par : {services}"
+    banner:
+        title: Vos choix de cookies
+        text: "{site} utilise des cookies nécessaires à son fonctionnement. Avec votre accord, nous chargeons aussi des contenus externes comme les cartes, et pourrons mesurer la fréquentation du site."
+        policy: En savoir plus
+    preferences:
+        title: Gérer les cookies
+        lead: Choisissez ce que vous acceptez. Vous pouvez revenir sur vos choix à tout moment depuis le lien « Gérer les cookies » en bas de page.
+        policy: Politique de cookies
+        policy_help: La liste détaillée des cookies utilisés, leur durée et vos droits.
+    categories:
+        necessary:
+            label: Nécessaires
+            help: Connexion à votre compte, sécurité des formulaires, choix ToDay / ToNight, fuseau horaire, dernière ville et distance cherchées. Le site ne peut pas fonctionner sans.
+        external:
+            label: Contenus externes
+            help: Affiche des contenus fournis par d’autres services, comme la carte sur la page d’un évènement. Ces services reçoivent votre adresse IP.
+        audience:
+            label: Mesure d’audience
+            help: Nous aiderait à compter les visites et à comprendre les pages utilisées, de façon anonyme. Aucun outil de mesure n’est actif pour le moment.

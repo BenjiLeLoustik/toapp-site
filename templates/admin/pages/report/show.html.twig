@@ -1,0 +1,116 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/my_event/_status.html.twig' as event_state %}
+{% import 'admin/pages/report/_status.html.twig' as state %}
+{% import 'admin/pages/report/_party.html.twig' as party %}
+
+{% set heading = 'report.number'|trans({number: report.id}, 'admin_messages') %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack">
+        {{ ui.back(path('admin_report_index'), 'report.index.title'|trans({}, 'admin_messages')) }}
+
+        <header class="admin-head">
+            <div class="admin-title">
+                <h1>{{ heading }}</h1>
+                {{ state.badge(report) }}
+            </div>
+
+            {% if report.closed %}
+                <div class="admin-head__actions">
+                    {{ ui.confirm('report-reopen', {
+                        label: 'report.reopen.submit'|trans({}, 'admin_messages'),
+                        title: 'report.reopen.title'|trans({}, 'admin_messages'),
+                        text: 'report.reopen.text'|trans({}, 'admin_messages'),
+                        url: path('admin_report_reopen', {id: report.id}),
+                        icon: 'rotate-ccw',
+                    }) }}
+                </div>
+            {% endif %}
+        </header>
+
+        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        <div class="admin-event-layout">
+            <div class="admin-stack">
+                <section class="admin-card" aria-labelledby="report-title">
+                    <div class="report-reason">
+                        <span class="admin-stat__icon" aria-hidden="true"><i data-lucide="{{ report.reason.icon }}"></i></span>
+                        <div>
+                            <h2 id="report-title">{{ report.reason.label|trans }}</h2>
+                            <p>{{ 'report.show.received'|trans({date: report.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}, 'admin_messages') }}</p>
+                        </div>
+                    </div>
+
+                    {% if report.message %}
+                        <blockquote class="report-quote">{{ report.message|nl2br }}</blockquote>
+                    {% else %}
+                        <p class="stat-empty">{{ 'report.show.no_message'|trans({}, 'admin_messages') }}</p>
+                    {% endif %}
+                </section>
+
+                {% if report.closed %}
+                    <section class="admin-card" aria-labelledby="decision-title">
+                        <h2 id="decision-title" class="admin-card__title">{{ 'report.decision.title'|trans({}, 'admin_messages') }}</h2>
+                        <div class="report-reason">
+                            <span class="admin-stat__icon" aria-hidden="true"><i data-lucide="{{ report.decision.icon }}"></i></span>
+                            <div>
+                                <p class="report-reason__title">{{ ('report.decisions.' ~ report.decision.value ~ '.label')|trans({}, 'admin_messages') }}</p>
+                                <p>{{ 'report.decision.taken'|trans({
+                                    date: report.decidedAt|format_datetime(dateStyle: 'long', timeStyle: 'short'),
+                                    name: report.decidedBy.fullName ?? 'report.show.team'|trans({}, 'admin_messages'),
+                                }, 'admin_messages') }}</p>
+                            </div>
+                        </div>
+                    </section>
+                {% else %}
+                    {% include 'admin/pages/report/_decision.html.twig' %}
+                {% endif %}
+
+                {% include 'admin/pages/report/_messages.html.twig' %}
+            </div>
+
+            <aside class="admin-stack">
+                <section class="admin-card" aria-labelledby="report-event-title">
+                    <h2 id="report-event-title" class="admin-card__title">{{ 'columns.event'|trans({}, 'admin_messages') }}</h2>
+                    {% if report.event %}
+                        {{ ui.thumb(report.event.coverPath, 'calendar-days', report.event.title, report.event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short'), is_granted('admin.events') ? path('admin_event_show', {id: report.event.id}) : null) }}
+                        <div class="report-row">
+                            {{ event_state.badge(report.event) }}
+                            <a class="btn btn--secondary btn--sm" href="{{ path('event_show', {slug: report.event.slug}) }}"><i data-lucide="eye"></i>{{ 'list.view'|trans({}, 'admin_messages') }}</a>
+                        </div>
+                        {% if others is not empty %}
+                            <div class="report-others">
+                                <p>{{ 'report.show.others'|trans({count: others|length}, 'admin_messages') }}</p>
+                                <ul class="admin-list">
+                                    {% for other in others %}
+                                        <li><a href="{{ path('admin_report_show', {id: other.id}) }}">{{ 'report.number'|trans({number: other.id}, 'admin_messages') }}</a><span>{{ other.reason.label|trans }}</span></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="report-text"><strong>{{ report.eventTitle }}</strong></p>
+                        <p class="stat-empty">{{ 'report.show.event_deleted'|trans({}, 'admin_messages') }}</p>
+                    {% endif %}
+                </section>
+
+                {{ party.card('reporter', report.reporter, report.email, sent ? [
+                    'report.show.sent'|trans({count: sent.total}, 'admin_messages'),
+                    'report.show.dismissed'|trans({count: sent.dismissed}, 'admin_messages'),
+                ] : []) }}
+
+                {{ party.card('organizer', report.organizer, null, received ? [
+                    'report.show.received_count'|trans({count: received.total}, 'admin_messages'),
+                    'report.show.founded'|trans({count: received.founded}, 'admin_messages'),
+                ] : []) }}
+            </aside>
+        </div>
+    </div>
+{% endblock %}

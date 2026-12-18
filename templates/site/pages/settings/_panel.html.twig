@@ -1,0 +1,22 @@
+{% extends 'site/pages/settings/_layout.html.twig' %}
+
+{% block panel %}
+    {% set view = form.view %}
+
+    {% block before %}{% endblock %}
+
+    {% block card %}
+        {{ form_start(view, {attr: {class: 'settings-form', novalidate: true}}) }}
+            {{ form_errors(view) }}
+
+            <section class="settings-card">
+                {% block rows %}{% endblock %}
+            </section>
+
+            <footer class="settings-panel__actions">
+                <a class="btn btn--secondary" href="{{ path('settings_security') }}">{{ 'settings.back'|trans }}</a>
+                <button type="submit" class="btn btn--{{ danger ?? false ? 'danger' : 'primary' }}">{{ ('settings.sections.' ~ panel ~ '.submit')|trans }}</button>
+            </footer>
+        {{ form_end(view) }}
+    {% endblock %}
+{% endblock %}

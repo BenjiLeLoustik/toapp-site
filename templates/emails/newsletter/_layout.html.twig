@@ -1,0 +1,8 @@
+{% extends 'emails/template/_base_mail.html.twig' %}
+
+{% block subject %}{{ title }}{% endblock %}
+
+{% block notice %}
+    {{ 'email.newsletter.reason'|trans({site: website().name}) }}<br>
+    {% if unsubscribeUrl %}<a href="{{ unsubscribeUrl }}" style="color:#737373;">{{ 'email.newsletter.unsubscribe'|trans }}</a><br>{% endif %}
+{% endblock %}

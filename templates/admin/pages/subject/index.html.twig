@@ -1,0 +1,35 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+
+{% set resource = 'subject' %}
+{% set create = 'admin_subject_create' %}
+{% set reorder = 'admin_subject_reorder' %}
+{% set columns = ['topic', 'messages', 'languages', 'visible'] %}
+
+{% block filters %}{{ search.field('admin-search', 'admin-list', 'subject.index.search'|trans({}, 'admin_messages')) }}{% endblock %}
+
+{% block rows %}
+    {% for subject in rows %}
+        {% set name = subject.translate.name %}
+
+        <tr data-sortable-item="{{ subject.id }}" data-name="{{ name }}" data-list-item data-search="{% for item in subject.translations %}{{ item.name }} {% endfor %}">
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(name, rows|length) }}
+                    {{ ui.thumb(null, subject.icon, name, null, path('admin_subject_edit', {id: subject.id})) }}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.messages'|trans({}, 'admin_messages') }}">{{ (messageCounts[subject.id] ?? 0)|compact }}</td>
+            <td data-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">{{ ui.languages(subject, locales, 'admin_subject_translation_edit') }}</td>
+            <td data-label="{{ 'columns.visible'|trans({}, 'admin_messages') }}">{{ ui.toggle(path('admin_subject_toggle', {id: subject.id}), subject.enabled, 'subject.toggle'|trans({name: name}, 'admin_messages')) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_subject_edit', {id: subject.id})) }}
+                    {{ ui.remove('delete-' ~ subject.id, path('admin_subject_delete', {id: subject.id}), 'subject.delete.title'|trans({}, 'admin_messages'), 'subject.delete.text'|trans({name: name}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

@@ -1,0 +1,125 @@
+@layer components {
+    .event-location {
+        @apply grid overflow-hidden rounded-3xl border border-border bg-surface md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)];
+    }
+
+    .event-location--no-map {
+        @apply md:grid-cols-1;
+    }
+
+    .event-location__map {
+        @apply relative isolate min-h-64 bg-surface-muted md:min-h-80;
+    }
+
+    .event-location__canvas {
+        @apply absolute inset-0 z-0;
+
+        & .leaflet-control-zoom {
+            @apply overflow-hidden rounded-xl border border-border shadow-md;
+        }
+
+        & .leaflet-control-zoom a {
+            @apply bg-surface text-foreground hover:bg-surface-muted;
+        }
+
+        & .leaflet-control-attribution {
+            @apply rounded-tl-lg bg-surface/80 px-2 text-[0.625rem] text-muted backdrop-blur-sm;
+        }
+
+        & .leaflet-control-attribution a {
+            @apply text-muted underline;
+        }
+    }
+
+    [data-period="night"] .event-location__canvas .leaflet-tile-pane {
+        filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+    }
+
+    .event-location__consent {
+        @apply absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 p-6 text-center;
+        background-image:
+            radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 55%),
+            repeating-linear-gradient(35deg, transparent 0 22px, color-mix(in srgb, var(--color-border) 70%, transparent) 22px 23px),
+            repeating-linear-gradient(-55deg, transparent 0 30px, color-mix(in srgb, var(--color-border) 70%, transparent) 30px 31px);
+
+        &[hidden] {
+            @apply hidden;
+        }
+
+        & .btn {
+            @apply mt-2;
+        }
+    }
+
+    .event-location__consent-icon {
+        @apply flex size-12 items-center justify-center rounded-2xl bg-surface text-primary shadow-md;
+
+        & .lucide {
+            @apply size-6;
+        }
+    }
+
+    .event-location__consent-title {
+        @apply mt-1 font-heading text-base font-semibold text-foreground;
+    }
+
+    .event-location__consent-text {
+        @apply max-w-sm text-sm/relaxed text-muted;
+    }
+
+    .event-location__consent-hint {
+        @apply max-w-xs text-xs text-muted;
+    }
+
+    .event-location__details {
+        @apply flex flex-col gap-4 p-5 sm:p-6;
+    }
+
+    .event-location__place {
+        @apply flex items-start gap-3;
+    }
+
+    .event-location__icon {
+        @apply flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .event-location__icon--locked {
+        @apply bg-surface-muted text-muted;
+    }
+
+    .event-location__address {
+        @apply flex min-w-0 flex-col text-sm/relaxed text-foreground not-italic;
+
+        & strong {
+            @apply text-base font-semibold;
+        }
+    }
+
+    .event-location__muted {
+        @apply text-muted;
+    }
+
+    .event-location__actions {
+        @apply flex flex-wrap gap-2;
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .event-location__note {
+        @apply rounded-2xl bg-surface-muted px-4 py-3 text-sm text-muted;
+    }
+
+    .event-location__hint {
+        @apply mt-auto flex items-center gap-1.5 text-xs text-muted;
+
+        & .lucide {
+            @apply size-3.5 shrink-0;
+        }
+    }
+}

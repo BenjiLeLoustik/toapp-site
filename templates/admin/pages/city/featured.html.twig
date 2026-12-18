@@ -1,0 +1,32 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'city_featured' %}
+{% set reorder = 'admin_city_reorder' %}
+{% set columns = ['city', 'country', 'upcoming'] %}
+
+{% block actions %}
+    <a class="btn btn--secondary" href="{{ path('admin_city_index') }}">
+        <i data-lucide="map-pin"></i>
+        {{ 'city_featured.index.back'|trans({}, 'admin_messages') }}
+    </a>
+{% endblock %}
+
+{% block rows %}
+    {% for city in rows %}
+        <tr data-sortable-item="{{ city.id }}" data-name="{{ city.name }}">
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(city.name, rows|length) }}
+                    {{ ui.thumb(city.imagePath, 'image', city.name, city.area, path('admin_city_edit', {id: city.id})) }}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.country'|trans({}, 'admin_messages') }}">{{ city.countryCode|country_name }}</td>
+            <td data-label="{{ 'columns.upcoming'|trans({}, 'admin_messages') }}">{{ (eventCounts[city.id] ?? 0)|compact }}</td>
+            <td>
+                <div class="data-table__actions">{{ ui.edit(path('admin_city_edit', {id: city.id})) }}</div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

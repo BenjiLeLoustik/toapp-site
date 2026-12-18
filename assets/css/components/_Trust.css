@@ -1,0 +1,64 @@
+@layer components {
+    .trust-badge {
+        @apply inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1.5 text-xs leading-none font-semibold whitespace-nowrap text-muted;
+
+        & .lucide {
+            @apply size-3.5 shrink-0;
+        }
+    }
+
+    .trust-badge--trusted {
+        @apply bg-success/10 text-success;
+    }
+
+    .trust-badge--average {
+        @apply bg-warning/10 text-warning;
+    }
+
+    .trust-badge--risky {
+        @apply bg-danger/10 text-danger;
+    }
+
+    .trust-badge__level {
+        @apply border-l border-current/30 pl-1.5 font-medium;
+    }
+
+    .rating {
+        @apply inline-flex shrink-0 items-center gap-0.5 text-border;
+
+        & .lucide {
+            @apply size-4;
+        }
+
+        & .rating__star--full {
+            @apply fill-current text-rating;
+        }
+    }
+
+    .rating-input {
+        @apply flex gap-1;
+    }
+
+    .rating-input__star {
+        @apply flex size-11 cursor-pointer items-center justify-center rounded-xl text-border transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+
+        & input {
+            @apply sr-only;
+        }
+
+        & .lucide {
+            @apply size-8;
+        }
+
+        .rating-input:not(:hover) &:has(:checked),
+        .rating-input:not(:hover) &:has(~ .rating-input__star :checked),
+        .rating-input &:hover,
+        .rating-input &:has(~ .rating-input__star:hover) {
+            @apply text-rating;
+
+            & .lucide {
+                @apply fill-current;
+            }
+        }
+    }
+}

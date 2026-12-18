@@ -1,0 +1,13 @@
+{% macro badge(role, compact = false) %}
+    {%- if role -%}
+        {%- set name = role.translate.name -%}
+        <span class="role-badge{{ compact ? ' role-badge--compact' }}" style="--role-color: {{ role.color }}" title="{{ name }}"><i data-lucide="{{ role.icon }}"></i><span class="role-badge__name">{{ name }}</span></span>
+    {%- endif -%}
+{% endmacro %}
+
+{% macro icon(role) %}
+    {%- if role -%}
+        {%- set name = role.translate.name -%}
+        <span class="role-icon" style="--role-color: {{ role.color }}" title="{{ name }}"><i data-lucide="{{ role.icon }}"></i><span class="sr-only">{{ name }}</span></span>
+    {%- endif -%}
+{% endmacro %}

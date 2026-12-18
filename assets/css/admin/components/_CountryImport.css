@@ -1,0 +1,41 @@
+@layer components {
+    .country-import {
+        @apply flex flex-wrap items-center justify-between gap-x-6 gap-y-3 max-lg:justify-end;
+    }
+
+    .country-import__state {
+        @apply flex flex-col items-start gap-1.5 max-lg:items-end;
+    }
+
+    .country-progress__head {
+        @apply flex items-center justify-between gap-4;
+    }
+
+    .country-progress__bar {
+        @apply h-3 w-full appearance-none overflow-hidden rounded-full border-0 bg-surface-muted;
+
+        &::-webkit-progress-bar {
+            @apply bg-surface-muted;
+        }
+
+        &::-webkit-progress-value {
+            @apply rounded-full bg-primary transition-[width] duration-300;
+        }
+
+        &::-moz-progress-bar {
+            @apply rounded-full bg-primary;
+        }
+    }
+
+    .country-progress__status {
+        @apply flex items-center justify-between gap-4 text-sm text-muted;
+    }
+
+    .country-progress__errors {
+        @apply flex flex-col gap-3 text-sm text-danger empty:hidden;
+
+        & code {
+            @apply mt-1.5 block rounded-xl bg-surface-muted px-3 py-2 text-xs/relaxed wrap-anywhere text-muted;
+        }
+    }
+}

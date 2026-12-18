@@ -1,0 +1,35 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+
+{% set resource = 'detail' %}
+{% set create = 'admin_detail_create' %}
+{% set reorder = 'admin_detail_reorder' %}
+{% set columns = ['information', 'kind', 'languages', 'visible'] %}
+
+{% block filters %}{{ search.field('admin-search', 'admin-list', 'detail.index.search'|trans({}, 'admin_messages')) }}{% endblock %}
+
+{% block rows %}
+    {% for detail in rows %}
+        {% set name = detail.translate.name %}
+
+        <tr data-sortable-item="{{ detail.id }}" data-name="{{ name }}" data-list-item data-search="{{ detail.value }} {% for item in detail.translations %}{{ item.name }} {% endfor %}">
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(name, rows|length) }}
+                    {{ ui.thumb(null, detail.icon, name, detail.text|replace({"\r": '', "\n": ', '}), path('admin_detail_edit', {id: detail.id})) }}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.kind'|trans({}, 'admin_messages') }}">{{ ('detail.types.' ~ detail.type.value)|trans({}, 'admin_messages') }}</td>
+            <td data-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">{{ ui.languages(detail, locales, 'admin_detail_translation_edit') }}</td>
+            <td data-label="{{ 'columns.visible'|trans({}, 'admin_messages') }}">{{ ui.toggle(path('admin_detail_toggle', {id: detail.id}), detail.enabled, 'detail.toggle'|trans({name: name}, 'admin_messages')) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_detail_edit', {id: detail.id})) }}
+                    {{ ui.remove('delete-' ~ detail.id, path('admin_detail_delete', {id: detail.id}), 'detail.delete.title'|trans({}, 'admin_messages'), 'detail.delete.text'|trans({name: name}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

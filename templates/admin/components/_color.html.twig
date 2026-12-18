@@ -1,0 +1,30 @@
+{% macro field(field) %}
+    {% set colors = {
+        red: '#dc2626',
+        orange: '#ea580c',
+        yellow: '#ca8a04',
+        green: '#16a34a',
+        teal: '#0d9488',
+        blue: '#0284c7',
+        indigo: '#4f46e5',
+        purple: '#9333ea',
+        pink: '#db2777',
+        gray: '#525252',
+    } %}
+
+    <div class="field">
+        <label class="field__label" for="{{ field.vars.id }}">{{ field.vars.label|trans({}, 'admin_messages') }}</label>
+        <div class="role-colors">
+            {% for name, value in colors %}
+                {% set label = ('role.colors.' ~ name)|trans({}, 'admin_messages') %}
+                <button type="button" class="role-color" style="--role-color: {{ value }}" aria-label="{{ label }}" title="{{ label }}" aria-pressed="{{ value == field.vars.value ? 'true' : 'false' }}" data-color-preset="{{ value }}"><i data-lucide="check"></i></button>
+            {% endfor %}
+            <span class="role-colors__custom">
+                <input id="{{ field.vars.id }}" type="color" name="{{ field.vars.full_name }}" value="{{ field.vars.value }}" autocomplete="off" data-color-input {% if field.vars.errors is not empty %}aria-invalid="true"{% endif %}>
+                <span aria-hidden="true">{{ 'role.colors.custom'|trans({}, 'admin_messages') }}</span>
+            </span>
+        </div>
+        {{ form_errors(field) }}
+        {% do field.setRendered %}
+    </div>
+{% endmacro %}

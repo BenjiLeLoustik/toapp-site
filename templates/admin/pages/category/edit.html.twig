@@ -1,0 +1,9 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'category' %}
+{% set heading = category.translate.name %}
+{% set back = path('admin_category_index') %}
+
+{% block tabs %}{{ ui.tabs(category, locales, 'admin_category_edit', 'admin_category_translation_edit', null) }}{% endblock %}

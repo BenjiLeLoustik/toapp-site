@@ -1,0 +1,40 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/pages/task/_macros.html.twig' as tasks %}
+
+{% set resource = 'task_status' %}
+{% set create = 'admin_task_status_create' %}
+{% set reorder = 'admin_task_status_reorder' %}
+{% set columns = ['status', 'kind', 'tasks'] %}
+
+{% block back %}{{ ui.back(path('admin_task_index'), 'task.index.title'|trans({}, 'admin_messages')) }}{% endblock %}
+
+{% block rows %}
+    {% for status in rows %}
+        <tr data-sortable-item="{{ status.id }}" data-name="{{ status.name }}">
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(status.name, rows|length) }}
+                    <a class="task-setting-link" href="{{ path('admin_task_status_edit', {id: status.id}) }}">{{ tasks.status(status) }}</a>
+                </div>
+            </td>
+            <td data-label="{{ 'columns.kind'|trans({}, 'admin_messages') }}">
+                {% if status.closed %}
+                    <span class="task-kind task-kind--closed"><i data-lucide="circle-check"></i>{{ 'task_status.kind.closed'|trans({}, 'admin_messages') }}</span>
+                {% else %}
+                    <span class="task-kind"><i data-lucide="circle-dashed"></i>{{ 'task_status.kind.open'|trans({}, 'admin_messages') }}</span>
+                {% endif %}
+            </td>
+            <td data-label="{{ 'columns.tasks'|trans({}, 'admin_messages') }}">
+                <a class="task-setting-count" href="{{ path('admin_task_index', {status: status.id}) }}">{{ 'task_status.count'|trans({count: counts[status.id] ?? 0}, 'admin_messages') }}</a>
+            </td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_task_status_edit', {id: status.id})) }}
+                    {{ ui.remove('delete-' ~ status.id, path('admin_task_status_delete', {id: status.id}), 'task_status.delete.title'|trans({}, 'admin_messages'), 'task_status.delete.text'|trans({name: status.name, count: counts[status.id] ?? 0}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

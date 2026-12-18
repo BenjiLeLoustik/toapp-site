@@ -1,0 +1,34 @@
+@layer components {
+    .opening-hours {
+        @apply divide-y divide-border;
+    }
+
+    .opening-day {
+        @apply flex flex-col gap-3 py-4 first:pt-0 last:pb-0 md:min-h-18 md:flex-row md:items-center md:gap-6;
+
+        &:not(:has(.switch:checked)) .opening-day__ranges,
+        &:has(.switch:checked) .opening-day__closed {
+            @apply hidden;
+        }
+    }
+
+    .opening-day__name {
+        @apply flex cursor-pointer items-center gap-4 font-medium text-foreground md:w-44 md:shrink-0;
+    }
+
+    .opening-day__ranges {
+        @apply flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-8;
+    }
+
+    .opening-day__range {
+        @apply flex items-center gap-2;
+
+        & .input {
+            @apply w-32;
+        }
+    }
+
+    .opening-day__closed {
+        @apply text-sm text-muted;
+    }
+}

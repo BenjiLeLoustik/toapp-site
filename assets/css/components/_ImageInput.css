@@ -1,0 +1,67 @@
+@layer components {
+    .image-input {
+        @apply relative flex w-full cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-border bg-surface p-2.5 transition-colors hover:border-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+
+        &:has([data-image-preview-image]:not([hidden])) {
+            @apply border-solid;
+        }
+
+        &.is-dropping {
+            @apply border-primary bg-primary/5;
+        }
+    }
+
+    .image-input__thumb {
+        @apply relative flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-5;
+        }
+
+        & img {
+            @apply absolute inset-0 size-full object-cover;
+        }
+    }
+
+    .image-input__body {
+        @apply flex min-w-0 flex-col gap-1;
+    }
+
+    .image-input__title {
+        @apply text-sm font-semibold text-foreground;
+    }
+
+    .image-input__hint {
+        @apply text-xs text-muted wrap-anywhere;
+    }
+
+    .image-input--contain {
+        & .image-input__thumb img {
+            @apply object-contain;
+        }
+    }
+
+    .image-input--tile {
+        @apply min-h-34 flex-1 flex-col justify-center gap-3 overflow-hidden p-4 text-center;
+
+        & .image-input__thumb {
+            @apply static size-11;
+        }
+
+        & .image-input__body {
+            @apply items-center;
+        }
+
+        &:has([data-image-preview-image]:not([hidden])) .image-input__body {
+            @apply absolute right-3 bottom-3 rounded-full bg-surface/90 px-3 py-2 backdrop-blur;
+
+            & .image-input__title {
+                @apply text-xs leading-none;
+            }
+
+            & .image-input__hint {
+                @apply hidden;
+            }
+        }
+    }
+}

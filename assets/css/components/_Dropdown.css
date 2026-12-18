@@ -1,0 +1,72 @@
+@layer components {
+    .dropdown {
+        @apply relative;
+    }
+
+    .dropdown__menu {
+        @apply absolute top-[calc(100%+0.5rem)] right-0 z-50 w-64 overflow-hidden rounded-2xl border border-border bg-surface text-foreground shadow-xl;
+
+        &:not([hidden]) {
+            animation: dropdown-in 120ms ease-out;
+        }
+    }
+
+    .dropdown__header {
+        @apply flex min-w-0 flex-col border-b border-border px-4 py-3;
+    }
+
+    .dropdown__identity {
+        @apply flex min-w-0 items-center gap-2;
+    }
+
+    .dropdown__name {
+        @apply truncate text-sm font-semibold text-foreground;
+    }
+
+    .dropdown__email {
+        @apply truncate text-xs text-muted;
+    }
+
+    .dropdown__list {
+        @apply grid gap-0.5 p-1.5;
+
+        & + & {
+            @apply border-t border-border;
+        }
+    }
+
+    .dropdown__item {
+        @apply flex h-10 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-foreground no-underline transition-colors outline-none hover:no-underline hover:bg-surface-muted focus-visible:bg-surface-muted;
+
+        & .lucide {
+            @apply size-4 shrink-0 text-muted;
+        }
+    }
+
+    .dropdown__item--danger {
+        @apply text-danger;
+
+        & .lucide {
+            @apply text-danger;
+        }
+    }
+
+    .calendar-menu {
+        @apply inline-block;
+    }
+
+    .calendar-menu--start .dropdown__menu {
+        @apply right-auto left-0;
+    }
+
+    .calendar-menu--center .dropdown__menu {
+        @apply right-auto left-1/2 -ml-32;
+    }
+
+    @keyframes dropdown-in {
+        from {
+            opacity: 0;
+            transform: translateY(-0.25rem);
+        }
+    }
+}

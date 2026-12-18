@@ -1,0 +1,39 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'site/pages/my_event/_status.html.twig' as state %}
+
+{% set resource = 'event' %}
+{% set columns = ['event', 'organizer', 'date', 'status'] %}
+{% set searching = query or status %}
+
+{% block filters %}
+    {% set choices = [{value: '', label: 'list.all_statuses'|trans({}, 'admin_messages')}] %}
+    {% for item in statuses %}{% set choices = choices|merge([{value: item.value, label: item.translationKey|trans({}, 'enum')}]) %}{% endfor %}
+
+    {{ ui.search(query, 'event.index.search'|trans({}, 'admin_messages'), {}, {
+        name: 'status',
+        value: status,
+        label: 'columns.status'|trans({}, 'admin_messages'),
+        choices: choices,
+    }) }}
+{% endblock %}
+
+{% block rows %}
+    {% for event in rows %}
+        <tr>
+            <td>{{ ui.thumb(event.coverPath, 'calendar-days', event.title, event.cityName, path('admin_event_show', {id: event.id})) }}</td>
+            <td data-label="{{ 'columns.organizer'|trans({}, 'admin_messages') }}">{% if is_granted('admin.users') %}<a href="{{ path('admin_user_show', {id: event.organizer.id}) }}">{{ event.organizer.fullName ?: event.organizer.email }}</a>{% else %}{{ event.organizer.fullName ?: event.organizer.email }}{% endif %}</td>
+            <td data-label="{{ 'columns.date'|trans({}, 'admin_messages') }}">{{ event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ state.badge(event) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    <a class="btn btn--secondary btn--sm" href="{{ path('admin_event_show', {id: event.id}) }}">{{ 'list.manage'|trans({}, 'admin_messages') }}</a>
+                    {{ ui.icon_link(path('event_show', {slug: event.slug}), 'eye', 'list.view'|trans({}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_event_index', page, {q: query, status: status}) }}{% endblock %}

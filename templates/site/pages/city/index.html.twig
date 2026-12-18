@@ -1,0 +1,53 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_period.html.twig' as period %}
+{% import 'site/components/macros/_city.html.twig' as city %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% block page_class %}site-page page-city-index{% endblock %}
+
+{% block page_title %}{{ 'city.index.title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'city.index.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'city.index.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'city.index.lead'|trans }}</p>
+            </div>
+
+            {% if cities is not empty %}
+                <div class="search-bar">
+                    {{ search.field('city-search', 'city-list', 'city.search.cities'|trans, null, 'city-country') }}
+
+                    {% set choices = [{value: '', label: 'city.search.all_countries'|trans}] %}
+                    {% for country in countries %}{% set choices = choices|merge([{value: country.code, label: country.code|country_name}]) %}{% endfor %}
+                    {{ search_select.filter('city-country', 'city.search.country'|trans, choices) }}
+                </div>
+            {% endif %}
+        </header>
+
+        {% if cities is not empty %}
+            <ul id="city-list" class="city-grid">
+                {% for item in cities %}
+                    <li data-list-item
+                        data-filter="{{ item.countryCode }}"
+                        data-search="{{ item.name }} {{ item.area }} {{ item.countryCode|country_name }}">{{ city.card(item, eventCounts[item.id] ?? 0) }}</li>
+                {% endfor %}
+            </ul>
+
+            <p id="city-list-empty" class="search-empty" role="status" hidden>{{ 'category.search.empty'|trans }}</p>
+        {% elseif elsewhere %}
+            {{ period.elsewhere() }}
+        {% else %}
+            <p class="search-empty">{{ 'city.index.empty'|trans }}</p>
+        {% endif %}
+    </div>
+{% endblock %}

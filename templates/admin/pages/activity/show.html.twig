@@ -1,0 +1,84 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/pages/activity/_activity.html.twig' as item %}
+{% import 'shared/components/macros/_role.html.twig' as role_badge %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ 'activity.show.title'|trans({}, 'admin_messages') }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack">
+        {{ ui.back(path('admin_activity_index'), 'activity.index.title'|trans({}, 'admin_messages')) }}
+
+        <header class="admin-head">
+            <div class="admin-title">
+                <h1>{{ item.subject(activity) }}</h1>
+                {{ item.type(activity.type) }}
+            </div>
+
+            {% if route and is_granted(activity.section.value) %}
+                <div class="admin-head__actions">
+                    <a class="btn btn--secondary" href="{{ path(route, {id: activity.subjectId}) }}">
+                        <i data-lucide="arrow-up-right"></i>
+                        {{ 'activity.show.open'|trans({}, 'admin_messages') }}
+                    </a>
+                </div>
+            {% endif %}
+        </header>
+
+        <section class="admin-card" aria-labelledby="activity-facts-title">
+            <h2 id="activity-facts-title" class="admin-card__title">{{ 'activity.show.facts'|trans({}, 'admin_messages') }}</h2>
+            <dl class="log-facts">
+                <div>
+                    <dt>{{ 'columns.date'|trans({}, 'admin_messages') }}</dt>
+                    <dd>{{ activity.createdAt|date('d/m/Y H:i:s') }}</dd>
+                </div>
+                <div>
+                    <dt>{{ 'activity.show.person'|trans({}, 'admin_messages') }}</dt>
+                    <dd>{% if activity.user and is_granted('admin.users') %}<a href="{{ path('admin_user_show', {id: activity.user.id}) }}">{{ activity.userName }}</a>{% else %}{{ activity.userName }}{% endif %}</dd>
+                </div>
+                {% if activity.role %}
+                    <div>
+                        <dt>{{ 'activity.show.role'|trans({}, 'admin_messages') }}</dt>
+                        <dd>{{ role_badge.badge(activity.role) }}</dd>
+                    </div>
+                {% endif %}
+                {% if activity.section %}
+                    <div>
+                        <dt>{{ 'activity.show.section'|trans({}, 'admin_messages') }}</dt>
+                        <dd>{{ item.section(activity) }}</dd>
+                    </div>
+                {% endif %}
+                {% if activity.locale %}
+                    <div>
+                        <dt>{{ 'columns.locale'|trans({}, 'admin_messages') }}</dt>
+                        <dd>{{ activity.locale|upper }}</dd>
+                    </div>
+                {% endif %}
+            </dl>
+        </section>
+
+        {% if activity.changes %}
+            <section class="admin-card" aria-labelledby="activity-changes-title">
+                <h2 id="activity-changes-title" class="admin-card__title">{{ 'activity.show.changes'|trans({}, 'admin_messages') }}</h2>
+                <dl class="activity-changes">
+                    {% for change in activity.changes %}
+                        <div class="activity-change">
+                            <dt class="activity-change__field">{{ activity.section.key == 'translations' ? change.field : ('activity.fields.' ~ change.field)|trans({}, 'admin_messages') }}</dt>
+                            <dd class="activity-change__values">
+                                {% if change.old is defined or change.new is defined %}
+                                    <span class="activity-change__value activity-change__value--old"><small>{{ 'activity.show.old'|trans({}, 'admin_messages') }}</small>{{ item.value(change.old, change.field) }}</span>
+                                    <span class="activity-change__value"><small>{{ 'activity.show.new'|trans({}, 'admin_messages') }}</small>{{ item.value(change.new, change.field) }}</span>
+                                {% else %}
+                                    <span class="activity-change__value activity-change__value--old">{{ 'activity.show.changed'|trans({}, 'admin_messages') }}</span>
+                                {% endif %}
+                            </dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}

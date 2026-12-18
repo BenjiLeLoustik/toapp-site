@@ -1,0 +1,18 @@
+{% extends 'admin/layouts/_translation_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'admin/components/_markdown.html.twig' as markdown %}
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'article' %}
+{% set heading = article.translate.title %}
+{% set back = path('admin_article_index') %}
+{% set remove = removable ? path('admin_article_translation_delete', {id: article.id, locale: locale.code}) : null %}
+
+{% block tabs %}{{ ui.tabs(article, locales, 'admin_article_edit', 'admin_article_translation_edit', locale.code) }}{% endblock %}
+
+{% block fields %}
+    {{ field.row(view.title) }}
+    {{ field.row(view.excerpt) }}
+    {{ markdown.editor(view.content) }}
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'shared/components/macros/_trust.html.twig' as trusts %}
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_role.html.twig' as role_badge %}
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/my_event/_status.html.twig' as state %}
+{% import 'admin/pages/user/_activity.html.twig' as activity %}
+
+{% set name = user.fullName ?: user.email %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ name }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack">
+        <div class="user-toolbar">
+            {{ ui.back(path('admin_user_index'), 'user.index.title'|trans({}, 'admin_messages')) }}
+
+            <div class="admin-head__actions">
+                <a class="btn btn--secondary" href="{{ path('profile_show', {publicId: user.publicId}) }}">
+                    <i data-lucide="eye"></i>
+                    {{ 'list.view'|trans({}, 'admin_messages') }}
+                </a>
+                {% if not current and manageable and not user.blocked %}
+                    {{ ui.confirm('user-password', {
+                        label: 'user.password.submit'|trans({}, 'admin_messages'),
+                        title: 'user.password.title'|trans({}, 'admin_messages'),
+                        text: 'user.password.text'|trans({email: user.email}, 'admin_messages'),
+                        url: path('admin_user_password', {id: user.id}),
+                        icon: 'key-round',
+                    }) }}
+                {% endif %}
+                {% if not current and manageable and user.twoFactor %}
+                    {{ ui.confirm('user-two-factor', {
+                        label: 'user.two_factor.submit'|trans({}, 'admin_messages'),
+                        title: 'user.two_factor.title'|trans({}, 'admin_messages'),
+                        text: 'user.two_factor.text'|trans({name: name}, 'admin_messages'),
+                        url: path('admin_user_two_factor', {id: user.id}),
+                        icon: 'smartphone',
+                    }) }}
+                {% endif %}
+                {% if not current and manageable %}
+                    {% if user.blocked %}
+                        {{ ui.confirm('user-unblock', {
+                            label: 'user.unblock.submit'|trans({}, 'admin_messages'),
+                            title: 'user.unblock.title'|trans({name: name}, 'admin_messages'),
+                            text: 'user.unblock.text'|trans({}, 'admin_messages'),
+                            url: path('admin_user_unblock', {id: user.id}),
+                            icon: 'lock-open',
+                        }) }}
+                    {% else %}
+                        {{ ui.confirm('user-block', {
+                            label: 'user.block.submit'|trans({}, 'admin_messages'),
+                            title: 'user.block.title'|trans({name: name}, 'admin_messages'),
+                            text: 'user.block.text'|trans({}, 'admin_messages'),
+                            url: path('admin_user_block', {id: user.id}),
+                            icon: 'ban',
+                            danger: true,
+                        }) }}
+                    {% endif %}
+                {% endif %}
+                {% if deletable %}
+                    {{ ui.confirm('user-delete', {
+                        label: 'list.delete'|trans({}, 'admin_messages'),
+                        title: 'user.delete.title'|trans({}, 'admin_messages'),
+                        text: 'user.delete.text'|trans({name: name}, 'admin_messages'),
+                        url: path('admin_user_delete', {id: user.id}),
+                        icon: 'trash-2',
+                        danger: true,
+                    }) }}
+                {% endif %}
+                {% if manageable %}
+                    <a class="btn btn--primary" href="{{ path('admin_user_edit', {id: user.id}) }}">
+                        <i data-lucide="pencil"></i>
+                        {{ 'list.edit'|trans({}, 'admin_messages') }}
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        {% if not manageable %}<p class="admin-note"><i data-lucide="shield"></i>{{ 'user.show.protected'|trans({}, 'admin_messages') }}</p>{% endif %}
+
+        <header class="user-card">
+            <div class="user-card__banner">{% if user.bannerPath %}<img src="{{ user.bannerPath }}" alt="">{% endif %}</div>
+
+            <div class="user-card__body">
+                <span class="user-card__avatar" aria-hidden="true">{{ avatar.content(user) }}</span>
+
+                <div class="user-card__main">
+                    <div class="user-card__identity">
+                        <div class="admin-title">
+                            <h1>{{ name }}</h1>
+                            {% if user.adminRole %}{{ role_badge.badge(user.adminRole) }}{% endif %}
+                            {% if user.blocked %}{{ ui.badge('user.state.blocked'|trans({}, 'admin_messages'), 'cancelled') }}{% endif %}
+                        </div>
+
+                        <ul class="admin-meta">
+                            <li><i data-lucide="mail"></i><a href="mailto:{{ user.email }}">{{ user.email }}</a></li>
+                            {% if user.location or user.countryCode %}<li><i data-lucide="map-pin"></i>{{ [user.location, user.countryCode|country_name]|filter(part => part)|join(', ') }}</li>{% endif %}
+                            <li><i data-lucide="calendar-days"></i>{{ 'user.show.since'|trans({date: user.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'none')}, 'admin_messages') }}</li>
+                            {% if user.blocked %}<li><i data-lucide="ban"></i>{{ 'user.show.blocked_at'|trans({date: user.blockedAt|format_datetime(dateStyle: 'long', timeStyle: 'none')}, 'admin_messages') }}</li>{% endif %}
+                        </ul>
+                    </div>
+                </div>
+
+                {% if user.bio %}<p class="user-card__bio">{{ user.bio }}</p>{% endif %}
+            </div>
+        </header>
+
+        {% set trust = trust(user) %}
+        <dl class="admin-cards">
+            {{ ui.stat('calendar-days', 'user.show.stats.events'|trans({}, 'admin_messages'), events|length, null) }}
+            {{ ui.stat('users', 'user.show.stats.places'|trans({}, 'admin_messages'), places|reduce((sum, count) => sum + count, 0), 'user.show.stats.places_hint'|trans({}, 'admin_messages')) }}
+            {{ ui.stat('ticket', 'user.show.stats.reservations'|trans({}, 'admin_messages'), reservations|length, null) }}
+            {{ ui.stat(trust.level.icon, 'user.show.stats.trust'|trans({}, 'admin_messages'), trust.score is null ? '—' : trust.score ~ ' %', trust.score is null ? null : ('review.trust.level.' ~ trust.level.value)|trans ~ ' · ' ~ 'user.show.reviews'|trans({count: trust.reviews}, 'admin_messages')) }}
+        </dl>
+
+        {% set event_rows = [] %}
+        {% for event in events %}
+            {% set held = places[event.id] ?? 0 %}
+            {% set details = event.capacity ? 'user.show.capacity'|trans({count: held, capacity: event.capacity}, 'admin_messages') : 'user.show.places'|trans({count: held}, 'admin_messages') %}
+            {% set event_rows = event_rows|merge([activity.event(event, details, state.badge(event))]) %}
+        {% endfor %}
+
+        {% set reservation_rows = [] %}
+        {% for reservation in reservations %}
+            {% set details = 'user.show.places'|trans({count: reservation.participants|length}, 'admin_messages') ~ ' · ' ~ reservation.total|money(reservation.currency, free: true) %}
+            {% set reservation_rows = reservation_rows|merge([activity.event(reservation.event, details, ui.badge(reservation.status.translationKey|trans({}, 'enum'), reservation.status.value))]) %}
+        {% endfor %}
+
+        {% set review_rows = [] %}
+        {% for review in reviews %}
+            {% set row %}
+                <li class="user-review">
+                    <span class="admin-avatar" aria-hidden="true">{{ avatar.content(review.author) }}</span>
+                    <div class="admin-review">
+                        <p>
+                            <a href="{{ path('admin_user_show', {id: review.author.id}) }}">{{ review.author.fullName ?: review.author.email }}</a>
+                            {{ trusts.stars(review.rating) }}
+                        </p>
+                        {% if review.event %}<p class="my-event__meta">{{ review.event.title }}</p>{% endif %}
+                        {% if review.comment %}<p>{{ review.comment }}</p>{% endif %}
+                    </div>
+                    {{ ui.remove('review-' ~ review.id, path('admin_user_review_delete', {id: user.id, review: review.id}), 'user.review.title'|trans({}, 'admin_messages'), 'user.review.text'|trans({}, 'admin_messages')) }}
+                </li>
+            {% endset %}
+            {% set review_rows = review_rows|merge([row]) %}
+        {% endfor %}
+
+        <div class="admin-columns">
+            {{ activity.listing('user-events-title', 'user.show.events'|trans({count: 0}, 'admin_messages'), event_rows, 'user.show.no_events'|trans({}, 'admin_messages')) }}
+
+            <div class="admin-stack">
+                {{ activity.listing('user-reservations-title', 'user.show.reservations'|trans({count: 0}, 'admin_messages'), reservation_rows, 'user.show.no_reservations'|trans({}, 'admin_messages')) }}
+                {{ activity.listing('user-reviews-title', 'user.show.reviews'|trans({count: 0}, 'admin_messages'), review_rows, 'user.show.no_reviews'|trans({}, 'admin_messages')) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

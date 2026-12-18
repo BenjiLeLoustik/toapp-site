@@ -1,0 +1,10 @@
+{% macro item(notification, compact = false) %}
+    <a class="notification-item{{ notification.read ? '' : ' notification-item--unread' }}{{ compact ? ' notification-item--compact' : '' }}" href="{{ path('notification_open', {id: notification.id}) }}">
+        <span class="notification-item__icon" aria-hidden="true"><i data-lucide="{{ notifications(notification) }}"></i></span>
+        <span class="notification-item__body">
+            <span class="notification-item__text">{{ ('email.notification.' ~ notification.type ~ '.subject')|trans(notification.parameters) }}</span>
+            <time class="notification-item__date" datetime="{{ notification.createdAt|date('c') }}">{{ notification.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</time>
+        </span>
+        {% if not notification.read %}<span class="notification-item__dot"><span class="sr-only">{{ 'notification.unread'|trans }}</span></span>{% endif %}
+    </a>
+{% endmacro %}

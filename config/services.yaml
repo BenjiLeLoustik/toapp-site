@@ -1,0 +1,28 @@
+# Services. Every class of src/ is a service, autowired by the types of its constructor.
+services:
+    _defaults:
+        # true = one instance shared by the whole request
+        shared: true
+
+    App\:
+        resource: ../src/
+        exclude:
+            - ../src/Kernel.php
+            - ../src/Entity/
+            - ../src/Shared/Enum/
+            - ../src/Shared/Exception/
+            - ../src/Website/Period/Enum/
+            - ../src/Website/Period/PeriodContext.php
+            - ../src/Website/Period/PeriodRange.php
+
+    # Explicit arguments (the others are autowired), e.g.
+    # App\Service\Newsletter:
+    #     arguments:
+    #         $sender: '%env(NEWSLETTER_SENDER)%'
+    #
+    # Interface implemented by several classes: choose one
+    # App\Payment\PaymentGatewayInterface: '@App\Payment\StripeGateway'
+    
+    App\Mailer\AppMailer:
+        arguments:
+            $sender: '%env(MAILER_SENDER)%'

@@ -1,0 +1,13 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+
+{% set resource = 'translation' %}
+{% set submit = 'translation.create.submit' %}
+{% set heading = 'translation.create.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_translation_index') %}
+
+{% block fields %}
+    <p class="admin-note"><i data-lucide="languages"></i>{{ 'translation.create.lead'|trans({locale: locale|upper}, 'admin_messages') }}</p>
+    {{ field.rows(view) }}
+{% endblock %}

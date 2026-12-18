@@ -1,0 +1,42 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_category.html.twig' as category %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+
+{% block page_class %}site-page page-category-index{% endblock %}
+
+{% block page_title %}{{ 'category.index.title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'category.index.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'category.index.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'category.index.lead'|trans }}</p>
+            </div>
+
+            {% if categories is not empty %}
+                {{ search.field('category-search', 'category-list', 'category.search.categories'|trans) }}
+            {% endif %}
+        </header>
+
+        {% if categories is not empty %}
+            <ul id="category-list" class="category-grid">
+                {% for item in categories %}
+                    {% set translation = item.translate %}
+                    <li data-list-item data-search="{{ translation.name }} {{ translation.description }}">{{ category.card(item, eventCounts[item.id] ?? 0) }}</li>
+                {% endfor %}
+            </ul>
+
+            <p id="category-list-empty" class="search-empty" hidden>{{ 'category.search.empty'|trans }}</p>
+        {% else %}
+            <p class="category-show__empty">{{ 'category.index.empty'|trans }}</p>
+        {% endif %}
+    </div>
+{% endblock %}

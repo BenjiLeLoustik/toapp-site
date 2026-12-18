@@ -1,0 +1,10 @@
+{% extends 'admin/layouts/_translation_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'role' %}
+{% set heading = role.translate.name %}
+{% set back = path('admin_role_index') %}
+{% set remove = removable ? path('admin_role_translation_delete', {id: role.id, locale: locale.code}) : null %}
+
+{% block tabs %}{{ ui.tabs(role, locales, 'admin_role_edit', 'admin_role_translation_edit', locale.code) }}{% endblock %}

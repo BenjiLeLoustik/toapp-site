@@ -1,0 +1,10 @@
+{% extends 'admin/layouts/_translation_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'maintenance' %}
+{% set heading = maintenance.translate.title ?? ('maintenance.untitled'|trans({}, 'admin_messages')) %}
+{% set back = path('admin_maintenance_index') %}
+{% set remove = removable ? path('admin_maintenance_translation_delete', {id: maintenance.id, locale: locale.code}) : null %}
+
+{% block tabs %}{{ ui.tabs(maintenance, locales, 'admin_maintenance_edit', 'admin_maintenance_translation_edit', locale.code) }}{% endblock %}

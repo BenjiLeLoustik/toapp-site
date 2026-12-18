@@ -1,0 +1,18 @@
+{% macro card(city, count = null) %}
+    <a class="city-card" href="{{ path('city_show', {country: city.countryCode|lower, slug: city.slug}) }}">
+        <span class="city-card__placeholder" aria-hidden="true">
+            <i data-lucide="image"></i>
+        </span>
+
+        {% if city.imagePath %}
+            <img class="city-card__image" src="{{ city.imagePath }}" alt="" loading="lazy">
+        {% endif %}
+
+        <span class="city-card__shade" aria-hidden="true"></span>
+
+        <span class="city-card__body">
+            <span class="city-card__name">{{ city.name }}</span>
+            <span class="city-card__country">{{ city.countryCode }}{% if count is not null %} · {{ 'category.count'|trans({count: count}) }}{% endif %}</span>
+        </span>
+    </a>
+{% endmacro %}

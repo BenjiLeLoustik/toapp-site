@@ -1,0 +1,167 @@
+'This value should not be blank.': Ce champ est obligatoire.
+'The CSRF token is invalid. Please try to resubmit the form.': Votre session a expiré, merci de renvoyer le formulaire.
+
+register:
+    first_name:
+        blank: Merci d’indiquer votre prénom.
+    last_name:
+        blank: Merci d’indiquer votre nom.
+    name:
+        too_long: 100 caractères maximum.
+    email:
+        blank: Merci d’indiquer votre adresse e-mail.
+        invalid: Cette adresse e-mail n’est pas valide.
+        too_long: 180 caractères maximum.
+        taken: Un compte existe déjà avec cette adresse e-mail.
+    password:
+        blank: Merci de choisir un mot de passe.
+        too_short: Le mot de passe doit contenir au moins 8 caractères.
+        mismatch: Les deux mots de passe ne correspondent pas.
+    code:
+        blank: Merci de saisir le code reçu par e-mail.
+        length: Le code contient 6 caractères.
+    terms: Merci d’accepter les conditions pour créer votre compte.
+
+reservation:
+    participants:
+        min: Ajoutez au moins un participant.
+        max: Il n’y a pas assez de places disponibles pour tous ces participants.
+    ticket:
+        blank: Merci de choisir un billet.
+    first_name:
+        blank: Merci d’indiquer le prénom du participant.
+    last_name:
+        blank: Merci d’indiquer le nom du participant.
+    name:
+        too_long: 100 caractères maximum.
+    email:
+        blank: Merci d’indiquer l’adresse e-mail du participant.
+        invalid: Cette adresse e-mail n’est pas valide.
+        too_long: 180 caractères maximum.
+    birth_date:
+        blank: Merci d’indiquer la date de naissance du participant.
+        too_young: Ce participant n’a pas l’âge minimum requis pour cet évènement.
+    extra:
+        range: Cette quantité n’est pas disponible pour cette option.
+    message:
+        too_long: 1 000 caractères maximum.
+
+event_create:
+    title:
+        blank: Merci de donner un titre à votre évènement.
+        too_long: 150 caractères maximum.
+    category:
+        blank: Merci de choisir une catégorie.
+    description:
+        blank: Merci de décrire votre évènement.
+        too_short: La description doit contenir au moins 30 caractères.
+        too_long: 5 000 caractères maximum.
+    cover:
+        too_large: L’image ne doit pas dépasser 5 Mo.
+        invalid: Formats acceptés : JPEG, PNG ou WebP.
+    starts_at:
+        blank: Merci d’indiquer la date de début.
+        past: La date de début doit être dans le futur.
+    ends_at:
+        blank: Merci d’indiquer la date de fin.
+        before_start: La date de fin doit être après la date de début.
+    access:
+        blank: Merci de choisir le type d’accès.
+    capacity:
+        blank: Indiquez le nombre de places ou cochez « Places illimitées ».
+        below_reserved: Des places sont déjà réservées, vous ne pouvez pas descendre en dessous de ce nombre.
+        range: Le nombre de places doit être compris entre 1 et 100 000.
+    max_per_reservation:
+        blank: Merci d’indiquer le nombre maximum de participants par réservation.
+        range: Entre 1 et 50 participants par réservation.
+        above_capacity: Ce nombre ne peut pas dépasser le nombre de places.
+    tickets:
+        min: Ajoutez au moins un tarif.
+        max: 10 tarifs maximum.
+    ticket:
+        name_blank: Merci de nommer le tarif.
+        name_too_long: 100 caractères maximum.
+        description_too_long: 200 caractères maximum.
+        price_blank: Merci d’indiquer le prix, ou 0 si c’est gratuit.
+        price_range: Le prix doit être compris entre 0 et 10 000.
+    minimum_age:
+        range: L’âge minimum doit être compris entre 0 et 99 ans.
+    address:
+        blank: Merci d’indiquer l’adresse.
+    postal_code:
+        blank: Merci d’indiquer le code postal.
+        too_long: 12 caractères maximum.
+    city:
+        blank: Merci de choisir une ville dans la liste.
+        invalid: Cette ville n’est pas disponible, choisissez-en une dans la liste.
+    country:
+        blank: Merci de choisir un pays.
+    text:
+        too_long: 150 caractères maximum.
+    option:
+        name_blank: Merci de nommer l’option.
+        name_too_long: 80 caractères maximum.
+        description_too_long: 200 caractères maximum.
+        icon_invalid: Merci de choisir une icône dans la liste.
+        price_blank: Merci d’indiquer le prix de l’option.
+        price_range: Le prix doit être compris entre 0 et 10 000.
+        max_range: Entre 1 et 100 par réservation.
+    status:
+        blank: Merci de choisir entre brouillon et publication.
+        reserved: Cet évènement a des réservations, il ne peut plus repasser en brouillon.
+    currency:
+        blank: Merci de choisir une devise.
+        reserved: Des places sont déjà réservées, la devise ne peut plus changer.
+
+event_report:
+    reason: Merci de choisir une raison.
+    message: 1 000 caractères maximum.
+    email: Merci d’indiquer une adresse e-mail valide.
+
+contact:
+    name: Merci d’indiquer votre nom.
+    subject: Merci de choisir un sujet.
+    detail: Merci de préciser votre sujet.
+    message: Merci d’écrire votre message.
+
+profile:
+    first_name:
+        blank: Merci d’indiquer votre prénom.
+    last_name:
+        blank: Merci d’indiquer votre nom.
+    bio:
+        too_long: 600 caractères maximum.
+    rating:
+        blank: Merci de choisir une note.
+    comment:
+        too_long: 300 caractères maximum.
+
+settings:
+    timezone:
+        blank: Merci de choisir un fuseau horaire.
+    current_password:
+        blank: Merci d’indiquer votre mot de passe actuel.
+    currency:
+        blank: Merci de choisir une devise.
+
+admin:
+    blank: Ce champ est obligatoire.
+    too_long: "{{ limit }} caractères maximum."
+    color: Cette couleur n’est pas valide.
+    icon: Le nom d’une icône contient des minuscules, des chiffres et des tirets.
+    social_icon: Écrivez le nom d’une icône ou collez un code SVG complet, de <svg> à </svg>.
+    radius: Indiquez un rayon entre 1 et 500.
+    url: Cette adresse n’est pas valide, elle doit commencer par https://.
+    task:
+        time: Indiquez des heures entre 0 et 99 et des minutes entre 0 et 59.
+    contact:
+        type: Merci de choisir un type de message.
+    report:
+        recipient: Merci de choisir à qui vous écrivez.
+        decision: Merci de choisir une décision.
+    currency_code: Le code contient 3 lettres, par exemple USD.
+    currency_rate: Indiquez un nombre, par exemple 1,0842.
+    currency_decimals: Indiquez un nombre entre 0 et 4.
+
+invitation:
+    emails: Indiquez au moins une adresse e-mail.

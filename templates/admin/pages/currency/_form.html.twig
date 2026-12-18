@@ -1,0 +1,15 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+
+{% set resource = 'currency' %}
+{% set back = path('admin_currency_index') %}
+
+{% block fields %}
+    <div class="event-form__grid">
+        {% for name in ['code', 'rate', 'symbol', 'decimals'] %}
+            {% if view.children[name] is defined %}{{ field.row(view.children[name]) }}{% endif %}
+        {% endfor %}
+    </div>
+    {{ field.row(view.enabled) }}
+{% endblock %}

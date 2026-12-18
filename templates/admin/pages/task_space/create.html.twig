@@ -1,0 +1,8 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% set resource = 'task_space' %}
+{% set submit = 'task_space.create.submit' %}
+{% set heading = 'task_space.create.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_task_space_index') %}
+
+{% block form %}{% include 'admin/pages/task_space/_form.html.twig' with {view: view} only %}{% endblock %}

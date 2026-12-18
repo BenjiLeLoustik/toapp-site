@@ -1,0 +1,16 @@
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+<section class="admin-card" aria-labelledby="{{ id }}">
+    <header class="dashboard-head">
+        <h2 id="{{ id }}" class="admin-card__title">{{ title }}</h2>
+        <a href="{{ path(route) }}">{{ 'dashboard.see_all'|trans({}, 'admin_messages') }}</a>
+    </header>
+
+    <ul class="admin-list">
+        {% for article in data %}
+            <li><a href="{{ path('admin_article_edit', {id: article.id}) }}">{{ article.translate.title }}</a>{{ ui.badge(('article.status.' ~ article.status.value)|trans({}, 'admin_messages'), article.status.value) }}</li>
+        {% else %}
+            <li class="admin-list__empty">{{ 'article.index.empty'|trans({}, 'admin_messages') }}</li>
+        {% endfor %}
+    </ul>
+</section>

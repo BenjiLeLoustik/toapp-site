@@ -1,0 +1,7 @@
+'Invalid credentials.': Adresse e-mail ou mot de passe incorrect.
+'Invalid CSRF token.': Votre session a expiré, merci de réessayer.
+'An authentication exception occurred.': Une erreur est survenue lors de la connexion.
+'The username must be a non-empty string.': Merci de saisir votre adresse e-mail.
+'The password must be a non-empty string.': Merci de saisir votre mot de passe.
+'Too many failed login attempts, please try again in {minutes} minute(s).': "Trop de tentatives de connexion. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}."
+'Your account is blocked.': Votre compte est bloqué. Contactez-nous si vous pensez que c’est une erreur.

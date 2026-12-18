@@ -1,0 +1,40 @@
+{% set search = search ?? false %}
+
+<dialog id="{{ id }}" class="modal" data-component="modal" aria-labelledby="{{ id }}-title"{% if steps ?? false %} data-modal-steps{% endif %}>
+    <header class="modal__header">
+        <h2 id="{{ id }}-title" class="modal__title">{% block title %}{% endblock %}</h2>
+
+        <button type="button" class="btn btn--ghost btn--icon modal__close" data-modal-close aria-label="{{ 'modal.close'|trans }}">
+            <i data-lucide="x"></i>
+        </button>
+    </header>
+
+    {% if search %}
+        <div class="modal__search">
+            <label class="modal__search-field">
+                <i data-lucide="search"></i>
+                <input type="search"
+                       class="modal__search-input"
+                       data-modal-search
+                       placeholder="{{ search_placeholder ?? 'modal.search'|trans }}"
+                       aria-label="{{ search_placeholder ?? 'modal.search'|trans }}"
+                       autocomplete="off"
+                       autofocus>
+            </label>
+        </div>
+    {% endif %}
+
+    <div class="modal__content">
+        {% block content %}{% endblock %}
+
+        {% if search %}
+            <p class="modal__empty" data-modal-empty hidden>{{ 'modal.empty'|trans }}</p>
+        {% endif %}
+    </div>
+
+    {% set actions %}{% block actions %}{% endblock %}{% endset %}
+
+    {% if actions|trim is not empty %}
+        <footer class="modal__actions">{{ actions }}</footer>
+    {% endif %}
+</dialog>

@@ -1,0 +1,169 @@
+@layer components {
+    .event-create {
+        @apply mx-auto mt-8 flex max-w-3xl flex-col gap-8;
+    }
+
+    .event-create__head {
+        @apply flex flex-col gap-2;
+    }
+
+    .event-steps {
+        @apply grid grid-cols-4 gap-2 sm:gap-3;
+    }
+
+    .event-steps__item {
+        @apply min-w-0;
+    }
+
+    .event-steps__link {
+        @apply flex h-full flex-col gap-3 border-t-4 border-border pt-3 text-muted no-underline transition-colors hover:no-underline sm:flex-row sm:items-center;
+
+        .event-steps__item--current & {
+            @apply border-primary text-foreground;
+        }
+
+        .event-steps__item--done & {
+            @apply border-primary text-foreground hover:text-primary;
+        }
+    }
+
+    .event-steps__marker {
+        @apply flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-muted text-muted;
+
+        & .lucide {
+            @apply size-4;
+        }
+
+        .event-steps__item--current & {
+            @apply bg-primary text-primary-foreground;
+        }
+
+        .event-steps__item--done & {
+            @apply bg-primary/10 text-primary;
+        }
+    }
+
+    .event-steps__text {
+        @apply hidden min-w-0 flex-col sm:flex;
+    }
+
+    .event-steps__count {
+        @apply text-xs text-muted;
+    }
+
+    .event-steps__title {
+        @apply truncate text-sm font-semibold;
+    }
+
+    .event-form {
+        @apply flex flex-col gap-6;
+    }
+
+    .event-form__card {
+        @apply flex flex-col gap-6 rounded-3xl border border-border bg-surface p-5 sm:p-8;
+    }
+
+    .event-form__head {
+        @apply flex flex-col gap-1 border-b border-border pb-6;
+    }
+
+    .event-form__title {
+        @apply font-heading text-2xl font-semibold text-foreground;
+    }
+
+    .event-form__lead {
+        @apply text-base text-muted;
+    }
+
+    .event-form__grid {
+        @apply grid gap-6 sm:grid-cols-2;
+    }
+
+    .event-form__span {
+        @apply sm:col-span-2;
+    }
+
+    .event-form__group {
+        @apply flex flex-col gap-4 rounded-2xl bg-surface-muted/60 p-4 sm:p-5;
+    }
+
+    .event-form__choices {
+        @apply m-0 block min-w-0 border-0 p-0;
+
+        & legend {
+            @apply mb-3 p-0;
+        }
+
+        & > div:last-child:not(.event-form__choice-grid) {
+            @apply mt-2;
+        }
+    }
+
+    .event-form__choice-grid {
+        @apply grid gap-2 sm:grid-cols-2;
+    }
+
+    .event-form__section {
+        @apply flex flex-col gap-4;
+    }
+
+    .event-form__section-head {
+        @apply flex flex-col gap-1;
+    }
+
+    .event-form__options {
+        @apply flex flex-col gap-4;
+
+        &:empty {
+            @apply hidden;
+        }
+    }
+
+    .event-form__option {
+        @apply flex flex-col gap-5 rounded-3xl border border-border p-5;
+    }
+
+    .event-form__option-head {
+        @apply flex items-center justify-between gap-4;
+    }
+
+    .event-form__option-title {
+        @apply flex items-center gap-3 font-heading text-lg font-semibold text-foreground;
+    }
+
+    .event-form__option-icon {
+        @apply flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .event-form__option-remove {
+        @apply text-muted hover:text-danger;
+    }
+
+    .event-form__empty {
+        @apply flex items-center justify-center gap-2 rounded-3xl bg-surface-muted px-6 py-8 text-center text-sm text-muted;
+
+        & .lucide {
+            @apply size-4 shrink-0;
+        }
+    }
+
+    .event-form__actions {
+        @apply flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between;
+    }
+
+    .event-form__cancel {
+        @apply text-muted hover:text-danger;
+    }
+
+    .event-form__navigation {
+        @apply flex flex-col-reverse gap-3 sm:flex-row;
+
+        & .btn {
+            @apply max-sm:w-full;
+        }
+    }
+}

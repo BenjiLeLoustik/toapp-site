@@ -1,0 +1,89 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'shared/components/macros/_role.html.twig' as role %}
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+
+{% set sections = {
+    index: 'user',
+    display: 'sliders-horizontal',
+    notifications: 'bell',
+    security: 'shield',
+    data: 'database',
+} %}
+{% set panel = panel ?? section %}
+
+{% block page_class %}site-page page-settings{% endblock %}
+
+{% block page_title %}{{ ('settings.sections.' ~ panel ~ '.title')|trans }} · {{ 'settings.title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'settings.title'|trans, url: path('settings_index')},
+            {label: ('settings.sections.' ~ panel ~ '.title')|trans},
+        ]) }}
+
+        <div class="settings">
+            <aside class="settings__aside">
+                <h1 class="settings__title">{{ 'settings.title'|trans }}</h1>
+
+                <nav aria-label="{{ 'settings.title'|trans }}">
+                    <ul class="settings-nav">
+                        {% for key, icon in sections %}
+                            <li>
+                                <a class="settings-nav__link" href="{{ path('settings_' ~ key) }}" {% if key == section %}aria-current="page"{% endif %}>
+                                    <span class="settings-nav__icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+                                    <span class="settings-nav__body">
+                                        <span class="settings-nav__label">{{ ('settings.sections.' ~ key ~ '.title')|trans }}</span>
+                                        <span class="settings-nav__hint">{{ ('settings.sections.' ~ key ~ '.hint')|trans }}</span>
+                                    </span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+
+                <a class="settings-identity" href="{{ path('profile_show', {publicId: app.user.publicId}) }}">
+                    <span class="settings-identity__avatar" aria-hidden="true">{{ avatar.content(app.user) }}</span>
+                    <span class="settings-identity__body">
+                        <span class="settings-identity__title">
+                            <span class="settings-identity__name">{{ app.user.fullName ?: app.user.email }}</span>
+                            {{ role.icon(app.user.adminRole) }}
+                        </span>
+                        <span class="settings-identity__link">{{ 'settings.view_profile'|trans }}</span>
+                    </span>
+                    <i data-lucide="arrow-up-right"></i>
+                </a>
+            </aside>
+
+            <div class="settings__content">
+                <header class="settings__head">
+                    <h2 class="settings__heading">{{ ('settings.sections.' ~ panel ~ '.title')|trans }}</h2>
+                    <p class="settings__lead">{{ ('settings.sections.' ~ panel ~ '.lead')|trans }}</p>
+                </header>
+
+                <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger')) }}</div>
+
+                {% block panel %}
+                {% set view = form.view %}
+
+                {{ form_start(view, {attr: {class: 'settings-form', novalidate: true, 'data-component': 'settings-form'}}) }}
+                    {{ form_errors(view) }}
+
+                    {% block fields %}{% endblock %}
+
+                    <footer class="settings-save">
+                        <p class="settings-save__status" role="status">
+                            <span data-settings-dirty hidden>{{ 'settings.unsaved'|trans }}</span>
+                        </p>
+                        <button type="submit" class="btn btn--primary">{{ ('settings.sections.' ~ panel ~ '.submit')|trans }}</button>
+                    </footer>
+                {{ form_end(view) }}
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

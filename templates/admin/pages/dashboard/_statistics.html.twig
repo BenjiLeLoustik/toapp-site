@@ -1,0 +1,81 @@
+{% macro change(value) %}
+    <span class="stat-change{{ value > 0 ? ' stat-change--up' : (value < 0 ? ' stat-change--down') }}">
+        <i data-lucide="{{ value > 0 ? 'trending-up' : (value < 0 ? 'trending-down' : 'minus') }}"></i>
+        {{ (value > 0 ? 'dashboard.change.up' : (value < 0 ? 'dashboard.change.down' : 'dashboard.change.same'))|trans({count: value|abs}, 'admin_messages') }}
+    </span>
+{% endmacro %}
+
+{% macro figure(widget, data) %}
+    {% set link = widget.value == 'subscribers' ? (is_granted('admin.subscribers') ? 'admin_subscriber_index' : 'admin_newsletter_index') : widget.permission.route %}
+
+    <a class="admin-tile" href="{{ path(link) }}">
+        <span class="admin-tile__label">{{ ('dashboard.counts.' ~ widget.figure)|trans({}, 'admin_messages') }}</span>
+        <span class="admin-tile__value">{{ data.trend.value|compact }}</span>
+        {{ _self.change(data.trend.change) }}
+        <span class="admin-tile__total">{{ 'dashboard.total'|trans({count: data.total}, 'admin_messages') }}</span>
+    </a>
+{% endmacro %}
+
+{% macro columns(id, trend, period, title, total) %}
+    {% set scale = trend.scale %}
+    {% set size = trend.points|length %}
+
+    <section class="admin-card" aria-labelledby="{{ id }}">
+        <header class="chart-head">
+            <h2 id="{{ id }}" class="admin-card__title">{{ title }}</h2>
+            <p>{{ total|compact }}</p>
+        </header>
+
+        {% if trend.value > 0 %}
+            <div class="chart" aria-hidden="true">
+                <div class="chart__scale"><span>{{ scale }}</span><span>{{ scale / 2 }}</span><span>0</span></div>
+                <ol class="chart__plot">
+                    {% for point in trend.points %}
+                        {% set zone = point.date.getTimezone().getName() %}
+                        <li class="chart__slot{{ loop.index0 < size / 4 ? ' chart__slot--start' : (loop.index0 >= size * 3 / 4 ? ' chart__slot--end') }}">
+                            <span class="chart__bar" style="height: {{ (point.value / scale * 100)|round(2) }}%"></span>
+                            <span class="chart__tip"><strong>{{ point.value|compact }}</strong>{{ point.date|format_datetime(pattern: period.longPattern, timezone: zone) }}</span>
+                            {% if loop.index0 % period.labelInterval == 0 %}<span class="chart__label">{{ point.date|format_datetime(pattern: period.shortPattern, timezone: zone) }}</span>{% endif %}
+                        </li>
+                    {% endfor %}
+                </ol>
+            </div>
+
+            <details class="chart-data">
+                <summary><i data-lucide="chevron-right"></i>{{ 'dashboard.chart.table'|trans({}, 'admin_messages') }}</summary>
+                <dl class="chart-data__list">
+                    {% for point in trend.points %}
+                        <div class="chart-data__item{{ point.value > 0 ? ' chart-data__item--filled' }}">
+                            <dt>{{ point.date|format_datetime(pattern: period.value == '12m' ? period.longPattern : period.shortPattern, timezone: point.date.getTimezone().getName()) }}</dt>
+                            <dd>{{ point.value|compact }}</dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+            </details>
+        {% else %}
+            <p class="stat-empty">{{ 'dashboard.empty'|trans({}, 'admin_messages') }}</p>
+        {% endif %}
+    </section>
+{% endmacro %}
+
+{% macro ranking(id, title, rows) %}
+    {% set highest = max(1, max(rows|map(row => row.total * 1)|merge([0]))) %}
+
+    <section class="admin-card" aria-labelledby="{{ id }}">
+        <h2 id="{{ id }}" class="admin-card__title">{{ title }}</h2>
+
+        {% if rows is not empty and max(rows|map(row => row.total * 1)) > 0 %}
+            <ul class="ranking">
+                {% for row in rows %}
+                    <li>
+                        {% if row.url ?? null %}<a class="ranking__name" href="{{ row.url }}">{{ row.name }}</a>{% else %}<span class="ranking__name">{{ row.name }}</span>{% endif %}
+                        <span class="ranking__value">{{ row.total|compact }}</span>
+                        <span class="ranking__track" aria-hidden="true"><span style="width: {{ (row.total / highest * 100)|round(2) }}%"></span></span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="stat-empty">{{ 'dashboard.empty'|trans({}, 'admin_messages') }}</p>
+        {% endif %}
+    </section>
+{% endmacro %}

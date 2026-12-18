@@ -1,0 +1,22 @@
+{% macro options(field, examples, style) %}
+    <fieldset class="settings-options settings-options--{{ style }}" data-settings-choice="{{ field.vars.name }}">
+        <legend class="sr-only">{{ field.vars.label|trans }}</legend>
+
+        {% for choice in [{value: '', label: field.vars.placeholder}]|merge(field.vars.choices) %}
+            <label class="settings-option">
+                <input type="radio"
+                       name="{{ field.vars.full_name }}"
+                       value="{{ choice.value }}"
+                       data-settings-example="{{ examples[choice.value].preview }}"
+                       {% if choice.value == field.vars.value %}checked{% endif %}>
+                {% if style == 'cards' %}
+                    <span class="settings-option__example">{{ examples[choice.value].label }}</span>
+                {% endif %}
+                <span class="settings-option__label">{{ choice.label|trans }}</span>
+            </label>
+        {% endfor %}
+    </fieldset>
+
+    {{ form_errors(field) }}
+    {% do field.setRendered %}
+{% endmacro %}

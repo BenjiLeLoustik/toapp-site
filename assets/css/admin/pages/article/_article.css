@@ -1,0 +1,69 @@
+@layer components {
+    .article-head {
+        @apply grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)];
+    }
+
+    .article-head__cover {
+        @apply flex min-w-0 flex-col gap-3;
+
+        & > .field:first-child {
+            @apply flex flex-1 flex-col;
+        }
+    }
+
+    .article-head__fields {
+        @apply grid min-w-0 content-start gap-5 sm:grid-cols-2;
+    }
+
+    .article-head__wide {
+        @apply sm:col-span-2;
+    }
+
+    .markdown {
+        @apply overflow-hidden rounded-3xl border border-border bg-surface focus-within:border-foreground;
+    }
+
+    .markdown__bar {
+        @apply flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-muted/60 p-2;
+    }
+
+    .markdown__tools {
+        @apply flex flex-wrap gap-0.5;
+
+        &[inert] {
+            @apply opacity-40;
+        }
+    }
+
+    .markdown__tool {
+        @apply flex size-9 items-center justify-center rounded-xl text-muted transition-colors hover:bg-surface hover:text-foreground;
+
+        & .lucide {
+            @apply size-4.5;
+        }
+    }
+
+    .markdown__input.input {
+        @apply block h-auto min-h-96 resize-y rounded-none border-0 p-5 text-base/relaxed;
+    }
+
+    .markdown__preview {
+        @apply min-h-96 p-5 sm:p-7;
+    }
+
+    .markdown__error {
+        @apply px-5 pb-4;
+    }
+
+    .article-views {
+        @apply inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap text-foreground tabular-nums;
+
+        & .lucide {
+            @apply size-4 text-muted;
+        }
+
+        &.is-empty {
+            @apply text-muted;
+        }
+    }
+}

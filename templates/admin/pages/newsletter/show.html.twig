@@ -1,0 +1,149 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/pages/newsletter/_status.html.twig' as state %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+
+{% set active = recipients|reduce((sum, item) => sum + item.total, 0) %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ newsletter.translate.subject }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack">
+        {{ ui.back(path('admin_newsletter_index'), 'newsletter.index.title'|trans({}, 'admin_messages')) }}
+
+        <header class="admin-head">
+            <div class="admin-title">
+                <h1>{{ newsletter.translate.subject }}</h1>
+                {{ state.badge(newsletter) }}
+            </div>
+
+            <div class="admin-head__actions">
+                {% if not newsletter.sending %}
+                    {{ ui.confirm('newsletter-delete', {
+                        label: 'list.delete'|trans({}, 'admin_messages'),
+                        title: 'newsletter.delete.title'|trans({}, 'admin_messages'),
+                        text: 'newsletter.delete.text'|trans({name: newsletter.translate.subject}, 'admin_messages'),
+                        url: path('admin_newsletter_delete', {id: newsletter.id}),
+                        icon: 'trash-2',
+                        danger: true,
+                    }) }}
+                {% endif %}
+            </div>
+        </header>
+
+        {% if newsletter.draft %}{{ ui.tabs(newsletter, locales, 'admin_newsletter_show', 'admin_newsletter_translation_edit', null, {icon: 'send', label: 'newsletter.show.tab'}) }}{% endif %}
+
+        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        {% if newsletter.sending %}
+            <section class="admin-card"
+                     aria-labelledby="sending-title"
+                     data-component="newsletter-sending"
+                     data-url="{{ path('admin_newsletter_send', {id: newsletter.id}) }}"
+                     {% if running %}data-autostart{% endif %}
+                     data-texts="{{ {
+                         'sending.running': 'newsletter.sending_state.running'|trans({}, 'admin_messages'),
+                         'sending.pausing': 'newsletter.sending_state.pausing'|trans({}, 'admin_messages'),
+                         'sending.paused': 'newsletter.sending_state.paused'|trans({}, 'admin_messages'),
+                         'sending.blocked': 'newsletter.sending_state.blocked'|trans({}, 'admin_messages'),
+                     }|json_encode }}">
+                <div class="country-progress__head">
+                    <h2 id="sending-title" class="admin-card__title">{{ 'newsletter.sending_state.title'|trans({}, 'admin_messages') }}</h2>
+                    <button type="button" class="btn btn--primary btn--sm" data-sending-start><i data-lucide="play"></i>{{ 'newsletter.sending_state.resume'|trans({}, 'admin_messages') }}</button>
+                    <button type="button" class="btn btn--secondary btn--sm" data-sending-pause hidden><i data-lucide="pause"></i>{{ 'newsletter.sending_state.pause'|trans({}, 'admin_messages') }}</button>
+                </div>
+                <progress class="country-progress__bar" value="{{ progress.percent }}" max="100" aria-labelledby="sending-title" data-sending-bar></progress>
+                <p class="country-progress__status">
+                    <span role="status" data-sending-status>{{ 'newsletter.sending_state.paused'|trans({}, 'admin_messages') }}</span>
+                    <span data-sending-counter>{{ (progress.sent + progress.failed)|compact }} / {{ progress.total|compact }}</span>
+                </p>
+                <p class="field__error empty:hidden" role="alert" data-sending-error></p>
+            </section>
+        {% elseif not newsletter.draft %}
+            <dl class="admin-cards newsletter-stats">
+                {{ ui.stat('send', 'newsletter.stats.sent'|trans({}, 'admin_messages'), progress.sent, 'event.show.capacity'|trans({count: progress.total}, 'admin_messages')) }}
+                {{ ui.stat('circle-alert', 'newsletter.stats.failed'|trans({}, 'admin_messages'), progress.failed, null) }}
+                {{ ui.stat('calendar-days', 'newsletter.stats.date'|trans({}, 'admin_messages'), newsletter.sentAt|format_datetime(dateStyle: 'medium', timeStyle: 'short'), null) }}
+            </dl>
+            {% if progress.failed %}
+                <div>
+                    {{ ui.confirm('newsletter-retry', {
+                        label: 'newsletter.retry.submit'|trans({count: progress.failed}, 'admin_messages'),
+                        title: 'newsletter.retry.title'|trans({}, 'admin_messages'),
+                        text: 'newsletter.retry.text'|trans({}, 'admin_messages'),
+                        url: path('admin_newsletter_retry', {id: newsletter.id}),
+                        icon: 'rotate-ccw',
+                    }) }}
+                </div>
+            {% endif %}
+        {% endif %}
+
+        <div class="{{ newsletter.draft ? 'admin-event-layout' : '' }}">
+            <section class="admin-card" aria-labelledby="preview-title">
+                <h2 id="preview-title" class="admin-card__title">{{ 'newsletter.preview.title'|trans({}, 'admin_messages') }}</h2>
+
+                {% if newsletter.translations|length > 1 %}
+                    <nav class="admin-tabs" aria-label="{{ 'content.tabs'|trans({}, 'admin_messages') }}">
+                        {% for item in locales %}
+                            {% if newsletter.translation(item.code) is not null %}
+                                <a class="admin-tab" href="{{ path('admin_newsletter_show', {id: newsletter.id, locale: item.code}) }}" {% if item.code == locale.code %}aria-current="page"{% endif %}>{{ item.nativeName }}</a>
+                            {% endif %}
+                        {% endfor %}
+                    </nav>
+                {% endif %}
+
+                <dl class="newsletter-envelope">
+                    <dt>{{ 'fields.subject'|trans({}, 'admin_messages') }}</dt>
+                    <dd>{{ translation.subject }}</dd>
+                    {% if translation.preheader %}
+                        <dt>{{ 'fields.preheader'|trans({}, 'admin_messages') }}</dt>
+                        <dd>{{ translation.preheader }}</dd>
+                    {% endif %}
+                </dl>
+
+                <iframe class="newsletter-preview" sandbox title="{{ 'newsletter.preview.title'|trans({}, 'admin_messages') }}" srcdoc="{{ preview }}"></iframe>
+            </section>
+
+            {% if newsletter.draft %}
+                <aside class="admin-stack">
+                    <section class="admin-card" aria-labelledby="recipients-title">
+                        <h2 id="recipients-title" class="admin-card__title">{{ 'newsletter.recipients.title'|trans({count: active}, 'admin_messages') }}</h2>
+                        {% if recipients is empty %}
+                            <p class="stat-empty">{{ 'newsletter.recipients.empty'|trans({}, 'admin_messages') }}</p>
+                        {% else %}
+                            <ul class="admin-list">
+                                {% for item in recipients %}
+                                    <li>
+                                        <span class="newsletter-language">{{ item.name }}{% if item.received %}<small>{{ 'newsletter.recipients.fallback'|trans({locale: item.received}, 'admin_messages') }}</small>{% endif %}</span>
+                                        <strong>{{ item.total|compact }}</strong>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                            {{ ui.confirm('newsletter-start', {
+                                label: 'newsletter.start.submit'|trans({}, 'admin_messages'),
+                                title: 'newsletter.start.title'|trans({count: active}, 'admin_messages'),
+                                text: 'newsletter.start.text'|trans({}, 'admin_messages'),
+                                url: path('admin_newsletter_start', {id: newsletter.id}),
+                                icon: 'send',
+                                primary: true,
+                            }) }}
+                        {% endif %}
+                    </section>
+
+                    <section class="admin-card" aria-labelledby="test-title">
+                        <h2 id="test-title" class="admin-card__title">{{ 'newsletter.test.title'|trans({}, 'admin_messages') }}</h2>
+                        <p class="stat-empty">{{ 'newsletter.test.text'|trans({locale: locale.nativeName, email: app.user.email}, 'admin_messages') }}</p>
+                        <form method="post" action="{{ path('admin_newsletter_test', {id: newsletter.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                            <input type="hidden" name="locale" value="{{ locale.code }}">
+                            <button type="submit" class="btn btn--secondary newsletter-action"><i data-lucide="flask-conical"></i>{{ 'newsletter.test.submit'|trans({}, 'admin_messages') }}</button>
+                        </form>
+                    </section>
+                </aside>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

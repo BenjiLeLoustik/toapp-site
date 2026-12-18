@@ -1,0 +1,115 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Notification;
+
+use App\Entity\User;
+use App\Entity\UserNotification;
+use App\Repository\UserNotificationRepository;
+use App\Shared\Exception\NotFoundException;
+use Stringable;
+
+class NotificationInbox
+{
+    public const PAGE_SIZE = 50;
+
+    private const MENU_SIZE = 6;
+
+    private const IGNORED = ['password_reset', 'email_changed'];
+
+    private const ICONS = [
+        'new_reservation' => 'ticket',
+        'new_request' => 'hourglass',
+        'reservation_cancelled' => 'ticket-x',
+        'participant_removed' => 'user-minus',
+        'reservation_refused' => 'circle-x',
+        'new_review' => 'star',
+        'event_cancelled' => 'calendar-x',
+        'event_cancelled_by_team' => 'calendar-x',
+        'event_updated' => 'calendar-clock',
+        'event_reminder' => 'alarm-clock',
+        'invitation' => 'mail-open',
+        'organizer_message' => 'message-circle',
+        'reservation_cancelled_by_team' => 'ticket-x',
+        'review_request' => 'star',
+        'task_assigned' => 'list-todo',
+        'task_comment' => 'message-square-text',
+        'followed_event' => 'calendar-plus',
+        'waitlist_available' => 'bell-ring',
+    ];
+
+    private array $unread = [];
+
+    public function __construct(
+        private UserNotificationRepository $notifications,
+    ) {
+    }
+
+    public function record(User $user, string $type, array $parameters, ?string $url): void
+    {
+        if ($user->getId() === null || in_array($type, self::IGNORED, true)) {
+            return;
+        }
+
+        $values = [];
+
+        foreach ($parameters as $name => $value) {
+            if (is_scalar($value) || $value instanceof Stringable) {
+                $values[(string) $name] = is_string($value) || $value instanceof Stringable ? (string) $value : $value;
+            }
+        }
+
+        $this->notifications->save(new UserNotification($user, $type, $values, $this->path($url)), true);
+        unset($this->unread[$user->getId()]);
+    }
+
+    public function menu(User $user): array
+    {
+        return [
+            'unread' => $this->unread($user),
+            'items' => $this->notifications->findLatest($user, self::MENU_SIZE),
+        ];
+    }
+
+    public function latest(User $user): array
+    {
+        return $this->notifications->findLatest($user, self::PAGE_SIZE);
+    }
+
+    public function unread(User $user): int
+    {
+        return $this->unread[$user->getId()] ??= $this->notifications->countUnread($user);
+    }
+
+    public function open(User $user, int $id): ?string
+    {
+        $notification = $this->notifications->findOneForUser($id, $user) ?? throw new NotFoundException('notification.not_found');
+        $this->notifications->save($notification->markRead(), true);
+
+        return $notification->getUrl();
+    }
+
+    public function readAll(User $user): void
+    {
+        $this->notifications->markAllRead($user);
+        unset($this->unread[$user->getId()]);
+    }
+
+    public function icon(UserNotification $notification): string
+    {
+        return self::ICONS[$notification->getType()] ?? 'bell';
+    }
+
+    private function path(?string $url): ?string
+    {
+        if ($url === null || $url === '') {
+            return null;
+        }
+
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        $query = parse_url($url, PHP_URL_QUERY);
+
+        return ($path === '' ? '/' : $path) . (is_string($query) && $query !== '' ? '?' . $query : '');
+    }
+}

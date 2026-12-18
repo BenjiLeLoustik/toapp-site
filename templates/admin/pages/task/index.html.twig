@@ -1,0 +1,162 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/pages/task/_macros.html.twig' as tasks %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ 'task.index.title'|trans({}, 'admin_messages') }}{% endblock %}
+
+{% block content %}
+    {% set current_space = filter.space %}
+    {% set all_open = counts|reduce((carry, value) => carry + value, 0) %}
+    {% set space_query = query|filter((value, key) => key != 'space') %}
+
+    <div class="admin-container admin-stack" data-component="task-board" data-back="{{ back }}">
+        <header class="admin-head">
+            <div>
+                <h1>{{ 'task.index.title'|trans({}, 'admin_messages') }}</h1>
+                <p class="admin-head__lead">{{ 'task.index.lead'|trans({}, 'admin_messages') }}</p>
+            </div>
+
+            <div class="admin-head__actions">
+                <a class="btn btn--secondary" href="{{ path('admin_task_status_index') }}"><i data-lucide="circle-dot"></i>{{ 'task.index.statuses'|trans({}, 'admin_messages') }}</a>
+                <a class="btn btn--secondary" href="{{ path('admin_task_space_index') }}"><i data-lucide="folders"></i>{{ 'task.index.spaces'|trans({}, 'admin_messages') }}</a>
+                <button type="button" class="btn btn--primary" data-modal-open="task-new" aria-haspopup="dialog">
+                    <i data-lucide="plus"></i>
+                    {{ 'task.create'|trans({}, 'admin_messages') }}
+                </button>
+            </div>
+        </header>
+
+        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        <div class="task-board">
+            <nav class="task-spaces" aria-label="{{ 'task.index.spaces'|trans({}, 'admin_messages') }}">
+                <a class="task-spaces__link" href="{{ path('admin_task_index', space_query) }}" {% if current_space is null %}aria-current="page"{% endif %}>
+                    <span class="task-spaces__icon" aria-hidden="true"><i data-lucide="layers"></i></span>
+                    <span class="task-spaces__name">{{ 'task.index.all'|trans({}, 'admin_messages') }}</span>
+                    {% if all_open %}<span class="task-spaces__count">{{ all_open|compact }}</span>{% endif %}
+                </a>
+
+                {% if spaces is not empty %}
+                    <p class="task-spaces__group">{{ 'task.index.spaces'|trans({}, 'admin_messages') }}</p>
+                {% endif %}
+
+                {% for space in spaces %}
+                    <a class="task-spaces__link" href="{{ path('admin_task_index', space_query|merge({space: space.id})) }}" style="--task-color: {{ space.color }}" {% if current_space == space.id ~ '' %}aria-current="page"{% endif %}>
+                        <span class="task-spaces__icon task-spaces__icon--color" aria-hidden="true"><i data-lucide="{{ space.icon }}"></i></span>
+                        <span class="task-spaces__name">{{ space.name }}</span>
+                        {% if counts[space.id] ?? 0 %}<span class="task-spaces__count">{{ counts[space.id]|compact }}</span>{% endif %}
+                    </a>
+                {% endfor %}
+
+                <a class="task-spaces__link" href="{{ path('admin_task_index', space_query|merge({space: 'none'})) }}" {% if current_space == 'none' %}aria-current="page"{% endif %}>
+                    <span class="task-spaces__icon" aria-hidden="true"><i data-lucide="inbox"></i></span>
+                    <span class="task-spaces__name">{{ 'task.no_space'|trans({}, 'admin_messages') }}</span>
+                    {% if counts[0] ?? 0 %}<span class="task-spaces__count">{{ counts[0]|compact }}</span>{% endif %}
+                </a>
+
+                <a class="task-spaces__manage" href="{{ path('admin_task_space_create') }}"><i data-lucide="folder-plus"></i>{{ 'task.index.new_space'|trans({}, 'admin_messages') }}</a>
+            </nav>
+
+            <div class="task-board__main">
+                {% set status_choices = [
+                    {value: 'open', label: 'task.filters.open'|trans({}, 'admin_messages')},
+                    {value: 'closed', label: 'task.filters.closed'|trans({}, 'admin_messages')},
+                    {value: 'all', label: 'task.filters.all_statuses'|trans({}, 'admin_messages')},
+                ] %}
+                {% for status in statuses %}{% set status_choices = status_choices|merge([{value: status.id ~ '', label: status.name}]) %}{% endfor %}
+
+                {% set assignee_choices = [
+                    {value: '', label: 'task.filters.everyone'|trans({}, 'admin_messages')},
+                    {value: 'me', label: 'task.filters.me'|trans({}, 'admin_messages')},
+                    {value: 'none', label: 'task.filters.unassigned'|trans({}, 'admin_messages')},
+                ] %}
+                {% for admin in admins %}{% if admin.id != app.user.id %}{% set assignee_choices = assignee_choices|merge([{value: admin.id ~ '', label: admin.fullName ?: admin.email}]) %}{% endif %}{% endfor %}
+
+                {% set priority_choices = [{value: '', label: 'task.filters.all_priorities'|trans({}, 'admin_messages')}] %}
+                {% for priority in priorities %}{% set priority_choices = priority_choices|merge([{value: priority.value, label: priority.label|trans({}, 'admin_messages')}]) %}{% endfor %}
+
+                {% set sort_choices = [] %}
+                {% for sort in ['recent', 'updated', 'due', 'title'] %}{% set sort_choices = sort_choices|merge([{value: sort, label: ('task.sort.' ~ sort)|trans({}, 'admin_messages')}]) %}{% endfor %}
+
+                {{ ui.search(filter.query, 'task.index.search'|trans({}, 'admin_messages'), {space: current_space}, [
+                    {name: 'status', value: filter.status, label: 'fields.status'|trans({}, 'admin_messages'), choices: status_choices},
+                    {name: 'assignee', value: filter.assignee ?? '', label: 'fields.assignees'|trans({}, 'admin_messages'), choices: assignee_choices},
+                    {name: 'priority', value: filter.priority ?? '', label: 'fields.priority'|trans({}, 'admin_messages'), choices: priority_choices},
+                    {name: 'sort', value: filter.sort, label: 'task.sort.label'|trans({}, 'admin_messages'), choices: sort_choices},
+                ]) }}
+
+                {% if page.items is not empty %}
+                    <div class="data-table task-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{ 'columns.task'|trans({}, 'admin_messages') }}</th>
+                                    <th scope="col">{{ 'columns.status'|trans({}, 'admin_messages') }}</th>
+                                    <th scope="col">{{ 'fields.priority'|trans({}, 'admin_messages') }}</th>
+                                    <th scope="col">{{ 'fields.assignees'|trans({}, 'admin_messages') }}</th>
+                                    <th scope="col">{{ 'fields.dueAt'|trans({}, 'admin_messages') }}</th>
+                                    <th scope="col">{{ 'task.time.title'|trans({}, 'admin_messages') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for task in page.items %}
+                                    {% set priority = task.priority %}
+                                    <tr class="task-row{{ task.done ? ' task-row--done' }}{{ task.isAssignedTo(app.user) ? ' task-row--mine' }}">
+                                        <td>
+                                            <div class="task-row__main">
+                                                <a class="task-row__title" href="{{ path('admin_task_index', query|merge({task: task.id, page: page.number > 1 ? page.number : null})|filter(v => v is not null)) }}" data-task-open="{{ path('admin_task_show', {id: task.id}) }}">{{ task.title }}</a>
+                                                <span class="task-row__meta">
+                                                    {% if current_space is null and task.space %}
+                                                        <span class="task-space-tag" style="--task-color: {{ task.space.color }}"><i data-lucide="{{ task.space.icon }}"></i>{{ task.space.name }}</span>
+                                                    {% endif %}
+                                                    {% if task.automatic %}<span class="task-auto"><i data-lucide="zap"></i>{{ 'task.automatic.badge'|trans({}, 'admin_messages') }}</span>{% endif %}
+                                                    {% if task.links is not empty or task.link %}<span class="task-note" title="{{ 'task.links.title'|trans({}, 'admin_messages') }}"><i data-lucide="link"></i>{{ task.links|length + (task.link ? 1 : 0) }}</span>{% endif %}
+                                                    {% if task.description %}<span class="task-note" title="{{ 'fields.description'|trans({}, 'admin_messages') }}"><i data-lucide="align-left"></i></span>{% endif %}
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ tasks.status(task.status) }}</td>
+                                        <td data-label="{{ 'fields.priority'|trans({}, 'admin_messages') }}"><span class="task-priority task-priority--{{ priority.value }}"><i data-lucide="{{ priority.icon }}"></i>{{ priority.label|trans({}, 'admin_messages') }}</span></td>
+                                        <td data-label="{{ 'fields.assignees'|trans({}, 'admin_messages') }}">{{ tasks.people(task.assignees) }}</td>
+                                        <td data-label="{{ 'fields.dueAt'|trans({}, 'admin_messages') }}">
+                                            {% if task.dueAt %}
+                                                <span class="task-due{{ task.overdue ? ' task-due--late' }}"><i data-lucide="calendar"></i>{{ task.dueAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</span>
+                                            {% else %}
+                                                <span class="task-muted">—</span>
+                                            {% endif %}
+                                        </td>
+                                        <td data-label="{{ 'task.time.title'|trans({}, 'admin_messages') }}">
+                                            {% if task.minutesSpent %}<span class="task-time"><i data-lucide="timer"></i>{{ tasks.duration(task.minutesSpent) }}</span>{% else %}<span class="task-muted">—</span>{% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {{ ui.pagination('admin_task_index', page, query) }}
+                {% else %}
+                    <div class="task-empty">
+                        <span class="task-empty__icon" aria-hidden="true"><i data-lucide="{{ filter.filtered ? 'search-x' : 'circle-check' }}"></i></span>
+                        <p>{{ (filter.filtered ? 'list.no_result' : 'task.index.empty')|trans({}, 'admin_messages') }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% include 'admin/pages/dashboard/widgets/_task_modal.html.twig' with {id: 'task-new', form: form, action: path('admin_task_create', {_back: back})} only %}
+
+    <dialog id="task-detail" class="modal modal--task" data-component="modal" aria-labelledby="task-detail-title" data-task-dialog {% if detail %}data-task-autoopen{% endif %}>
+        <div class="task-detail__frame" data-task-content>
+            {% if detail %}
+                {% include 'admin/pages/task/_detail.html.twig' with detail|merge({back: back}) only %}
+            {% endif %}
+        </div>
+        <p class="task-detail__loading" data-task-loading hidden><i data-lucide="loader-circle"></i></p>
+    </dialog>
+{% endblock %}

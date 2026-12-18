@@ -1,0 +1,15 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'maintenance' %}
+{% set heading = maintenance.translate.title ?? ('maintenance.untitled'|trans({}, 'admin_messages')) %}
+{% set back = path('admin_maintenance_index') %}
+
+{% block tabs %}{{ ui.tabs(maintenance, locales, 'admin_maintenance_edit', 'admin_maintenance_translation_edit', null) }}{% endblock %}
+
+{% block fields %}{% include 'admin/pages/maintenance/_settings.html.twig' with {view: view} only %}{% endblock %}
+
+{% block after %}
+    <p class="admin-note"><i data-lucide="network"></i>{{ 'maintenance.client_ip'|trans({ip: clientIp ?? '—'}, 'admin_messages') }}</p>
+{% endblock %}

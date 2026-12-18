@@ -1,0 +1,99 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+
+{% set step_icons = {1: 'file-text', 2: 'ticket', 3: 'map-pin', 4: 'sliders-horizontal'} %}
+
+{% block page_class %}site-page page-event-create{% endblock %}
+
+{% block page_title %}{{ 'event.create.title'|trans }}{% endblock %}
+
+{% block content %}
+    {% set form = form.view %}
+    {% set last_step = steps|last %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'event.create.title'|trans},
+        ]) }}
+
+        <div class="event-create">
+            <header class="event-create__head">
+                <h1 class="site-page__title">{{ 'event.create.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'event.create.lead'|trans }}</p>
+            </header>
+
+            <ol class="event-steps">
+                {% for item in steps %}
+                    {% set state = item < step ? 'done' : (item == step ? 'current' : 'upcoming') %}
+
+                    <li class="event-steps__item event-steps__item--{{ state }}" {% if state == 'current' %}aria-current="step"{% endif %}>
+                        {% if state == 'done' %}
+                            <a class="event-steps__link" href="{{ path('event_create', {step: item}) }}">
+                        {% else %}
+                            <span class="event-steps__link">
+                        {% endif %}
+                            <span class="event-steps__marker" aria-hidden="true">
+                                <i data-lucide="{{ state == 'done' ? 'check' : step_icons[item] }}"></i>
+                            </span>
+                            <span class="event-steps__text">
+                                <span class="event-steps__count">{{ 'event.create.step'|trans({current: item, total: last_step}) }}</span>
+                                <span class="event-steps__title">{{ ('event.create.steps.' ~ item ~ '.title')|trans }}</span>
+                            </span>
+                        {% if state == 'done' %}</a>{% else %}</span>{% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+
+            {% for message in app.flashes('danger') %}
+                <div class="alert alert--danger" role="alert">
+                    <i data-lucide="circle-alert"></i>
+                    <p>{{ message }}</p>
+                </div>
+            {% endfor %}
+
+            {{ form_start(form, {attr: {class: 'event-form', novalidate: true}}) }}
+                <div class="event-form__card">
+                    <header class="event-form__head">
+                        <h2 class="event-form__title">{{ ('event.create.steps.' ~ step ~ '.title')|trans }}</h2>
+                        <p class="event-form__lead">{{ ('event.create.steps.' ~ step ~ '.lead')|trans }}</p>
+                    </header>
+
+                    {{ form_errors(form) }}
+
+                    {% include 'site/pages/event/_fields.html.twig' with {form: form, step: step, cover: cover, locality: locality} only %}
+                </div>
+
+                <footer class="event-form__actions">
+                    <button type="submit" class="btn btn--ghost event-form__cancel" form="event-create-cancel">
+                        {{ 'event.create.cancel'|trans }}
+                    </button>
+
+                    <div class="event-form__navigation">
+                        {% if step > 1 %}
+                            <a class="btn btn--secondary" href="{{ path('event_create', {step: step - 1}) }}">
+                                <i data-lucide="arrow-left"></i>
+                                {{ 'event.create.previous'|trans }}
+                            </a>
+                        {% endif %}
+
+                        <button type="submit" class="btn btn--primary">
+                            {% if step < last_step %}
+                                {{ 'event.create.next'|trans }}
+                                <i data-lucide="arrow-right"></i>
+                            {% else %}
+                                <i data-lucide="check"></i>
+                                {{ 'event.create.submit'|trans }}
+                            {% endif %}
+                        </button>
+                    </div>
+                </footer>
+            {{ form_end(form) }}
+
+            <form id="event-create-cancel" method="post" action="{{ path('event_create_cancel') }}" hidden>
+                <input type="hidden" name="_token" value="{{ csrf_token(cancelCsrfId) }}">
+            </form>
+        </div>
+    </div>
+{% endblock %}

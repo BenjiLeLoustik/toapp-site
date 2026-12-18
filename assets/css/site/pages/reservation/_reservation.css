@@ -1,0 +1,265 @@
+@layer components {
+    .booking {
+        @apply grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:gap-16;
+    }
+
+    .booking__main {
+        @apply flex min-w-0 flex-col gap-12;
+    }
+
+    .booking__aside {
+        @apply lg:sticky lg:top-[calc(var(--site-header-height)+1.5rem)];
+    }
+
+    .booking-section {
+        @apply flex flex-col gap-5;
+    }
+
+    .booking-section__head {
+        @apply flex flex-wrap items-end justify-between gap-4;
+    }
+
+    .booking-section__title {
+        @apply font-heading text-2xl font-semibold text-foreground;
+    }
+
+    .booking-section__lead {
+        @apply mt-1 text-base text-muted;
+    }
+
+    .booking-section__count {
+        @apply inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs leading-none font-semibold text-primary;
+
+        & .lucide {
+            @apply size-3.5;
+        }
+    }
+
+    .booking-participants {
+        @apply flex flex-col gap-4;
+    }
+
+    .booking-participant {
+        @apply @container flex flex-col gap-4 rounded-3xl border border-border bg-surface p-4 sm:px-5 sm:py-4;
+    }
+
+    .booking-participant__head {
+        @apply flex items-center justify-between gap-4;
+    }
+
+    .booking-participant__title {
+        @apply flex items-center gap-2.5 font-heading text-base font-semibold text-foreground;
+    }
+
+    .booking-participant__icon {
+        @apply flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .booking-participant__remove {
+        @apply text-muted hover:text-danger;
+    }
+
+    .booking-participant__fields {
+        @apply grid items-start gap-3 @lg:grid-cols-2 @3xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)];
+
+        & .field {
+            @apply gap-1.5;
+        }
+    }
+
+    .booking-participant__extras {
+        @apply m-0 block min-w-0 border-0 border-t border-border p-0 pt-4;
+
+        & legend {
+            @apply mb-3 p-0;
+        }
+
+        & .booking-chips + div {
+            @apply mt-2;
+        }
+    }
+
+    .booking-chips {
+        @apply flex flex-wrap gap-2;
+    }
+
+    .booking-chip {
+        @apply inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-medium text-foreground transition-colors select-none hover:border-foreground has-checked:border-primary has-checked:bg-primary/10 has-checked:text-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+
+        & input {
+            @apply sr-only;
+        }
+    }
+
+    .booking-chip__check {
+        @apply hidden size-4 shrink-0;
+
+        .booking-chip:has(:checked) & {
+            @apply block;
+        }
+    }
+
+    .booking-chip__price {
+        @apply text-xs text-muted;
+
+        .booking-chip:has(:checked) & {
+            @apply text-primary;
+        }
+    }
+
+    .booking-add {
+        @apply flex h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-border text-sm font-semibold text-muted transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border disabled:hover:text-muted;
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .booking-event {
+        @apply flex items-center gap-4 border-b border-border pb-5;
+    }
+
+    .booking-event__media {
+        @apply flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-surface-muted text-muted;
+
+        & img {
+            @apply size-full object-cover;
+        }
+
+        & .lucide {
+            @apply size-6;
+        }
+    }
+
+    .booking-event__body {
+        @apply flex min-w-0 flex-col gap-0.5;
+    }
+
+    .booking-event__title {
+        @apply truncate font-heading text-base font-semibold text-foreground no-underline hover:text-primary hover:no-underline;
+    }
+
+    .booking-event__meta {
+        @apply truncate text-sm text-muted first-letter:uppercase;
+    }
+
+    .booking-result {
+        @apply mx-auto mt-8 mb-10 flex max-w-2xl flex-col items-center gap-3 text-center lg:mb-12;
+    }
+
+    .booking-result__icon {
+        @apply mb-2 flex size-20 items-center justify-center rounded-full bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-10;
+        }
+
+        .booking-result--pending & {
+            @apply bg-surface-muted text-foreground;
+        }
+    }
+
+    .booking-result__title {
+        @apply font-heading text-3xl/tight font-bold text-foreground sm:text-4xl/tight;
+    }
+
+    .booking-result__lead {
+        @apply text-base/relaxed text-muted sm:text-lg/relaxed;
+    }
+
+    .booking-result__actions {
+        @apply mt-4 flex justify-center;
+    }
+
+    .booking-result__reference {
+        @apply mt-2 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm text-muted;
+
+        & strong {
+            @apply font-mono font-bold tracking-widest text-foreground;
+        }
+    }
+
+    .booking-flashes {
+        @apply mx-auto max-w-2xl;
+
+        &:empty {
+            @apply hidden;
+        }
+    }
+
+    .booking-tickets {
+        @apply flex flex-col gap-3;
+    }
+
+    .booking-ticket {
+        @apply flex flex-wrap items-center gap-4 rounded-3xl border border-border bg-surface p-4 sm:flex-nowrap sm:p-5;
+    }
+
+    .booking-ticket__avatar {
+        @apply flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground;
+    }
+
+    .booking-ticket__body {
+        @apply flex min-w-0 flex-1 flex-col gap-0.5;
+    }
+
+    .booking-ticket__name {
+        @apply truncate text-base font-semibold text-foreground;
+    }
+
+    .booking-ticket__email {
+        @apply truncate text-sm text-muted;
+    }
+
+    .booking-ticket__meta {
+        @apply mt-1.5 flex flex-wrap gap-1.5;
+    }
+
+    .booking-ticket__tag {
+        @apply rounded-full bg-surface-muted px-2.5 py-1 text-xs leading-none font-medium text-foreground;
+    }
+
+    .booking-ticket__actions {
+        @apply flex shrink-0 flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-end sm:self-center;
+    }
+
+    .booking-ticket__status {
+        @apply inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1.5 text-xs leading-none font-semibold text-muted;
+
+        & .lucide {
+            @apply size-3.5;
+        }
+    }
+
+    .booking-message {
+        @apply m-0 rounded-3xl border-l-4 border-primary bg-surface-muted px-5 py-4 text-base/relaxed text-foreground;
+    }
+
+    .booking-qr {
+        @apply flex flex-col items-center gap-2 py-2 text-center;
+    }
+
+    .booking-qr__code {
+        @apply mb-2 w-full max-w-64 rounded-3xl bg-white p-4;
+
+        & svg {
+            @apply block h-auto w-full;
+        }
+    }
+
+    .booking-qr__reference {
+        @apply font-mono text-lg font-bold tracking-widest text-foreground;
+    }
+
+    .booking-qr__ticket {
+        @apply text-sm font-medium text-muted;
+    }
+
+    .booking-qr__hint {
+        @apply mt-2 max-w-xs text-sm text-muted;
+    }
+}

@@ -1,0 +1,35 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_social.html.twig' as social %}
+
+{% set resource = 'social_link' %}
+{% set create = 'admin_social_link_create' %}
+{% set reorder = 'admin_social_link_reorder' %}
+{% set columns = ['network', 'link', 'visible'] %}
+
+{% block rows %}
+    {% for link in rows %}
+        <tr data-sortable-item="{{ link.id }}" data-name="{{ link.name }}">
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(link.name, rows|length) }}
+                    <span class="social-link">
+                        <span class="admin-stat__icon" aria-hidden="true">{{ social.icon(link.icon) }}</span>
+                        <a class="my-event__title" href="{{ path('admin_social_link_edit', {id: link.id}) }}">{{ link.name }}</a>
+                    </span>
+                </div>
+            </td>
+            <td data-label="{{ 'columns.link'|trans({}, 'admin_messages') }}">
+                <a class="social-link__url" href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.url|replace({'https://': '', 'http://': '', 'www.': ''})|trim('/', 'right') }}</a>
+            </td>
+            <td data-label="{{ 'columns.visible'|trans({}, 'admin_messages') }}">{{ ui.toggle(path('admin_social_link_toggle', {id: link.id}), link.enabled, 'social_link.toggle'|trans({name: link.name}, 'admin_messages')) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_social_link_edit', {id: link.id})) }}
+                    {{ ui.remove('delete-' ~ link.id, path('admin_social_link_delete', {id: link.id}), 'social_link.delete.title'|trans({}, 'admin_messages'), 'social_link.delete.text'|trans({name: link.name}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

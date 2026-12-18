@@ -1,0 +1,45 @@
+@layer components {
+    .data-table {
+        @apply overflow-hidden rounded-3xl border border-border bg-surface;
+
+        & table {
+            @apply w-full border-collapse text-left text-sm text-foreground max-lg:block;
+        }
+
+        & thead {
+            @apply border-b border-border bg-surface-muted/60 max-lg:sr-only;
+        }
+
+        & tbody {
+            @apply max-lg:block;
+        }
+
+        & tbody tr {
+            @apply border-b border-border last:border-b-0 max-lg:flex max-lg:flex-col max-lg:gap-3 max-lg:p-5;
+        }
+
+        & th {
+            @apply px-5 py-3 text-xs font-semibold tracking-wide whitespace-nowrap text-muted uppercase;
+        }
+
+        & td {
+            @apply px-5 py-4 align-middle max-lg:flex max-lg:items-center max-lg:justify-between max-lg:gap-4 max-lg:p-0;
+
+            &[data-label]::before {
+                @apply shrink-0 text-muted content-[attr(data-label)] lg:hidden;
+            }
+        }
+    }
+
+    .data-table__error {
+        @apply mt-1 text-xs text-danger;
+    }
+
+    .data-table__actions {
+        @apply flex items-center gap-1 max-lg:w-full lg:justify-end;
+
+        & > .btn:first-child {
+            @apply mr-1 max-lg:mr-auto;
+        }
+    }
+}

@@ -1,0 +1,322 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_calendar.html.twig' as calendar %}
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+
+{% set confirmed = state == 'confirmed' %}
+{% set state_icons = {confirmed: 'circle-check', pending: 'hourglass', past: 'history', event_cancelled: 'calendar-x'} %}
+
+{% block page_class %}site-page page-reservation-show{% endblock %}
+
+{% block page_title %}{{ ('reservation.show.' ~ state ~ '.title')|trans }} · {{ event.title }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'reservation.index.title'|trans, url: path('reservation_index')},
+            {label: event.title},
+        ]) }}
+
+        <header class="booking-result booking-result--{{ confirmed ? 'confirmed' : 'pending' }}">
+            <span class="booking-result__icon" aria-hidden="true">
+                <i data-lucide="{{ state_icons[state] ?? 'circle-x' }}"></i>
+            </span>
+
+            <h1 class="booking-result__title">{{ ('reservation.show.' ~ state ~ '.title')|trans }}</h1>
+            <p class="booking-result__lead">{{ ('reservation.show.' ~ state ~ '.lead')|trans({event: event.title}) }}</p>
+
+            <span class="booking-result__reference">
+                {{ 'reservation.show.reference'|trans }}
+                <strong>{{ reservation.reference }}</strong>
+            </span>
+
+            {% if state in ['confirmed', 'pending'] %}
+                <div class="booking-result__actions">{{ calendar.menu(event, 'reservation-calendar', 'center') }}</div>
+            {% endif %}
+        </header>
+
+        {% if reviewable %}
+            <section class="review-invite review-invite--single" aria-labelledby="review-invite-title">
+                <div>
+                    <h2 id="review-invite-title" class="review-invite__title">{{ 'review.invite.single'|trans }}</h2>
+                    <p class="review-invite__lead">{{ 'review.invite.lead'|trans }}</p>
+                </div>
+                <a class="btn btn--primary" href="{{ path('event_review_index', {slug: event.slug}) }}">
+                    <i data-lucide="star"></i>
+                    {{ 'review.invite.submit'|trans }}
+                </a>
+            </section>
+        {% endif %}
+
+        <div class="booking-flashes">
+            {% for message in app.flashes('success') %}
+                {% set parts = message|split('|', 2) %}
+                <div class="alert alert--success" role="status">
+                    <i data-lucide="circle-check"></i>
+                    <p>{{ parts[0]|trans({email: parts[1] ?? ''}) }}</p>
+                </div>
+            {% endfor %}
+
+            {% for message in app.flashes('danger') %}
+                <div class="alert alert--danger" role="alert">
+                    <i data-lucide="circle-alert"></i>
+                    <p>{{ message }}</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="booking">
+            <div class="booking__main">
+                <section class="booking-section" aria-labelledby="booking-tickets-title">
+                    <div class="booking-section__head">
+                        <div>
+                            <h2 id="booking-tickets-title" class="booking-section__title">{{ 'reservation.show.participants'|trans }}</h2>
+                            {% if active %}
+                                <p class="booking-section__lead">{{ ('reservation.show.' ~ state ~ '.participants')|trans }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <ul class="booking-tickets">
+                        {% for participant in reservation.participants %}
+                            {% set name = participant.fullName %}
+
+                            <li class="booking-ticket">
+                                <span class="booking-ticket__avatar" aria-hidden="true">{{ name|initials }}</span>
+
+                                <div class="booking-ticket__body">
+                                    <span class="booking-ticket__name">{{ name }}</span>
+                                    <span class="booking-ticket__email">{{ participant.email }}</span>
+                                    <span class="booking-ticket__meta">
+                                        <span class="booking-ticket__tag">{{ participant.ticketName }}</span>
+                                        {% for extra in participant.options %}
+                                            <span class="booking-ticket__tag">{{ extra.name }}</span>
+                                        {% endfor %}
+                                    </span>
+                                </div>
+
+                                <div class="booking-ticket__actions">
+                                    {% if confirmed %}
+                                        <button type="button"
+                                                class="btn btn--secondary btn--icon"
+                                                data-modal-open="ticket-modal-{{ participant.id }}"
+                                                aria-label="{{ 'reservation.show.qr'|trans({name: name}) }}"
+                                                title="{{ 'reservation.show.qr'|trans({name: name}) }}">
+                                            <i data-lucide="qr-code"></i>
+                                        </button>
+
+                                        <form method="post" action="{{ path('reservation_send', {reference: reservation.reference, participant: participant.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token(sendCsrfId) }}">
+                                            <button type="submit"
+                                                    class="btn btn--secondary btn--icon"
+                                                    aria-label="{{ 'reservation.show.send'|trans({email: participant.email}) }}"
+                                                    title="{{ 'reservation.show.send'|trans({email: participant.email}) }}">
+                                                <i data-lucide="mail"></i>
+                                            </button>
+                                        </form>
+                                    {% elseif state == 'pending' %}
+                                        <span class="booking-ticket__status">
+                                            <i data-lucide="hourglass"></i>
+                                            {{ 'reservation.show.pending.badge'|trans }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if participant.checkedIn %}
+                                        <span class="booking-ticket__status">
+                                            <i data-lucide="circle-check"></i>
+                                            {{ 'reservation.participant.checked_in'|trans }}
+                                        </span>
+                                    {% elseif active %}
+                                        {% set label = 'reservation.participant.edit'|trans({name: name}) %}
+                                        <a class="btn btn--secondary btn--icon"
+                                           href="{{ path('reservation_participant_edit', {reference: reservation.reference, participant: participant.id}) }}"
+                                           aria-label="{{ label }}"
+                                           title="{{ label }}">
+                                            <i data-lucide="pencil"></i>
+                                        </a>
+
+                                        {% if reservation.participants|length > 1 %}
+                                            {% set label = 'reservation.participant.remove'|trans({name: name}) %}
+                                            <button type="button"
+                                                    class="btn btn--secondary btn--icon my-event__remove"
+                                                    data-modal-open="participant-remove-{{ participant.id }}"
+                                                    aria-haspopup="dialog"
+                                                    aria-label="{{ label }}"
+                                                    title="{{ label }}">
+                                                <i data-lucide="trash-2"></i>
+                                            </button>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+
+                {% if reservation.message %}
+                    <section class="booking-section" aria-labelledby="booking-message-title">
+                        <h2 id="booking-message-title" class="booking-section__title">{{ 'reservation.message.title'|trans }}</h2>
+                        <blockquote class="booking-message">{{ reservation.message|nl2br }}</blockquote>
+                    </section>
+                {% endif %}
+            </div>
+
+            <aside class="booking__aside">
+                <div class="reservation">
+                    <div class="booking-event">
+                        <span class="booking-event__media" aria-hidden="true">
+                            {% if event.coverPath %}
+                                <img src="{{ event.coverPath }}" alt="">
+                            {% else %}
+                                <i data-lucide="{{ event.category.icon }}"></i>
+                            {% endif %}
+                        </span>
+
+                        <div class="booking-event__body">
+                            {% if event.deleted %}
+                                <span class="booking-event__title">{{ event.title }}</span>
+                            {% else %}
+                                <a class="booking-event__title" href="{{ path('event_show', {slug: event.slug}) }}">{{ event.title }}</a>
+                            {% endif %}
+                            <span class="booking-event__meta">{{ event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</span>
+                            {% if addressVisible and event.postalAddress %}
+                                {% if event.venueName %}<span class="booking-event__meta">{{ event.venueName }}</span>{% endif %}
+                                <span class="booking-event__meta">{{ event.postalAddress }}, {{ event.countryCode|country_name }}</span>
+                            {% else %}
+                                <span class="booking-event__meta">{{ event.cityName }}, {{ event.countryCode|country_name }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% set items = [] %}
+                    {% for participant in reservation.participants %}
+                        {% set items = items|merge([{name: participant.ticketName, price: participant.price, quantity: 1}]) %}
+                    {% endfor %}
+                    {% for option in reservation.options %}
+                        {% set items = items|merge([{name: option.name, price: option.unitPrice, quantity: option.quantity}]) %}
+                    {% endfor %}
+
+                    {% set lines = {} %}
+                    {% for item in items %}
+                        {% set key = 'line-' ~ item.price ~ '-' ~ item.name %}
+                        {% set quantity = (lines[key].quantity ?? 0) + item.quantity %}
+                        {% set lines = lines|merge({(key): item|merge({quantity: quantity})}) %}
+                    {% endfor %}
+
+                    <ul class="reservation__summary">
+                        {% for line in lines %}
+                            <li class="reservation__summary-line">
+                                <span>{{ line.quantity }} × {{ line.name }}</span>
+                                <span>{{ (line.quantity * line.price)|money(reservation.currency, free: true) }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="reservation__total">
+                        <span>{{ 'event.reservation.total'|trans }}</span>
+                        <strong>{{ reservation.total|money(reservation.currency, free: true) }}</strong>
+                    </div>
+                    <p class="reservation__converted">{{ reservation.total|converted_money(reservation.currency) }}</p>
+
+                    <p class="reservation__payment">
+                        <i data-lucide="wallet"></i>
+                        {{ 'event.reservation.note'|trans }}
+                    </p>
+
+                    {% if messageForm %}
+                        <button type="button" class="btn btn--primary reservation__submit" data-modal-open="organizer-message" aria-haspopup="dialog">
+                            <i data-lucide="message-circle"></i>
+                            {{ 'reservation.contact.open'|trans }}
+                        </button>
+                    {% endif %}
+
+                    {% if not event.deleted %}
+                        <a class="btn btn--secondary reservation__submit" href="{{ path('event_show', {slug: event.slug}) }}">
+                            <i data-lucide="arrow-left"></i>
+                            {{ 'reservation.show.back'|trans }}
+                        </a>
+                    {% endif %}
+
+                    {% if cancellable %}
+                        <button type="button" class="btn btn--ghost event-form__cancel" data-modal-open="reservation-cancel" aria-haspopup="dialog">
+                            {{ 'reservation.cancel.title'|trans }}
+                        </button>
+                    {% endif %}
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    {% if confirmed %}
+        {% for participant in reservation.participants %}
+            {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'ticket-modal-' ~ participant.id, participant: participant, qr: qrCodes[participant.id] ?? null} %}
+                {% block title %}{{ participant.fullName }}{% endblock %}
+
+                {% block content %}
+                    <div class="booking-qr">
+                        <div class="booking-qr__code">{{ qr|raw }}</div>
+                        <span class="booking-qr__reference">{{ reservation.reference }}-{{ participant.id }}</span>
+                        <span class="booking-qr__ticket">{{ participant.ticketName }}</span>
+                        <p class="booking-qr__hint">{{ 'reservation.show.qr_hint'|trans }}</p>
+                    </div>
+                {% endblock %}
+
+                {% block actions %}
+                    <button type="button" class="btn btn--secondary" data-modal-close>{{ 'modal.close'|trans }}</button>
+                    <form method="post" action="{{ path('reservation_send', {reference: reservation.reference, participant: participant.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token(sendCsrfId) }}">
+                        <button type="submit" class="btn btn--primary">
+                            <i data-lucide="mail"></i>
+                            {{ 'reservation.show.send_short'|trans }}
+                        </button>
+                    </form>
+                {% endblock %}
+            {% endembed %}
+        {% endfor %}
+    {% endif %}
+
+    {% if messageForm %}
+        {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'organizer-message', view: messageForm.view, action: path('reservation_message', {reference: reservation.reference})} only %}
+            {% block title %}{{ 'reservation.contact.title'|trans }}{% endblock %}
+
+            {% block content %}
+                {{ form_start(view, {action: action, method: 'POST', attr: {id: 'organizer-message-form', class: 'report'}}) }}
+                    {{ form_row(view.content, {attr: {class: 'input--textarea'}, help: 'reservation.contact.help'}) }}
+                {{ form_end(view) }}
+            {% endblock %}
+
+            {% block actions %}
+                <button type="button" class="btn btn--secondary" data-modal-close>{{ 'reservation.cancel.keep'|trans }}</button>
+                <button type="submit" class="btn btn--primary" form="organizer-message-form">
+                    <i data-lucide="send"></i>
+                    {{ 'reservation.contact.submit'|trans }}
+                </button>
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
+
+    {% if cancellable %}
+        {% include 'site/pages/reservation/_cancel.html.twig' with {id: 'reservation-cancel', reservation: reservation, csrfId: manageCsrfId} only %}
+    {% endif %}
+
+    {% if active and reservation.participants|length > 1 %}
+        {% for participant in reservation.participants|filter(participant => not participant.checkedIn) %}
+            {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'participant-remove-' ~ participant.id, participant: participant, reservation: reservation, csrfId: manageCsrfId} only %}
+                {% block title %}{{ 'reservation.participant.remove_title'|trans }}{% endblock %}
+
+                {% block content %}
+                    <p class="my-event-remove">{{ 'reservation.participant.remove_lead'|trans({name: participant.fullName}) }}</p>
+                {% endblock %}
+
+                {% block actions %}
+                    <button type="button" class="btn btn--secondary" data-modal-close>{{ 'reservation.cancel.keep'|trans }}</button>
+                    <form method="post" action="{{ path('reservation_participant_remove', {reference: reservation.reference, participant: participant.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                        <button type="submit" class="btn btn--danger">{{ 'reservation.participant.remove_submit'|trans }}</button>
+                    </form>
+                {% endblock %}
+            {% endembed %}
+        {% endfor %}
+    {% endif %}
+{% endblock %}

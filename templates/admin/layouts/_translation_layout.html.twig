@@ -1,0 +1,23 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% block actions %}
+    {% if remove is defined and remove %}
+        {{ ui.confirm('translation-remove', {
+            label: 'content.remove'|trans({}, 'admin_messages'),
+            title: 'content.remove_title'|trans({locale: locale.nativeName}, 'admin_messages'),
+            text: 'content.remove_text'|trans({}, 'admin_messages'),
+            url: remove,
+            icon: 'trash-2',
+            danger: true,
+        }) }}
+    {% endif %}
+{% endblock %}
+
+{% block form %}
+    <div class="admin-card" lang="{{ locale.code|replace({'_': '-'}) }}">{{ block('fields') }}</div>
+{% endblock %}
+
+{% block fields %}{{ field.rows(view) }}{% endblock %}

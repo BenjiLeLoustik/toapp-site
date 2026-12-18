@@ -1,0 +1,81 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% block page_class %}page-auth{% endblock %}
+
+{% block page_title %}{{ 'security.login.title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="auth__background" aria-hidden="true">
+        <span class="auth__bubble auth__bubble--one"></span>
+        <span class="auth__bubble auth__bubble--two"></span>
+    </div>
+
+    <div class="site-container auth">
+        <div class="auth__card">
+            <header class="auth__head">
+                <h1 class="auth__title">{{ 'security.login.title'|trans }}</h1>
+                <p class="auth__lead">{{ 'security.login.lead'|trans({site: website().name}) }}</p>
+            </header>
+
+            {% for message in app.flashes('success') %}
+                <div class="alert alert--success" role="status">
+                    <i data-lucide="circle-check"></i>
+                    <p>{{ message|trans }}</p>
+                </div>
+            {% endfor %}
+
+            {% if error %}
+                <div class="alert alert--danger" role="alert">
+                    <i data-lucide="circle-alert"></i>
+                    <p>{{ error }}</p>
+                </div>
+            {% endif %}
+
+            <form class="auth__form" method="post" action="{{ path('security_login') }}">
+                <div class="field">
+                    <label class="field__label" for="login-email">{{ 'security.login.email'|trans }}</label>
+                    <input id="login-email"
+                           class="input"
+                           type="text"
+                           inputmode="email"
+                           autocapitalize="none"
+                           spellcheck="false"
+                           name="_username"
+                           value="{{ lastUsername }}"
+                           autocomplete="username"
+                           placeholder="{{ 'security.login.email_placeholder'|trans }}"
+                           required
+                           {{ lastUsername is empty ? 'autofocus' }}>
+                </div>
+
+                <div class="field">
+                    <div class="field__head">
+                        <label class="field__label" for="login-password">{{ 'security.login.password'|trans }}</label>
+                        <a class="field__link" href="{{ path('security_password_request') }}">{{ 'security.login.forgot'|trans }}</a>
+                    </div>
+                    <input id="login-password"
+                           class="input"
+                           type="password"
+                           name="_password"
+                           autocomplete="current-password"
+                           required
+                           {{ lastUsername is not empty ? 'autofocus' }}>
+                </div>
+
+                <label class="checkbox">
+                    <input class="switch" type="checkbox" role="switch" name="_remember_me" value="1">
+                    <span>{{ 'security.login.remember'|trans }}</span>
+                </label>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <button type="submit" class="btn btn--primary auth__submit">{{ 'security.login.submit'|trans }}</button>
+            </form>
+
+            <p class="auth__footer">
+                {{ 'security.login.no_account'|trans }}
+                <a href="{{ path('security_register') }}">{{ 'layout.nav.register'|trans }}</a>
+            </p>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% import 'admin/components/_color.html.twig' as color %}
+{% import 'admin/components/_field.html.twig' as field %}
+
+<div class="admin-card task-setting-form" data-component="color-field">
+    <div class="task-setting-form__head">
+        <h2 class="admin-card__title">{{ 'task_space.form.title'|trans({}, 'admin_messages') }}</h2>
+        <span class="task-space-tag task-space-tag--preview" aria-hidden="true"><i data-lucide="folder"></i><span data-preview-name data-empty="{{ 'task_space.form.preview'|trans({}, 'admin_messages') }}">{{ view.name.vars.value ?: 'task_space.form.preview'|trans({}, 'admin_messages') }}</span></span>
+    </div>
+
+    <div class="task-setting-form__columns">
+        {{ form_row(view.name, {attr: {placeholder: 'task_space.form.name_placeholder'|trans({}, 'admin_messages'), 'data-preview-source': ''}}) }}
+        {{ field.row(view.icon) }}
+    </div>
+    {{ color.field(view.color) }}
+    {{ form_row(view.description, {attr: {placeholder: 'task_space.form.description_placeholder'|trans({}, 'admin_messages')}}) }}
+</div>

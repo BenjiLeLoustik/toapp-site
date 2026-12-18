@@ -1,0 +1,56 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/components/macros/_notification.html.twig' as notification %}
+
+{% block page_class %}site-page page-notification-index{% endblock %}
+
+{% block page_title %}{{ 'notification.index.title'|trans }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'notification.index.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'notification.index.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'notification.index.lead'|trans }}</p>
+            </div>
+
+            {% if unread %}
+                <form method="post" action="{{ path('notification_read') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                    <button type="submit" class="btn btn--secondary">
+                        <i data-lucide="check-check"></i>
+                        {{ 'notification.read_all'|trans }}
+                    </button>
+                </form>
+            {% endif %}
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {% if notifications is not empty %}
+            <ul class="notification-list">
+                {% for item in notifications %}
+                    <li>{{ notification.item(item) }}</li>
+                {% endfor %}
+            </ul>
+            <p class="notification-list__note">{{ 'notification.index.kept'|trans }}</p>
+        {% else %}
+            <div class="search-empty my-event-empty">
+                <span class="notification-empty__icon" aria-hidden="true"><i data-lucide="bell"></i></span>
+                <p>{{ 'notification.index.empty'|trans }}</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

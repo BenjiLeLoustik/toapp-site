@@ -1,0 +1,476 @@
+@layer components {
+    .settings {
+        @apply mt-8 grid items-start gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-14;
+    }
+
+    .settings__aside {
+        @apply flex min-w-0 flex-col gap-6 lg:sticky lg:top-[calc(var(--site-header-height)+1.5rem)];
+    }
+
+    .settings__title {
+        @apply font-heading text-4xl font-bold tracking-tight text-foreground;
+    }
+
+    .settings__content {
+        @apply flex max-w-4xl min-w-0 flex-col gap-6;
+    }
+
+    .settings__head {
+        @apply flex flex-col gap-1 lg:min-h-10 lg:pt-1;
+    }
+
+    .settings__heading {
+        @apply font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl;
+    }
+
+    .settings__lead {
+        @apply text-base text-muted;
+    }
+
+    .settings-form {
+        @apply flex flex-col gap-6;
+    }
+
+    .settings-nav {
+        @apply grid grid-cols-5 gap-1 rounded-3xl border border-border bg-surface p-1.5 lg:flex lg:flex-col lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0;
+    }
+
+    .settings-nav__link {
+        @apply flex h-full flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 text-center text-foreground no-underline transition-colors hover:bg-surface-muted hover:text-foreground hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:flex-row lg:gap-3 lg:p-2.5 lg:text-left;
+
+        &[aria-current="page"] {
+            @apply bg-primary/10;
+        }
+    }
+
+    .settings-nav__icon {
+        @apply flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-muted transition-colors lg:size-10;
+
+        & .lucide {
+            @apply size-4.5;
+        }
+
+        .settings-nav__link[aria-current="page"] & {
+            @apply bg-primary text-primary-foreground;
+        }
+    }
+
+    .settings-nav__body {
+        @apply flex max-w-full min-w-0 flex-col;
+    }
+
+    .settings-nav__label {
+        @apply truncate text-[0.6875rem] font-semibold sm:text-sm;
+
+        .settings-nav__link[aria-current="page"] & {
+            @apply text-primary;
+        }
+    }
+
+    .settings-nav__hint {
+        @apply hidden truncate text-xs text-muted lg:block;
+    }
+
+    .settings-identity {
+        @apply hidden items-center gap-3 border-t border-border pt-6 text-foreground no-underline hover:text-primary hover:no-underline lg:flex;
+
+        & > .lucide {
+            @apply size-4 shrink-0 text-muted;
+        }
+    }
+
+    .settings-identity__avatar {
+        @apply flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-primary-foreground;
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .settings-identity__body {
+        @apply flex min-w-0 flex-1 flex-col;
+    }
+
+    .settings-identity__title {
+        @apply flex min-w-0 items-center gap-2;
+    }
+
+    .settings-identity__name {
+        @apply truncate text-sm font-semibold;
+    }
+
+    .settings-identity__link {
+        @apply text-xs text-muted;
+    }
+
+    .settings-card {
+        @apply rounded-3xl border border-border bg-surface;
+    }
+
+    .settings-card--list {
+        @apply divide-y divide-border;
+    }
+
+    .settings-row {
+        @apply grid gap-4 border-t border-border p-5 first:border-t-0 sm:p-7 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8;
+    }
+
+    .settings-row--stacked {
+        @apply md:grid-cols-1 md:gap-5;
+    }
+
+    .settings-row__intro {
+        @apply flex flex-col gap-1;
+    }
+
+    .settings-row__title {
+        @apply font-heading text-base font-semibold text-foreground;
+    }
+
+    .settings-row__help {
+        @apply text-sm/relaxed text-muted;
+    }
+
+    .settings-row__control {
+        @apply flex min-w-0 flex-col justify-center gap-2;
+    }
+
+    .settings-row__control--bare {
+        & .field__label {
+            @apply sr-only;
+        }
+    }
+
+    .settings-row__fields {
+        @apply gap-6;
+    }
+
+    .settings-cover {
+        @apply overflow-hidden;
+    }
+
+    .settings-cover__banner {
+        @apply relative block h-36 cursor-pointer overflow-hidden bg-linear-to-br from-primary/60 to-primary/15 has-focus-visible:outline-2 has-focus-visible:-outline-offset-4 has-focus-visible:outline-primary sm:h-52;
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .settings-cover__change {
+        @apply absolute top-3 right-3 inline-flex h-9 items-center gap-2 rounded-full bg-black/55 px-3.5 text-sm font-semibold text-white backdrop-blur transition-colors sm:top-4 sm:right-4;
+
+        & .lucide {
+            @apply size-4;
+        }
+
+        .settings-cover__banner:hover & {
+            @apply bg-black/75;
+        }
+    }
+
+    .settings-cover__body {
+        @apply flex flex-col gap-4 px-5 sm:flex-row sm:items-end sm:gap-5 sm:px-7;
+    }
+
+    .settings-cover__avatar {
+        @apply relative z-10 -mt-12 block size-24 shrink-0 cursor-pointer rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-primary sm:-mt-14 sm:size-28;
+    }
+
+    .settings-cover__picture {
+        @apply flex size-full items-center justify-center overflow-hidden rounded-full bg-primary font-heading text-3xl font-bold text-primary-foreground ring-4 ring-surface;
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .settings-cover__badge {
+        @apply absolute right-0 bottom-0 flex size-9 items-center justify-center rounded-full border-2 border-surface bg-foreground text-background transition-colors;
+
+        & .lucide {
+            @apply size-4;
+        }
+
+        .settings-cover__avatar:hover & {
+            @apply bg-primary text-primary-foreground;
+        }
+    }
+
+    .settings-cover__identity {
+        @apply flex min-w-0 flex-1 flex-col sm:min-h-14 sm:pt-4;
+    }
+
+    .settings-cover__name {
+        @apply font-heading text-2xl/tight font-bold wrap-anywhere text-foreground;
+    }
+
+    .settings-cover__location {
+        @apply text-sm wrap-anywhere text-muted empty:hidden;
+    }
+
+    .settings-cover__remove {
+        @apply flex flex-wrap gap-2;
+    }
+
+    .settings-cover__notes {
+        @apply flex flex-col gap-2 px-5 pt-4 pb-5 sm:px-7 sm:pb-6;
+    }
+
+    .settings-remove {
+        @apply inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted transition-colors select-none hover:bg-surface-muted hover:text-danger has-checked:bg-danger/10 has-checked:text-danger has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+
+        & input {
+            @apply sr-only;
+        }
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .settings-bio {
+        @apply relative;
+    }
+
+    .settings-bio__count {
+        @apply self-end text-xs text-muted tabular-nums;
+    }
+
+    .settings-preview {
+        @apply relative isolate grid items-center gap-6 overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:gap-10;
+
+        &::before,
+        &::after {
+            @apply absolute -z-10 rounded-full blur-3xl content-[''];
+        }
+
+        &::before {
+            @apply -top-24 -left-16 size-64 bg-white/20;
+        }
+
+        &::after {
+            @apply -right-16 -bottom-32 size-80 bg-indigo-950/40;
+        }
+    }
+
+    .settings-preview__intro {
+        @apply flex flex-col gap-2;
+    }
+
+    .settings-preview__title {
+        @apply font-heading text-2xl/tight font-bold text-balance text-primary-foreground;
+    }
+
+    .settings-preview__lead {
+        @apply max-w-sm text-base/relaxed text-primary-foreground/85;
+    }
+
+    .settings-preview__card {
+        @apply flex flex-col gap-4 rounded-2xl bg-surface p-5 text-foreground shadow-xl;
+    }
+
+    .settings-preview__event {
+        @apply font-heading text-lg/snug font-semibold;
+    }
+
+    .settings-preview__facts {
+        @apply flex flex-col gap-2.5 text-sm font-medium;
+
+        & li {
+            @apply flex items-center gap-3;
+        }
+
+        & span {
+            @apply first-letter:uppercase;
+        }
+
+        & .lucide {
+            @apply size-4 shrink-0 text-primary;
+        }
+    }
+
+    .settings-options {
+        @apply m-0 min-w-0 border-0 p-0;
+    }
+
+    .settings-options--segments {
+        @apply grid grid-cols-3 gap-1 rounded-3xl bg-surface-muted p-1;
+    }
+
+    .settings-options--cards {
+        @apply grid grid-cols-2 gap-3 lg:grid-cols-4;
+    }
+
+    .settings-option {
+        @apply relative flex cursor-pointer transition-colors select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+
+        & input {
+            @apply sr-only;
+        }
+
+        .settings-options--segments & {
+            @apply min-h-11 items-center justify-center rounded-[1.25rem] px-2 text-center text-sm font-medium text-muted hover:text-foreground has-checked:bg-surface has-checked:font-semibold has-checked:text-foreground has-checked:shadow-sm;
+        }
+
+        .settings-options--cards & {
+            @apply flex-col justify-between gap-3 rounded-2xl border border-border p-4 hover:border-foreground has-checked:border-primary has-checked:bg-primary/5 has-checked:ring-1 has-checked:ring-primary;
+        }
+    }
+
+    .settings-option__example {
+        @apply font-heading text-lg/tight font-semibold text-foreground tabular-nums;
+    }
+
+    .settings-options--cards .settings-option__label {
+        @apply text-xs text-muted;
+
+        .settings-option:has(:checked) & {
+            @apply font-semibold text-primary;
+        }
+    }
+
+    .settings-group {
+        @apply m-0 flex min-w-0 flex-col border-0 p-0;
+    }
+
+    .settings-group__title {
+        @apply mb-3 p-0 font-heading text-lg font-semibold text-foreground;
+    }
+
+    .settings-toggle {
+        @apply flex cursor-pointer items-center gap-4 p-5 sm:px-7;
+    }
+
+    .settings-toggle__icon {
+        @apply flex size-11 shrink-0 items-center justify-center rounded-2xl bg-surface-muted text-muted transition-colors;
+
+        & .lucide {
+            @apply size-5;
+        }
+
+        .settings-toggle:has(:checked) & {
+            @apply bg-primary/10 text-primary;
+        }
+    }
+
+    .settings-toggle__body {
+        @apply flex min-w-0 flex-1 flex-col gap-0.5;
+    }
+
+    .settings-toggle__label {
+        @apply text-base font-semibold text-foreground;
+    }
+
+    .settings-toggle__help {
+        @apply text-sm/relaxed text-muted;
+    }
+
+    .settings-required {
+        @apply flex flex-col gap-3 rounded-3xl bg-surface-muted p-5 text-sm text-foreground sm:px-7;
+
+        & li {
+            @apply flex items-center gap-3;
+        }
+
+        & .lucide {
+            @apply size-5 shrink-0 text-muted;
+        }
+    }
+
+    .settings-account {
+        @apply flex items-center gap-4 p-5 sm:px-7;
+    }
+
+    .settings-account__icon {
+        @apply flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .settings-account__body {
+        @apply flex min-w-0 flex-col;
+    }
+
+    .settings-account__label {
+        @apply text-sm text-muted;
+    }
+
+    .settings-account__value {
+        @apply text-base font-semibold wrap-anywhere text-foreground;
+    }
+
+    .settings-account__action {
+        @apply ml-auto shrink-0;
+    }
+
+    .settings-codes {
+        @apply grid grid-cols-2 gap-2 font-mono text-sm text-foreground sm:grid-cols-4;
+
+        & li {
+            @apply rounded-xl bg-surface-muted px-3 py-2 text-center;
+        }
+    }
+
+    .settings-qr {
+        @apply flex flex-col items-start gap-5 sm:flex-row sm:items-center;
+    }
+
+    .settings-qr__code {
+        @apply shrink-0 rounded-2xl bg-white p-3;
+
+        & svg {
+            @apply block size-44;
+        }
+    }
+
+    .settings-qr__text {
+        @apply flex min-w-0 flex-col gap-2 text-sm/relaxed text-muted;
+
+        & code {
+            @apply font-mono text-sm wrap-anywhere text-foreground;
+        }
+    }
+
+    .settings-codes-card {
+        @apply flex flex-col gap-3 p-5 sm:p-7;
+    }
+
+    .settings-panel__actions {
+        @apply flex flex-wrap justify-end gap-3;
+    }
+
+    .settings-delete {
+        @apply mt-4 flex flex-col gap-4 p-5 sm:p-7;
+
+        & .alert {
+            @apply mb-0;
+        }
+    }
+
+    .settings-delete__intro {
+        @apply flex flex-col gap-2;
+    }
+
+    .settings-delete__list {
+        @apply flex list-disc flex-col gap-1.5 pl-5 text-sm/relaxed text-muted;
+    }
+
+    .settings-delete__form {
+        @apply flex flex-col items-start gap-4 border-t border-border pt-5;
+
+        & .field {
+            @apply w-full max-w-sm;
+        }
+    }
+
+    .settings-save {
+        @apply sticky bottom-4 z-20 flex items-center justify-between gap-4 rounded-full border border-border bg-surface/90 p-2 pl-5 shadow-lg backdrop-blur;
+    }
+
+    .settings-save__status {
+        @apply min-w-0 text-sm font-medium text-foreground;
+    }
+}

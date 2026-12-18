@@ -1,0 +1,14 @@
+<section class="admin-card" aria-labelledby="{{ id }}">
+    <header class="dashboard-head">
+        <h2 id="{{ id }}" class="admin-card__title">{{ title }}</h2>
+        <a href="{{ path(route) }}">{{ 'dashboard.see_all'|trans({}, 'admin_messages') }}</a>
+    </header>
+
+    <ul class="admin-list">
+        {% for user in data %}
+            <li><a href="{{ path('admin_user_show', {id: user.id}) }}">{{ user.fullName ?: user.email }}</a><span class="dashboard-meta">{{ user.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</span></li>
+        {% else %}
+            <li class="admin-list__empty">{{ 'dashboard.nothing.recent_users'|trans({}, 'admin_messages') }}</li>
+        {% endfor %}
+    </ul>
+</section>

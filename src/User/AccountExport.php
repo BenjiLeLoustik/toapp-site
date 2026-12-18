@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\User;
+
+use App\Entity\Event;
+use App\Entity\EventReservation;
+use App\Entity\EventReservationParticipant;
+use App\Entity\User;
+use App\Entity\UserVote;
+use App\Repository\EventRepository;
+use App\Repository\EventReservationRepository;
+use App\Repository\NewsletterSubscriberRepository;
+use App\Repository\UserVoteRepository;
+use DateTimeInterface;
+use NeoPHP\Component\Http\Response\Response;
+
+class AccountExport
+{
+    private const FILE_NAME = 'my-data-%s.json';
+
+    public function __construct(
+        private EventRepository $events,
+        private EventReservationRepository $reservations,
+        private UserVoteRepository $votes,
+        private NewsletterSubscriberRepository $subscribers,
+    ) {
+    }
+
+    public function response(User $user): Response
+    {
+        return new Response(
+            json_encode($this->data($user), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+            200,
+            [
+                'Content-Type' => 'application/json; charset=UTF-8',
+                'Content-Disposition' => sprintf('attachment; filename="%s"', sprintf(self::FILE_NAME, date('Y-m-d'))),
+                'Cache-Control' => 'no-store',
+            ],
+        );
+    }
+
+    private function data(User $user): array
+    {
+        return [
+            'exportedAt' => date(DATE_ATOM),
+            'account' => [
+                'email' => $user->getEmail(),
+                'firstName' => $user->getFirstName(),
+                'lastName' => $user->getLastName(),
+                'location' => $user->getLocation(),
+                'country' => $user->getCountryCode(),
+                'bio' => $user->getBio(),
+                'attendanceVisible' => $user->isAttendanceVisible(),
+                'preferences' => $user->getPreferences(),
+                'createdAt' => $this->date($user->getCreatedAt()),
+                'termsAcceptedAt' => $this->date($user->getTermsAcceptedAt()),
+                'newsletter' => $this->subscribers->findOneByEmail((string) $user->getEmail())?->isSubscribed() ?? false,
+            ],
+            'events' => array_map($this->event(...), $this->events->findByOrganizer($user)),
+            'reservations' => array_map($this->reservation(...), $this->reservations->findByUser($user)),
+            'reviewsWritten' => array_map(
+                fn (UserVote $vote): array => $this->vote($vote, $vote->getTarget()),
+                $this->votes->findBy(['author' => $user]),
+            ),
+            'reviewsReceived' => array_map(
+                fn (UserVote $vote): array => $this->vote($vote, $vote->getAuthor()),
+                $this->votes->findBy(['target' => $user]),
+            ),
+        ];
+    }
+
+    private function event(Event $event): array
+    {
+        return [
+            'title' => $event->getTitle(),
+            'description' => $event->getDescription(),
+            'status' => $event->getStatus()->value,
+            'access' => $event->getAccess()->value,
+            'startsAt' => $this->date($event->getStartsAt()),
+            'endsAt' => $this->date($event->getEndsAt()),
+            'venue' => $event->getVenueName(),
+            'address' => $event->getPostalAddress(),
+            'createdAt' => $this->date($event->getCreatedAt()),
+        ];
+    }
+
+    private function reservation(EventReservation $reservation): array
+    {
+        return [
+            'reference' => $reservation->getReference(),
+            'event' => $reservation->getEvent()->getTitle(),
+            'status' => $reservation->getStatus()->value,
+            'total' => $reservation->getTotal(),
+            'currency' => $reservation->getCurrency(),
+            'message' => $reservation->getMessage(),
+            'createdAt' => $this->date($reservation->getCreatedAt()),
+            'participants' => array_map(fn (EventReservationParticipant $participant): array => [
+                'firstName' => $participant->getFirstName(),
+                'lastName' => $participant->getLastName(),
+                'email' => $participant->getEmail(),
+                'birthDate' => $participant->getBirthDate()?->format('Y-m-d'),
+                'ticket' => $participant->getTicketName(),
+                'checkedInAt' => $this->date($participant->getCheckedInAt()),
+            ], iterator_to_array($reservation->getParticipants(), false)),
+        ];
+    }
+
+    private function vote(UserVote $vote, ?User $other): array
+    {
+        return [
+            'type' => $vote->getType()->value,
+            'rating' => $vote->getRating(),
+            'event' => $vote->getEvent()?->getTitle(),
+            'comment' => $vote->getComment(),
+            'member' => $other?->getFullName(),
+            'createdAt' => $this->date($vote->getCreatedAt()),
+        ];
+    }
+
+    private function date(?DateTimeInterface $date): ?string
+    {
+        return $date?->format(DATE_ATOM);
+    }
+}

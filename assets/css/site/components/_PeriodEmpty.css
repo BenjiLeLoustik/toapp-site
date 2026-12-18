@@ -1,0 +1,5 @@
+@layer components {
+    .period-empty {
+        @apply flex flex-col items-center gap-5 rounded-3xl border border-border bg-surface px-6 py-10 text-center text-muted;
+    }
+}

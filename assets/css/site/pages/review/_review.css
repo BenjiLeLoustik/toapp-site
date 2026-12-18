@@ -1,0 +1,85 @@
+@layer components {
+    .review-sections {
+        @apply flex max-w-4xl flex-col gap-10;
+    }
+
+    .review-section {
+        @apply flex flex-col gap-4;
+    }
+
+    .review-section__title {
+        @apply font-heading text-2xl font-semibold text-foreground;
+    }
+
+    .review-section__lead {
+        @apply mt-1 text-base text-muted;
+    }
+
+    .review-list {
+        @apply flex flex-col gap-3;
+    }
+
+    .review-person {
+        @apply flex flex-col gap-4 rounded-3xl border border-border bg-surface p-5 sm:flex-row sm:items-center sm:justify-between;
+    }
+
+    .review-person__member {
+        @apply flex min-w-0 items-center gap-4;
+    }
+
+    .review-person__avatar {
+        @apply flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-sm font-bold text-primary-foreground;
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .review-person__body {
+        @apply flex min-w-0 flex-col items-start gap-2;
+    }
+
+    .review-person__name {
+        @apply text-base font-semibold wrap-anywhere text-foreground no-underline hover:text-primary hover:no-underline;
+    }
+
+    .review-person__actions {
+        @apply flex shrink-0 flex-wrap items-center gap-4 max-sm:justify-between;
+    }
+
+    .review-form {
+        @apply flex max-w-2xl flex-col gap-6 rounded-3xl border border-border bg-surface p-5 sm:p-8;
+    }
+
+    .review-form__choices {
+        @apply m-0 flex min-w-0 flex-col gap-2 border-0 p-0;
+    }
+
+    .review-form__actions {
+        @apply flex flex-wrap justify-end gap-3;
+    }
+
+    .review-invite {
+        @apply mb-8 flex flex-col gap-4 rounded-3xl border border-primary/30 bg-primary/5 p-5 sm:p-6;
+    }
+
+    .review-invite--single {
+        @apply mx-auto mt-8 max-w-3xl sm:flex-row sm:items-center sm:justify-between;
+    }
+
+    .review-invite__title {
+        @apply font-heading text-lg font-semibold text-foreground;
+    }
+
+    .review-invite__lead {
+        @apply mt-1 text-sm text-muted;
+    }
+
+    .review-invite__list {
+        @apply flex flex-col divide-y divide-border;
+
+        & li {
+            @apply flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between;
+        }
+    }
+}

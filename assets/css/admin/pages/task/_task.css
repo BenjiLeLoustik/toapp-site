@@ -1,0 +1,494 @@
+@layer components {
+    .task-card__actions {
+        @apply flex shrink-0 items-center gap-2;
+    }
+
+    .task__check[style] {
+        color: var(--task-color);
+    }
+
+    .task__avatar--more {
+        @apply bg-surface-muted text-muted;
+    }
+
+    .task-muted {
+        @apply text-muted;
+    }
+
+    .task-status-badge {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs leading-none font-semibold whitespace-nowrap text-muted;
+        background-color: color-mix(in srgb, var(--task-color, var(--color-muted)) 12%, transparent);
+        color: var(--task-color, var(--color-muted));
+    }
+
+    .task-status-badge__dot {
+        @apply size-2 shrink-0 rounded-full bg-current;
+
+        .task-status-badge--closed & {
+            @apply ring-2 ring-current/30;
+        }
+    }
+
+    .task-space-tag {
+        @apply inline-flex min-w-0 items-center gap-1 text-xs font-medium;
+        color: var(--task-color, var(--color-muted));
+
+        & .lucide {
+            @apply size-3.5 shrink-0;
+        }
+    }
+
+    .task-space-tag--none {
+        @apply text-muted;
+    }
+
+    .task-space-tag--preview {
+        @apply rounded-full px-3 py-1.5 text-sm;
+        background-color: color-mix(in srgb, var(--task-color) 12%, transparent);
+    }
+
+    .task-note,
+    .task-time {
+        @apply inline-flex items-center gap-1;
+    }
+
+    .task-time {
+        @apply gap-1.5 text-sm whitespace-nowrap text-foreground tabular-nums;
+
+        & .lucide {
+            @apply size-4 text-muted;
+        }
+    }
+
+    .task-board {
+        @apply grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)];
+    }
+
+    .task-spaces {
+        @apply flex gap-1 rounded-3xl border border-border bg-surface p-2 max-lg:overflow-x-auto lg:sticky lg:top-6 lg:flex-col lg:gap-0.5;
+    }
+
+    .task-spaces__group {
+        @apply px-3 pt-3 pb-1 text-xs font-semibold tracking-wide text-muted uppercase max-lg:hidden;
+    }
+
+    .task-spaces__link {
+        @apply flex shrink-0 items-center gap-3 rounded-2xl px-2.5 py-2 text-sm font-medium text-foreground no-underline transition-colors hover:bg-surface-muted hover:text-foreground hover:no-underline;
+
+        &[aria-current="page"] {
+            @apply bg-primary/10 text-primary;
+        }
+    }
+
+    .task-spaces__icon {
+        @apply flex size-8 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-muted;
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .task-spaces__icon--color {
+        background-color: color-mix(in srgb, var(--task-color) 14%, transparent);
+        color: var(--task-color);
+    }
+
+    .task-spaces__name {
+        @apply min-w-0 flex-1 truncate;
+    }
+
+    .task-spaces__count {
+        @apply rounded-full bg-surface-muted px-2 py-0.5 text-xs font-semibold text-muted tabular-nums;
+
+        [aria-current="page"] & {
+            @apply bg-primary text-primary-foreground;
+        }
+    }
+
+    .task-spaces__manage {
+        @apply flex shrink-0 items-center gap-2 rounded-2xl px-3 py-2 text-sm text-muted no-underline transition-colors hover:text-primary hover:no-underline lg:mt-1 lg:border-t lg:border-border lg:pt-3;
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .task-board__main {
+        @apply flex min-w-0 flex-col gap-4;
+    }
+
+    .task-row__main {
+        @apply flex min-w-0 flex-col gap-1;
+    }
+
+    .task-row__title {
+        @apply font-semibold wrap-anywhere text-foreground no-underline hover:text-primary hover:no-underline;
+
+        .task-row--done & {
+            @apply text-muted line-through;
+        }
+
+        .task-row--mine &::after {
+            @apply ml-2 inline-block size-2 rounded-full bg-primary align-middle content-[''];
+        }
+    }
+
+    .task-row__meta {
+        @apply flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted empty:hidden;
+
+        & .lucide {
+            @apply size-3.5 shrink-0;
+        }
+    }
+
+    .task-table .task-due {
+        @apply inline-flex items-center gap-1.5 text-sm whitespace-nowrap;
+
+        & .lucide {
+            @apply size-4 text-muted;
+        }
+    }
+
+    .task-table .task-priority {
+        @apply inline-flex items-center gap-1.5 text-sm whitespace-nowrap;
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .task-empty {
+        @apply flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border px-6 py-14 text-center text-muted;
+    }
+
+    .task-empty__icon {
+        @apply flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-6;
+        }
+    }
+
+    .modal--task {
+        @apply sm:h-[min(90dvh,58rem)] sm:max-h-[90dvh] sm:max-w-6xl;
+    }
+
+    .task-detail__frame {
+        @apply flex min-h-0 flex-1 flex-col empty:hidden;
+    }
+
+    .task-detail__loading {
+        @apply flex flex-1 items-center justify-center text-muted;
+
+        & .lucide {
+            @apply size-8 animate-spin;
+        }
+    }
+
+    .task-detail__header {
+        @apply gap-3;
+    }
+
+    .task-detail__crumbs {
+        @apply flex min-w-0 items-center gap-3 text-sm;
+
+        & .task-space-tag {
+            @apply text-sm;
+        }
+    }
+
+    .task-detail__number {
+        @apply text-muted tabular-nums;
+    }
+
+    .task-detail {
+        @apply flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:overflow-hidden;
+    }
+
+    .task-detail__main {
+        @apply flex flex-col gap-6 p-5 sm:p-6 lg:overflow-y-auto;
+    }
+
+    .task-detail__form {
+        @apply flex flex-col gap-5;
+    }
+
+    .task-detail__title {
+        @apply -mx-2 w-[calc(100%+1rem)] rounded-xl bg-transparent px-2 py-1 font-heading text-2xl/tight font-bold text-foreground transition-colors outline-none hover:bg-surface-muted focus:bg-surface-muted sm:text-3xl/tight;
+    }
+
+    .task-props {
+        @apply grid gap-x-6 gap-y-4 sm:grid-cols-2;
+    }
+
+    .task-prop {
+        @apply flex min-w-0 flex-col gap-1.5;
+
+        & dt {
+            @apply flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase;
+        }
+
+        & dt .lucide {
+            @apply size-3.5;
+        }
+
+        & dd {
+            @apply m-0 min-w-0;
+        }
+
+        & .field__label {
+            @apply sr-only;
+        }
+    }
+
+    .task-prop--wide {
+        @apply sm:col-span-2;
+    }
+
+    .task-detail__save {
+        @apply flex justify-end;
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .task-block {
+        @apply flex flex-col gap-3 border-t border-border pt-5;
+    }
+
+    .task-block__head {
+        @apply flex items-center justify-between gap-3;
+    }
+
+    .task-block__title {
+        @apply flex items-center gap-2 font-heading text-base font-semibold text-foreground;
+
+        & .lucide {
+            @apply size-4 text-primary;
+        }
+    }
+
+    .task-time-total {
+        @apply font-heading text-lg font-bold text-foreground tabular-nums;
+    }
+
+    .task-links {
+        @apply -mx-2 flex flex-col gap-0.5;
+    }
+
+    .task-link {
+        @apply flex items-center gap-2 rounded-xl px-2 py-1 transition-colors hover:bg-surface-muted;
+
+        & > a {
+            @apply flex min-w-0 flex-1 items-center gap-2 py-1 text-sm font-medium no-underline;
+        }
+
+        & > a span {
+            @apply truncate;
+        }
+
+        & > a .lucide {
+            @apply size-4 shrink-0 text-muted;
+        }
+    }
+
+    .task-link__remove {
+        @apply text-muted hover:text-danger;
+    }
+
+    .task-inline-form {
+        @apply flex flex-wrap items-center gap-2;
+
+        & > .input {
+            @apply h-10 min-w-40 flex-1;
+        }
+
+        & > .btn {
+            @apply shrink-0;
+        }
+
+        & .btn .lucide {
+            @apply size-4;
+        }
+    }
+
+    .task-duration-input {
+        @apply inline-flex items-center gap-1.5 text-sm text-muted;
+
+        & .input {
+            @apply h-10 w-18 px-3 text-center tabular-nums;
+        }
+    }
+
+    .task-detail__footer {
+        @apply mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4;
+
+        & .btn .lucide {
+            @apply size-4;
+        }
+    }
+
+    .task-detail__meta {
+        @apply text-xs text-muted;
+    }
+
+    .task-thread {
+        @apply flex min-h-0 flex-col border-t border-border bg-surface-muted/40 lg:border-t-0 lg:border-l;
+
+        & > .task-block__title {
+            @apply px-5 pt-5 pb-3;
+        }
+    }
+
+    .task-thread__list {
+        @apply flex min-h-40 flex-1 flex-col gap-3 overflow-y-auto px-5 pb-4;
+    }
+
+    .task-event {
+        @apply flex items-start gap-2.5 text-xs/relaxed text-muted;
+
+        & time {
+            @apply ml-1 whitespace-nowrap opacity-70;
+        }
+    }
+
+    .task-event__icon {
+        @apply flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-surface;
+        color: var(--task-color, var(--color-muted));
+
+        & .lucide {
+            @apply size-3;
+        }
+    }
+
+    .task-event__text {
+        @apply min-w-0 pt-0.5 wrap-anywhere;
+    }
+
+    .task-message {
+        @apply relative flex items-start gap-2.5;
+    }
+
+    .task-message__avatar,
+    .task-thread__avatar {
+        @apply flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-[0.625rem] font-bold text-primary-foreground;
+
+        & img {
+            @apply size-full object-cover;
+        }
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .task-message__body {
+        @apply min-w-0 flex-1 rounded-2xl rounded-tl-md border border-border bg-surface px-3.5 py-2.5;
+
+        .task-message--mine & {
+            @apply border-primary/20 bg-primary/5;
+        }
+    }
+
+    .task-message__head {
+        @apply flex items-baseline justify-between gap-2 pr-6 text-xs;
+
+        & strong {
+            @apply truncate font-semibold text-foreground;
+        }
+
+        & time {
+            @apply shrink-0 text-muted;
+        }
+    }
+
+    .task-message__time {
+        @apply mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-foreground;
+
+        & .lucide {
+            @apply size-4 text-primary;
+        }
+    }
+
+    .task-message__content {
+        @apply mt-1 text-sm/relaxed wrap-anywhere text-foreground;
+    }
+
+    .task-message__remove {
+        @apply absolute top-1 right-1 opacity-0 transition-opacity;
+
+        .task-message:hover &,
+        &:focus-within {
+            @apply opacity-100;
+        }
+
+        & .btn {
+            @apply text-muted hover:text-danger;
+        }
+
+        & .lucide {
+            @apply size-3.5;
+        }
+    }
+
+    .task-thread__form {
+        @apply flex items-end gap-2 border-t border-border bg-surface p-4;
+
+        & textarea {
+            @apply max-h-40 min-h-11 flex-1 resize-none rounded-2xl py-2.5;
+        }
+
+        & .btn .lucide {
+            @apply size-4;
+        }
+    }
+
+    .task-thread__avatar {
+        @apply mb-1.5 max-sm:hidden;
+    }
+
+    .task-setting-form {
+        @apply flex flex-col gap-5;
+    }
+
+    .task-setting-form__head {
+        @apply flex flex-wrap items-center justify-between gap-3;
+    }
+
+    .task-setting-form__columns {
+        @apply grid gap-5 sm:grid-cols-2;
+    }
+
+    .task-setting-link {
+        @apply no-underline hover:no-underline hover:opacity-80;
+    }
+
+    .task-setting-space {
+        @apply flex min-w-0 items-center gap-3 text-foreground no-underline hover:text-primary hover:no-underline;
+    }
+
+    .task-setting-space__name {
+        @apply block font-semibold;
+    }
+
+    .task-setting-space__description {
+        @apply block truncate text-xs text-muted;
+    }
+
+    .task-setting-count {
+        @apply text-sm text-muted no-underline hover:text-primary hover:no-underline;
+    }
+
+    .task-kind {
+        @apply inline-flex items-center gap-1.5 text-sm text-muted;
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .task-kind--closed {
+        @apply text-success;
+    }
+}
