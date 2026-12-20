@@ -72,6 +72,7 @@ class MemberReportController extends AdminBaseController
                 $request->request->getString('removeReview') !== '',
                 $request->request->getString('block') !== '',
                 $this->getUser(),
+                $request->request->getString('removeMemory') !== '',
             ),
             'admin_member_report_show',
             ['id' => $id],

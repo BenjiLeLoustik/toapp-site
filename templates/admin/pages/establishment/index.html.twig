@@ -1,0 +1,38 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'establishment' %}
+{% set columns = ['establishment', 'owner', 'siret', 'submitted', 'status'] %}
+{% set searching = query or status %}
+
+{% block filters %}
+    {% set choices = [{value: '', label: 'list.all_statuses'|trans({}, 'admin_messages')}] %}
+    {% for item in statuses %}{% set choices = choices|merge([{value: item.value, label: ('establishment.status.' ~ item.value)|trans({}, 'admin_messages')}]) %}{% endfor %}
+
+    {{ ui.search(query, 'establishment.index.search'|trans({}, 'admin_messages'), {}, {
+        name: 'status',
+        value: status,
+        label: 'columns.status'|trans({}, 'admin_messages'),
+        choices: choices,
+    }) }}
+{% endblock %}
+
+{% block rows %}
+    {% for establishment in rows %}
+        <tr>
+            <td>{{ ui.thumb(establishment.logoPath, establishment.type.icon, establishment.name, (establishment.type.label|trans) ~ ' · ' ~ establishment.cityName, path('admin_establishment_show', {id: establishment.id})) }}</td>
+            <td data-label="{{ 'columns.owner'|trans({}, 'admin_messages') }}">{% if is_granted('admin.users') %}<a href="{{ path('admin_user_show', {id: establishment.owner.id}) }}">{{ establishment.owner.fullName ?: establishment.owner.email }}</a>{% else %}{{ establishment.owner.fullName ?: establishment.owner.email }}{% endif %}</td>
+            <td data-label="{{ 'columns.siret'|trans({}, 'admin_messages') }}"><span class="admin-mono">{{ establishment.siret }}</span></td>
+            <td data-label="{{ 'columns.submitted'|trans({}, 'admin_messages') }}">{{ establishment.submittedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.badge(('establishment.status.' ~ establishment.status.value)|trans({}, 'admin_messages'), establishment.status.tone) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    <a class="btn btn--{{ establishment.pending ? 'primary' : 'secondary' }} btn--sm" href="{{ path('admin_establishment_show', {id: establishment.id}) }}">{{ (establishment.pending ? 'establishment.review' : 'list.manage')|trans({}, 'admin_messages') }}</a>
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_establishment_index', page, {q: query, status: status}) }}{% endblock %}

@@ -1,0 +1,292 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_event.html.twig' as cards %}
+{% import 'shared/components/macros/_social.html.twig' as social %}
+
+{% set url = url('establishment_show', {slug: establishment.slug}) %}
+{% set full_address = [establishment.name, establishment.fullAddress, establishment.countryCode|country_name]|filter(part => part)|join(', ') %}
+{% set photos = establishment.photos %}
+
+{% block page_class %}site-page page-establishment{% endblock %}
+
+{% block page_title %}{{ establishment.name }} · {{ establishment.type.label|trans }} · {{ establishment.cityName }}{% endblock %}
+
+{% block description %}{{ (establishment.tagline ?: establishment.description ?: establishment.name)|excerpt(160) }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    {% if not establishment.approved %}<meta name="robots" content="noindex, nofollow">{% endif %}
+    <link rel="canonical" href="{{ url }}">
+    <meta property="og:site_name" content="{{ website().name }}">
+    <meta property="og:type" content="place">
+    <meta property="og:title" content="{{ establishment.name }}">
+    <meta property="og:description" content="{{ (establishment.tagline ?: establishment.description ?: establishment.type.label|trans)|excerpt(160) }}">
+    <meta property="og:url" content="{{ url }}">
+    {% if establishment.coverPath ?: establishment.logoPath %}
+        <meta property="og:image" content="{{ url('home_index')|trim('/', 'right') ~ (establishment.coverPath ?: establishment.logoPath) }}">
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: establishment.cityName, url: path('city_show', {country: establishment.countryCode|lower, slug: establishment.city.slug})},
+            {label: establishment.name},
+        ]) }}
+
+        {% if not establishment.approved %}
+            <div class="alert alert--info" role="status">
+                <i data-lucide="eye-off"></i>
+                <p>{{ 'establishment.show.preview'|trans }}</p>
+            </div>
+        {% endif %}
+
+        <header class="place-hero">
+            <div class="place-hero__cover" aria-hidden="true">
+                {% if establishment.coverPath %}
+                    <img src="{{ establishment.coverPath }}" alt="">
+                {% elseif photos is not empty %}
+                    <img src="{{ image(photos.first.path, 'medium') }}" alt="">
+                {% endif %}
+            </div>
+
+            <div class="place-hero__body">
+                <span class="place-hero__logo" aria-hidden="true">
+                    {% if establishment.logoPath %}<img src="{{ establishment.logoPath }}" alt="">{% else %}<i data-lucide="{{ establishment.type.icon }}"></i>{% endif %}
+                </span>
+
+                <div class="place-hero__identity">
+                    <div class="place-hero__title">
+                        <h1>{{ establishment.name }}</h1>
+                        {% if establishment.approved %}
+                            <span class="establishment-verified" title="{{ 'establishment.verified_help'|trans }}"><i data-lucide="badge-check"></i>{{ 'establishment.verified'|trans }}</span>
+                        {% endif %}
+                    </div>
+
+                    {% if establishment.tagline %}<p class="place-hero__tagline">{{ establishment.tagline }}</p>{% endif %}
+
+                    <ul class="place-hero__meta">
+                        <li><i data-lucide="{{ establishment.type.icon }}"></i>{{ establishment.type.label|trans }}</li>
+                        <li><i data-lucide="map-pin"></i>{{ establishment.cityName }}</li>
+                        {% if establishment.priceLevel %}<li class="place-hero__price" title="{{ ('establishment.price_levels.' ~ establishment.priceLevel)|trans }}">{% for level in 1..4 %}<span{% if level > establishment.priceLevel %} class="is-off"{% endif %}>€</span>{% endfor %}</li>{% endif %}
+                        {% if opening %}
+                            <li class="place-open place-open--{{ opening.open ? 'open' : 'closed' }}">
+                                <span class="place-open__dot" aria-hidden="true"></span>
+                                {% if opening.open %}
+                                    {{ 'establishment.show.open_until'|trans({time: opening.time}) }}
+                                {% elseif opening.day == 0 %}
+                                    {{ 'establishment.show.opens_today'|trans({time: opening.time}) }}
+                                {% elseif opening.day == 1 %}
+                                    {{ 'establishment.show.opens_tomorrow'|trans({time: opening.time}) }}
+                                {% else %}
+                                    {{ 'establishment.show.opens_on'|trans({day: ('establishment.days.' ~ (opening.day - 10))|trans, time: opening.time}) }}
+                                {% endif %}
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <div class="place-hero__actions">
+                    {% if own %}
+                        <a class="btn btn--primary" href="{{ path('settings_establishment_edit', {id: establishment.id, tab: 'presentation'}) }}">
+                            <i data-lucide="pencil"></i>
+                            {{ 'establishment.show.edit'|trans }}
+                        </a>
+                    {% endif %}
+                    <a class="btn btn--{{ own ? 'secondary' : 'primary' }}" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ full_address|url_encode }}" target="_blank" rel="noopener noreferrer">
+                        <i data-lucide="navigation"></i>
+                        {{ 'event.location.directions'|trans }}
+                    </a>
+                    {% if establishment.phone %}
+                        <a class="btn btn--secondary" href="tel:{{ establishment.phone|replace({' ': '', '.': '', '-': ''}) }}">
+                            <i data-lucide="phone"></i>
+                            {{ 'establishment.show.call'|trans }}
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <div class="place-layout">
+            <div class="place-main">
+                {% if establishment.description or establishment.amenityCases is not empty %}
+                    <section class="place-section" aria-labelledby="place-about-title">
+                        <h2 id="place-about-title" class="place-section__title">{{ 'establishment.show.about'|trans }}</h2>
+                        {% if establishment.description %}
+                            <div class="place-about">{{ establishment.description|nl2br }}</div>
+                        {% endif %}
+                        {% if establishment.amenityCases is not empty %}
+                            <ul class="place-amenities" aria-label="{{ 'establishment.fields.amenities'|trans }}">
+                                {% for amenity in establishment.amenityCases %}
+                                    <li><i data-lucide="{{ amenity.icon }}"></i>{{ amenity.label|trans }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </section>
+                {% endif %}
+
+                {% if photos is not empty %}
+                    <section class="place-section" aria-labelledby="place-photos-title">
+                        <div class="place-section__head">
+                            <h2 id="place-photos-title" class="place-section__title">{{ 'establishment.show.photos'|trans }}</h2>
+                            <span class="place-section__count">{{ photos|length }}</span>
+                        </div>
+                        <div class="place-gallery place-gallery--{{ min(photos|length, 5) }}"
+                             data-component="establishment-gallery"
+                             data-photos="{{ photos|map(photo => image(photo.path, 'large'))|json_encode }}"
+                             data-label-previous="{{ 'carousel.previous'|trans }}"
+                             data-label-next="{{ 'carousel.next'|trans }}"
+                             data-label-close="{{ 'modal.close'|trans }}"
+                             data-label-counter="{{ 'establishment.show.photo_counter'|trans }}">
+                            {% for photo in photos|slice(0, 5) %}
+                                <button type="button" class="place-gallery__item" data-gallery-index="{{ loop.index0 }}" aria-label="{{ 'establishment.show.open_photo'|trans({position: loop.index}) }}">
+                                    <img src="{{ image(photo.path, 'medium') }}" alt="" loading="lazy">
+                                    {% if loop.last and photos|length > 5 %}<span class="place-gallery__more">+{{ photos|length - 5 }}</span>{% endif %}
+                                </button>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
+
+                <section class="place-section" aria-labelledby="place-events-title">
+                    <div class="place-section__head">
+                        <h2 id="place-events-title" class="place-section__title">{{ 'establishment.show.upcoming'|trans }}</h2>
+                        {% if upcoming is not empty %}<span class="place-section__count">{{ upcoming|length }}</span>{% endif %}
+                    </div>
+                    {% if upcoming is empty %}
+                        <div class="place-empty">
+                            <span class="place-empty__icon" aria-hidden="true"><i data-lucide="calendar-x"></i></span>
+                            <p>{{ 'establishment.show.no_upcoming'|trans }}</p>
+                            {% if own and establishment.approved %}
+                                <a class="btn btn--primary btn--sm" href="{{ path('event_create', {step: 1}) }}"><i data-lucide="calendar-plus"></i>{{ 'establishment.new_event'|trans }}</a>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="place-events">
+                            {% for event in upcoming %}{{ cards.card(event) }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </section>
+
+                {% if menu is not empty %}
+                    <section class="place-section" aria-labelledby="place-menu-title">
+                        <h2 id="place-menu-title" class="place-section__title">{{ 'establishment.show.menu'|trans }}</h2>
+                        <div class="place-menu">
+                            {% for section, items in menu %}
+                                <div class="place-menu__group">
+                                    {% if section %}<h3 class="place-menu__section">{{ section }}</h3>{% endif %}
+                                    <ul class="place-menu__list">
+                                        {% for item in items %}
+                                            <li class="place-menu__item">
+                                                <div class="place-menu__text">
+                                                    <span class="place-menu__name">{{ item.name }}</span>
+                                                    {% if item.description %}<span class="place-menu__description">{{ item.description }}</span>{% endif %}
+                                                </div>
+                                                <span class="place-menu__dots" aria-hidden="true"></span>
+                                                <span class="place-menu__price">{{ item.price|money(establishment.currency, free: true) }}</span>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
+
+                {% if past is not empty %}
+                    <section class="place-section" aria-labelledby="place-past-title">
+                        <h2 id="place-past-title" class="place-section__title">{{ 'establishment.show.past'|trans }}</h2>
+                        <ul class="place-past">
+                            {% for event in past %}
+                                <li>
+                                    <a class="place-past__item" href="{{ path('event_show', {slug: event.slug}) }}">
+                                        <span class="place-past__date">
+                                            <strong>{{ event.startsAt|format_datetime(pattern: 'd') }}</strong>
+                                            <span>{{ event.startsAt|format_datetime(pattern: 'MMM yy') }}</span>
+                                        </span>
+                                        <span class="place-past__title">{{ event.title }}</span>
+                                        <i data-lucide="chevron-right"></i>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+            </div>
+
+            <aside class="place-aside">
+                <section class="place-card" aria-labelledby="place-hours-title">
+                    <h2 id="place-hours-title" class="place-card__title"><i data-lucide="clock"></i>{{ 'establishment.show.hours'|trans }}</h2>
+                    {% if week|filter(day => day.slots is not empty) is empty %}
+                        <p class="place-card__muted">{{ 'establishment.show.no_hours'|trans }}</p>
+                    {% else %}
+                        <dl class="place-hours">
+                            {% for day in week %}
+                                <div class="place-hours__row{{ day.today ? ' is-today' }}">
+                                    <dt>{{ day.label|trans }}</dt>
+                                    <dd>
+                                        {% if day.slots is empty %}
+                                            <span class="place-hours__closed">{{ 'establishment.show.closed'|trans }}</span>
+                                        {% else %}
+                                            {% for slot in day.slots %}<span>{{ slot.opens }} – {{ slot.closes }}</span>{% endfor %}
+                                        {% endif %}
+                                    </dd>
+                                </div>
+                            {% endfor %}
+                        </dl>
+                    {% endif %}
+                    {% if establishment.hoursNote %}<p class="place-card__note"><i data-lucide="info"></i>{{ establishment.hoursNote }}</p>{% endif %}
+                </section>
+
+                <section class="place-card" aria-labelledby="place-info-title">
+                    <h2 id="place-info-title" class="place-card__title"><i data-lucide="map-pin"></i>{{ 'establishment.show.info'|trans }}</h2>
+
+                    {% if establishment.hasCoordinates %}
+                        {% set allowed = cookie_consent().allows('external') %}
+                        <div class="event-location__map place-card__map"
+                             data-component="event-map"
+                             data-latitude="{{ establishment.latitude }}"
+                             data-longitude="{{ establishment.longitude }}"
+                             data-radius="250"
+                             data-zoom="15"
+                             data-tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+                             data-attribution="{{ 'event.location.attribution'|trans }}"
+                             data-zoom-in="{{ 'event.location.zoom_in'|trans }}"
+                             data-zoom-out="{{ 'event.location.zoom_out'|trans }}"
+                             data-consent="external">
+                            <div class="event-location__canvas" data-map-canvas role="img" aria-label="{{ 'event.location.map_label'|trans({city: establishment.cityName}) }}"></div>
+                            <div class="event-location__consent" data-map-consent {% if allowed %}hidden{% endif %}>
+                                <span class="event-location__consent-icon" aria-hidden="true"><i data-lucide="map"></i></span>
+                                <p class="event-location__consent-title">{{ 'event.location.consent.title'|trans }}</p>
+                                <button type="button" class="btn btn--primary btn--sm" data-consent-grant="external">
+                                    <i data-lucide="eye"></i>
+                                    {{ 'event.location.consent.show'|trans }}
+                                </button>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <ul class="place-contact">
+                        <li>
+                            <i data-lucide="map-pin"></i>
+                            <address>{{ establishment.address }}<br>{{ establishment.postalCode }} {{ establishment.cityName }}</address>
+                        </li>
+                        {% if establishment.capacity %}<li><i data-lucide="users"></i>{{ 'establishment.show.capacity'|trans({count: establishment.capacity}) }}</li>{% endif %}
+                        {% if establishment.phone %}<li><i data-lucide="phone"></i><a href="tel:{{ establishment.phone|replace({' ': '', '.': '', '-': ''}) }}">{{ establishment.phone }}</a></li>{% endif %}
+                        {% if establishment.email %}<li><i data-lucide="mail"></i><a href="mailto:{{ establishment.email }}">{{ establishment.email }}</a></li>{% endif %}
+                        {% if establishment.website %}<li><i data-lucide="globe"></i><a href="{{ establishment.website }}" target="_blank" rel="noopener noreferrer nofollow">{{ establishment.website|replace({'https://': '', 'http://': ''})|trim('/', 'right') }}</a></li>{% endif %}
+                    </ul>
+
+                    {% if establishment.instagram or establishment.facebook %}
+                        <div class="place-social">
+                            {% if establishment.instagram %}<a class="btn btn--secondary btn--sm" href="{{ establishment.instagram }}" target="_blank" rel="noopener noreferrer nofollow">{{ social.icon('instagram') }}Instagram</a>{% endif %}
+                            {% if establishment.facebook %}<a class="btn btn--secondary btn--sm" href="{{ establishment.facebook }}" target="_blank" rel="noopener noreferrer nofollow">{{ social.icon('facebook') }}Facebook</a>{% endif %}
+                        </div>
+                    {% endif %}
+                </section>
+            </aside>
+        </div>
+    </div>
+{% endblock %}

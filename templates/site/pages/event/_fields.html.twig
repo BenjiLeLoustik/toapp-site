@@ -3,6 +3,17 @@
 {% import 'shared/components/macros/_image_input.html.twig' as image_input %}
 
 {% if step == 1 %}
+    {% if form.establishment.vars.choices is not empty %}
+        <section class="event-form__host">
+            <span class="event-form__host-icon" aria-hidden="true"><i data-lucide="store"></i></span>
+            <div class="event-form__host-body">
+                {{ search_select.row(form.establishment) }}
+            </div>
+        </section>
+    {% else %}
+        {% do form.establishment.setRendered %}
+    {% endif %}
+
     {{ form_row(form.title, {attr: {placeholder: 'event.create.fields.title_placeholder'|trans}}) }}
     {{ search_select.row(form.category, 'category.search.categories'|trans) }}
     {{ form_row(form.description, {attr: {class: 'input--textarea', placeholder: 'event.create.fields.description_placeholder'|trans}}) }}
@@ -120,6 +131,15 @@
 
         {% do form.options.setRendered %}
     </section>
+
+    <label class="event-form__toggle">
+        <span class="event-form__toggle-icon" aria-hidden="true"><i data-lucide="images"></i></span>
+        <span class="event-form__toggle-body">
+            <span class="event-form__toggle-label">{{ form.memories.vars.label|trans }}</span>
+            <span class="event-form__toggle-help">{{ form.memories.vars.help|trans }}</span>
+        </span>
+        {{ form_widget(form.memories, {attr: {class: 'switch', role: 'switch'}}) }}
+    </label>
 
     {{ create.choice_cards(form.status, {draft: 'file-pen-line', published: 'rocket'}) }}
 {% endif %}

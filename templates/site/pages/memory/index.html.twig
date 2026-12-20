@@ -1,0 +1,123 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% block page_class %}site-page page-memory-index{% endblock %}
+
+{% block page_title %}{{ 'memory.index.title'|trans }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'memory.index.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'memory.index.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'memory.index.lead'|trans }}</p>
+            </div>
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {% if events is empty %}
+            <div class="memory-empty memory-empty--page">
+                <span class="memory-empty__icon" aria-hidden="true"><i data-lucide="images"></i></span>
+                <h2 class="memory-empty__title">{{ 'memory.index.empty_title'|trans }}</h2>
+                <p class="memory-empty__text">{{ 'memory.index.empty_text'|trans }}</p>
+                <a class="btn btn--primary" href="{{ path('reservation_index') }}">
+                    <i data-lucide="ticket"></i>
+                    {{ 'memory.index.tickets'|trans }}
+                </a>
+            </div>
+        {% else %}
+            <div class="search-bar my-events__filters">
+                {{ search.field('memory-search', 'memory-list', 'memory.index.search'|trans, null, 'memory-filter') }}
+
+                {{ search_select.filter('memory-filter', 'memory.index.filter'|trans, [
+                    {value: '', label: 'memory.index.filters.all'|trans},
+                    {value: 'participant', label: 'memory.index.filters.participant'|trans},
+                    {value: 'organizer', label: 'memory.index.filters.organizer'|trans},
+                    {value: 'shared', label: 'memory.index.filters.shared'|trans},
+                    {value: 'empty', label: 'memory.index.filters.empty'|trans},
+                ]) }}
+            </div>
+
+            <div id="memory-list" class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ 'memory.index.columns.event'|trans }}</th>
+                            <th scope="col">{{ 'memory.index.columns.date'|trans }}</th>
+                            <th scope="col">{{ 'memory.index.columns.role'|trans }}</th>
+                            <th scope="col">{{ 'memory.index.columns.shared'|trans }}</th>
+                            <th scope="col">{{ 'memory.index.columns.activity'|trans }}</th>
+                            <th scope="col"><span class="sr-only">{{ 'memory.index.columns.actions'|trans }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                            {% set data = summary[event.id] ?? {posts: 0, media: 0, lastAt: null} %}
+                            {% set url = path('memory_show', {slug: event.slug}) %}
+                            {% set role = event.organizedBy(app.user) ? 'organizer' : 'participant' %}
+
+                            <tr data-list-item
+                                data-filter="{{ role }} {{ data.posts ? 'shared' : 'empty' }}"
+                                data-search="{{ event.title }} {{ event.cityName }} {{ event.venueName }}">
+                                <td>
+                                    <div class="my-event">
+                                        <span class="my-event__cover" aria-hidden="true">
+                                            {% if event.coverPath %}
+                                                <img src="{{ event.coverPath }}" alt="" loading="lazy">
+                                            {% else %}
+                                                <i data-lucide="image"></i>
+                                            {% endif %}
+                                        </span>
+                                        <span class="my-event__body">
+                                            <a class="my-event__title" href="{{ url }}">{{ event.title }}</a>
+                                            <span class="my-event__meta">{{ event.venueName ? event.venueName ~ ' · ' : '' }}{{ event.cityName }}</span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td data-label="{{ 'memory.index.columns.date'|trans }}">{{ event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</td>
+                                <td data-label="{{ 'memory.index.columns.role'|trans }}">
+                                    <span class="my-event-badge{{ role == 'organizer' ? ' my-event-badge--published' : '' }}">{{ ('memory.index.roles.' ~ role)|trans }}</span>
+                                </td>
+                                <td data-label="{{ 'memory.index.columns.shared'|trans }}">
+                                    {% if data.posts %}
+                                        <span class="memory-shared">{{ 'memory.show.shared'|trans({posts: data.posts, media: data.media}) }}</span>
+                                    {% else %}
+                                        <span class="memory-shared memory-shared--empty">{{ 'memory.index.none'|trans }}</span>
+                                    {% endif %}
+                                </td>
+                                <td data-label="{{ 'memory.index.columns.activity'|trans }}">
+                                    {{ data.lastAt ? data.lastAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') : '—' }}
+                                </td>
+                                <td>
+                                    <div class="data-table__actions">
+                                        <a class="btn btn--secondary btn--sm" href="{{ url }}">
+                                            <i data-lucide="images"></i>
+                                            {{ 'memory.index.open'|trans }}
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="memory-list-empty" class="search-empty" role="status" hidden>{{ 'category.search.empty'|trans }}</p>
+        {% endif %}
+    </div>
+{% endblock %}

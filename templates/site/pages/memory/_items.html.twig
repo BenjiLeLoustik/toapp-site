@@ -1,0 +1,3 @@
+{% for item in items %}
+    {% include 'site/pages/memory/_post.html.twig' with {event: event, item: item} only %}
+{% endfor %}

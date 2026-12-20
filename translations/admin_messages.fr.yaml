@@ -6,6 +6,7 @@ menu:
     tasks: Tâches
     tasks_mine: tâches ouvertes pour vous
     events: Évènements
+    establishments: Établissements
     reports: Signalements
     contacts: Messages de contact
     contact_subjects: Sujets de contact
@@ -81,6 +82,10 @@ state:
 
 columns:
     access: Accès
+    establishment: Établissement
+    owner: Responsable
+    siret: SIRET
+    submitted: Demande
     space: Espace
     task: Tâche
     tasks: Tâches
@@ -486,6 +491,77 @@ event:
     saved: L’évènement est enregistré.
     cancelled: L’évènement est annulé et les participants sont prévenus.
     deleted: L’évènement est supprimé.
+    memories:
+        title: Souvenirs
+        open: Voir la page
+        enabled: La page souvenirs est activée.
+        disabled: La page souvenirs est désactivée. Son contenu est conservé.
+        post_deleted: La publication est supprimée.
+        comment_deleted: Le commentaire est supprimé.
+        enable: Activer les souvenirs
+        disable: Désactiver les souvenirs
+        enable_title: Activer la page souvenirs ?
+        enable_text: Les participants confirmés pourront publier photos, vidéos et messages dès la fin de l’évènement.
+        disable_title: Désactiver la page souvenirs ?
+        disable_text: La page ne sera plus accessible aux participants. Les publications sont conservées et réapparaîtront si vous la réactivez.
+        state:
+            disabled: Désactivée
+            waiting: Activée, ouvre à la fin
+            open: Ouverte
+        hint:
+            disabled: Les participants n’ont pas accès à la page. Le contenu déjà publié est conservé.
+            waiting: "La page s’ouvrira aux participants à la fin de l’évènement, le {date}."
+            open: "Les participants peuvent publier depuis la fin de l’évènement, le {date}."
+        search: Rechercher un texte, un auteur ou un commentaire
+        sort: Trier
+        sorts:
+            recent: Plus récentes
+            oldest: Plus anciennes
+        results: "{count, plural, =0 {Aucun résultat} one {# publication} other {# publications}} pour « {query} »"
+        clear: Effacer la recherche
+        empty_search: Aucune publication ne correspond à cette recherche.
+        view_post: Voir sur le site
+        show_comments: "{count, plural, one {Voir le commentaire} other {Voir les # commentaires}}"
+        aside:
+            reports: Signalements à traiter
+            reports_empty: Aucun signalement en attente.
+            reports_all: "{count, plural, one {Voir le contenu signalé} other {Voir les # contenus signalés}}"
+            report_post: Publication
+            report_comment: Commentaire
+            contributors: Membres les plus actifs
+            contributors_empty: Personne n’a encore participé.
+            contribution: "{posts, plural, =0 {aucune publication} one {# publication} other {# publications}} · {comments, plural, =0 {aucun commentaire} one {# commentaire} other {# commentaires}}"
+            filter_author: "Voir les contenus de {name}"
+            help: Bon à savoir
+            help_access: Seuls l’organisateur et les participants ayant une réservation confirmée accèdent à la page.
+            help_delete: Une suppression est définitive et retire aussi les photos, commentaires et réactions liés.
+            help_disable: Désactiver la page la masque sans rien effacer.
+        stats:
+            members: Participants
+            posts: Publications
+            media: "{count, plural, =0 {aucun média} one {# photo ou vidéo} other {# photos et vidéos}}"
+            comments: Commentaires
+            reactions: "{count, plural, =0 {aucune réaction} one {# réaction} other {# réactions}}"
+            reported: Signalements en cours
+            to_review: à examiner
+            all_clear: rien à signaler
+        filter: Filtrer les publications
+        filters:
+            all: Toutes
+            reported: Signalées
+            media: Avec photos ou vidéos
+        empty: Aucune publication pour le moment.
+        empty_reported: Aucun contenu signalé en attente.
+        empty_media: Aucune publication avec photo ou vidéo.
+        reported: Signalé
+        comments: "{count, plural, one {# commentaire} other {# commentaires}}"
+        on_photo: sur une photo
+        photo: "Ouvrir la photo {position}"
+        video: "Ouvrir la vidéo {position}"
+        delete_post: Supprimer la publication
+        delete_post_text: La publication, ses photos, ses commentaires et ses réactions seront supprimés définitivement.
+        delete_comment: Supprimer le commentaire
+        delete_comment_text: Le commentaire et ses réactions seront supprimés définitivement.
     index:
         title: Évènements
         lead: Tous les évènements créés par les organisateurs.
@@ -1036,6 +1112,7 @@ role:
         custom: Autre couleur
     access:
         events: Voir, modifier, annuler et supprimer les évènements.
+        establishments: Vérifier les demandes de pages professionnelles, les valider, les refuser ou les suspendre.
         reports: Traiter les signalements et écrire aux personnes concernées.
         contacts: Lire les messages de contact et y répondre.
         contact_subjects: Gérer les sujets proposés dans le formulaire de contact.
@@ -1529,12 +1606,53 @@ review:
         all: Tous les avis
         empty: Aucun avis pour le moment.
 
+establishment:
+    approved: La page est vérifiée et en ligne. Le responsable est prévenu.
+    rejected: La demande est refusée. Le responsable est prévenu.
+    suspended: La page est suspendue. Le responsable est prévenu.
+    review: Vérifier
+    index:
+        title: Établissements
+        lead: Les pages professionnelles des bars, restaurants et salles, et les demandes à vérifier.
+        search: Nom, raison sociale, SIRET ou responsable
+        empty: Aucun établissement pour le moment.
+    status:
+        pending: À vérifier
+        approved: Vérifiée
+        rejected: Refusée
+        suspended: Suspendue
+    show:
+        submitted: "Demande du {date}"
+        events: "{count, plural, =0 {Aucun évènement} one {# évènement} other {# évènements}}"
+        reviewed: "Décision du {date} par {name}."
+        legal: Informations professionnelles
+        check_siret: Vérifier sur l’Annuaire des entreprises
+        check_hint: Comparez la raison sociale, l’adresse et l’état de l’établissement (actif ou fermé) avec la demande.
+        proof: Justificatif
+        open_proof: "Ouvrir le justificatif {name}"
+        no_proof: Le justificatif n’est pas disponible.
+        contact: Contact public
+        content: Contenu de la page
+    decision:
+        note: Message au responsable
+        note_help: Il le recevra dans ses notifications et le verra sur sa page.
+        approve: Valider la page
+        restore: Rétablir la page
+        approve_title: Valider cet établissement ?
+        approve_text: "La page « {name} » sera publiée avec le badge vérifié, et son responsable pourra publier des évènements en son nom."
+        reject: Refuser
+        reject_title: Refuser la demande
+        reject_text: Expliquez ce qui manque ou ne correspond pas, le responsable pourra corriger et renvoyer sa demande.
+        suspend: Suspendre
+        suspend_title: Suspendre la page
+        suspend_text: La page ne sera plus visible et ses évènements n’afficheront plus l’établissement.
+
 member_report:
     dismissed: Le signalement est classé sans suite.
     handled: Le signalement est traité.
     index:
         title: Signalements de membres
-        lead: Les profils et les avis signalés par les membres.
+        lead: Les profils, les avis et les souvenirs signalés par les membres.
         search: Nom du membre ou message
         empty: Aucun signalement pour le moment.
     status:
@@ -1544,8 +1662,14 @@ member_report:
     about:
         profile: Profil
         review: Avis
+        memory: Souvenir
     show:
         review: Avis signalé
+        memory_post: Publication signalée
+        memory_comment: Commentaire signalé
+        memory_open: Voir sur la page souvenirs
+        memory_deleted: Ce contenu a été supprimé.
+        no_text: Cette publication ne contient pas de texte.
         no_comment: Cet avis n’a pas de commentaire.
         review_deleted: Cet avis a été supprimé.
         closed: "{status} le {date} par {name}."
@@ -1554,6 +1678,7 @@ member_report:
         reporter: Signalé par
     actions:
         removeReview: Supprimer l’avis
+        removeMemory: Supprimer le contenu signalé
         block: "Bloquer le compte de {name}"
         dismiss: Classer sans suite
         handle: Traiter

@@ -1,0 +1,890 @@
+@layer components {
+    .memory-page__flash {
+        @apply mt-6 mb-0;
+    }
+
+    .memory-hero {
+        @apply lg:aspect-[21/7];
+    }
+
+    .memory-hero__label {
+        @apply pointer-events-none;
+    }
+
+    .memory-head {
+        @apply mt-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between;
+    }
+
+    .memory-head__main {
+        @apply flex min-w-0 flex-col gap-4;
+    }
+
+    .memory-head__event {
+        @apply shrink-0 self-start sm:self-auto;
+    }
+
+    .memory-facts {
+        @apply mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4;
+    }
+
+    .memory-fact {
+        @apply flex min-w-0 items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3;
+
+        & > span:last-child {
+            @apply flex min-w-0 flex-col;
+        }
+    }
+
+    .memory-fact__icon {
+        @apply flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .memory-fact__label {
+        @apply text-xs font-medium tracking-wide text-muted uppercase;
+    }
+
+    .memory-fact__value {
+        @apply truncate text-sm font-semibold text-foreground first-letter:uppercase;
+    }
+
+    .memory-layout {
+        @apply mt-8 grid items-start gap-8 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem];
+    }
+
+    .memory-feed {
+        @apply mx-auto flex w-full max-w-2xl min-w-0 flex-col gap-5;
+    }
+
+    .memory-feed__more {
+        @apply self-center;
+    }
+
+    .memory-posts {
+        @apply flex flex-col gap-5;
+    }
+
+    .memory-aside {
+        @apply flex flex-col gap-5 lg:sticky lg:top-[calc(var(--site-header-height)+1.5rem)];
+    }
+
+    .memory-card {
+        @apply flex flex-col gap-4 rounded-3xl border border-border bg-surface p-5;
+    }
+
+    .memory-card--muted {
+        @apply border-transparent bg-surface-muted;
+    }
+
+    .memory-card__title {
+        @apply flex items-center justify-between gap-3 font-heading text-base font-bold text-foreground;
+    }
+
+    .memory-card__count {
+        @apply rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-muted;
+    }
+
+    .memory-members {
+        @apply -mx-2 flex max-h-96 flex-col overflow-y-auto overscroll-contain;
+    }
+
+    .memory-member {
+        @apply flex items-center gap-3 rounded-xl px-2 py-1.5 text-sm text-foreground no-underline transition-colors hover:bg-surface-muted hover:text-foreground hover:no-underline;
+    }
+
+    .memory-member__name {
+        @apply min-w-0 flex-1 truncate font-medium;
+    }
+
+    .memory-member__role {
+        @apply shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary;
+    }
+
+    .memory-rules {
+        @apply flex flex-col gap-3 text-sm/relaxed text-muted;
+
+        & li {
+            @apply flex gap-3;
+        }
+
+        & .lucide {
+            @apply mt-0.5 size-4 shrink-0 text-primary;
+        }
+    }
+
+    .memory-avatar {
+        @apply flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-primary-foreground no-underline hover:no-underline;
+
+        & img {
+            @apply size-full object-cover;
+        }
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .memory-avatar--sm {
+        @apply size-8 text-[0.625rem];
+    }
+
+    .memory-author {
+        @apply flex min-w-0 flex-1 items-center gap-3;
+    }
+
+    .memory-author__body {
+        @apply flex min-w-0 flex-col;
+    }
+
+    .memory-author__name {
+        @apply truncate text-sm font-semibold text-foreground no-underline hover:text-primary hover:no-underline;
+    }
+
+    .memory-author__date {
+        @apply text-xs text-muted no-underline hover:text-foreground hover:underline;
+    }
+
+    .memory-composer {
+        @apply flex flex-col gap-4 rounded-3xl border border-border bg-surface p-4 shadow-sm sm:p-5;
+    }
+
+    .memory-composer__head {
+        @apply flex items-start gap-3;
+    }
+
+    .memory-composer__field {
+        @apply relative min-w-0 flex-1;
+    }
+
+    .memory-composer__input {
+        @apply block max-h-72 min-h-11 w-full resize-none rounded-2xl border-0 bg-surface-muted px-4 py-2.5 text-base text-foreground outline-none placeholder:text-muted focus:ring-2 focus:ring-primary/30;
+    }
+
+    .memory-composer__previews {
+        @apply grid grid-cols-3 gap-2 sm:grid-cols-5;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .memory-composer__preview {
+        @apply relative aspect-square overflow-hidden rounded-2xl bg-surface-muted;
+
+        & :is(img, video) {
+            @apply size-full object-cover;
+        }
+    }
+
+    .memory-composer__remove {
+        @apply absolute top-1.5 right-1.5 z-10 flex size-7 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80;
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .memory-composer__error {
+        @apply rounded-2xl bg-danger/10 px-4 py-2.5 text-sm text-danger;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .memory-composer__foot {
+        @apply flex flex-wrap items-center gap-2 border-t border-border pt-3;
+    }
+
+    .memory-composer__tool {
+        @apply inline-flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted;
+
+        & .lucide {
+            @apply size-5 text-success;
+        }
+
+        &:focus-within {
+            @apply ring-2 ring-primary/30;
+        }
+    }
+
+    .memory-composer__tool--hint {
+        @apply cursor-default hover:bg-transparent max-sm:hidden;
+
+        & .lucide {
+            @apply text-primary;
+        }
+    }
+
+    .memory-composer__limit {
+        @apply text-xs text-muted max-sm:hidden;
+    }
+
+    .memory-composer__submit {
+        @apply ml-auto;
+
+        &[aria-busy='true'] {
+            @apply pointer-events-none opacity-60;
+        }
+    }
+
+    .memory-post {
+        @apply flex flex-col rounded-3xl border border-border bg-surface shadow-sm;
+
+        &:target {
+            @apply ring-2 ring-primary/40;
+        }
+
+        &.is-new {
+            animation: memory-in 320ms ease-out;
+        }
+    }
+
+    .memory-post__head {
+        @apply flex items-center gap-2 px-4 pt-4 sm:px-5;
+    }
+
+    .memory-post__badge {
+        @apply inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary;
+
+        & .lucide {
+            @apply size-3.5;
+        }
+    }
+
+    .memory-post__text {
+        @apply px-4 pt-3 text-[0.9375rem]/relaxed wrap-anywhere text-foreground sm:px-5;
+    }
+
+    .memory-post__text--large {
+        @apply text-xl/snug font-medium;
+    }
+
+    .memory-post__footer {
+        @apply mx-4 mt-3 grid grid-cols-2 [grid-template-areas:'summary_count'_'line_line'_'react_comment'] border-b border-border sm:mx-5;
+
+        &::before {
+            @apply [grid-area:line] h-px bg-border content-[''];
+        }
+
+        & > .memory-reactions {
+            @apply contents;
+        }
+
+        & .memory-reactions__summary {
+            @apply [grid-area:summary] min-h-9 py-2;
+        }
+
+        & .memory-react {
+            @apply [grid-area:react] py-1;
+        }
+
+        & .memory-react__button {
+            @apply w-full;
+        }
+    }
+
+    .memory-post__count {
+        @apply [grid-area:count] cursor-pointer justify-self-end py-2 text-sm text-muted hover:text-foreground hover:underline;
+
+        &[hidden] {
+            @apply invisible block;
+        }
+    }
+
+    .memory-post__comment {
+        @apply [grid-area:comment] my-1 flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-surface-muted hover:text-foreground;
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .memory-post__comments {
+        @apply flex flex-col gap-3 px-4 pt-3 pb-4 sm:px-5;
+    }
+
+    .memory-post__more {
+        @apply inline-flex cursor-pointer items-center gap-2 self-start rounded-xl px-3 py-1.5 text-sm font-semibold text-muted transition-colors hover:bg-surface-muted hover:text-foreground;
+
+        & .lucide {
+            @apply size-4;
+        }
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .memory-gallery {
+        @apply mt-3 grid gap-0.5 overflow-hidden bg-surface-muted;
+    }
+
+    .memory-gallery__item {
+        @apply relative block size-full min-h-0 cursor-zoom-in overflow-hidden bg-black/5 p-0;
+
+        & :is(img, video) {
+            @apply size-full object-cover transition-transform duration-500;
+        }
+
+        &:hover :is(img, video) {
+            @apply scale-[1.03];
+        }
+
+        &:focus-visible {
+            @apply z-10 outline-2 -outline-offset-2 outline-primary;
+        }
+    }
+
+    .memory-gallery--1 {
+        & .memory-gallery__item {
+            @apply max-h-[36rem];
+        }
+
+        & :is(img, video) {
+            @apply max-h-[36rem];
+        }
+    }
+
+    .memory-gallery--2 {
+        @apply aspect-[2/1] grid-cols-2;
+    }
+
+    .memory-gallery--3 {
+        @apply aspect-[4/3] grid-cols-2 grid-rows-2 [grid-template-areas:'first_second'_'first_third'];
+
+        & .memory-gallery__item:nth-child(1) {
+            @apply [grid-area:first];
+        }
+
+        & .memory-gallery__item:nth-child(2) {
+            @apply [grid-area:second];
+        }
+
+        & .memory-gallery__item:nth-child(3) {
+            @apply [grid-area:third];
+        }
+    }
+
+    .memory-gallery--4 {
+        @apply aspect-[4/3] grid-cols-[2fr_1fr_1fr] grid-rows-2 [grid-template-areas:'first_second_second'_'first_third_fourth'];
+
+        & .memory-gallery__item:nth-child(1) {
+            @apply [grid-area:first];
+        }
+
+        & .memory-gallery__item:nth-child(2) {
+            @apply [grid-area:second];
+        }
+
+        & .memory-gallery__item:nth-child(3) {
+            @apply [grid-area:third];
+        }
+
+        & .memory-gallery__item:nth-child(4) {
+            @apply [grid-area:fourth];
+        }
+    }
+
+    .memory-gallery__play {
+        @apply pointer-events-none absolute top-1/2 left-1/2 flex size-14 -translate-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm;
+
+        & .lucide {
+            @apply size-6 translate-x-0.5 fill-current;
+        }
+    }
+
+    .memory-gallery__more {
+        @apply pointer-events-none absolute inset-0 flex items-center justify-center bg-black/55 font-heading text-3xl font-bold text-white sm:text-4xl;
+    }
+
+    .memory-reactions {
+        @apply flex items-center gap-2;
+    }
+
+    .memory-reactions__summary {
+        @apply flex items-center gap-1.5 text-sm text-muted;
+
+        &:empty {
+            @apply hidden;
+        }
+    }
+
+    .memory-post__footer .memory-reactions__summary:empty,
+    .memory-thread__footer .memory-reactions__summary:empty {
+        @apply flex;
+    }
+
+    .memory-reactions__emojis {
+        @apply flex;
+
+        & span {
+            @apply -ml-1 flex size-5 items-center justify-center rounded-full bg-surface text-xs ring-2 ring-surface first:ml-0;
+        }
+    }
+
+    .memory-react {
+        @apply relative;
+    }
+
+    .memory-react__button {
+        @apply flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-muted transition-colors select-none hover:bg-surface-muted hover:text-foreground;
+
+        & .lucide {
+            @apply size-5;
+        }
+
+        &.is-active {
+            @apply text-primary;
+        }
+
+        .memory-react--fire &.is-active,
+        .memory-react--thanks &.is-active {
+            @apply text-danger;
+        }
+
+        .memory-react--party &.is-active,
+        .memory-react--amazed &.is-active,
+        .memory-react--cheers &.is-active {
+            @apply text-warning;
+        }
+    }
+
+    .memory-react__emoji {
+        @apply text-lg leading-none;
+    }
+
+    .memory-react__picker {
+        @apply invisible absolute bottom-[calc(100%+0.25rem)] left-0 z-30 flex translate-y-1 gap-0.5 rounded-full border border-border bg-surface p-1.5 opacity-0 shadow-xl transition-all delay-150 duration-150;
+
+        .memory-react:hover &,
+        .memory-react:focus-within &,
+        .memory-react.is-open & {
+            @apply visible translate-y-0 opacity-100;
+        }
+
+        .memory-react.is-closed & {
+            @apply invisible opacity-0;
+        }
+    }
+
+    .memory-react__choice {
+        @apply flex size-10 cursor-pointer items-center justify-center rounded-full text-2xl leading-none transition-transform duration-150 hover:-translate-y-1 hover:scale-125 focus-visible:scale-125;
+
+        &.is-active {
+            @apply bg-primary/10;
+        }
+    }
+
+    .memory-reactions--compact {
+        @apply gap-1.5;
+
+        & .memory-react__button {
+            @apply gap-1 rounded-md p-0 px-1 text-xs hover:bg-transparent hover:underline;
+        }
+
+        & .memory-react__emoji {
+            @apply text-sm;
+        }
+
+        & .memory-react__choice {
+            @apply size-9 text-xl;
+        }
+
+        & .memory-reactions__summary {
+            @apply gap-1 rounded-full bg-surface px-1.5 py-0.5 text-xs shadow-sm ring-1 ring-border;
+        }
+
+        & .memory-reactions__emojis span {
+            @apply size-4 text-[0.625rem];
+        }
+    }
+
+    .memory-comments {
+        @apply flex flex-col gap-3;
+
+        &:empty {
+            @apply hidden;
+        }
+    }
+
+    .memory-comment {
+        @apply flex items-start gap-2;
+
+        &[hidden] {
+            @apply hidden;
+        }
+
+        &:target .memory-comment__bubble {
+            @apply ring-2 ring-primary/40;
+        }
+
+        &.is-new {
+            animation: memory-in 260ms ease-out;
+        }
+
+        & .memory-menu {
+            @apply opacity-0 transition-opacity;
+        }
+
+        &:hover .memory-menu,
+        &:focus-within .memory-menu {
+            @apply opacity-100;
+        }
+    }
+
+    .memory-comment__main {
+        @apply flex min-w-0 flex-col gap-1;
+    }
+
+    .memory-comment__bubble {
+        @apply flex flex-col self-start rounded-2xl bg-surface-muted px-3.5 py-2;
+    }
+
+    .memory-comment__name {
+        @apply text-sm font-semibold text-foreground no-underline hover:underline;
+    }
+
+    .memory-comment__text {
+        @apply text-sm/relaxed wrap-anywhere text-foreground;
+    }
+
+    .memory-comment__meta {
+        @apply flex items-center gap-3 px-2;
+    }
+
+    .memory-comment__date {
+        @apply text-xs text-muted;
+    }
+
+    .memory-menu {
+        @apply shrink-0;
+
+        & .memory-menu__toggle {
+            @apply size-8;
+        }
+    }
+
+    .memory-menu__panel {
+        @apply w-max max-w-[calc(100vw-2rem)] min-w-52;
+
+        & .dropdown__item {
+            @apply whitespace-nowrap;
+        }
+    }
+
+    .memory-post__head .memory-menu {
+        @apply ml-auto;
+    }
+
+    .memory-mention {
+        @apply font-semibold text-primary no-underline hover:underline;
+    }
+
+    .memory-mention--gone {
+        @apply text-muted;
+    }
+
+    .memory-comment-form {
+        @apply flex items-start gap-2;
+    }
+
+    .memory-comment-form__field {
+        @apply relative flex min-w-0 flex-1 items-end rounded-2xl bg-surface-muted pr-1 focus-within:ring-2 focus-within:ring-primary/30;
+    }
+
+    .memory-comment-form__input {
+        @apply block max-h-40 min-h-9 w-full resize-none border-0 bg-transparent px-3.5 py-2 text-sm text-foreground outline-none placeholder:text-muted;
+    }
+
+    .memory-comment-form__send {
+        @apply mb-0.5 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/10 disabled:opacity-40;
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .memory-mention-list {
+        @apply absolute top-[calc(100%+0.25rem)] left-0 z-40 flex max-h-64 w-full max-w-xs flex-col overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-1 shadow-xl;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .memory-comment-form .memory-mention-list {
+        @apply top-auto bottom-[calc(100%+0.25rem)];
+    }
+
+    .memory-mention-list__item {
+        @apply flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm text-foreground;
+
+        &.is-active,
+        &:hover {
+            @apply bg-surface-muted;
+        }
+    }
+
+    .memory-mention-list__empty {
+        @apply px-3 py-2 text-sm text-muted;
+    }
+
+    .memory-empty {
+        @apply flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border bg-surface px-6 py-12 text-center;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .memory-empty--page {
+        @apply mt-8;
+    }
+
+    .memory-empty__icon {
+        @apply flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-7;
+        }
+    }
+
+    .memory-empty__title {
+        @apply font-heading text-lg font-bold text-foreground;
+    }
+
+    .memory-empty__text {
+        @apply max-w-md text-sm/relaxed text-muted;
+    }
+
+    .memory-viewer {
+        @apply m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 text-foreground lg:m-auto lg:h-[min(92dvh,56rem)] lg:w-[min(96vw,92rem)] lg:rounded-3xl lg:shadow-2xl;
+
+        &[open] {
+            @apply flex flex-col lg:flex-row;
+        }
+
+        &::backdrop {
+            @apply bg-black/85 backdrop-blur-sm;
+        }
+    }
+
+    .memory-viewer__stage {
+        @apply relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black max-lg:min-h-[55dvh];
+    }
+
+    .memory-viewer__track {
+        @apply flex size-full snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none];
+
+        &::-webkit-scrollbar {
+            @apply hidden;
+        }
+    }
+
+    .memory-viewer__slide {
+        @apply flex size-full shrink-0 snap-center items-center justify-center p-2 sm:p-6;
+
+        & :is(img, video) {
+            @apply max-h-full max-w-full rounded-lg object-contain select-none;
+        }
+    }
+
+    .memory-viewer__nav {
+        @apply absolute top-1/2 z-10 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition-colors hover:bg-white/30 disabled:pointer-events-none disabled:opacity-0;
+
+        & .lucide {
+            @apply size-6;
+        }
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .memory-viewer__nav--previous {
+        @apply left-3;
+    }
+
+    .memory-viewer__nav--next {
+        @apply right-3;
+    }
+
+    .memory-viewer__position {
+        @apply absolute top-4 left-4 rounded-full bg-black/50 px-3 py-1 text-xs font-semibold text-white tabular-nums backdrop-blur;
+
+        &:empty {
+            @apply hidden;
+        }
+    }
+
+    .memory-viewer__dots {
+        @apply absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5;
+
+        & span {
+            @apply size-1.5 rounded-full bg-white/40 transition-all;
+
+            &.is-active {
+                @apply w-4 bg-white;
+            }
+        }
+    }
+
+    .memory-viewer__side {
+        @apply relative flex min-h-0 flex-col bg-surface max-lg:max-h-[45dvh] max-lg:flex-1 lg:w-[26rem] lg:shrink-0 xl:w-[28rem];
+    }
+
+    .memory-viewer__close {
+        @apply absolute top-3 right-3 z-20 max-lg:fixed max-lg:bg-black/50 max-lg:text-white max-lg:hover:bg-black/70;
+    }
+
+    .memory-viewer__thread {
+        @apply flex min-h-0 flex-1 flex-col;
+
+        &[aria-busy='true'] {
+            @apply opacity-60;
+        }
+    }
+
+    .memory-thread {
+        @apply flex min-h-0 flex-1 flex-col;
+    }
+
+    .memory-thread__head {
+        @apply flex items-center border-b border-border p-4 pr-14;
+    }
+
+    .memory-thread__body {
+        @apply flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4;
+    }
+
+    .memory-thread__text {
+        @apply text-sm/relaxed wrap-anywhere text-foreground;
+    }
+
+    .memory-thread__footer {
+        @apply flex flex-wrap items-center justify-between gap-2 border-y border-border py-1;
+
+        & > .memory-reactions .memory-react__picker {
+            @apply top-[calc(100%+0.25rem)] bottom-auto -translate-y-1;
+        }
+
+        & > .memory-reactions .memory-react:is(:hover, :focus-within, .is-open) .memory-react__picker {
+            @apply translate-y-0;
+        }
+    }
+
+    .memory-thread__count {
+        @apply text-sm text-muted;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .memory-thread__empty {
+        @apply flex flex-col items-center gap-2 py-8 text-center text-sm text-muted;
+
+        & .lucide {
+            @apply size-6;
+        }
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .memory-thread__form {
+        @apply border-t border-border p-3;
+    }
+
+    .memory-sheet {
+        @apply m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-surface p-0 text-foreground sm:m-auto sm:h-[min(90dvh,52rem)] sm:max-w-2xl sm:rounded-3xl sm:border sm:border-border sm:shadow-2xl;
+
+        &[open] {
+            @apply flex flex-col;
+        }
+
+        &::backdrop {
+            @apply bg-black/50 backdrop-blur-sm;
+        }
+    }
+
+    .memory-sheet__close {
+        @apply absolute top-3 right-3 z-20;
+    }
+
+    .memory-sheet__body {
+        @apply relative flex min-h-0 flex-1 flex-col;
+
+        &[aria-busy='true'] {
+            @apply opacity-60;
+        }
+    }
+
+    .memory-thread__gallery {
+        @apply -mx-4 -mt-1;
+
+        & .memory-gallery {
+            @apply mt-0;
+        }
+    }
+
+    .memory-remove__text {
+        @apply text-sm/relaxed text-muted;
+    }
+
+    .memory-banner {
+        @apply mt-6 flex items-center gap-4 rounded-3xl border border-primary/30 bg-primary/5 p-4 text-foreground no-underline transition-colors hover:border-primary/60 hover:bg-primary/10 hover:text-foreground hover:no-underline sm:p-5;
+    }
+
+    .memory-banner__icon {
+        @apply flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground;
+
+        & .lucide {
+            @apply size-6;
+        }
+    }
+
+    .memory-banner__body {
+        @apply flex min-w-0 flex-1 flex-col gap-0.5;
+    }
+
+    .memory-banner__title {
+        @apply font-heading text-base font-bold;
+    }
+
+    .memory-banner__text {
+        @apply text-sm text-muted;
+    }
+
+    .memory-banner__action {
+        @apply inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary max-sm:hidden;
+
+        & .lucide {
+            @apply size-4 transition-transform;
+        }
+
+        .memory-banner:hover & .lucide {
+            @apply translate-x-1;
+        }
+    }
+
+    .memory-shared {
+        @apply text-sm text-foreground;
+    }
+
+    .memory-shared--empty {
+        @apply text-muted;
+    }
+}
+
+@keyframes memory-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+}

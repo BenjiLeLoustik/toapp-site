@@ -165,3 +165,69 @@ admin:
 
 invitation:
     emails: Indiquez au moins une adresse e-mail.
+
+establishment:
+    text:
+        too_long: Ce texte est trop long.
+    name:
+        blank: Indiquez le nom de l’établissement.
+    type:
+        blank: Choisissez un type d’établissement.
+    city:
+        blank: Choisissez la ville dans la liste.
+        invalid: Choisissez la ville dans la liste proposée.
+    postal_code:
+        blank: Indiquez le code postal.
+    address:
+        blank: Indiquez l’adresse.
+    legal_name:
+        blank: Indiquez la raison sociale.
+    siret:
+        blank: Indiquez le numéro SIRET.
+        invalid: Le SIRET contient 14 chiffres.
+        checksum: Ce numéro SIRET n’est pas valide, vérifiez les chiffres.
+        taken: Une page existe déjà pour cet établissement. Si vous en êtes le gérant, contactez-nous.
+    vat:
+        invalid: Ce numéro de TVA n’est pas valide (ex. FR12345678901).
+    role:
+        blank: Indiquez votre rôle dans l’établissement.
+    proof:
+        blank: Joignez un justificatif.
+        too_large: Le justificatif dépasse 10 Mo.
+        invalid: Le justificatif doit être un PDF ou une image (JPG, PNG, WebP).
+    certify:
+        required: Vous devez certifier être habilité à représenter l’établissement.
+    image:
+        too_large: L’image dépasse 8 Mo.
+        invalid: L’image doit être au format JPG, PNG ou WebP.
+    capacity:
+        range: Indiquez une capacité entre 1 et 100 000.
+    phone:
+        invalid: Ce numéro de téléphone n’est pas valide.
+    email:
+        invalid: Cette adresse e-mail n’est pas valide.
+    url:
+        invalid: "Ce lien n’est pas valide, il doit commencer par https://"
+    hours:
+        day_blank: Choisissez un jour.
+        time_blank: Indiquez l’heure.
+        time_invalid: Indiquez une heure au format HH:MM.
+        same_time: L’heure de fermeture doit être différente de l’heure d’ouverture.
+        too_many: 21 créneaux maximum.
+    prices:
+        name_blank: Indiquez l’intitulé.
+        price_blank: Indiquez le prix.
+        price_range: Indiquez un prix entre 0 et 100 000.
+        too_many: 80 tarifs maximum.
+    photos:
+        blank: Choisissez au moins une photo.
+        too_many: 24 photos maximum par envoi.
+
+memory:
+    content:
+        too_long: 5 000 caractères maximum.
+    media:
+        too_many: 10 photos ou vidéos maximum par publication.
+        too_large: "Ce fichier est trop lourd : 15 Mo maximum pour une photo, 60 Mo pour une vidéo."
+        invalid: "Ce format n’est pas accepté : JPG, PNG, WebP, GIF, MP4, WebM ou MOV."
+    report_target: Le contenu à signaler est introuvable.

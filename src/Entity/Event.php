@@ -32,6 +32,9 @@ class Event
     #[ORM\ManyToOne(User::class, nullable: false, onDelete: 'CASCADE')]
     private ?User $organizer = null;
 
+    #[ORM\ManyToOne(Establishment::class, onDelete: 'SET NULL')]
+    private ?Establishment $establishment = null;
+
     #[ORM\ManyToOne(Category::class, nullable: false)]
     private ?Category $category = null;
 
@@ -95,6 +98,9 @@ class Event
     #[ORM\Column(nullable: true)]
     private ?float $longitude = null;
 
+    #[ORM\Column]
+    private bool $memoriesEnabled = false;
+
     #[ORM\OneToMany(EventTicket::class, mappedBy: 'event', cascade: ['persist', 'remove'], orphanRemoval: true, orderBy: ['position' => 'ASC'])]
     private CollectionInterface $tickets;
 
@@ -121,6 +127,23 @@ class Event
         $this->organizer = $organizer;
 
         return $this;
+    }
+
+    public function getEstablishment(): ?Establishment
+    {
+        return $this->establishment;
+    }
+
+    public function setEstablishment(?Establishment $establishment): static
+    {
+        $this->establishment = $establishment;
+
+        return $this;
+    }
+
+    public function getHost(): ?Establishment
+    {
+        return $this->establishment?->isApproved() ? $this->establishment : null;
     }
 
     public function getCategory(): ?Category
@@ -203,6 +226,23 @@ class Event
     public function isPast(): bool
     {
         return $this->endsAt !== null && $this->endsAt < new DateTimeImmutable();
+    }
+
+    public function hasMemories(): bool
+    {
+        return $this->memoriesEnabled;
+    }
+
+    public function setMemoriesEnabled(bool $memoriesEnabled): static
+    {
+        $this->memoriesEnabled = $memoriesEnabled;
+
+        return $this;
+    }
+
+    public function areMemoriesOpen(): bool
+    {
+        return $this->memoriesEnabled && $this->isPublished() && $this->isPast() && !$this->isDeleted();
     }
 
     public function getAccess(): EventAccess

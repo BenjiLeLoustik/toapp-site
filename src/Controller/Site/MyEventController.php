@@ -49,7 +49,7 @@ class MyEventController extends BaseController
             return $this->redirectToRoute('my_event_index');
         }
 
-        $form = $this->createForm(EventEditor::STEPS[$step], $editor->data($event, $step));
+        $form = $this->createForm(EventEditor::STEPS[$step], $editor->data($event, $step), $step === EventEditor::STEP_INFO ? ['organizer' => $event->getOrganizer()] : []);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {

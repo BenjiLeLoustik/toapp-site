@@ -1,0 +1,58 @@
+{% macro status(establishment) %}
+    <span class="establishment-status establishment-status--{{ establishment.status.value }}">
+        <i data-lucide="{{ establishment.status.icon }}"></i>
+        {{ establishment.status.label|trans }}
+    </span>
+{% endmacro %}
+
+{% macro logo(establishment, class = '') %}
+    <span class="establishment-logo {{ class }}" aria-hidden="true">
+        {% if establishment.logoPath %}
+            <img src="{{ establishment.logoPath }}" alt="">
+        {% else %}
+            <i data-lucide="{{ establishment.type.icon }}"></i>
+        {% endif %}
+    </span>
+{% endmacro %}
+
+{% macro hour_row(hour) %}
+    <div class="establishment-hour" data-collection-item>
+        <div class="establishment-hour__day">{{ form_row(hour.day, {attr: {class: 'input input--select'}}) }}</div>
+        <div class="establishment-hour__time">{{ form_row(hour.opensAt) }}</div>
+        <span class="establishment-hour__arrow" aria-hidden="true"><i data-lucide="arrow-right"></i></span>
+        <div class="establishment-hour__time">{{ form_row(hour.closesAt) }}</div>
+        <button type="button"
+                class="btn btn--ghost btn--sm btn--icon establishment-hour__remove"
+                data-collection-remove
+                aria-label="{{ 'establishment.hours.remove'|trans }}"
+                title="{{ 'establishment.hours.remove'|trans }}">
+            <i data-lucide="trash-2"></i>
+        </button>
+    </div>
+{% endmacro %}
+
+{% macro price_card(price) %}
+    <article class="event-form__option establishment-price" data-collection-item>
+        <header class="event-form__option-head">
+            <h3 class="event-form__option-title">
+                <span class="event-form__option-icon" aria-hidden="true"><i data-lucide="receipt"></i></span>
+                <span>{{ 'establishment.prices.item'|trans }} <span data-collection-number></span></span>
+            </h3>
+
+            <button type="button"
+                    class="btn btn--ghost btn--sm event-form__option-remove"
+                    data-collection-remove
+                    aria-label="{{ 'establishment.prices.remove'|trans }}"
+                    title="{{ 'establishment.prices.remove'|trans }}">
+                <i data-lucide="trash-2"></i>
+            </button>
+        </header>
+
+        <div class="event-form__grid">
+            {{ form_row(price.name) }}
+            {{ form_row(price.price) }}
+            {{ form_row(price.section) }}
+            {{ form_row(price.description) }}
+        </div>
+    </article>
+{% endmacro %}

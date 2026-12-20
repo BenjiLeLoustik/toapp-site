@@ -7,6 +7,7 @@ namespace App\Access\Enum;
 enum AdminPermission: string
 {
     case Events = 'admin.events';
+    case Establishments = 'admin.establishments';
     case Reservations = 'admin.reservations';
     case Reports = 'admin.reports';
     case MemberReports = 'admin.member_reports';
@@ -68,7 +69,7 @@ enum AdminPermission: string
     public function group(): string
     {
         return match ($this) {
-            self::Events, self::Reservations, self::Reports, self::MemberReports, self::Categories, self::Users, self::Reviews => 'activity',
+            self::Events, self::Establishments, self::Reservations, self::Reports, self::MemberReports, self::Categories, self::Users, self::Reviews => 'activity',
             self::Articles, self::BlogCategories, self::Newsletters, self::Subscribers, self::Pages => 'content',
             self::Contacts, self::ContactSubjects, self::ContactDetails, self::ContactSettings => 'contact',
             self::Cities, self::Countries => 'places',
@@ -81,6 +82,7 @@ enum AdminPermission: string
     {
         return match ($this) {
             self::Events => 'calendar-days',
+            self::Establishments => 'store',
             self::Reservations => 'ticket',
             self::Reports => 'siren',
             self::MemberReports => 'user-x',
@@ -114,6 +116,7 @@ enum AdminPermission: string
     {
         return match ($this) {
             self::Events => 'admin_event_index',
+            self::Establishments => 'admin_establishment_index',
             self::Reservations => 'admin_reservation_index',
             self::Reports => 'admin_report_index',
             self::MemberReports => 'admin_member_report_index',

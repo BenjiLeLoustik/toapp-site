@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Entity\Category;
 use App\Entity\City;
+use App\Entity\Establishment;
 use App\Entity\Event;
 use App\Entity\EventReservation;
 use App\Entity\User;
@@ -76,6 +77,38 @@ class EventRepository extends AbstractRepository
             ->orderBy('e.startsAt')
             ->setMaxResults($limit)
             ->getResult();
+    }
+
+    public function findUpcomingByEstablishment(Establishment $establishment, int $limit): array
+    {
+        return $this->createListedQueryBuilder('e')
+            ->andWhere('e.establishment = :establishment')
+            ->setParameter('establishment', $establishment)
+            ->orderBy('e.startsAt')
+            ->setMaxResults($limit)
+            ->getResult();
+    }
+
+    public function findHeldByEstablishment(Establishment $establishment, int $limit): array
+    {
+        return $this->createHeldQueryBuilder('e')
+            ->leftJoin('e.city', 'city')
+            ->addSelect('city')
+            ->andWhere('e.establishment = :establishment')
+            ->setParameter('establishment', $establishment)
+            ->orderBy('e.startsAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getResult();
+    }
+
+    public function countByEstablishment(Establishment $establishment): int
+    {
+        return (int) $this->createQueryBuilder('e')
+            ->select('COUNT(e.id) AS total')
+            ->andWhere('e.establishment = :establishment')
+            ->andWhere('e.deletedAt IS NULL')
+            ->setParameter('establishment', $establishment)
+            ->getSingleScalarResult();
     }
 
     public function countUpcomingByOrganizers(array $ids): array

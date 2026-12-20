@@ -1,0 +1,31 @@
+{% set count = media|length %}
+
+{% if count %}
+    {% set layout = count > 4 ? 4 : count %}
+    <div class="memory-gallery memory-gallery--{{ layout }}"
+         data-memory-gallery
+         data-media="{{ media|map(entry => {
+             id: entry.media.id,
+             type: entry.media.type.value,
+             src: upload(entry.media.path),
+             thread: path('memory_thread', {slug: event.slug, id: post.id, media: entry.media.id}),
+         })|json_encode }}">
+        {% for entry in media|slice(0, 4) %}
+            {% set item = entry.media %}
+            <button type="button"
+                    class="memory-gallery__item"
+                    data-memory-open="{{ loop.index0 }}"
+                    aria-label="{{ (item.video ? 'memory.gallery.open_video' : 'memory.gallery.open_photo')|trans({position: loop.index, total: count}) }}">
+                {% if item.video %}
+                    <video src="{{ upload(item.path) }}#t=0.1" preload="metadata" muted playsinline tabindex="-1"></video>
+                    <span class="memory-gallery__play" aria-hidden="true"><i data-lucide="play"></i></span>
+                {% else %}
+                    <img src="{{ image(item.path, 'medium') }}" alt="" loading="lazy">
+                {% endif %}
+                {% if loop.index == 4 and count > 4 %}
+                    <span class="memory-gallery__more" aria-hidden="true">+{{ count - 4 }}</span>
+                {% endif %}
+            </button>
+        {% endfor %}
+    </div>
+{% endif %}

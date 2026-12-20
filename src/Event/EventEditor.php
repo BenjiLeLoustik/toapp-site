@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Event;
 
+use App\Entity\Establishment;
 use App\Entity\Event;
 use App\Entity\EventOption;
 use App\Entity\EventTicket;
 use App\Entity\Locality;
+use App\Entity\User;
 use App\Event\Enum\EventAccess;
 use App\Event\Enum\EventStatus;
 use App\Form\Event\EventInfoForm;
@@ -18,6 +20,7 @@ use App\Helper\MoneyHelper;
 use App\Helper\StringHelper;
 use App\Repository\CategoryRepository;
 use App\Repository\CityRepository;
+use App\Repository\EstablishmentRepository;
 use App\Repository\EventReservationRepository;
 use App\Repository\LocalityRepository;
 use App\Service\FormatContext;
@@ -51,6 +54,7 @@ class EventEditor
 
     public function __construct(
         private CategoryRepository $categories,
+        private EstablishmentRepository $establishments,
         private CityRepository $cities,
         private LocalityRepository $localities,
         private EventReservationRepository $reservations,
@@ -71,6 +75,7 @@ class EventEditor
                 'startsAt' => $this->format->toDisplay($event->getStartsAt()),
                 'endsAt' => $this->format->toDisplay($event->getEndsAt()),
                 'access' => $event->getAccess()->value,
+                'establishment' => $event->getEstablishment()?->getId() === null ? null : (string) $event->getEstablishment()->getId(),
             ],
             self::STEP_TICKETS => [
                 'unlimited' => $event->isUnlimited(),
@@ -89,6 +94,7 @@ class EventEditor
             ],
             self::STEP_OPTIONS => [
                 'options' => $this->optionRows($event),
+                'memories' => $event->hasMemories(),
                 'status' => $event->getStatus()->value,
             ],
         };
@@ -156,8 +162,43 @@ class EventEditor
         }
     }
 
+    public function establishment(mixed $id, ?User $organizer): ?Establishment
+    {
+        if (!is_numeric($id) || $organizer === null) {
+            return null;
+        }
+
+        $establishment = $this->establishments->find((int) $id);
+
+        return $establishment !== null && $establishment->isApproved() && $establishment->isOwnedBy($organizer) ? $establishment : null;
+    }
+
+    public function hostLocation(Establishment $establishment): array
+    {
+        return [
+            'venue' => $establishment->getName(),
+            'locality' => $this->localities->findNearest(
+                $establishment->getCountryCode(),
+                $establishment->getCityName(),
+                $establishment->getCity()?->getArea(),
+                $establishment->getPostalCode(),
+            )?->getId(),
+            'postalCode' => $establishment->getPostalCode(),
+            'address' => $establishment->getAddress(),
+            'addressVisible' => true,
+        ];
+    }
+
     private function applyInfo(Event $event, array $data): void
     {
+        $previous = $event->getEstablishment();
+        $host = $this->establishment($data['establishment'] ?? null, $event->getOrganizer());
+        $event->setEstablishment($host ?? (($data['establishment'] ?? null) !== null && $previous?->getId() === (int) $data['establishment'] ? $previous : null));
+
+        if ($host !== null && $host !== $previous && $event->getId() !== null && ($location = $this->hostLocation($host))['locality'] !== null) {
+            $this->applyLocation($event, $location);
+        }
+
         $category = $this->categories->find((int) $data['category'])
             ?? throw new NotFoundException('category.not_found');
 
@@ -248,7 +289,9 @@ class EventEditor
 
     private function applyOptions(Event $event, array $data): void
     {
-        $event->setStatus(EventStatus::from($data['status']));
+        $event
+            ->setStatus(EventStatus::from($data['status']))
+            ->setMemoriesEnabled((bool) ($data['memories'] ?? false));
 
         $rows = (array) ($data['options'] ?? []);
         $options = [];

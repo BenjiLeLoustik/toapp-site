@@ -7,6 +7,7 @@ namespace App\Profile;
 use App\Entity\User;
 use App\Entity\UserVote;
 use App\Profile\Enum\UserVoteType;
+use App\Repository\EstablishmentRepository;
 use App\Repository\EventRepository;
 use App\Repository\UserRepository;
 use App\Repository\UserVoteRepository;
@@ -40,6 +41,7 @@ class ProfileManager
         private ImageStorage $images,
         private ReviewManager $reviews,
         private UserLocation $location,
+        private EstablishmentRepository $establishments,
     ) {
     }
 
@@ -64,6 +66,7 @@ class ProfileManager
             'organized' => $this->events->findHeldByOrganizer($user, self::EVENT_LIMIT),
             'attended' => $attendance ? $this->events->findAttendedBy($user, self::EVENT_LIMIT) : [],
             'reviews' => $this->votes->findReviews($user, self::REVIEW_LIMIT),
+            'establishments' => $this->establishments->findApprovedForOwner($user),
             'liked' => $viewer !== null && !$own && $this->votes->findVote($viewer, $user, UserVoteType::Popularity) !== null,
             'commonEvent' => $this->reviews->commonEvent($viewer, $user),
         ];

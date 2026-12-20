@@ -1,0 +1,543 @@
+@layer components {
+    .establishment-verified {
+        @apply inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary;
+
+        & .lucide {
+            @apply size-3.5;
+        }
+    }
+
+    .establishment-status {
+        @apply inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap;
+
+        & .lucide {
+            @apply size-3.5;
+        }
+    }
+
+    .establishment-status--pending {
+        @apply bg-warning/10 text-warning;
+    }
+
+    .establishment-status--approved {
+        @apply bg-primary/10 text-primary;
+    }
+
+    .establishment-status--rejected,
+    .establishment-status--suspended {
+        @apply bg-danger/10 text-danger;
+    }
+
+    .establishment-logo {
+        @apply flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary/10 text-primary ring-4 ring-surface;
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .my-event-badge--pending {
+        @apply bg-warning/10 text-warning;
+    }
+
+    .alert--info {
+        @apply border-primary/20 bg-primary/5 text-foreground;
+
+        & .lucide {
+            @apply text-primary;
+        }
+    }
+
+    .event-card__organizer--host {
+        @apply rounded-xl bg-surface text-primary;
+
+        & .event-card__avatar {
+            @apply rounded-xl;
+
+            & img {
+                @apply size-full object-cover;
+            }
+        }
+    }
+
+    .event-card__verified {
+        @apply absolute -right-1.5 -bottom-1.5 flex size-4.5 items-center justify-center rounded-full bg-surface text-primary;
+
+        & .lucide {
+            @apply size-3.5;
+        }
+    }
+
+    .event-show__avatar--host {
+        @apply rounded-xl bg-primary/10 text-primary;
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .event-form__host {
+        @apply flex items-start gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-4;
+    }
+
+    .event-form__host-icon {
+        @apply mt-7 flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground;
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .event-form__host-body {
+        @apply min-w-0 flex-1;
+
+        & > .field {
+            @apply mb-0;
+        }
+    }
+
+    .profile-places {
+        @apply grid gap-3 sm:grid-cols-2;
+    }
+
+    .profile-place {
+        @apply flex items-center gap-3 rounded-2xl border border-border bg-surface p-3 text-foreground no-underline transition hover:border-primary/40 hover:no-underline hover:shadow-sm motion-reduce:transition-none;
+
+        & > .lucide {
+            @apply size-4 shrink-0 text-muted;
+        }
+    }
+
+    .profile-place__logo {
+        @apply flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/10 text-primary;
+
+        & img {
+            @apply size-full object-cover;
+        }
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .profile-place__body {
+        @apply flex min-w-0 flex-1 flex-col;
+    }
+
+    .profile-place__name {
+        @apply flex items-center gap-1 truncate font-semibold;
+
+        & .lucide {
+            @apply size-4 shrink-0 text-primary;
+        }
+    }
+
+    .profile-place__meta {
+        @apply truncate text-sm text-muted;
+    }
+
+    .place-hero {
+        @apply mb-8 overflow-hidden rounded-3xl border border-border bg-surface shadow-sm;
+    }
+
+    .place-hero__cover {
+        @apply relative h-44 bg-linear-to-br from-primary/30 via-primary/10 to-surface sm:h-64 lg:h-80;
+
+        & img {
+            @apply absolute inset-0 size-full object-cover;
+        }
+    }
+
+    .place-hero__body {
+        @apply relative flex flex-col gap-4 px-5 pb-6 sm:px-8 lg:flex-row lg:items-end;
+    }
+
+    .place-hero__logo {
+        @apply -mt-12 flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl bg-surface text-primary shadow-lg ring-4 ring-surface sm:-mt-16 sm:size-32;
+
+        & img {
+            @apply size-full object-cover;
+        }
+
+        & .lucide {
+            @apply size-10;
+        }
+    }
+
+    .place-hero__identity {
+        @apply flex min-w-0 flex-1 flex-col gap-2;
+    }
+
+    .place-hero__title {
+        @apply flex flex-wrap items-center gap-3;
+
+        & h1 {
+            @apply text-2xl font-bold tracking-tight wrap-anywhere text-foreground sm:text-3xl;
+        }
+    }
+
+    .place-hero__tagline {
+        @apply text-base text-muted;
+    }
+
+    .place-hero__meta {
+        @apply flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted;
+
+        & li {
+            @apply inline-flex items-center gap-1.5;
+        }
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .place-hero__price {
+        @apply font-bold tracking-wider text-foreground;
+
+        & .is-off {
+            @apply text-border;
+        }
+    }
+
+    .place-open {
+        @apply rounded-full px-2.5 py-0.5 font-semibold;
+    }
+
+    .place-open__dot {
+        @apply size-2 rounded-full bg-current;
+    }
+
+    .place-open--open {
+        @apply bg-success/10 text-success;
+
+        & .place-open__dot {
+            @apply animate-pulse motion-reduce:animate-none;
+        }
+    }
+
+    .place-open--closed {
+        @apply bg-danger/10 text-danger;
+    }
+
+    .place-hero__actions {
+        @apply flex flex-wrap gap-2 lg:shrink-0 lg:justify-end;
+    }
+
+    .place-layout {
+        @apply grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem];
+    }
+
+    .place-main {
+        @apply flex min-w-0 flex-col gap-10;
+    }
+
+    .place-section {
+        @apply flex flex-col gap-4;
+    }
+
+    .place-section__head {
+        @apply flex items-center gap-3;
+    }
+
+    .place-section__title {
+        @apply text-xl font-bold text-foreground;
+    }
+
+    .place-section__count {
+        @apply rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-bold text-muted;
+    }
+
+    .place-about {
+        @apply text-base/relaxed whitespace-pre-line text-foreground;
+    }
+
+    .place-amenities {
+        @apply flex flex-wrap gap-2;
+
+        & li {
+            @apply inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-medium text-foreground;
+        }
+
+        & .lucide {
+            @apply size-4 text-primary;
+        }
+    }
+
+    .place-gallery {
+        @apply grid h-72 gap-2 overflow-hidden rounded-3xl sm:h-96;
+    }
+
+    .place-gallery--1 {
+        @apply grid-cols-1;
+    }
+
+    .place-gallery--2 {
+        @apply grid-cols-2;
+    }
+
+    .place-gallery--3 {
+        @apply grid-cols-[2fr_1fr] grid-rows-2;
+
+        & .place-gallery__item:first-child {
+            @apply row-span-2;
+        }
+    }
+
+    .place-gallery--4 {
+        @apply grid-cols-[2fr_1fr_1fr] grid-rows-2;
+
+        & .place-gallery__item:first-child {
+            @apply row-span-2;
+        }
+
+        & .place-gallery__item:nth-child(2) {
+            @apply col-span-2;
+        }
+    }
+
+    .place-gallery--5 {
+        @apply grid-cols-4 grid-rows-2;
+
+        & .place-gallery__item:first-child {
+            @apply col-span-2 row-span-2;
+        }
+    }
+
+    .place-gallery__item {
+        @apply relative min-h-0 cursor-zoom-in overflow-hidden bg-surface-muted outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset;
+
+        & img {
+            @apply size-full object-cover transition-transform duration-300 hover:scale-105 motion-reduce:transition-none;
+        }
+    }
+
+    .place-gallery__more {
+        @apply absolute inset-0 flex items-center justify-center bg-black/55 text-2xl font-bold text-white;
+    }
+
+    .place-viewer {
+        @apply m-0 h-dvh max-h-none w-full max-w-none border-0 bg-black/95 p-0 text-white;
+
+        &[open] {
+            @apply flex items-center justify-center;
+        }
+
+        &::backdrop {
+            @apply bg-black/80;
+        }
+    }
+
+    .place-viewer__figure {
+        @apply flex size-full items-center justify-center p-4 sm:p-16;
+    }
+
+    .place-viewer__image {
+        @apply max-h-full max-w-full rounded-xl object-contain;
+    }
+
+    .place-viewer__close,
+    .place-viewer__nav {
+        @apply absolute z-10 flex size-11 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white motion-reduce:transition-none;
+
+        & .lucide {
+            @apply size-6;
+        }
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .place-viewer__close {
+        @apply top-4 right-4;
+    }
+
+    .place-viewer__nav--previous {
+        @apply left-4;
+    }
+
+    .place-viewer__nav--next {
+        @apply right-4;
+    }
+
+    .place-viewer__counter {
+        @apply absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold;
+    }
+
+    .place-events {
+        @apply grid gap-4 sm:grid-cols-2 xl:grid-cols-3;
+    }
+
+    .place-empty {
+        @apply flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border px-6 py-10 text-center text-sm text-muted;
+    }
+
+    .place-empty__icon {
+        @apply flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .place-menu {
+        @apply grid gap-6 rounded-3xl border border-border bg-surface p-5 sm:p-7 md:grid-cols-2;
+    }
+
+    .place-menu__group {
+        @apply flex flex-col gap-3;
+    }
+
+    .place-menu__section {
+        @apply text-xs font-bold tracking-wider text-primary uppercase;
+    }
+
+    .place-menu__list {
+        @apply flex flex-col gap-3;
+    }
+
+    .place-menu__item {
+        @apply flex items-baseline gap-2;
+    }
+
+    .place-menu__text {
+        @apply flex min-w-0 flex-col;
+    }
+
+    .place-menu__name {
+        @apply font-semibold text-foreground;
+    }
+
+    .place-menu__description {
+        @apply text-sm text-muted;
+    }
+
+    .place-menu__dots {
+        @apply min-w-4 flex-1 translate-y-[-0.25rem] border-b border-dotted border-border;
+    }
+
+    .place-menu__price {
+        @apply shrink-0 font-bold whitespace-nowrap text-foreground tabular-nums;
+    }
+
+    .place-past {
+        @apply flex flex-col divide-y divide-border rounded-3xl border border-border bg-surface;
+    }
+
+    .place-past__item {
+        @apply flex items-center gap-4 px-5 py-3 text-foreground no-underline transition-colors hover:bg-surface-muted hover:no-underline motion-reduce:transition-none;
+
+        & > .lucide {
+            @apply size-4 text-muted;
+        }
+    }
+
+    .place-past__date {
+        @apply flex w-12 shrink-0 flex-col items-center leading-tight;
+
+        & strong {
+            @apply text-lg;
+        }
+
+        & span {
+            @apply text-xs text-muted uppercase;
+        }
+    }
+
+    .place-past__title {
+        @apply min-w-0 flex-1 truncate font-medium;
+    }
+
+    .place-aside {
+        @apply flex flex-col gap-4 lg:sticky lg:top-24;
+    }
+
+    .place-card {
+        @apply flex flex-col gap-4 rounded-3xl border border-border bg-surface p-5;
+    }
+
+    .place-card__title {
+        @apply flex items-center gap-2 text-base font-bold text-foreground;
+
+        & .lucide {
+            @apply size-5 text-primary;
+        }
+    }
+
+    .place-card__muted {
+        @apply text-sm text-muted;
+    }
+
+    .place-card__note {
+        @apply flex items-start gap-2 rounded-xl bg-surface-muted px-3 py-2 text-sm text-foreground;
+
+        & .lucide {
+            @apply mt-0.5 size-4 shrink-0 text-primary;
+        }
+    }
+
+    .place-card__map {
+        @apply h-44 overflow-hidden rounded-2xl;
+    }
+
+    .place-hours {
+        @apply flex flex-col text-sm;
+    }
+
+    .place-hours__row {
+        @apply -mx-2 flex justify-between gap-4 rounded-lg px-2 py-1.5;
+
+        & dt {
+            @apply text-muted;
+        }
+
+        & dd {
+            @apply flex flex-col items-end font-medium text-foreground tabular-nums;
+        }
+
+        &.is-today {
+            @apply bg-primary/10 font-semibold;
+
+            & dt {
+                @apply text-primary;
+            }
+        }
+    }
+
+    .place-hours__closed {
+        @apply text-muted;
+    }
+
+    .place-contact {
+        @apply flex flex-col gap-3 text-sm text-foreground;
+
+        & li {
+            @apply flex items-start gap-3;
+        }
+
+        & .lucide {
+            @apply mt-0.5 size-4 shrink-0 text-muted;
+        }
+
+        & a {
+            @apply break-all text-primary;
+        }
+
+        & address {
+            @apply not-italic;
+        }
+    }
+
+    .place-social {
+        @apply flex flex-wrap gap-2;
+
+        & .social-icon {
+            @apply size-4;
+
+            & svg {
+                @apply size-full fill-current;
+            }
+        }
+    }
+}

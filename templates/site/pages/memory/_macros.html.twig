@@ -1,0 +1,74 @@
+{% macro author(user, date, anchor = null) %}
+    {% import 'site/components/macros/_avatar.html.twig' as avatar %}
+    {% set name = user.fullName ?: 'memory.member_fallback'|trans %}
+
+    <div class="memory-author">
+        <a class="memory-avatar" href="{{ path('profile_show', {publicId: user.publicId}) }}" aria-hidden="true" tabindex="-1">{{ avatar.content(user) }}</a>
+        <div class="memory-author__body">
+            <a class="memory-author__name" href="{{ path('profile_show', {publicId: user.publicId}) }}">{{ name }}</a>
+            <a class="memory-author__date" href="{{ anchor ? '#' ~ anchor : '#' }}">
+                <time datetime="{{ date|date('c') }}" title="{{ date|format_datetime(dateStyle: 'full', timeStyle: 'short') }}">{{ date|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</time>
+            </a>
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro menu(id, target, reportable, removable, kind) %}
+    {% if reportable or removable %}
+        <div class="dropdown memory-menu" data-component="dropdown">
+            <button type="button"
+                    class="btn btn--ghost btn--icon memory-menu__toggle"
+                    aria-expanded="false"
+                    aria-controls="{{ id }}"
+                    aria-label="{{ ('memory.menu.' ~ kind)|trans }}"
+                    title="{{ ('memory.menu.' ~ kind)|trans }}"
+                    data-dropdown-toggle>
+                <i data-lucide="ellipsis"></i>
+            </button>
+
+            <div class="dropdown__menu memory-menu__panel" id="{{ id }}" hidden data-dropdown-menu>
+                <ul class="dropdown__list">
+                    {% if reportable %}
+                        <li>
+                            <button type="button" class="dropdown__item" data-modal-open="memory-report-modal" data-modal-field="target" data-modal-value="{{ target }}">
+                                <i data-lucide="flag"></i>
+                                {{ ('memory.menu.report_' ~ kind)|trans }}
+                            </button>
+                        </li>
+                    {% endif %}
+                    {% if removable %}
+                        <li>
+                            <button type="button" class="dropdown__item dropdown__item--danger" data-modal-open="memory-remove-modal" data-modal-field="target" data-modal-value="{{ target }}">
+                                <i data-lucide="trash-2"></i>
+                                {{ ('memory.menu.remove_' ~ kind)|trans }}
+                            </button>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{% macro comment_form(event, post, media = null) %}
+    {% import 'site/components/macros/_avatar.html.twig' as avatar %}
+
+    <form class="memory-comment-form" method="post" action="{{ path('memory_comment', {slug: event.slug, id: post.id}) }}" data-memory-comment-form>
+        <input type="hidden" name="_token" value="{{ csrf_token('ajax') }}">
+        {% if media %}<input type="hidden" name="media" value="{{ media.id }}">{% endif %}
+        <span class="memory-avatar memory-avatar--sm" aria-hidden="true">{{ avatar.content(app.user) }}</span>
+        <div class="memory-comment-form__field" data-memory-mention>
+            <textarea class="memory-comment-form__input"
+                      name="content"
+                      rows="1"
+                      maxlength="2000"
+                      required
+                      placeholder="{{ 'memory.comment.placeholder'|trans }}"
+                      aria-label="{{ 'memory.comment.placeholder'|trans }}"
+                      data-memory-autogrow></textarea>
+            <button type="submit" class="memory-comment-form__send" aria-label="{{ 'memory.comment.send'|trans }}" title="{{ 'memory.comment.send'|trans }}">
+                <i data-lucide="send-horizontal"></i>
+            </button>
+        </div>
+    </form>
+{% endmacro %}

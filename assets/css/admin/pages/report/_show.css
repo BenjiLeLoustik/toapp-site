@@ -15,6 +15,18 @@
         }
     }
 
+    .report-memory-media {
+        @apply grid grid-cols-4 gap-2 sm:grid-cols-6;
+
+        & a {
+            @apply block aspect-square overflow-hidden rounded-xl bg-surface-muted;
+        }
+
+        & :is(img, video) {
+            @apply size-full object-cover;
+        }
+    }
+
     .report-text {
         @apply text-sm wrap-anywhere text-foreground;
     }

@@ -1,0 +1,52 @@
+{% import 'site/pages/memory/_macros.html.twig' as memory %}
+
+{% set post = item.post %}
+{% set anchor = 'memory-post-' ~ post.id %}
+{% set mine = post.writtenBy(app.user) %}
+{% set thread = 'post:' ~ post.id %}
+{% set comment_count = item.commentCount %}
+{% set thread_url = path('memory_thread', {slug: event.slug, id: post.id, full: 1}) %}
+
+<article class="memory-post" id="{{ anchor }}" data-memory-post="{{ post.id }}">
+    <header class="memory-post__head">
+        {{ memory.author(post.author, post.createdAt, anchor) }}
+        {% if post.author.id == event.organizer.id %}
+            <span class="memory-post__badge"><i data-lucide="sparkles"></i>{{ 'memory.organizer'|trans }}</span>
+        {% endif %}
+        {{ memory.menu(anchor ~ '-menu', thread, not mine, mine or event.organizedBy(app.user), 'post') }}
+    </header>
+
+    {% if post.content %}
+        <div class="memory-post__text{{ post.content|length < 90 and post.media|length == 0 ? ' memory-post__text--large' : '' }}">{{ post.content|memory_text }}</div>
+    {% endif %}
+
+    {% include 'site/pages/memory/_gallery.html.twig' with {event: event, post: post, media: item.media} only %}
+
+    <div class="memory-post__footer">
+        {% include 'site/pages/memory/_reactions.html.twig' with {reactions: item.reactions} only %}
+
+        <button type="button" class="memory-post__count" data-memory-comment-count="{{ thread }}" data-memory-sheet="{{ thread_url }}" {% if not comment_count %}hidden{% endif %}>
+            {{- 'memory.comments.count'|trans({count: comment_count}) -}}
+        </button>
+
+        <button type="button" class="memory-post__comment" data-memory-comment-focus>
+            <i data-lucide="message-circle"></i>
+            {{ 'memory.comment.action'|trans }}
+        </button>
+    </div>
+
+    <div class="memory-post__comments">
+        <ul class="memory-comments" data-memory-comments="{{ thread }}">
+            {% for entry in item.comments %}
+                {% include 'site/pages/memory/_comment.html.twig' with {event: event, entry: entry} only %}
+            {% endfor %}
+        </ul>
+
+        <button type="button" class="memory-post__more" data-memory-sheet="{{ thread_url }}" data-memory-more-comments {% if comment_count <= item.comments|length %}hidden{% endif %}>
+            <i data-lucide="messages-square"></i>
+            {{ 'memory.comments.more'|trans }}
+        </button>
+
+        {{ memory.comment_form(event, post) }}
+    </div>
+</article>

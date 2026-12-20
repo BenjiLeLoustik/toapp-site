@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Event;
 use App\Entity\User;
 use App\Entity\UserReport;
 use App\Entity\UserVote;
@@ -60,6 +61,16 @@ class UserReportRepository extends AbstractRepository
             ->setParameter('reporter', $reporter)
             ->setParameter('since', $since)
             ->getSingleScalarResult();
+    }
+
+    public function findOpenMemory(Event $event): array
+    {
+        return $this->getOrm()->getConnection()->fetchAllAssociative(
+            'SELECT r.id, r.reason, r.created_at, r.memory_content AS content, r.memory_post_id AS post, r.memory_comment_id AS comment, c.post_id AS comment_post FROM user_report r'
+            . ' LEFT JOIN memory_post p ON p.id = r.memory_post_id LEFT JOIN memory_comment c ON c.id = r.memory_comment_id LEFT JOIN memory_post cp ON cp.id = c.post_id'
+            . ' WHERE r.status = ? AND r.about_memory = 1 AND COALESCE(p.event_id, cp.event_id) = ? ORDER BY r.id DESC',
+            [UserReportStatus::Pending->value, $event->getId()],
+        );
     }
 
     public function countPending(): int

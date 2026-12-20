@@ -37,6 +37,14 @@ class NotificationInbox
         'task_comment' => 'message-square-text',
         'followed_event' => 'calendar-plus',
         'waitlist_available' => 'bell-ring',
+        'memory_post' => 'images',
+        'memory_comment' => 'message-circle',
+        'memory_mention' => 'at-sign',
+        'memory_reaction' => 'heart',
+        'memory_comment_reaction' => 'heart',
+        'establishment_approved' => 'badge-check',
+        'establishment_rejected' => 'circle-x',
+        'establishment_suspended' => 'ban',
     ];
 
     private array $unread = [];
@@ -52,16 +60,29 @@ class NotificationInbox
             return;
         }
 
-        $values = [];
+        $this->notifications->save(new UserNotification($user, $type, $this->values($parameters), $this->path($url)), true);
+        unset($this->unread[$user->getId()]);
+    }
 
-        foreach ($parameters as $name => $value) {
-            if (is_scalar($value) || $value instanceof Stringable) {
-                $values[(string) $name] = is_string($value) || $value instanceof Stringable ? (string) $value : $value;
+    public function recordMany(array $users, string $type, array $parameters, ?string $url): void
+    {
+        $values = $this->values($parameters);
+        $path = $this->path($url);
+        $count = 0;
+
+        foreach ($users as $user) {
+            if (!$user instanceof User || $user->getId() === null) {
+                continue;
             }
+
+            $this->notifications->save(new UserNotification($user, $type, $values, $path));
+            unset($this->unread[$user->getId()]);
+            $count++;
         }
 
-        $this->notifications->save(new UserNotification($user, $type, $values, $this->path($url)), true);
-        unset($this->unread[$user->getId()]);
+        if ($count > 0) {
+            $this->notifications->getOrm()->flush();
+        }
     }
 
     public function menu(User $user): array
@@ -99,6 +120,19 @@ class NotificationInbox
     public function icon(UserNotification $notification): string
     {
         return self::ICONS[$notification->getType()] ?? 'bell';
+    }
+
+    private function values(array $parameters): array
+    {
+        $values = [];
+
+        foreach ($parameters as $name => $value) {
+            if (is_scalar($value) || $value instanceof Stringable) {
+                $values[(string) $name] = is_string($value) || $value instanceof Stringable ? (string) $value : $value;
+            }
+        }
+
+        return $values;
     }
 
     private function path(?string $url): ?string

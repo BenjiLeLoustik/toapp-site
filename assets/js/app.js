@@ -34,9 +34,11 @@ import EmailInput from '@core/admin/EmailInput';
 import ColorField from '@core/admin/ColorField';
 import TaskBoard from '@core/admin/TaskBoard';
 import CookieConsent from '@core/website/CookieConsent';
+import EstablishmentGallery from '@core/website/EstablishmentGallery';
 import EventMap from '@core/website/EventMap';
 import IconPicker from '@core/shared/IconPicker';
 import Carousel from '@core/shared/Carousel';
+import Memory from '@core/website/Memory';
 
 const COMPONENTS = [
     Modal,
@@ -73,9 +75,11 @@ const COMPONENTS = [
     ColorField,
     TaskBoard,
     CookieConsent,
+    EstablishmentGallery,
     EventMap,
     IconPicker,
     Carousel,
+    Memory,
 ];
 
 const boot = () => {

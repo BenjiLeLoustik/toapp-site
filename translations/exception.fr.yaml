@@ -274,3 +274,30 @@ notification:
 
 follow:
     self: Vous ne pouvez pas vous suivre vous-même.
+
+establishment:
+    not_found: Cet établissement est introuvable.
+    limit: "Vous pouvez gérer {max} établissements au maximum."
+    proof_invalid: Le justificatif doit être un PDF ou une image.
+    proof_missing: Le justificatif n’est plus disponible.
+    siret_invalid: Ce numéro SIRET n’est pas valide.
+    resubmit_forbidden: Cette demande ne peut plus être modifiée.
+    photos_limit: "{max} photos maximum par établissement."
+    photo_not_found: Cette photo est introuvable.
+    photo_invalid: "La photo « {name} » n’a pas pu être ajoutée : vérifiez son format et sa taille."
+    note_required: Expliquez votre décision au propriétaire de la page.
+
+memory:
+    not_found: Cette page souvenirs est introuvable.
+    forbidden: Seuls les participants à la réservation confirmée peuvent voir les souvenirs de cet évènement.
+    post_not_found: Cette publication est introuvable.
+    comment_not_found: Ce commentaire est introuvable.
+    post_empty: Écrivez un message ou ajoutez une photo ou une vidéo.
+    too_many_files: "{max} photos ou vidéos maximum par publication."
+    media_invalid: "Le fichier « {name} » n’a pas pu être ajouté : vérifiez son format et sa taille."
+    comment_empty: Votre commentaire est vide.
+    comment_too_long: "Votre commentaire dépasse {max} caractères."
+    reaction_invalid: Cette réaction n’est pas disponible.
+    delete_forbidden: Vous ne pouvez supprimer que vos propres contenus.
+    report_own: Vous ne pouvez pas signaler votre propre contenu.
+    target_invalid: Ce contenu est introuvable.

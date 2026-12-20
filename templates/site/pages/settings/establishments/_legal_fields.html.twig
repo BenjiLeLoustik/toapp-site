@@ -1,0 +1,39 @@
+{{ form_row(view.legalName) }}
+
+<div class="event-form__grid">
+    {{ form_row(view.siret) }}
+    {{ form_row(view.vatNumber) }}
+</div>
+
+<fieldset class="pro-roles">
+    <legend class="field__label">{{ view.requesterRole.vars.label|trans }}</legend>
+    <div class="pro-roles__list">
+        {% for choice in view.requesterRole.vars.choices %}
+            <label class="pro-role">
+                <input type="radio" name="{{ view.requesterRole.vars.full_name }}" value="{{ choice.value }}" {% if choice.value == view.requesterRole.vars.value %}checked{% endif %} required>
+                <span>{{ choice.label|trans }}</span>
+            </label>
+        {% endfor %}
+    </div>
+    {{ form_errors(view.requesterRole) }}
+</fieldset>
+{% do view.requesterRole.setRendered %}
+
+<div class="field">
+    {{ form_label(view.proof) }}
+    <label class="pro-upload">
+        {{ form_widget(view.proof, {attr: {class: 'pro-upload__input'}}) }}
+        <span class="pro-upload__icon" aria-hidden="true"><i data-lucide="file-up"></i></span>
+        <span class="pro-upload__text">
+            <strong>{{ 'establishment.fields.proof_cta'|trans }}</strong>
+            <span>{{ view.proof.vars.help|trans }}</span>
+        </span>
+    </label>
+    {{ form_errors(view.proof) }}
+</div>
+
+<label class="pro-certify">
+    {{ form_widget(view.certify) }}
+    <span>{{ view.certify.vars.label|trans }}</span>
+</label>
+{{ form_errors(view.certify) }}

@@ -107,6 +107,38 @@
         @apply flex flex-col gap-4;
     }
 
+    .event-form__toggle {
+        @apply flex cursor-pointer items-center gap-4 rounded-3xl border border-border bg-surface p-5 transition-colors hover:border-primary/40;
+
+        &:has(:checked) {
+            @apply border-primary/40 bg-primary/5;
+        }
+    }
+
+    .event-form__toggle-icon {
+        @apply flex size-11 shrink-0 items-center justify-center rounded-2xl bg-surface-muted text-muted transition-colors;
+
+        & .lucide {
+            @apply size-5;
+        }
+
+        .event-form__toggle:has(:checked) & {
+            @apply bg-primary/10 text-primary;
+        }
+    }
+
+    .event-form__toggle-body {
+        @apply flex min-w-0 flex-1 flex-col gap-0.5;
+    }
+
+    .event-form__toggle-label {
+        @apply text-base font-semibold text-foreground;
+    }
+
+    .event-form__toggle-help {
+        @apply text-sm/relaxed text-muted;
+    }
+
     .event-form__section-head {
         @apply flex flex-col gap-1;
     }

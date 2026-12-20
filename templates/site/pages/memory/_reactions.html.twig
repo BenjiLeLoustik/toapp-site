@@ -1,0 +1,39 @@
+{% set compact = compact ?? false %}
+{% set mine = reactions.mine %}
+
+<div class="memory-reactions{{ compact ? ' memory-reactions--compact' : '' }}" data-memory-reactions="{{ reactions.target }}">
+    <div class="memory-react{{ mine ? ' memory-react--' ~ mine.value : '' }}" data-memory-react>
+        <button type="button"
+                class="memory-react__button{{ mine ? ' is-active' : '' }}"
+                aria-pressed="{{ mine ? 'true' : 'false' }}"
+                data-memory-react-toggle
+                data-type="{{ mine ? mine.value : 'party' }}">
+            {% if mine %}
+                <span class="memory-react__emoji" aria-hidden="true">{{ mine.emoji }}</span>
+                {{ mine.label|trans }}
+            {% else %}
+                {% if not compact %}<i data-lucide="party-popper"></i>{% endif %}
+                {{ 'memory.react'|trans }}
+            {% endif %}
+        </button>
+
+        <div class="memory-react__picker" role="toolbar" aria-label="{{ 'memory.reactions.label'|trans }}">
+            {% for reaction in memory_reactions() %}
+                <button type="button"
+                        class="memory-react__choice{{ mine and mine.value == reaction.value ? ' is-active' : '' }}"
+                        data-type="{{ reaction.value }}"
+                        title="{{ reaction.label|trans }}"
+                        aria-label="{{ reaction.label|trans }}">{{ reaction.emoji }}</button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <span class="memory-reactions__summary"{% if reactions.total %} title="{{ 'memory.reactions.total'|trans({count: reactions.total}) }}"{% endif %}>
+        {%- if reactions.total %}
+            <span class="memory-reactions__emojis" aria-hidden="true">
+                {%- for reaction in reactions.top %}<span>{{ reaction.emoji }}</span>{% endfor -%}
+            </span>
+            <span class="memory-reactions__count">{{ reactions.total|compact }}</span>
+        {% endif -%}
+    </span>
+</div>

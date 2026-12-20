@@ -7,6 +7,7 @@ namespace App\Form\Event;
 use App\Event\Enum\EventStatus;
 use NeoPHP\Component\Form\Contract\AbstractForm;
 use NeoPHP\Component\Form\Model\FormBuilder;
+use NeoPHP\Component\Form\Type\CheckboxType;
 use NeoPHP\Component\Form\Type\ChoiceType;
 use NeoPHP\Component\Form\Type\CollectionType;
 use NeoPHP\Component\Validator\Constraint\NotBlank;
@@ -27,6 +28,11 @@ class EventOptionsForm extends AbstractForm
                 'entry_type' => EventOptionForm::class,
                 'allow_add' => true,
                 'allow_delete' => true,
+                'required' => false,
+            ])
+            ->add('memories', CheckboxType::class, [
+                'label' => 'event.create.fields.memories',
+                'help' => 'event.create.fields.memories_help',
                 'required' => false,
             ])
             ->add('status', ChoiceType::class, [

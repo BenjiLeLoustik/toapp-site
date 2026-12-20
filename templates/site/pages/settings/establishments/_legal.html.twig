@@ -1,0 +1,65 @@
+{% import 'site/pages/settings/establishments/_macros.html.twig' as pro %}
+
+<section class="settings-card pro-section">
+    <div class="pro-section__head">
+        <h3 class="settings-row__title">{{ 'establishment.legal.title'|trans }}</h3>
+        <p class="settings-row__help">{{ 'establishment.legal.lead'|trans }}</p>
+    </div>
+
+    <dl class="pro-legal">
+        <div><dt>{{ 'establishment.fields.legal_name'|trans }}</dt><dd>{{ establishment.legalName }}</dd></div>
+        <div><dt>{{ 'establishment.fields.siret'|trans }}</dt><dd class="pro-legal__mono">{{ establishment.siret|slice(0, 3) }} {{ establishment.siret|slice(3, 3) }} {{ establishment.siret|slice(6, 3) }} {{ establishment.siret|slice(9, 5) }}</dd></div>
+        {% if establishment.vatNumber %}<div><dt>{{ 'establishment.fields.vat'|trans }}</dt><dd class="pro-legal__mono">{{ establishment.vatNumber }}</dd></div>{% endif %}
+        <div><dt>{{ 'establishment.fields.role'|trans }}</dt><dd>{{ establishment.requesterRole.label|trans }}</dd></div>
+        <div><dt>{{ 'establishment.fields.proof'|trans }}</dt><dd><i data-lucide="paperclip"></i>{{ establishment.proofName ?? '—' }}</dd></div>
+        <div><dt>{{ 'establishment.legal.submitted'|trans }}</dt><dd>{{ establishment.submittedAt|format_datetime(dateStyle: 'long', timeStyle: 'short') }}</dd></div>
+        <div><dt>{{ 'establishment.legal.status'|trans }}</dt><dd>{{ pro.status(establishment) }}</dd></div>
+    </dl>
+
+    <p class="field__hint pro-section__tip"><i data-lucide="lock"></i>{{ 'establishment.legal.private'|trans }}</p>
+</section>
+
+{% if form %}
+    {% set view = form.view %}
+    {{ form_start(view, {attr: {class: 'settings-form', novalidate: true}}) }}
+        {{ form_errors(view) }}
+        <section class="settings-card">
+            <div class="settings-row">
+                <div class="settings-row__intro">
+                    <h3 class="settings-row__title">{{ 'establishment.legal.resubmit_title'|trans }}</h3>
+                    <p class="settings-row__help">{{ 'establishment.legal.resubmit_help'|trans }}</p>
+                </div>
+                <div class="settings-row__control settings-row__fields">
+                    {% include 'site/pages/settings/establishments/_legal_fields.html.twig' with {view: view} only %}
+                </div>
+            </div>
+        </section>
+
+        <footer class="settings-panel__actions">
+            <button type="submit" class="btn btn--primary"><i data-lucide="send"></i>{{ 'establishment.legal.resubmit_submit'|trans }}</button>
+        </footer>
+    {{ form_end(view) }}
+{% endif %}
+
+<section class="settings-card settings-delete">
+    <h3 class="settings-account__value">{{ 'establishment.delete.title'|trans }}</h3>
+    <p class="settings-row__help">{{ 'establishment.delete.help'|trans }}</p>
+    <div>
+        <button type="button" class="btn btn--danger" data-modal-open="establishment-delete" aria-haspopup="dialog">
+            <i data-lucide="trash-2"></i>
+            {{ 'establishment.delete.submit'|trans }}
+        </button>
+    </div>
+</section>
+
+{% embed 'shared/components/embeds/_modal.html.twig' with {id: 'establishment-delete', establishment: establishment, csrfId: csrfId} only %}
+    {% block title %}{{ 'establishment.delete.title'|trans }}{% endblock %}
+    {% block content %}<p>{{ 'establishment.delete.confirm'|trans({name: establishment.name}) }}</p>{% endblock %}
+    {% block actions %}
+        <button type="button" class="btn btn--secondary" data-modal-close>{{ 'modal.cancel'|trans }}</button>
+        <form method="post" action="{{ path('settings_establishment_delete', {id: establishment.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+            <button type="submit" class="btn btn--danger">{{ 'establishment.delete.submit'|trans }}</button>
+        </form>
+    {% endblock %}
+{% endembed %}

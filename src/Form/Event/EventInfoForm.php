@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Form\Event;
 
+use App\Entity\User;
 use App\Event\Enum\EventAccess;
 use App\Repository\CategoryRepository;
+use App\Repository\EstablishmentRepository;
 use NeoPHP\Component\Form\Contract\AbstractForm;
 use NeoPHP\Component\Form\Model\FormBuilder;
 use NeoPHP\Component\Form\Type\ChoiceType;
@@ -16,6 +18,7 @@ use NeoPHP\Component\Form\Type\TextType;
 use NeoPHP\Component\Validator\Constraint\Image;
 use NeoPHP\Component\Validator\Constraint\Length;
 use NeoPHP\Component\Validator\Constraint\NotBlank;
+use NeoPHP\Package\Security\SecurityManagerInterface;
 
 class EventInfoForm extends AbstractForm
 {
@@ -30,7 +33,9 @@ class EventInfoForm extends AbstractForm
     public const COVER_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
     public function __construct(
-        private CategoryRepository $categories
+        private CategoryRepository $categories,
+        private EstablishmentRepository $establishments,
+        private SecurityManagerInterface $security,
     ) {
     }
 
@@ -115,6 +120,13 @@ class EventInfoForm extends AbstractForm
                 'constraints' => [
                     new NotBlank('event_create.access.blank'),
                 ],
+            ])
+            ->add('establishment', ChoiceType::class, [
+                'label' => 'event.create.fields.host',
+                'help' => 'event.create.fields.host_help',
+                'choices' => $this->establishmentChoices($options['organizer'] ?? $this->security->getUser()),
+                'placeholder' => 'event.create.fields.host_me',
+                'required' => false,
             ]);
     }
 
@@ -122,7 +134,23 @@ class EventInfoForm extends AbstractForm
     {
         return [
             'csrf_token_id' => 'event_create_info',
+            'organizer' => null,
         ];
+    }
+
+    private function establishmentChoices(mixed $user): array
+    {
+        if (!$user instanceof User) {
+            return [];
+        }
+
+        $choices = [];
+
+        foreach ($this->establishments->findApprovedForOwner($user) as $establishment) {
+            $choices[$establishment->getName() . ' · ' . $establishment->getCityName()] = (string) $establishment->getId();
+        }
+
+        return $choices;
     }
 
     private function categoryChoices(): array

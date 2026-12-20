@@ -15,11 +15,19 @@
                 <img class="event-card__image" src="{{ event.coverPath }}" alt="" loading="lazy">
             {% endif %}
 
-            <a class="event-card__organizer" href="{{ path('profile_show', {publicId: event.organizer.publicId}) }}" title="{{ organizer_name }}">
-                <span class="event-card__avatar" aria-hidden="true">{{ avatar.content(event.organizer) }}</span>
-                <span class="sr-only">{{ organizer_name }}</span>
-                {{ role.icon(event.organizer.adminRole) }}
-            </a>
+            {% if event.host %}
+                <a class="event-card__organizer event-card__organizer--host" href="{{ path('establishment_show', {slug: event.host.slug}) }}" title="{{ event.host.name }}">
+                    <span class="event-card__avatar" aria-hidden="true">{% if event.host.logoPath %}<img src="{{ event.host.logoPath }}" alt="">{% else %}{{ event.host.name|initials }}{% endif %}</span>
+                    <span class="sr-only">{{ event.host.name }}</span>
+                    <span class="event-card__verified" aria-hidden="true"><i data-lucide="badge-check"></i></span>
+                </a>
+            {% else %}
+                <a class="event-card__organizer" href="{{ path('profile_show', {publicId: event.organizer.publicId}) }}" title="{{ organizer_name }}">
+                    <span class="event-card__avatar" aria-hidden="true">{{ avatar.content(event.organizer) }}</span>
+                    <span class="sr-only">{{ organizer_name }}</span>
+                    {{ role.icon(event.organizer.adminRole) }}
+                </a>
+            {% endif %}
 
             <span class="event-card__category">{{ event.category.translate.name }}</span>
 

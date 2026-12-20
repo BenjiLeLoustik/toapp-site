@@ -1,5 +1,5 @@
 @layer components {
-    :root:has(.modal[open]) {
+    :root:has(dialog[open]) {
         @apply overflow-hidden;
     }
 
@@ -44,7 +44,7 @@
     }
 
     .modal__content {
-        @apply min-h-0 flex-auto overflow-y-auto px-6 py-4;
+        @apply min-h-0 flex-auto overflow-y-auto overscroll-contain px-6 py-4;
     }
 
     .modal__empty {

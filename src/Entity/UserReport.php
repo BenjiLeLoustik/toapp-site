@@ -37,6 +37,21 @@ class UserReport
     #[ORM\Column]
     private bool $aboutReview = false;
 
+    #[ORM\ManyToOne(MemoryPost::class, onDelete: 'SET NULL')]
+    private ?MemoryPost $memoryPost = null;
+
+    #[ORM\ManyToOne(MemoryComment::class, onDelete: 'SET NULL')]
+    private ?MemoryComment $memoryComment = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $memoryContent = null;
+
+    #[ORM\Column(length: 200, nullable: true)]
+    private ?string $memoryUrl = null;
+
+    #[ORM\Column]
+    private bool $aboutMemory = false;
+
     #[ORM\Column(length: 20)]
     private UserReportReason $reason = UserReportReason::Other;
 
@@ -111,6 +126,69 @@ class UserReport
     public function isAboutReview(): bool
     {
         return $this->aboutReview;
+    }
+
+    public function setMemory(MemoryPost $post, ?MemoryComment $comment, string $url): static
+    {
+        $this->memoryPost = $comment === null ? $post : null;
+        $this->memoryComment = $comment;
+        $this->memoryContent = $comment?->getContent() ?? $post->getContent() ?? '';
+        $this->memoryUrl = $url;
+        $this->aboutMemory = true;
+
+        return $this;
+    }
+
+    public function clearMemory(): static
+    {
+        $this->memoryPost = null;
+        $this->memoryComment = null;
+
+        return $this;
+    }
+
+    public function getMemoryPost(): ?MemoryPost
+    {
+        return $this->memoryPost;
+    }
+
+    public function getMemoryComment(): ?MemoryComment
+    {
+        return $this->memoryComment;
+    }
+
+    public function hasMemoryContent(): bool
+    {
+        return $this->memoryPost !== null || $this->memoryComment !== null;
+    }
+
+    public function getMemoryContent(): ?string
+    {
+        return $this->memoryContent;
+    }
+
+    public function getMemoryUrl(): ?string
+    {
+        return $this->memoryUrl;
+    }
+
+    public function isAboutMemory(): bool
+    {
+        return $this->aboutMemory;
+    }
+
+    public function isAboutMemoryComment(): bool
+    {
+        return $this->aboutMemory && str_contains((string) $this->memoryUrl, '#memory-comment-');
+    }
+
+    public function getAbout(): string
+    {
+        return match (true) {
+            $this->aboutMemory => 'memory',
+            $this->aboutReview => 'review',
+            default => 'profile',
+        };
     }
 
     public function getReason(): UserReportReason

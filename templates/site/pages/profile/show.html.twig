@@ -119,6 +119,26 @@
                 </section>
             {% endif %}
 
+            {% if establishments is not empty %}
+                <section class="profile-section" aria-labelledby="profile-establishments">
+                    <h2 id="profile-establishments" class="profile-section__title">{{ 'profile.establishments'|trans }}</h2>
+                    <ul class="profile-places">
+                        {% for place in establishments %}
+                            <li>
+                                <a class="profile-place" href="{{ path('establishment_show', {slug: place.slug}) }}">
+                                    <span class="profile-place__logo" aria-hidden="true">{% if place.logoPath %}<img src="{{ place.logoPath }}" alt="">{% else %}<i data-lucide="{{ place.type.icon }}"></i>{% endif %}</span>
+                                    <span class="profile-place__body">
+                                        <span class="profile-place__name">{{ place.name }}<i data-lucide="badge-check"></i></span>
+                                        <span class="profile-place__meta">{{ place.type.label|trans }} · {{ place.cityName }}</span>
+                                    </span>
+                                    <i data-lucide="chevron-right"></i>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+
             {% for key, events in {upcoming: upcoming, organized: organized, attended: attended} %}
                 {% if events is not empty %}
                     <section class="profile-section" aria-labelledby="profile-{{ key }}">

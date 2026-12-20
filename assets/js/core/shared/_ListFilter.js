@@ -38,7 +38,7 @@ export default class ListFilter {
         let visible = 0;
 
         this.list.querySelectorAll(ListFilter.ITEM_SELECTOR).forEach((item) => {
-            const match = (group === '' || item.dataset.filter === group)
+            const match = (group === '' || (item.dataset.filter ?? '').split(' ').includes(group))
                 && (query === '' || ListFilter.normalize(item.dataset.search ?? item.textContent).includes(query));
 
             item.hidden = !match;

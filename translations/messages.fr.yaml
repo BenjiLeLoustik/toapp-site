@@ -250,6 +250,11 @@ event:
             currency: Devise
             address_visible: Afficher l’adresse complète sur la page de l’évènement
             address_visible_help: Sinon, seuls la ville et le pays sont affichés. L’adresse complète est toujours indiquée sur le billet.
+            memories: Page souvenirs
+            memories_help: Une fois l’évènement terminé, les participants à la réservation confirmée partagent photos, vidéos et messages sur une page privée.
+            host: Publier au nom de
+            host_help: Choisissez un de vos établissements vérifiés pour qu’il apparaisse comme organisateur. Son adresse sera proposée à l’étape Lieu.
+            host_me: Moi-même
         access:
             public:
                 label: Public
@@ -678,6 +683,7 @@ security:
         leave: Se déconnecter
 
 profile:
+    establishments: Établissements
     member_since: "Membre depuis le {date}"
     edit: Modifier mon profil
     like:
@@ -738,6 +744,20 @@ settings:
     unsaved: Modifications non enregistrées
     view_profile: Voir mon profil
     sections:
+        establishments:
+            title: Professionnel
+            hint: Pages de vos établissements
+            lead: Créez la page de votre bar, restaurant ou salle et publiez vos évènements en son nom.
+        establishment_new:
+            title: Nouvel établissement
+            hint: Demande de page professionnelle
+            lead: Présentez votre établissement et vos informations professionnelles. Notre équipe les vérifie avant la mise en ligne.
+            submit: Envoyer ma demande
+        establishment_edit:
+            title: Page de l’établissement
+            hint: Présentation, horaires, carte
+            lead: Complétez votre page pour donner envie de venir.
+            submit: Enregistrer
         index:
             title: Profil
             hint: Photo, nom, présentation
@@ -1011,6 +1031,22 @@ email:
             subject: "Une place s’est libérée : {event}"
             content: "Bonne nouvelle, une place vient de se libérer pour « {event} » ({date}). Les places partent vite : réservez dès maintenant si vous êtes toujours intéressé."
             action: Réserver ma place
+        memory_post:
+            subject: "{name} a partagé un souvenir de « {event} »"
+        memory_comment:
+            subject: "{name} a commenté votre souvenir de « {event} »"
+        memory_mention:
+            subject: "{name} vous a mentionné dans les souvenirs de « {event} »"
+        memory_reaction:
+            subject: "{name} a réagi {reaction} à votre souvenir de « {event} »"
+        memory_comment_reaction:
+            subject: "{name} a réagi {reaction} à votre commentaire sur « {event} »"
+        establishment_approved:
+            subject: "La page « {name} » est vérifiée et en ligne"
+        establishment_rejected:
+            subject: "Votre demande pour « {name} » n’a pas été validée"
+        establishment_suspended:
+            subject: "La page « {name} » a été suspendue"
     newsletter:
         reason: "Vous recevez cet e-mail car cette adresse est inscrite à la newsletter de {site}."
         unsubscribe: Se désinscrire
@@ -1077,6 +1113,7 @@ email:
         subject: "Nouveau signalement de membre : {name}"
         profile: "Le profil de {name} a été signalé. Motif : {reason}."
         review: "Un avis écrit par {name} a été signalé. Motif : {reason}."
+        memory: "Un souvenir publié par {name} a été signalé. Motif : {reason}."
 
 page:
     hidden: Cette page est masquée, seule l’équipe la voit.
@@ -1154,6 +1191,7 @@ layout:
         profile: Profil
         events: Mes évènements
         tickets: Mes tickets
+        memories: Mes souvenirs
         settings: Paramètres
         favorites: Mes favoris
 
@@ -1174,6 +1212,7 @@ footer:
 
 modal:
     close: Fermer
+    cancel: Annuler
     search: Rechercher…
     empty: Aucun résultat
 
@@ -1333,3 +1372,369 @@ cookies:
         audience:
             label: Mesure d’audience
             help: Nous aiderait à compter les visites et à comprendre les pages utilisées, de façon anonyme. Aucun outil de mesure n’est actif pour le moment.
+
+establishment:
+    create: Créer une page professionnelle
+    add: Ajouter un établissement
+    manage: Gérer la page
+    view: Voir la page
+    preview: Aperçu
+    new_event: Créer un évènement
+    count: "{count, plural, one {# établissement} other {# établissements}} sur {max} possibles"
+    verified: Vérifié
+    verified_help: Les informations professionnelles de cet établissement ont été vérifiées par notre équipe.
+    review_note: "Message de l’équipe :"
+    resubmit: Corriger et renvoyer ma demande
+    requested: Votre demande est envoyée. Notre équipe la vérifie sous 48 h ; en attendant, vous pouvez déjà préparer votre page.
+    saved: Les modifications sont enregistrées.
+    renamed: Les modifications sont enregistrées. Le nom ayant changé, la page repasse en vérification avant d’être de nouveau visible.
+    resubmitted: Votre demande est renvoyée à notre équipe.
+    deleted: La page de l’établissement est supprimée.
+    photos_added: "{count, plural, one {# photo ajoutée.} other {# photos ajoutées.}}"
+    photo_deleted: La photo est supprimée.
+    status:
+        pending: En vérification
+        approved: Vérifiée
+        rejected: Refusée
+        suspended: Suspendue
+    hints:
+        pending: Notre équipe vérifie vos informations professionnelles. La page n’est pas encore visible publiquement, mais vous pouvez déjà la compléter.
+        approved: Votre page est en ligne et vous pouvez publier des évènements au nom de l’établissement.
+        rejected: Votre demande n’a pas été validée. Corrigez vos informations et renvoyez-la.
+        suspended: Cette page a été suspendue par notre équipe et n’est plus visible.
+    types:
+        bar: Bar
+        pub: Pub
+        cocktail_bar: Bar à cocktails
+        wine_bar: Bar à vin
+        nightclub: Discothèque
+        restaurant: Restaurant
+        cafe: Café
+        concert_hall: Salle de concert
+        theatre: Théâtre
+        cinema: Cinéma
+        gallery: Galerie, musée
+        hotel: Hôtel
+        sports: Lieu sportif
+        venue: Salle de réception
+        other: Autre lieu
+    roles:
+        owner: Propriétaire ou gérant
+        manager: Responsable
+        employee: Salarié mandaté
+    amenities:
+        terrace: Terrasse
+        wifi: Wi-Fi gratuit
+        accessible: Accès PMR
+        card_payment: Carte bancaire
+        live_music: Musique live
+        dance_floor: Piste de danse
+        happy_hour: Happy hour
+        food: Restauration
+        vegetarian: Options végétariennes
+        sports_screen: Retransmissions sportives
+        private_room: Salle privatisable
+        smoking_area: Espace fumeur
+        air_conditioning: Climatisation
+        parking: Parking
+        public_transport: Transports à proximité
+        pets_allowed: Animaux acceptés
+    days:
+        1: Lundi
+        2: Mardi
+        3: Mercredi
+        4: Jeudi
+        5: Vendredi
+        6: Samedi
+        7: Dimanche
+    price_levels:
+        1: "€ · Petits prix"
+        2: "€€ · Prix moyens"
+        3: "€€€ · Haut de gamme"
+        4: "€€€€ · Luxe"
+    fields:
+        name: Nom de l’établissement
+        name_placeholder: Le Comptoir du Port
+        type: Type d’établissement
+        type_placeholder: Choisir un type
+        type_search: Rechercher un type
+        city: Ville
+        postal_code: Code postal
+        address: Adresse
+        legal_name: Raison sociale
+        legal_name_help: Le nom officiel de la société qui exploite l’établissement, tel qu’il figure sur le Kbis.
+        siret: Numéro SIRET
+        siret_help: Les 14 chiffres qui identifient cet établissement (et non le SIREN de la société).
+        vat: Numéro de TVA intracommunautaire
+        role: Votre rôle dans l’établissement
+        proof: Justificatif
+        proof_help: Extrait Kbis de moins de 3 mois, licence d’exploitation ou facture d’énergie au nom de l’établissement. PDF, JPG, PNG ou WebP, 10 Mo maximum.
+        proof_cta: Choisir un fichier
+        certify: Je certifie être habilité à représenter cet établissement et que les informations fournies sont exactes.
+        images: Images de la page
+        images_help: Couverture au format paysage (1800 × 640 conseillé), logo carré. JPG, PNG ou WebP, 8 Mo maximum.
+        logo: Logo
+        cover: Image de couverture
+        change_cover: Changer la couverture
+        remove_logo: Retirer le logo
+        remove_cover: Retirer la couverture
+        tagline: Accroche
+        tagline_help: Une phrase qui donne envie, affichée sous le nom.
+        tagline_placeholder: Bar à cocktails et concerts tous les jeudis
+        description: Présentation
+        description_placeholder: Racontez votre lieu, son ambiance, ce qu’on y trouve…
+        amenities: Équipements et services
+        capacity: Capacité d’accueil
+        price_level: Gamme de prix
+        price_level_none: Non précisée
+        phone: Téléphone
+        email: E-mail de contact
+        website: Site web
+        instagram: Instagram
+        facebook: Facebook
+        day: Jour
+        opens: Ouverture
+        closes: Fermeture
+        hours_note: Précision sur les horaires
+        hours_note_help: Fermetures exceptionnelles, congés, horaires de la cuisine…
+        hours_note_placeholder: Cuisine ouverte jusqu’à 22 h · fermé en août
+        price_section: Rubrique
+        price_section_placeholder: Cocktails
+        price_name: Intitulé
+        price_name_placeholder: Mojito
+        price_description: Détail
+        price: Prix
+        photos: Photos
+    intro:
+        title: Vous êtes un professionnel ?
+        text: Bar, restaurant, salle de concert… Créez la page de votre établissement sur {site} et publiez vos évènements en son nom.
+        benefits:
+            verified:
+                title: Badge vérifié
+                text: Vos informations sont contrôlées par notre équipe, vos clients savent que c’est bien vous.
+            page:
+                title: Une vitrine complète
+                text: Présentation, photos, équipements et coordonnées au même endroit.
+            hours:
+                title: Horaires et carte
+                text: Indiquez vos heures d’ouverture et vos prix, l’ouverture en direct s’affiche.
+            events:
+                title: Évènements à votre nom
+                text: Vos évènements affichent le nom et le logo de l’établissement.
+    steps:
+        title: Comment ça marche ?
+        request:
+            title: Faites votre demande
+            text: Nom, adresse, SIRET et un justificatif.
+        review:
+            title: Nous vérifions
+            text: Notre équipe contrôle vos informations sous 48 h.
+        publish:
+            title: Votre page est en ligne
+            text: Complétez-la et publiez vos évènements.
+    request:
+        notice: Pour éviter les usurpations, chaque page professionnelle est vérifiée par l’équipe de {site}. Vos informations légales et votre justificatif restent privés.
+        identity: L’établissement
+        identity_help: Le nom sous lequel vos clients vous connaissent.
+        address: Adresse
+        address_help: Elle sera affichée sur la page et utilisée pour vos évènements.
+        legal: Informations professionnelles
+        legal_help: Elles servent uniquement à la vérification et ne sont jamais publiées.
+    tabs:
+        label: Sections de la page
+        presentation: Présentation
+        contact: Coordonnées
+        hours: Horaires
+        prices: Carte et tarifs
+        photos: Photos
+        legal: Vérification
+    sections:
+        identity: Identité
+        identity_help: Le nom, le type et l’accroche affichés en haut de la page.
+        identity_locked: Changer le nom d’une page vérifiée la renvoie en vérification.
+        description_help: Ambiance, histoire, spécialités… 5 000 caractères maximum.
+        practical: Infos pratiques
+        practical_help: Pour aider vos clients à se projeter.
+        amenities_help: Cochez ce que vous proposez, chaque élément s’affiche avec une icône.
+        address: Adresse
+        address_help: L’adresse sert aussi d’emplacement par défaut pour vos évènements.
+        contact: Contact
+        contact_help: Affichés sur la page publique, laissez vide pour ne pas les montrer.
+        links: Liens
+        links_help: Votre site et vos réseaux sociaux.
+    hours:
+        title: Heures d’ouverture
+        lead: Ajoutez un ou plusieurs créneaux par jour. Les jours sans créneau sont indiqués comme fermés.
+        empty: Aucun horaire pour le moment.
+        add: Ajouter un créneau
+        remove: Retirer ce créneau
+        tip: Pour une fermeture après minuit, indiquez simplement l’heure de fin, par exemple 18:00 → 02:00.
+    prices:
+        title: Carte et tarifs
+        lead: "Vos boissons, plats, entrées ou formules, regroupés par rubrique. Prix en {currency}."
+        empty: Aucun tarif pour le moment.
+        add: Ajouter un tarif
+        remove: Retirer ce tarif
+        item: Tarif
+        suggestions: Boissons|Cocktails|Bières|Vins|Softs|Plats|Desserts|Formules|Entrées
+    photos:
+        title: Galerie photos
+        lead: "{count} sur {max} photos. La première est mise en avant sur la page."
+        cta: Ajouter des photos
+        help: Plusieurs fichiers possibles, JPG, PNG ou WebP, 8 Mo maximum chacun.
+        submit: Envoyer les photos
+        full: "Vous avez atteint la limite de {max} photos. Supprimez-en pour en ajouter d’autres."
+        first: Mise en avant
+        move_up: Déplacer avant
+        move_down: Déplacer après
+        delete: Supprimer la photo
+    legal:
+        title: Vérification
+        lead: Les informations transmises pour vérifier votre établissement.
+        submitted: Demande envoyée le
+        status: Statut
+        private: Ces informations ne sont visibles que par vous et l’équipe de modération.
+        resubmit_title: Corriger ma demande
+        resubmit_help: Mettez à jour vos informations et joignez un nouveau justificatif.
+        resubmit_submit: Renvoyer ma demande
+    delete:
+        title: Supprimer la page
+        help: La page, ses photos, sa carte et ses horaires seront supprimés. Vos évènements restent en ligne, publiés à votre nom.
+        submit: Supprimer la page
+        confirm: "Supprimer définitivement la page « {name} » ? Cette action est irréversible."
+    show:
+        preview: Aperçu de votre page. Elle n’est pas encore visible publiquement.
+        edit: Modifier la page
+        call: Appeler
+        about: À propos
+        photos: Photos
+        open_photo: "Agrandir la photo {position}"
+        photo_counter: "{position} / {count}"
+        upcoming: Évènements à venir
+        no_upcoming: Aucun évènement prévu pour le moment.
+        menu: Carte et tarifs
+        past: Évènements passés
+        hours: Horaires
+        no_hours: Horaires non communiqués.
+        closed: Fermé
+        info: Infos pratiques
+        capacity: "{count} personnes maximum"
+        open_until: "Ouvert · ferme à {time}"
+        opens_today: "Fermé · ouvre à {time}"
+        opens_tomorrow: "Fermé · ouvre demain à {time}"
+        opens_on: "Fermé · ouvre {day} à {time}"
+
+memory:
+    member_fallback: Un participant
+    organizer: Organisateur
+    react: Réagir
+    reactions:
+        label: Choisir une réaction
+        total: "{count, plural, one {# réaction} other {# réactions}}"
+        party: Trop bien
+        fire: Le feu
+        amazed: Incroyable
+        moved: Émouvant
+        thanks: Merci
+        cheers: Santé
+    menu:
+        post: Options de la publication
+        comment: Options du commentaire
+        report_post: Signaler la publication
+        report_comment: Signaler le commentaire
+        remove_post: Supprimer la publication
+        remove_comment: Supprimer le commentaire
+    comment:
+        action: Commenter
+        placeholder: Écrire un commentaire…
+        send: Envoyer
+        deleted: Le commentaire est supprimé.
+    comments:
+        count: "{count, plural, =0 {Aucun commentaire} one {# commentaire} other {# commentaires}}"
+        more: Voir plus
+    post:
+        published: Votre souvenir est publié.
+        deleted: La publication est supprimée.
+    gallery:
+        open_photo: "Agrandir la photo {position} sur {total}"
+        open_video: "Lire la vidéo {position} sur {total}"
+    thread:
+        empty: Aucun commentaire pour le moment. Lancez la conversation !
+        empty_media: Aucun commentaire sur cette photo pour le moment.
+        error: Les commentaires n’ont pas pu être chargés.
+    sheet:
+        title: Publication et commentaires
+    viewer:
+        title: Photos et vidéos
+        position: "{current} / {total}"
+        previous: Photo précédente
+        next: Photo suivante
+    composer:
+        label: Votre message
+        placeholder: "Un souvenir à partager, {name} ?"
+        media: Photo / vidéo
+        mention: Mentionner
+        limit: "{max} fichiers max."
+        too_many: "{max} photos ou vidéos maximum par publication."
+        remove: Retirer ce fichier
+        submit: Publier
+    mention:
+        empty: Aucun participant ne correspond.
+    report:
+        title: Signaler ce contenu
+        reason: Pourquoi signalez-vous ce contenu ?
+        sent: Merci, notre équipe va examiner ce contenu.
+    remove:
+        title: Supprimer ce contenu ?
+        text: Il disparaîtra de la page souvenirs avec ses commentaires et ses réactions. Cette action est définitive.
+        cancel: Annuler
+        submit: Supprimer
+    banner:
+        title: Les souvenirs sont ouverts
+        text: Retrouvez les photos, vidéos et messages des participants.
+        action: Voir les souvenirs
+    index:
+        title: Mes souvenirs
+        lead: Les photos, vidéos et messages partagés après les évènements auxquels vous avez participé.
+        empty_title: Pas encore de souvenirs
+        empty_text: Quand un évènement auquel vous avez participé propose une page souvenirs, elle apparaît ici dès qu’il est terminé, si votre réservation est confirmée.
+        tickets: Voir mes tickets
+        open: Ouvrir
+        search: Rechercher un évènement ou une ville
+        filter: Filtrer les souvenirs
+        none: Rien pour le moment
+        filters:
+            all: Tous les souvenirs
+            participant: J’y ai participé
+            organizer: Mes évènements organisés
+            shared: Avec des publications
+            empty: Sans publication
+        roles:
+            participant: Participant
+            organizer: Organisateur
+        columns:
+            event: Évènement
+            date: Date
+            role: Rôle
+            shared: Partagés
+            activity: Dernière publication
+            actions: Actions
+    show:
+        title: "Souvenirs · {event}"
+        label: Souvenirs
+        event: Voir l’évènement
+        date_range: "Du {start} au {end}"
+        members_label: Participants
+        members: "{count, plural, one {# participant} other {# participants}}"
+        members_title: Participants
+        shared_label: Partagés
+        shared: "{posts, plural, =0 {Aucune publication} one {# publication} other {# publications}} · {media, plural, =0 {aucune photo} one {# photo ou vidéo} other {# photos et vidéos}}"
+        empty_title: Aucun souvenir pour le moment
+        empty_text: Partagez la première photo, une vidéo ou simplement un mot sur ce que vous avez vécu.
+        more: Voir plus de souvenirs
+        latest: Revenir aux plus récents
+        rules_title: Bon à savoir
+        rules:
+            private: Seuls l’organisateur et les participants à la réservation confirmée voient cette page.
+            notify: Chaque publication prévient les autres participants. Tapez @ pour mentionner quelqu’un.
+            report: Un contenu vous dérange ? Signalez-le depuis le menu de la publication.

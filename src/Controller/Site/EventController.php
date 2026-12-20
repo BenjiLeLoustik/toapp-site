@@ -12,6 +12,7 @@ use App\Event\Invitation\InvitationManager;
 use App\Event\Report\Enum\ReportReason;
 use App\Event\Waitlist\WaitlistManager;
 use App\Form\Event\EventReportForm;
+use App\Memory\MemoryAccess;
 use App\Repository\EventRepository;
 use App\Shared\Exception\NotFoundException;
 use App\Shared\Translation\ExceptionTranslator;
@@ -112,6 +113,7 @@ class EventController extends BaseController
             'addressVisible' => $invitations->canSeeAddress($event, $user),
             'waitlist' => $invited ? $this->get(WaitlistManager::class)->status($event, $user) : null,
             'reasons' => ReportReason::cases(),
+            'memories' => $this->get(MemoryAccess::class)->canOpen($event, $user),
             'reportForm' => $user !== null && $event->getOrganizer()?->getId() === $user->getId()
                 ? null
                 : $this->createForm(EventReportForm::class, null, ['guest' => $user === null]),

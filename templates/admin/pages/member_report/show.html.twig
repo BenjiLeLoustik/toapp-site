@@ -50,6 +50,27 @@
                     </section>
                 {% endif %}
 
+                {% if report.aboutMemory %}
+                    <section class="admin-card" aria-labelledby="memory-title">
+                        <h2 id="memory-title" class="admin-card__title">{{ (report.aboutMemoryComment ? 'member_report.show.memory_comment' : 'member_report.show.memory_post')|trans({}, 'admin_messages') }}</h2>
+                        {% if report.memoryContent %}<blockquote class="report-quote">{{ report.memoryContent|memory_text }}</blockquote>{% else %}<p class="stat-empty">{{ 'member_report.show.no_text'|trans({}, 'admin_messages') }}</p>{% endif %}
+                        {% if report.memoryPost and report.memoryPost.media|length %}
+                            <div class="report-memory-media">
+                                {% for media in report.memoryPost.media %}
+                                    <a href="{{ upload(media.path) }}" target="_blank" rel="noopener">
+                                        {% if media.video %}<video src="{{ upload(media.path) }}" preload="metadata" muted></video>{% else %}<img src="{{ image(media.path, 'thumbnail') }}" alt="" loading="lazy">{% endif %}
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        {% if report.hasMemoryContent %}
+                            <a class="btn btn--secondary btn--sm" href="{{ report.memoryUrl }}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>{{ 'member_report.show.memory_open'|trans({}, 'admin_messages') }}</a>
+                        {% else %}
+                            <p class="stat-empty">{{ 'member_report.show.memory_deleted'|trans({}, 'admin_messages') }}</p>
+                        {% endif %}
+                    </section>
+                {% endif %}
+
                 <section class="admin-card" aria-labelledby="decision-title">
                     <h2 id="decision-title" class="admin-card__title">{{ 'report.decision.title'|trans({}, 'admin_messages') }}</h2>
 
@@ -65,6 +86,7 @@
 
                             {% for option in [
                                 {name: 'removeReview', visible: report.review is not null},
+                                {name: 'removeMemory', visible: report.hasMemoryContent},
                                 {name: 'block', visible: blockable},
                             ]|filter(option => option.visible) %}
                                 <div class="checkbox-field">

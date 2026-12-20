@@ -419,7 +419,7 @@ class NotificationManager
                 $contact,
                 '',
                 $this->translator->translate('email.member_report.subject', $values),
-                $this->translator->translate($report->isAboutReview() ? 'email.member_report.review' : 'email.member_report.profile', $values),
+                $this->translator->translate('email.member_report.' . $report->getAbout(), $values),
                 $this->translator->translate('email.report.received.action'),
                 $this->routing->generate('admin_member_report_show', ['id' => $report->getId()], true),
                 blocks: [['quote' => $report->getMessage()]],

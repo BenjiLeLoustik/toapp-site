@@ -11,6 +11,7 @@ use App\Event\EventCanceller;
 use App\Event\EventEditor;
 use App\Event\EventManager;
 use App\Event\EventSummary;
+use App\Memory\MemoryModeration;
 use App\Repository\EventReportRepository;
 use App\Repository\EventRepository;
 use App\Repository\EventReservationRepository;
@@ -62,6 +63,63 @@ class EventController extends AdminBaseController
         ]);
     }
 
+    #[Route('/{id}/memories', name: 'memories', methods: ['GET'], requirements: ['id' => self::ID_PATTERN])]
+    public function memories(Request $request, int $id): Response
+    {
+        $event = $this->events()->get($id);
+        $filter = in_array($request->query->getString('filter'), MemoryModeration::FILTERS, true) ? $request->query->getString('filter') : '';
+        $sort = in_array($request->query->getString('sort'), MemoryModeration::SORTS, true) ? $request->query->getString('sort') : MemoryModeration::SORT_RECENT;
+        $query = trim($request->query->getString('q'));
+
+        return $this->renderPage('event/memories.html.twig', [
+            'event' => $event,
+            'filter' => $filter,
+            'filters' => MemoryModeration::FILTERS,
+            'sort' => $sort,
+            'sorts' => MemoryModeration::SORTS,
+            'query' => $query,
+            ...$this->get(MemoryModeration::class)->overview($event, $this->pageNumber($request), $filter, $query, $sort),
+        ]);
+    }
+
+    #[Route('/{id}/memories/toggle', name: 'memories_toggle', methods: ['POST'], requirements: ['id' => self::ID_PATTERN])]
+    public function toggleMemories(Request $request, int $id): Response
+    {
+        $event = $this->events()->get($id);
+
+        return $this->perform(
+            $request,
+            $event->hasMemories() ? 'event.memories.disabled' : 'event.memories.enabled',
+            fn () => $this->get(MemoryModeration::class)->toggle($event),
+            'admin_event_memories',
+            ['id' => $id],
+        );
+    }
+
+    #[Route('/{id}/memories/posts/{post}/delete', name: 'memory_post_delete', methods: ['POST'], requirements: ['id' => self::ID_PATTERN, 'post' => self::ID_PATTERN])]
+    public function deleteMemoryPost(Request $request, int $id, int $post): Response
+    {
+        return $this->perform(
+            $request,
+            'event.memories.post_deleted',
+            fn () => $this->get(MemoryModeration::class)->removePost($this->events()->get($id), $post),
+            'admin_event_memories',
+            array_filter(['id' => $id, 'filter' => $request->query->getString('filter'), 'q' => $request->query->getString('q'), 'sort' => $request->query->getString('sort'), 'page' => $request->query->getString('page')]),
+        );
+    }
+
+    #[Route('/{id}/memories/comments/{comment}/delete', name: 'memory_comment_delete', methods: ['POST'], requirements: ['id' => self::ID_PATTERN, 'comment' => self::ID_PATTERN])]
+    public function deleteMemoryComment(Request $request, int $id, int $comment): Response
+    {
+        return $this->perform(
+            $request,
+            'event.memories.comment_deleted',
+            fn () => $this->get(MemoryModeration::class)->removeComment($this->events()->get($id), $comment),
+            'admin_event_memories',
+            array_filter(['id' => $id, 'filter' => $request->query->getString('filter'), 'q' => $request->query->getString('q'), 'sort' => $request->query->getString('sort'), 'page' => $request->query->getString('page')]),
+        );
+    }
+
     #[Route('/{id}/edit/{step}', name: 'edit', methods: ['GET', 'POST'], requirements: ['id' => self::ID_PATTERN, 'step' => self::STEP_PATTERN])]
     public function edit(Request $request, int $id, int $step): Response
     {
@@ -72,7 +130,7 @@ class EventController extends AdminBaseController
         }
 
         $editor = $this->get(EventEditor::class);
-        $form = $this->createForm(EventEditor::STEPS[$step], $editor->data($event, $step));
+        $form = $this->createForm(EventEditor::STEPS[$step], $editor->data($event, $step), $step === EventEditor::STEP_INFO ? ['organizer' => $event->getOrganizer()] : []);
 
         if ($this->submit($form, $request, function (array $data, FormInterface $form) use ($editor, $event, $step): array {
             $errors = $editor->validate($step, $data, $event);

@@ -1,0 +1,43 @@
+{% import 'site/pages/memory/_macros.html.twig' as memory %}
+
+{% set post = thread.post %}
+{% set media = thread.media %}
+{% set key = 'post:' ~ post.id ~ (media ? '/media:' ~ media.id : '') %}
+{% set count = thread.comments|length %}
+{% set full = full ?? false %}
+
+<div class="memory-thread{{ full ? ' memory-thread--full' : '' }}" data-memory-thread="{{ key }}"{% if full %} data-memory-thread-post="{{ post.id }}"{% endif %}>
+    <header class="memory-thread__head">
+        {{ memory.author(post.author, post.createdAt, 'memory-post-' ~ post.id) }}
+    </header>
+
+    <div class="memory-thread__body">
+        {% if post.content and not media %}
+            <div class="memory-thread__text{{ full and post.content|length < 90 and post.media|length == 0 ? ' memory-post__text--large' : '' }}">{{ post.content|memory_text }}</div>
+        {% endif %}
+
+        {% if full and post.media|length %}
+            <div class="memory-thread__gallery">
+                {% include 'site/pages/memory/_gallery.html.twig' with {event: event, post: post, media: post.media|map(item => {media: item})} only %}
+            </div>
+        {% endif %}
+
+        <div class="memory-thread__footer">
+            {% include 'site/pages/memory/_reactions.html.twig' with {reactions: thread.reactions} only %}
+            <span class="memory-thread__count" data-memory-comment-count="{{ key }}" {% if not count %}hidden{% endif %}>{{ 'memory.comments.count'|trans({count: count}) }}</span>
+        </div>
+
+        <ul class="memory-comments" data-memory-comments="{{ key }}">
+            {% for entry in thread.comments %}
+                {% include 'site/pages/memory/_comment.html.twig' with {event: event, entry: entry} only %}
+            {% endfor %}
+        </ul>
+
+        <p class="memory-thread__empty" data-memory-thread-empty {% if count %}hidden{% endif %}>
+            <i data-lucide="message-circle"></i>
+            {{ (media ? 'memory.thread.empty_media' : 'memory.thread.empty')|trans }}
+        </p>
+    </div>
+
+    <div class="memory-thread__form">{{ memory.comment_form(event, post, media) }}</div>
+</div>

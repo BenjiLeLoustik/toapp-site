@@ -1,0 +1,312 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'shared/components/macros/_role.html.twig' as role %}
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+
+{% set category = event.category %}
+{% set organizer_name = event.organizer.fullName ?: 'event.organizer_fallback'|trans %}
+{% set start_day = event.startsAt|format_datetime(dateStyle: 'full', timeStyle: 'none') %}
+{% set end_day = event.endsAt|format_datetime(dateStyle: 'full', timeStyle: 'none') %}
+
+{% block page_class %}site-page page-memory-show{% endblock %}
+
+{% block page_title %}{{ 'memory.show.title'|trans({event: event.title}) }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block content %}
+    <div class="site-container memory-page"
+         data-component="memory"
+         data-react-url="{{ path('memory_react', {slug: event.slug}) }}"
+         data-token="{{ csrf_token('ajax') }}"
+         data-members="{{ mentions|json_encode }}"
+         {% if media %}data-open-media="{{ media }}"{% endif %}
+         data-texts="{{ {
+             'memory.viewer.position': 'memory.viewer.position'|trans,
+             'memory.composer.too_many': 'memory.composer.too_many'|trans({max: maxFiles}),
+             'memory.mention.empty': 'memory.mention.empty'|trans,
+             'memory.thread.error': 'memory.thread.error'|trans,
+         }|json_encode }}">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'memory.index.title'|trans, url: path('memory_index')},
+            {label: event.title},
+        ]) }}
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert--success memory-page__flash" role="status">
+                <i data-lucide="circle-check"></i>
+                <p>{{ message|trans }}</p>
+            </div>
+        {% endfor %}
+
+        {% for message in app.flashes('danger') %}
+            <div class="alert alert--danger memory-page__flash" role="alert">
+                <i data-lucide="circle-alert"></i>
+                <p>{{ message }}</p>
+            </div>
+        {% endfor %}
+
+        <div class="event-hero memory-hero">
+            <span class="event-hero__placeholder" aria-hidden="true">
+                <i data-lucide="image"></i>
+            </span>
+
+            {% if event.coverPath %}
+                <img class="event-hero__image" src="{{ event.coverPath }}" alt="">
+            {% endif %}
+
+            <span class="event-hero__category memory-hero__label">
+                <i data-lucide="images"></i>
+                {{ 'memory.show.label'|trans }}
+            </span>
+        </div>
+
+        <header class="memory-head">
+            <div class="memory-head__main">
+                <h1 class="event-show__title">{{ event.title }}</h1>
+
+                <div class="event-show__host">
+                    {% if event.host %}
+                    <a class="event-show__organizer" href="{{ path('establishment_show', {slug: event.host.slug}) }}">
+                        <span class="event-show__avatar event-show__avatar--host" aria-hidden="true">{% if event.host.logoPath %}<img src="{{ event.host.logoPath }}" alt="">{% else %}{{ event.host.name|initials }}{% endif %}</span>
+                        <span>{{ 'event.show.organizer'|trans({name: event.host.name}) }}</span>
+                    {% else %}
+                    <a class="event-show__organizer" href="{{ path('profile_show', {publicId: event.organizer.publicId}) }}">
+                        <span class="event-show__avatar" aria-hidden="true">{{ avatar.content(event.organizer) }}</span>
+                        <span>{{ 'event.show.organizer'|trans({name: organizer_name}) }}</span>
+                        {{ role.badge(event.organizer.adminRole) }}
+                    {% endif %}
+                    </a>
+                </div>
+            </div>
+
+            <a class="btn btn--secondary memory-head__event" href="{{ path('event_show', {slug: event.slug}) }}">
+                <i data-lucide="calendar-days"></i>
+                {{ 'memory.show.event'|trans }}
+            </a>
+        </header>
+
+        <ul class="memory-facts">
+            <li class="memory-fact">
+                <span class="memory-fact__icon" aria-hidden="true"><i data-lucide="calendar"></i></span>
+                <span>
+                    <span class="memory-fact__label">{{ 'event.show.date'|trans }}</span>
+                    <span class="memory-fact__value">{{ start_day == end_day ? start_day : 'memory.show.date_range'|trans({start: start_day, end: end_day}) }}</span>
+                </span>
+            </li>
+            <li class="memory-fact">
+                <span class="memory-fact__icon" aria-hidden="true"><i data-lucide="map-pin"></i></span>
+                <span>
+                    <span class="memory-fact__label">{{ 'event.show.location'|trans }}</span>
+                    <span class="memory-fact__value">{{ event.venueName ? event.venueName ~ ', ' : '' }}{{ event.cityName }}</span>
+                </span>
+            </li>
+            <li class="memory-fact">
+                <span class="memory-fact__icon" aria-hidden="true"><i data-lucide="users"></i></span>
+                <span>
+                    <span class="memory-fact__label">{{ 'memory.show.members_label'|trans }}</span>
+                    <span class="memory-fact__value">{{ 'memory.show.members'|trans({count: members|length}) }}</span>
+                </span>
+            </li>
+            <li class="memory-fact">
+                <span class="memory-fact__icon" aria-hidden="true"><i data-lucide="images"></i></span>
+                <span>
+                    <span class="memory-fact__label">{{ 'memory.show.shared_label'|trans }}</span>
+                    <span class="memory-fact__value">{{ 'memory.show.shared'|trans({posts: stats.posts, media: stats.media}) }}</span>
+                </span>
+            </li>
+        </ul>
+
+        <div class="memory-layout">
+            <div class="memory-feed">
+                {% set view = postForm.view %}
+                {{ form_start(view, {action: path('memory_create', {slug: event.slug}), method: 'POST', attr: {class: 'memory-composer', enctype: 'multipart/form-data', 'data-memory-composer': ''}}) }}
+                    <div class="memory-composer__head">
+                        <span class="memory-avatar" aria-hidden="true">{{ avatar.content(app.user) }}</span>
+                        <div class="memory-composer__field" data-memory-mention>
+                            {{ form_widget(view.content, {attr: {
+                                class: 'memory-composer__input',
+                                placeholder: 'memory.composer.placeholder'|trans({name: app.user.firstName}),
+                                'aria-label': 'memory.composer.label'|trans,
+                                'data-memory-autogrow': '',
+                            }}) }}
+                        </div>
+                    </div>
+
+                    <div class="memory-composer__previews" data-memory-previews hidden></div>
+
+                    <template data-memory-preview-template>
+                        <div class="memory-composer__preview">
+                            <button type="button" class="memory-composer__remove" aria-label="{{ 'memory.composer.remove'|trans }}" title="{{ 'memory.composer.remove'|trans }}" data-memory-preview-remove>
+                                <i data-lucide="x"></i>
+                            </button>
+                        </div>
+                    </template>
+
+                    <p class="memory-composer__error" role="alert" data-memory-error hidden></p>
+
+                    <div class="memory-composer__foot">
+                        <label class="memory-composer__tool">
+                            <i data-lucide="image-plus"></i>
+                            <span>{{ 'memory.composer.media'|trans }}</span>
+                            {{ form_widget(view.media, {attr: {class: 'sr-only', 'data-memory-files': '', 'data-max': maxFiles}}) }}
+                        </label>
+                        <span class="memory-composer__tool memory-composer__tool--hint">
+                            <i data-lucide="at-sign"></i>
+                            <span>{{ 'memory.composer.mention'|trans }}</span>
+                        </span>
+                        <span class="memory-composer__limit">{{ 'memory.composer.limit'|trans({max: maxFiles}) }}</span>
+                        <button type="submit" class="btn btn--primary memory-composer__submit" data-memory-submit>
+                            <i data-lucide="send"></i>
+                            {{ 'memory.composer.submit'|trans }}
+                        </button>
+                    </div>
+                {{ form_end(view) }}
+
+                <div class="memory-posts" data-memory-posts>
+                    {% include 'site/pages/memory/_items.html.twig' with {event: event, items: items} only %}
+                </div>
+
+                <div class="memory-empty" data-memory-empty {% if items is not empty %}hidden{% endif %}>
+                    <span class="memory-empty__icon" aria-hidden="true"><i data-lucide="camera"></i></span>
+                    <h2 class="memory-empty__title">{{ 'memory.show.empty_title'|trans }}</h2>
+                    <p class="memory-empty__text">{{ 'memory.show.empty_text'|trans }}</p>
+                </div>
+
+                {% if next %}
+                    <a class="btn btn--secondary memory-feed__more" href="{{ path('memory_show', {slug: event.slug, before: next}) }}" data-memory-more>
+                        <i data-lucide="chevrons-down"></i>
+                        {{ 'memory.show.more'|trans }}
+                    </a>
+                {% elseif before %}
+                    <a class="btn btn--ghost memory-feed__more" href="{{ path('memory_show', {slug: event.slug}) }}">
+                        <i data-lucide="arrow-up"></i>
+                        {{ 'memory.show.latest'|trans }}
+                    </a>
+                {% endif %}
+            </div>
+
+            <aside class="memory-aside">
+                <section class="memory-card" aria-labelledby="memory-members-title">
+                    <h2 id="memory-members-title" class="memory-card__title">
+                        {{ 'memory.show.members_title'|trans }}
+                        <span class="memory-card__count">{{ members|length }}</span>
+                    </h2>
+                    <ul class="memory-members">
+                        {% for member in members %}
+                            <li>
+                                <a class="memory-member" href="{{ path('profile_show', {publicId: member.publicId}) }}">
+                                    <span class="memory-avatar memory-avatar--sm" aria-hidden="true">{{ avatar.content(member) }}</span>
+                                    <span class="memory-member__name">{{ member.fullName }}</span>
+                                    {% if member.id == event.organizer.id %}<span class="memory-member__role">{{ 'memory.organizer'|trans }}</span>{% endif %}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+
+                <section class="memory-card memory-card--muted">
+                    <h2 class="memory-card__title">{{ 'memory.show.rules_title'|trans }}</h2>
+                    <ul class="memory-rules">
+                        <li><i data-lucide="lock"></i>{{ 'memory.show.rules.private'|trans }}</li>
+                        <li><i data-lucide="bell"></i>{{ 'memory.show.rules.notify'|trans }}</li>
+                        <li><i data-lucide="flag"></i>{{ 'memory.show.rules.report'|trans }}</li>
+                    </ul>
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    <dialog class="memory-viewer" id="memory-viewer" aria-label="{{ 'memory.viewer.title'|trans }}" data-memory-viewer>
+        <div class="memory-viewer__stage">
+            <div class="memory-viewer__track" data-memory-viewer-track></div>
+
+            <button type="button" class="memory-viewer__nav memory-viewer__nav--previous" aria-label="{{ 'memory.viewer.previous'|trans }}" title="{{ 'memory.viewer.previous'|trans }}" data-memory-viewer-previous>
+                <i data-lucide="chevron-left"></i>
+            </button>
+            <button type="button" class="memory-viewer__nav memory-viewer__nav--next" aria-label="{{ 'memory.viewer.next'|trans }}" title="{{ 'memory.viewer.next'|trans }}" data-memory-viewer-next>
+                <i data-lucide="chevron-right"></i>
+            </button>
+
+            <span class="memory-viewer__position" data-memory-viewer-position aria-live="polite"></span>
+            <div class="memory-viewer__dots" data-memory-viewer-dots aria-hidden="true"></div>
+        </div>
+
+        <aside class="memory-viewer__side">
+            <button type="button" class="btn btn--ghost btn--icon memory-viewer__close" aria-label="{{ 'modal.close'|trans }}" title="{{ 'modal.close'|trans }}" data-memory-viewer-close>
+                <i data-lucide="x"></i>
+            </button>
+            <div class="memory-viewer__thread" data-memory-viewer-thread aria-live="polite"></div>
+        </aside>
+    </dialog>
+
+    <dialog class="memory-sheet" id="memory-sheet" aria-label="{{ 'memory.sheet.title'|trans }}" data-memory-sheet-dialog>
+        <button type="button" class="btn btn--ghost btn--icon memory-sheet__close" aria-label="{{ 'modal.close'|trans }}" title="{{ 'modal.close'|trans }}" data-memory-sheet-close>
+            <i data-lucide="x"></i>
+        </button>
+        <div class="memory-sheet__body" data-memory-sheet-body aria-live="polite"></div>
+    </dialog>
+
+    {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'memory-report-modal', reasons: reasons, view: reportForm.view, reportUrl: path('memory_report', {slug: event.slug})} %}
+        {% block title %}{{ 'memory.report.title'|trans }}{% endblock %}
+
+        {% block content %}
+            {{ form_start(view, {action: reportUrl, method: 'POST', attr: {id: 'memory-report-form', class: 'report'}}) }}
+                {{ form_widget(view.target) }}
+
+                <fieldset class="report__step">
+                    <legend class="report__lead">{{ 'memory.report.reason'|trans }}</legend>
+
+                    <div class="report__reasons">
+                        {% for reason in reasons %}
+                            <label class="choice">
+                                <input type="radio" name="{{ view.reason.vars.full_name }}" value="{{ reason.value }}" required>
+                                <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ reason.icon }}"></i></span>
+                                <span class="choice__body">
+                                    <span class="choice__label">{{ reason.label|trans }}</span>
+                                    <span class="choice__description">{{ reason.description|trans }}</span>
+                                </span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                {{ form_row(view.message, {attr: {class: 'input--textarea', placeholder: 'event.report.message_placeholder'|trans}}) }}
+                {% do view.reason.setRendered %}
+            {{ form_end(view) }}
+        {% endblock %}
+
+        {% block actions %}
+            <button type="button" class="btn btn--secondary" data-modal-close>{{ 'event.report.cancel'|trans }}</button>
+            <button type="submit" class="btn btn--primary" form="memory-report-form">
+                <i data-lucide="send"></i>
+                {{ 'event.report.submit'|trans }}
+            </button>
+        {% endblock %}
+    {% endembed %}
+
+    {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'memory-remove-modal', removeUrl: path('memory_remove', {slug: event.slug})} %}
+        {% block title %}{{ 'memory.remove.title'|trans }}{% endblock %}
+
+        {% block content %}
+            <form id="memory-remove-form" method="post" action="{{ removeUrl }}" data-memory-remove-form>
+                <input type="hidden" name="_token" value="{{ csrf_token('ajax') }}">
+                <input type="hidden" name="target" value="" data-modal-fill="target">
+                <p class="memory-remove__text">{{ 'memory.remove.text'|trans }}</p>
+            </form>
+        {% endblock %}
+
+        {% block actions %}
+            <button type="button" class="btn btn--secondary" data-modal-close>{{ 'memory.remove.cancel'|trans }}</button>
+            <button type="submit" class="btn btn--danger" form="memory-remove-form">
+                <i data-lucide="trash-2"></i>
+                {{ 'memory.remove.submit'|trans }}
+            </button>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

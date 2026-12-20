@@ -1,0 +1,100 @@
+{% extends 'site/pages/settings/_layout.html.twig' %}
+
+{% import 'site/pages/settings/establishments/_macros.html.twig' as pro %}
+
+{% set section = 'establishments' %}
+
+{% block panel %}
+    {% if establishments is empty %}
+        <section class="settings-card pro-intro">
+            <span class="pro-intro__icon" aria-hidden="true"><i data-lucide="store"></i></span>
+            <h3 class="pro-intro__title">{{ 'establishment.intro.title'|trans }}</h3>
+            <p class="pro-intro__text">{{ 'establishment.intro.text'|trans({site: website().name}) }}</p>
+
+            <ul class="pro-intro__benefits">
+                {% for key, icon in {verified: 'badge-check', page: 'layout-template', hours: 'clock', events: 'calendar-plus'} %}
+                    <li>
+                        <span class="pro-intro__benefit-icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+                        <span>
+                            <strong>{{ ('establishment.intro.benefits.' ~ key ~ '.title')|trans }}</strong>
+                            {{ ('establishment.intro.benefits.' ~ key ~ '.text')|trans }}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <a class="btn btn--primary" href="{{ path('settings_establishment_new') }}">
+                <i data-lucide="plus"></i>
+                {{ 'establishment.create'|trans }}
+            </a>
+        </section>
+
+        <section class="settings-card pro-steps" aria-labelledby="pro-steps-title">
+            <h3 id="pro-steps-title" class="settings-row__title">{{ 'establishment.steps.title'|trans }}</h3>
+            <ol class="pro-steps__list">
+                {% for key in ['request', 'review', 'publish'] %}
+                    <li>
+                        <span class="pro-steps__number" aria-hidden="true">{{ loop.index }}</span>
+                        <span>
+                            <strong>{{ ('establishment.steps.' ~ key ~ '.title')|trans }}</strong>
+                            {{ ('establishment.steps.' ~ key ~ '.text')|trans }}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ol>
+        </section>
+    {% else %}
+        <ul class="pro-list">
+            {% for establishment in establishments %}
+                <li class="settings-card pro-card">
+                    <div class="pro-card__cover" aria-hidden="true">
+                        {% if establishment.coverPath %}<img src="{{ establishment.coverPath }}" alt="" loading="lazy">{% endif %}
+                    </div>
+
+                    <div class="pro-card__body">
+                        {{ pro.logo(establishment, 'pro-card__logo') }}
+
+                        <div class="pro-card__identity">
+                            <h3 class="pro-card__name">{{ establishment.name }}</h3>
+                            <p class="pro-card__meta">
+                                <i data-lucide="{{ establishment.type.icon }}"></i>
+                                {{ establishment.type.label|trans }} · {{ establishment.cityName }}
+                            </p>
+                        </div>
+
+                        {{ pro.status(establishment) }}
+                    </div>
+
+                    <p class="pro-card__hint">{{ ('establishment.hints.' ~ establishment.status.value)|trans }}</p>
+
+                    <div class="pro-card__actions">
+                        <a class="btn btn--primary btn--sm" href="{{ path('settings_establishment_edit', {id: establishment.id, tab: 'presentation'}) }}">
+                            <i data-lucide="pencil"></i>
+                            {{ 'establishment.manage'|trans }}
+                        </a>
+                        {% if establishment.approved %}
+                            <a class="btn btn--secondary btn--sm" href="{{ path('establishment_show', {slug: establishment.slug}) }}">
+                                <i data-lucide="eye"></i>
+                                {{ 'establishment.view'|trans }}
+                            </a>
+                            <a class="btn btn--secondary btn--sm" href="{{ path('event_create', {step: 1}) }}">
+                                <i data-lucide="calendar-plus"></i>
+                                {{ 'establishment.new_event'|trans }}
+                            </a>
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <footer class="pro-list__footer">
+            <p class="field__hint">{{ 'establishment.count'|trans({count: establishments|length, max: max}) }}</p>
+            {% if canCreate %}
+                <a class="btn btn--secondary" href="{{ path('settings_establishment_new') }}">
+                    <i data-lucide="plus"></i>
+                    {{ 'establishment.add'|trans }}
+                </a>
+            {% endif %}
+        </footer>
+    {% endif %}
+{% endblock %}

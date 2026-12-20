@@ -13,6 +13,7 @@ use App\Repository\EventRepository;
 use App\Website\WebsiteContext;
 use NeoPHP\Component\Http\Request\UploadedFile;
 use NeoPHP\Component\Session\SessionManagerInterface;
+use NeoPHP\Package\Security\SecurityManagerInterface;
 use NeoPHP\Package\Translation\TranslationManagerInterface;
 
 class EventDraftManager
@@ -28,6 +29,7 @@ class EventDraftManager
         private WebsiteContext $website,
         private TranslationManagerInterface $translator,
         private FollowManager $follows,
+        private SecurityManagerInterface $security,
     ) {
     }
 
@@ -70,6 +72,10 @@ class EventDraftManager
 
         if ($step === EventEditor::STEP_INFO) {
             $data['cover'] = $cover !== null ? $this->editor->storeCover($cover) : ($draft[$step]['cover'] ?? null);
+
+            if (($data['establishment'] ?? null) !== ($draft[$step]['establishment'] ?? null)) {
+                unset($draft[EventEditor::STEP_LOCATION]);
+            }
         }
 
         $draft[$step] = $data;
@@ -112,17 +118,26 @@ class EventDraftManager
                 'maxPerReservation' => self::DEFAULT_MAX_PER_RESERVATION,
                 'currency' => $this->website->currency()?->getCode(),
             ],
-            EventEditor::STEP_LOCATION => [
+            EventEditor::STEP_LOCATION => $this->hostDefaults() ?? [
                 'addressVisible' => true,
             ],
             EventEditor::STEP_OPTIONS => [
                 'options' => [],
+                'memories' => false,
                 'status' => EventStatus::Published->value,
             ],
             default => [
                 'access' => EventAccess::Public->value,
             ],
         };
+    }
+
+    private function hostDefaults(): ?array
+    {
+        $user = $this->security->getUser();
+        $host = $this->editor->establishment($this->draft()[EventEditor::STEP_INFO]['establishment'] ?? null, $user instanceof User ? $user : null);
+
+        return $host === null ? null : $this->editor->hostLocation($host);
     }
 
     private function draft(): array

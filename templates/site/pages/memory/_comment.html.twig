@@ -1,0 +1,25 @@
+{% import 'site/pages/memory/_macros.html.twig' as memory %}
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+
+{% set comment = entry.comment %}
+{% set author = comment.author %}
+{% set anchor = 'memory-comment-' ~ comment.id %}
+{% set mine = comment.writtenBy(app.user) %}
+
+<li class="memory-comment" id="{{ anchor }}">
+    <a class="memory-avatar memory-avatar--sm" href="{{ path('profile_show', {publicId: author.publicId}) }}" aria-hidden="true" tabindex="-1">{{ avatar.content(author) }}</a>
+
+    <div class="memory-comment__main">
+        <div class="memory-comment__bubble">
+            <a class="memory-comment__name" href="{{ path('profile_show', {publicId: author.publicId}) }}">{{ author.fullName ?: 'memory.member_fallback'|trans }}</a>
+            <p class="memory-comment__text">{{ comment.content|memory_text }}</p>
+        </div>
+
+        <div class="memory-comment__meta">
+            {% include 'site/pages/memory/_reactions.html.twig' with {reactions: entry.reactions, compact: true} only %}
+            <time class="memory-comment__date" datetime="{{ comment.createdAt|date('c') }}" title="{{ comment.createdAt|format_datetime(dateStyle: 'full', timeStyle: 'short') }}">{{ comment.createdAt|format_datetime(dateStyle: 'short', timeStyle: 'short') }}</time>
+        </div>
+    </div>
+
+    {{ memory.menu(anchor ~ '-menu', 'comment:' ~ comment.id, not mine, mine or event.organizedBy(app.user), 'comment') }}
+</li>

@@ -79,6 +79,20 @@
             {% endif %}
         </div>
 
+        {% if memories %}
+            <a class="memory-banner" href="{{ path('memory_show', {slug: event.slug}) }}">
+                <span class="memory-banner__icon" aria-hidden="true"><i data-lucide="images"></i></span>
+                <span class="memory-banner__body">
+                    <span class="memory-banner__title">{{ 'memory.banner.title'|trans }}</span>
+                    <span class="memory-banner__text">{{ 'memory.banner.text'|trans }}</span>
+                </span>
+                <span class="memory-banner__action">
+                    {{ 'memory.banner.action'|trans }}
+                    <i data-lucide="arrow-right"></i>
+                </span>
+            </a>
+        {% endif %}
+
         <div class="event-show"
              {% if bookable %}data-component="reservation"{% endif %}
              data-locale="{{ website('locale.code', 'fr') }}"
@@ -91,13 +105,21 @@
                     <h1 class="event-show__title">{{ event.title }}</h1>
 
                     <div class="event-show__host">
-                        <a class="event-show__organizer" href="{{ path('profile_show', {publicId: event.organizer.publicId}) }}">
-                            <span class="event-show__avatar" aria-hidden="true">{{ avatar.content(event.organizer) }}</span>
-                            <span>{{ 'event.show.organizer'|trans({name: organizer_name}) }}</span>
-                            {{ role.badge(event.organizer.adminRole) }}
-                        </a>
-                        {{ trusts.badge(event.organizer) }}
-                        <span class="event-show__follow">{{ follow.button(event.organizer, 'sm') }}</span>
+                        {% if event.host %}
+                            <a class="event-show__organizer" href="{{ path('establishment_show', {slug: event.host.slug}) }}">
+                                <span class="event-show__avatar event-show__avatar--host" aria-hidden="true">{% if event.host.logoPath %}<img src="{{ event.host.logoPath }}" alt="">{% else %}{{ event.host.name|initials }}{% endif %}</span>
+                                <span>{{ 'event.show.organizer'|trans({name: event.host.name}) }}</span>
+                            </a>
+                            <span class="establishment-verified" title="{{ 'establishment.verified_help'|trans }}"><i data-lucide="badge-check"></i>{{ 'establishment.verified'|trans }}</span>
+                        {% else %}
+                            <a class="event-show__organizer" href="{{ path('profile_show', {publicId: event.organizer.publicId}) }}">
+                                <span class="event-show__avatar" aria-hidden="true">{{ avatar.content(event.organizer) }}</span>
+                                <span>{{ 'event.show.organizer'|trans({name: organizer_name}) }}</span>
+                                {{ role.badge(event.organizer.adminRole) }}
+                            </a>
+                            {{ trusts.badge(event.organizer) }}
+                            <span class="event-show__follow">{{ follow.button(event.organizer, 'sm') }}</span>
+                        {% endif %}
                     </div>
 
                 </header>

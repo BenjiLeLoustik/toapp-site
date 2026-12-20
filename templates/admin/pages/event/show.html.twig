@@ -67,6 +67,10 @@
                             danger: true,
                         }) }}
                     {% endif %}
+                    <a class="btn btn--secondary" href="{{ path('admin_event_memories', {id: event.id}) }}">
+                        <i data-lucide="images"></i>
+                        {{ 'event.memories.title'|trans({}, 'admin_messages') }}
+                    </a>
                     {% if not event.cancelled %}
                         <a class="btn btn--primary" href="{{ path('admin_event_edit', {id: event.id, step: 1}) }}">
                             <i data-lucide="pencil"></i>

@@ -1,0 +1,71 @@
+{% extends 'site/pages/settings/_layout.html.twig' %}
+
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% set section = 'establishments' %}
+{% set panel = 'establishment_new' %}
+
+{% block panel %}
+    {% set view = form.view %}
+
+    <div class="alert alert--info pro-notice">
+        <i data-lucide="shield-check"></i>
+        <p>{{ 'establishment.request.notice'|trans({site: website().name}) }}</p>
+    </div>
+
+    {{ form_start(view, {attr: {class: 'settings-form', novalidate: true}}) }}
+        {{ form_errors(view) }}
+
+        <section class="settings-card">
+            <div class="settings-row">
+                <div class="settings-row__intro">
+                    <h3 class="settings-row__title"><span class="pro-step" aria-hidden="true">1</span>{{ 'establishment.request.identity'|trans }}</h3>
+                    <p class="settings-row__help">{{ 'establishment.request.identity_help'|trans }}</p>
+                </div>
+                <div class="settings-row__control settings-row__fields">
+                    {{ form_row(view.name) }}
+                    {{ search_select.row(view.type, 'establishment.fields.type_search'|trans) }}
+                </div>
+            </div>
+
+            <div class="settings-row">
+                <div class="settings-row__intro">
+                    <h3 class="settings-row__title"><span class="pro-step" aria-hidden="true">2</span>{{ 'establishment.request.address'|trans }}</h3>
+                    <p class="settings-row__help">{{ 'establishment.request.address_help'|trans }}</p>
+                </div>
+                <div class="settings-row__control settings-row__fields">
+                    <div class="event-form__grid">
+                        {{ search_select.remote_row(view.locality, path('locality_search'), {
+                            label: 'establishment.fields.city'|trans,
+                            placeholder: 'event.create.fields.city_placeholder'|trans,
+                            search: 'event.create.fields.city_search'|trans,
+                            start: 'event.create.fields.city_start'|trans,
+                            text: locality ? locality.name : '',
+                            fill: {postalCode: view.postalCode.vars.id},
+                        }) }}
+                        {{ form_row(view.postalCode) }}
+                    </div>
+                    {{ form_row(view.address) }}
+                </div>
+            </div>
+
+            <div class="settings-row">
+                <div class="settings-row__intro">
+                    <h3 class="settings-row__title"><span class="pro-step" aria-hidden="true">3</span>{{ 'establishment.request.legal'|trans }}</h3>
+                    <p class="settings-row__help">{{ 'establishment.request.legal_help'|trans }}</p>
+                </div>
+                <div class="settings-row__control settings-row__fields">
+                    {% include 'site/pages/settings/establishments/_legal_fields.html.twig' with {view: view} only %}
+                </div>
+            </div>
+        </section>
+
+        <footer class="settings-panel__actions">
+            <a class="btn btn--secondary" href="{{ path('settings_establishments') }}">{{ 'settings.back'|trans }}</a>
+            <button type="submit" class="btn btn--primary">
+                <i data-lucide="send"></i>
+                {{ 'settings.sections.establishment_new.submit'|trans }}
+            </button>
+        </footer>
+    {{ form_end(view) }}
+{% endblock %}
