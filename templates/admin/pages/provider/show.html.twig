@@ -1,0 +1,206 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+
+{% macro detail(icon, label, value, mono = false) %}
+    <div class="admin-event-detail">
+        <span class="admin-event-detail__icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+        <dt>{{ label }}</dt>
+        <dd{% if mono %} class="admin-mono"{% endif %}>{{ value }}</dd>
+    </div>
+{% endmacro %}
+
+{% macro decision(id, action, title, text, label, icon) %}
+    <button type="button" class="btn btn--secondary my-event__remove" data-modal-open="{{ id }}" aria-haspopup="dialog">
+        <i data-lucide="{{ icon }}"></i>
+        {{ label }}
+    </button>
+
+    {% embed 'shared/components/embeds/_modal.html.twig' with {id: id, action: action, title: title, text: text, label: label} only %}
+        {% block title %}{{ title }}{% endblock %}
+        {% block content %}
+            <form id="{{ id }}-form" method="post" action="{{ action }}" class="admin-stack">
+                <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                <p class="my-event-remove">{{ text }}</p>
+                <div class="field">
+                    <label class="field__label" for="{{ id }}-note">{{ 'establishment.decision.note'|trans({}, 'admin_messages') }}</label>
+                    <textarea id="{{ id }}-note" class="input input--textarea" name="note" rows="4" maxlength="1000" required></textarea>
+                    <p class="field__hint">{{ 'establishment.decision.note_help'|trans({}, 'admin_messages') }}</p>
+                </div>
+            </form>
+        {% endblock %}
+        {% block actions %}
+            <button type="button" class="btn btn--secondary" data-modal-close>{{ 'form.cancel'|trans({}, 'admin_messages') }}</button>
+            <button type="submit" class="btn btn--danger" form="{{ id }}-form">{{ label }}</button>
+        {% endblock %}
+    {% endembed %}
+{% endmacro %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ provider.name }}{% endblock %}
+
+{% block content %}
+    {% set owner = provider.owner %}
+    <div class="admin-container admin-stack">
+        {{ ui.back(path('admin_provider_index'), 'provider.index.title'|trans({}, 'admin_messages')) }}
+
+        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        <header class="admin-event-card">
+            <div class="admin-event-card__cover" aria-hidden="true">
+                {% if provider.coverPath %}<img src="{{ provider.coverPath }}" alt="">{% else %}<i data-lucide="{{ provider.icon }}"></i>{% endif %}
+            </div>
+
+            <div class="admin-event-card__body">
+                <div class="admin-title">
+                    <h1>{{ provider.name }}</h1>
+                    {{ ui.badge(('provider.status.' ~ provider.status.value)|trans({}, 'admin_messages'), provider.status.tone) }}
+                    {{ ui.badge((provider.internal ? 'provider.kind.internal' : 'provider.kind.external')|trans({}, 'admin_messages'), provider.internal ? 'published' : null) }}
+                </div>
+
+                <ul class="admin-meta">
+                    {% for category in provider.categoryList %}<li><i data-lucide="{{ category.icon }}"></i>{{ category.name }}</li>{% endfor %}
+                    <li><i data-lucide="map-pin"></i>{{ provider.fullAddress }}</li>
+                    <li><i data-lucide="radar"></i>{{ 'provider.show.radius'|trans({radius: provider.radius}, 'admin_messages') }}</li>
+                    <li><i data-lucide="layers"></i>{{ 'provider.show.capacity'|trans({count: provider.capacity}, 'admin_messages') }}</li>
+                    <li><i data-lucide="send"></i>{{ (provider.createdBy ? 'provider.show.created' : 'establishment.show.submitted')|trans({date: provider.submittedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short'), name: provider.createdBy ? (provider.createdBy.fullName ?: provider.createdBy.email) : ''}, 'admin_messages') }}</li>
+                </ul>
+
+                <div class="admin-head__actions">
+                    <a class="btn btn--secondary" href="{{ path('provider_show', {slug: provider.slug}) }}" target="_blank" rel="noopener">
+                        <i data-lucide="eye"></i>
+                        {{ 'list.view'|trans({}, 'admin_messages') }}
+                    </a>
+                    {% if provider.pending or provider.suspended or provider.rejected %}
+                        {% if not provider.rejected %}
+                            {{ _self.decision('provider-reject', path('admin_provider_reject', {id: provider.id}), 'provider.decision.reject_title'|trans({}, 'admin_messages'), 'provider.decision.reject_text'|trans({}, 'admin_messages'), 'establishment.decision.reject'|trans({}, 'admin_messages'), 'circle-x') }}
+                        {% endif %}
+                        {{ ui.confirm('provider-approve', {
+                            label: (provider.suspended ? 'provider.decision.restore' : 'provider.decision.approve')|trans({}, 'admin_messages'),
+                            title: 'provider.decision.approve_title'|trans({}, 'admin_messages'),
+                            text: 'provider.decision.approve_text'|trans({name: provider.name}, 'admin_messages'),
+                            url: path('admin_provider_approve', {id: provider.id}),
+                            icon: 'badge-check',
+                            primary: true,
+                        }) }}
+                    {% else %}
+                        {{ _self.decision('provider-suspend', path('admin_provider_suspend', {id: provider.id}), 'provider.decision.suspend_title'|trans({}, 'admin_messages'), 'provider.decision.suspend_text'|trans({}, 'admin_messages'), 'establishment.decision.suspend'|trans({}, 'admin_messages'), 'ban') }}
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        {% if provider.reviewNote or (provider.reviewedAt and not provider.createdBy) %}
+            <div class="alert alert--{{ provider.approved ? 'success' : 'danger' }}">
+                <i data-lucide="{{ provider.status.icon }}"></i>
+                <p>
+                    {{ 'establishment.show.reviewed'|trans({date: provider.reviewedAt ? provider.reviewedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') : '—', name: provider.reviewedBy ? (provider.reviewedBy.fullName ?: provider.reviewedBy.email) : '—'}, 'admin_messages') }}
+                    {% if provider.reviewNote %}<br><strong>{{ 'establishment.decision.note'|trans({}, 'admin_messages') }} :</strong> {{ provider.reviewNote }}{% endif %}
+                </p>
+            </div>
+        {% endif %}
+
+        <div class="admin-event-layout">
+            <div class="admin-stack">
+                <section class="admin-card" aria-labelledby="legal-title">
+                    <h2 id="legal-title" class="admin-card__title">{{ 'establishment.show.legal'|trans({}, 'admin_messages') }}</h2>
+                    {% if provider.hasLegal %}
+                        <dl class="admin-event-details">
+                            {{ _self.detail('building', 'establishment.fields.legal_name'|trans, provider.legalName) }}
+                            {{ _self.detail('hash', 'establishment.fields.siret'|trans, provider.siret, true) }}
+                            {{ _self.detail('receipt-euro', 'establishment.fields.vat'|trans, provider.vatNumber ?: '—', true) }}
+                            {{ _self.detail('user-round-check', 'establishment.fields.role'|trans, provider.requesterRole ? provider.requesterRole.label|trans : '—') }}
+                        </dl>
+                        <div class="admin-head__actions">
+                            <a class="btn btn--secondary btn--sm" href="https://annuaire-entreprises.data.gouv.fr/etablissement/{{ provider.siret }}" target="_blank" rel="noopener noreferrer">
+                                <i data-lucide="search-check"></i>
+                                {{ 'establishment.show.check_siret'|trans({}, 'admin_messages') }}
+                            </a>
+                        </div>
+                        <p class="field__hint">{{ 'establishment.show.check_hint'|trans({}, 'admin_messages') }}</p>
+                    {% else %}
+                        <p class="stat-empty">{{ (provider.internal ? 'provider.show.legal_internal' : 'provider.show.legal_missing')|trans({site: website().name}, 'admin_messages') }}</p>
+                    {% endif %}
+                </section>
+
+                {% if provider.hasLegal %}
+                    <section class="admin-card" aria-labelledby="proof-title">
+                        <h2 id="proof-title" class="admin-card__title">{{ 'establishment.show.proof'|trans({}, 'admin_messages') }}</h2>
+                        {% if proofAvailable %}
+                            {% if proofImage %}
+                                <a class="establishment-proof" href="{{ path('admin_provider_proof', {id: provider.id}) }}" target="_blank" rel="noopener">
+                                    <img src="{{ path('admin_provider_proof', {id: provider.id}) }}" alt="{{ 'establishment.show.proof'|trans({}, 'admin_messages') }}">
+                                </a>
+                            {% endif %}
+                            <a class="btn btn--secondary btn--sm" href="{{ path('admin_provider_proof', {id: provider.id}) }}" target="_blank" rel="noopener">
+                                <i data-lucide="file-search"></i>
+                                {{ 'establishment.show.open_proof'|trans({name: provider.proofName ?? ''}, 'admin_messages') }}
+                            </a>
+                        {% else %}
+                            <p class="stat-empty">{{ 'establishment.show.no_proof'|trans({}, 'admin_messages') }}</p>
+                        {% endif %}
+                    </section>
+                {% endif %}
+
+                {% if provider.tagline or provider.description %}
+                    <section class="admin-card" aria-labelledby="description-title">
+                        <h2 id="description-title" class="admin-card__title">{{ 'event.show.description'|trans({}, 'admin_messages') }}</h2>
+                        <div class="admin-event-description">
+                            {% if provider.tagline %}<p><strong>{{ provider.tagline }}</strong></p>{% endif %}
+                            {% if provider.description %}<p>{{ provider.description|nl2br }}</p>{% endif %}
+                        </div>
+                    </section>
+                {% endif %}
+            </div>
+
+            <aside class="admin-stack">
+                <section class="admin-card" aria-labelledby="owner-title">
+                    <h2 id="owner-title" class="admin-card__title">{{ 'provider.show.account'|trans({}, 'admin_messages') }}</h2>
+                    <div class="admin-event-organizer">
+                        <span class="admin-avatar" aria-hidden="true">{{ avatar.content(owner) }}</span>
+                        <div class="admin-event-bookings__main">
+                            {% if is_granted('admin.users') %}<a href="{{ path('admin_user_show', {id: owner.id}) }}">{{ owner.fullName ?: owner.email }}</a>{% else %}<strong>{{ owner.fullName ?: owner.email }}</strong>{% endif %}
+                            <span>{{ owner.email }}</span>
+                        </div>
+                    </div>
+                    <div class="admin-head__actions">
+                        {{ ui.confirm('provider-invite', {
+                            label: 'provider.invite.submit'|trans({}, 'admin_messages'),
+                            title: 'provider.invite.title'|trans({}, 'admin_messages'),
+                            text: 'provider.invite.text'|trans({email: owner.email, days: invitationDays}, 'admin_messages'),
+                            url: path('admin_provider_invite', {id: provider.id}),
+                            icon: 'mail',
+                        }) }}
+                        {{ ui.confirm('provider-internal', {
+                            label: (provider.internal ? 'provider.internal.unset' : 'provider.internal.set')|trans({}, 'admin_messages'),
+                            title: (provider.internal ? 'provider.internal.unset_title' : 'provider.internal.set_title')|trans({}, 'admin_messages'),
+                            text: (provider.internal ? 'provider.internal.unset_text' : 'provider.internal.set_text')|trans({name: provider.name, site: website().name}, 'admin_messages'),
+                            url: path('admin_provider_internal', {id: provider.id}),
+                            icon: provider.internal ? 'building' : 'building-2',
+                        }) }}
+                    </div>
+                </section>
+
+                <section class="admin-card" aria-labelledby="contact-title">
+                    <h2 id="contact-title" class="admin-card__title">{{ 'establishment.show.contact'|trans({}, 'admin_messages') }}</h2>
+                    <ul class="admin-list">
+                        <li><span>{{ 'establishment.fields.phone'|trans }}</span><span>{{ provider.phone ?: '—' }}</span></li>
+                        <li><span>{{ 'establishment.fields.email'|trans }}</span><span>{{ provider.email ?: '—' }}</span></li>
+                        <li><span>{{ 'establishment.fields.website'|trans }}</span>{% if provider.website %}<a href="{{ provider.website }}" target="_blank" rel="noopener noreferrer nofollow">{{ provider.website|replace({'https://': '', 'http://': ''}) }}</a>{% else %}<span>—</span>{% endif %}</li>
+                    </ul>
+                </section>
+
+                <section class="admin-card" aria-labelledby="content-title">
+                    <h2 id="content-title" class="admin-card__title">{{ 'provider.show.content'|trans({}, 'admin_messages') }}</h2>
+                    <ul class="admin-list">
+                        <li><span>{{ 'establishment.tabs.photos'|trans }}</span><strong>{{ provider.photos|length }}</strong></li>
+                        <li><span>{{ 'provider.tabs.prices'|trans }}</span><strong>{{ provider.prices|length }}</strong></li>
+                    </ul>
+                </section>
+            </aside>
+        </div>
+    </div>
+{% endblock %}

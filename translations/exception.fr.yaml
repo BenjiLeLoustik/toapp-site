@@ -275,6 +275,45 @@ notification:
 follow:
     self: Vous ne pouvez pas vous suivre vous-même.
 
+provider:
+    not_found: Ce prestataire est introuvable.
+    account_required: Seul un compte prestataire peut créer une fiche prestataire.
+    already_exists: Votre compte a déjà une fiche prestataire.
+    email_taken: Un compte existe déjà avec cette adresse e-mail.
+    owner_blocked: Le compte de ce prestataire est bloqué.
+    categories_required: Choisissez au moins un métier.
+    resubmit_forbidden: Vos informations légales ne peuvent pas être modifiées pour le moment.
+    invitation_not_sent: L’invitation n’a pas pu être envoyée. Vérifiez l’adresse e-mail du compte.
+
+provider_review:
+    forbidden: Vous pourrez noter ce prestataire une fois la prestation terminée.
+
+service_request:
+    not_found: Cette demande de prestation est introuvable.
+    invalid: Cette demande de prestation n’est pas valide.
+    event_closed: Cet évènement est passé ou annulé.
+    provider_unavailable: Ce prestataire ne reçoit plus de demandes pour le moment.
+    already_sent: Vous avez déjà une demande en cours avec ce prestataire pour cet évènement.
+    out_of_zone: Cet évènement est en dehors de la zone d’intervention de ce prestataire.
+    own_provider: Vous ne pouvez pas être le prestataire de votre propre évènement.
+    provider_busy: Ce prestataire est déjà réservé sur ce créneau.
+    waiting: C’est à l’autre partie de répondre à votre proposition.
+    offer_changed: La proposition a changé entre-temps. Vérifiez le nouveau prix avant d’accepter.
+    same_offer: Vous avez déjà proposé ce prix.
+    price_invalid: "Indiquez un prix supérieur à 0 et inférieur ou égal à {max}."
+    message_empty: Écrivez un message avant de l’envoyer.
+    message_too_long: "Votre message dépasse {max} caractères."
+    discussion_closed: Cette discussion est fermée.
+    expired_form: La page a expiré, réessayez.
+    slot_taken: Vous avez déjà atteint votre nombre maximal de prestations sur ce créneau.
+    not_approved: Votre fiche doit être en ligne pour accepter une demande.
+    closed: Cette demande ne peut plus être modifiée.
+    note_required: Expliquez votre décision.
+
+provider_category:
+    not_found: Ce métier est introuvable.
+    in_use: Des prestataires exercent ce métier. Désactivez-le plutôt.
+
 establishment_type:
     not_found: Ce type d’établissement est introuvable.
     in_use: Des établissements utilisent ce type. Désactivez-le plutôt.

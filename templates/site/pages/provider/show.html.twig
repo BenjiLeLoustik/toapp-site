@@ -1,0 +1,377 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_social.html.twig' as social %}
+{% import 'shared/components/macros/_trust.html.twig' as trusts %}
+
+{% set url = url('provider_show', {slug: provider.slug}) %}
+{% set photos = provider.photos %}
+{% set categories = provider.categoryList %}
+{% set radius = provider.radius %}
+{% set zoom = radius <= 10 ? 10 : (radius <= 25 ? 9 : (radius <= 60 ? 8 : (radius <= 120 ? 7 : (radius <= 250 ? 6 : 5)))) %}
+
+{% block page_class %}site-page page-establishment page-provider{% endblock %}
+
+{% block page_title %}{{ provider.name }} · {{ categories|map(category => category.name)|join(', ') }} · {{ provider.cityName }}{% endblock %}
+
+{% block description %}{{ (provider.tagline ?: provider.description ?: provider.name)|excerpt(160) }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    {% if not provider.approved %}<meta name="robots" content="noindex, nofollow">{% endif %}
+    <link rel="canonical" href="{{ url }}">
+    <meta property="og:site_name" content="{{ website().name }}">
+    <meta property="og:type" content="business.business">
+    <meta property="og:title" content="{{ provider.name }}">
+    <meta property="og:description" content="{{ (provider.tagline ?: provider.description ?: categories|map(category => category.name)|join(', '))|excerpt(160) }}">
+    <meta property="og:url" content="{{ url }}">
+    {% if provider.coverPath ?: provider.logoPath %}
+        <meta property="og:image" content="{{ url('home_index')|trim('/', 'right') ~ (provider.coverPath ?: provider.logoPath) }}">
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'provider.show.breadcrumb'|trans},
+            {label: provider.name},
+        ]) }}
+
+        {% if not provider.approved %}
+            <div class="alert alert--info place-flash" role="status">
+                <i data-lucide="eye-off"></i>
+                <p>{{ 'provider.show.preview'|trans }}</p>
+            </div>
+        {% endif %}
+
+        <header class="place-hero">
+            <div class="place-hero__cover" aria-hidden="true">
+                {% if provider.coverPath %}
+                    <img src="{{ provider.coverPath }}" alt="">
+                {% elseif photos is not empty %}
+                    <img src="{{ image(photos.first.path, 'medium') }}" alt="">
+                {% endif %}
+            </div>
+
+            <div class="place-hero__body">
+                <span class="place-hero__logo" aria-hidden="true">
+                    {% if provider.logoPath %}<img src="{{ provider.logoPath }}" alt="">{% else %}<i data-lucide="{{ provider.icon }}"></i>{% endif %}
+                </span>
+
+                <div class="place-hero__identity">
+                    <div class="place-hero__title">
+                        <h1>{{ provider.name }}</h1>
+                        {% if provider.approved %}
+                            {% if provider.internal %}
+                                <span class="establishment-verified provider-verified--internal" title="{{ 'provider.internal_help'|trans({site: website().name}) }}"><i data-lucide="building"></i>{{ 'provider.internal'|trans({site: website().name}) }}</span>
+                            {% else %}
+                                <span class="establishment-verified" title="{{ 'provider.verified_help'|trans }}"><i data-lucide="badge-check"></i>{{ 'establishment.verified'|trans }}</span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+
+                    {% if provider.tagline %}<p class="place-hero__tagline">{{ provider.tagline }}</p>{% endif %}
+
+                    <ul class="place-hero__meta">
+                        {% if reviews.summary.average %}<li><a class="place-hero__rating" href="#place-reviews"><i data-lucide="star"></i><strong>{{ reviews.summary.average|number_format(1, ',') }}</strong><span>{{ 'establishment.reviews.count'|trans({count: reviews.summary.total}) }}</span></a></li>{% endif %}
+                        {% if categories is not empty %}<li><i data-lucide="{{ provider.icon }}"></i>{{ categories|map(category => category.name)|join(' · ') }}</li>{% endif %}
+                        <li><i data-lucide="map-pin"></i>{{ provider.cityName }}</li>
+                        <li><i data-lucide="radar"></i>{{ 'provider.show.radius_short'|trans({radius: radius}) }}</li>
+                    </ul>
+                </div>
+
+                <div class="place-hero__actions">
+                    {% if own %}
+                        <a class="btn btn--primary" href="{{ path('settings_provider_edit', {tab: 'presentation'}) }}">
+                            <i data-lucide="pencil"></i>
+                            {{ 'provider.show.edit'|trans }}
+                        </a>
+                    {% endif %}
+                    {% if provider.approved and not own %}
+                        <a class="btn btn--primary" href="{{ path('service_request_create', {slug: provider.slug}) }}">
+                            <i data-lucide="send"></i>
+                            {{ 'service_request.request'|trans }}
+                        </a>
+                    {% endif %}
+                    {% if provider.phone %}
+                        <a class="btn btn--secondary" href="tel:{{ provider.phone|replace({' ': '', '.': '', '-': ''}) }}">
+                            <i data-lucide="phone"></i>
+                            {{ 'establishment.show.call'|trans }}
+                        </a>
+                    {% endif %}
+                    {% if provider.email %}
+                        <a class="btn btn--secondary" href="mailto:{{ provider.email }}">
+                            <i data-lucide="mail"></i>
+                            {{ 'provider.show.write'|trans }}
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <div class="place-layout">
+            <div class="place-main">
+                <section class="place-section" aria-labelledby="provider-about-title">
+                    <h2 id="provider-about-title" class="place-section__title">{{ 'provider.show.about'|trans }}</h2>
+                    {% if provider.description %}
+                        <div class="place-about">{{ provider.description|nl2br }}</div>
+                    {% else %}
+                        <p class="place-card__muted">{{ 'provider.show.no_description'|trans }}</p>
+                    {% endif %}
+                    {% if categories is not empty %}
+                        <ul class="place-amenities" aria-label="{{ 'provider.fields.categories'|trans }}">
+                            {% for category in categories %}
+                                <li><i data-lucide="{{ category.icon }}"></i>{{ category.name }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </section>
+
+                {% if menu is not empty %}
+                    <section class="place-section" aria-labelledby="provider-menu-title">
+                        <h2 id="provider-menu-title" class="place-section__title">{{ 'provider.show.prices'|trans }}</h2>
+                        <div class="provider-rates">
+                            {% for section, items in menu %}
+                                <div class="place-menu__group">
+                                    {% if section %}
+                                        <h3 class="place-menu__section">
+                                            <span class="place-menu__section-name">{{ section }}</span>
+                                        </h3>
+                                    {% endif %}
+                                    <ul class="provider-rates__list">
+                                        {% for item in items %}
+                                            <li class="provider-rates__item">
+                                                <div class="provider-rates__line">
+                                                    <span class="place-menu__name">{{ item.name }}</span>
+                                                    <span class="provider-rates__leader" aria-hidden="true"></span>
+                                                    <span class="place-menu__price">{{ item.price|money(provider.currency, free: true) }}</span>
+                                                </div>
+                                                {% if item.description %}<p class="place-menu__description">{{ item.description }}</p>{% endif %}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <p class="place-card__note"><i data-lucide="info"></i>{{ 'provider.show.prices_note'|trans }}</p>
+                    </section>
+                {% endif %}
+
+                {% if photos is not empty %}
+                    <section class="place-section" aria-labelledby="provider-photos-title">
+                        <div class="place-section__head">
+                            <h2 id="provider-photos-title" class="place-section__title">{{ 'provider.show.photos'|trans }}</h2>
+                            <span class="place-section__count">{{ photos|length }}</span>
+                        </div>
+                        <div class="place-gallery place-gallery--{{ min(photos|length, 5) }}"
+                             data-component="establishment-gallery"
+                             data-photos="{{ photos|map(photo => image(photo.path, 'medium'))|json_encode }}"
+                             data-label-previous="{{ 'carousel.previous'|trans }}"
+                             data-label-next="{{ 'carousel.next'|trans }}"
+                             data-label-close="{{ 'modal.close'|trans }}"
+                             data-label-counter="{{ 'establishment.show.photo_counter'|trans }}">
+                            {% for photo in photos|slice(0, 5) %}
+                                <button type="button" class="place-gallery__item" data-gallery-index="{{ loop.index0 }}" aria-label="{{ 'establishment.show.open_photo'|trans({position: loop.index}) }}">
+                                    <img src="{{ image(photo.path, 'medium') }}" alt="" loading="lazy">
+                                    {% if loop.last and photos|length > 5 %}<span class="place-gallery__more">+{{ photos|length - 5 }}</span>{% endif %}
+                                </button>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
+
+                <section class="place-section" id="place-reviews" aria-labelledby="place-reviews-title">
+                    <h2 id="place-reviews-title" class="place-section__title">{{ 'establishment.reviews.title'|trans }}</h2>
+
+                    <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger')) }}</div>
+
+                    <div class="place-reviews">
+                        <div class="place-rating">
+                            <div class="place-rating__score">
+                                <strong>{{ reviews.summary.average ? reviews.summary.average|number_format(1, ',') : '–' }}</strong>
+                                {{ trusts.stars(reviews.summary.average ? reviews.summary.average|round : null) }}
+                                <span>{{ 'establishment.reviews.count'|trans({count: reviews.summary.total}) }}</span>
+                            </div>
+                            <ul class="place-rating__bars">
+                                {% for rating, count in reviews.summary.counts %}
+                                    <li>
+                                        <span class="place-rating__label">{{ rating }}<i data-lucide="star"></i></span>
+                                        <span class="place-rating__bar"><span style="width: {{ reviews.summary.total ? (count / reviews.summary.total * 100)|round : 0 }}%"></span></span>
+                                        <span class="place-rating__count">{{ count }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        {% if reviews.items is empty %}
+                            <p class="place-reviews__empty">{{ 'provider.show.no_review'|trans }}</p>
+                        {% else %}
+                            <ul class="place-reviews__list">
+                                {% for review in reviews.items %}
+                                    <li>
+                                        <article class="place-review" id="place-review-{{ review.id }}">
+                                            <header class="place-review__head">
+                                                <a class="place-review__author" href="{{ path('profile_show', {publicId: review.author.publicId}) }}">
+                                                    <span class="place-review__avatar" aria-hidden="true">{{ avatar.content(review.author) }}</span>
+                                                    <span class="place-review__who">
+                                                        <span class="place-review__name">{{ review.author.fullName ?: 'event.organizer_fallback'|trans }}</span>
+                                                        <time datetime="{{ review.createdAt|date('c') }}">{{ review.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'none') }}</time>
+                                                    </span>
+                                                </a>
+                                                {{ trusts.stars(review.rating) }}
+                                            </header>
+
+                                            {% if review.comment %}<p class="place-review__comment">{{ review.comment|nl2br }}</p>{% endif %}
+
+                                            {% if review.reply %}
+                                                <div class="place-review__reply">
+                                                    <span class="place-review__reply-logo" aria-hidden="true">
+                                                        {% if provider.logoPath %}<img src="{{ provider.logoPath }}" alt="">{% else %}<i data-lucide="{{ provider.icon }}"></i>{% endif %}
+                                                    </span>
+                                                    <div>
+                                                        <p class="place-review__reply-title">{{ 'establishment.reviews.reply.from'|trans({name: provider.name}) }}</p>
+                                                        <p class="place-review__reply-text">{{ review.reply|nl2br }}</p>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+
+                                            {% if reviews.canReply %}
+                                                <div class="place-review__actions">
+                                                    {% if reviews.canReply %}
+                                                        <details class="place-review__respond">
+                                                            <summary class="btn btn--link">
+                                                                <i data-lucide="reply"></i>
+                                                                {{ (review.reply ? 'establishment.reviews.reply.edit' : 'establishment.reviews.reply.add')|trans }}
+                                                            </summary>
+                                                            <form method="post" action="{{ path('provider_review_reply', {slug: provider.slug, id: review.id}) }}" class="place-review__respond-form">
+                                                                <input type="hidden" name="_token" value="{{ csrf_token(csrfReply) }}">
+                                                                <label class="sr-only" for="place-reply-{{ review.id }}">{{ 'establishment.reviews.reply.label'|trans }}</label>
+                                                                <textarea id="place-reply-{{ review.id }}" class="input input--textarea" name="reply" rows="3" maxlength="1000" placeholder="{{ 'establishment.reviews.reply.placeholder'|trans }}">{{ review.reply }}</textarea>
+                                                                <p class="field__help">{{ 'establishment.reviews.reply.help'|trans }}</p>
+                                                                <div class="place-review-form__actions">
+                                                                    <button type="submit" class="btn btn--primary btn--sm">{{ 'establishment.reviews.reply.submit'|trans }}</button>
+                                                                </div>
+                                                            </form>
+                                                        </details>
+                                                    {% endif %}
+                                                </div>
+                                            {% endif %}
+                                        </article>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+
+                            {% if reviews.hasMore %}
+                                <a class="btn btn--secondary place-reviews__more" href="{{ path('provider_show', {slug: provider.slug, reviews: 'all'}) }}#place-reviews">
+                                    {{ 'establishment.reviews.more'|trans({count: reviews.summary.total}) }}
+                                    <i data-lucide="chevron-down"></i>
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </section>
+            </div>
+
+            <aside class="place-aside">
+                <section class="place-card" aria-labelledby="provider-zone-title">
+                    <h2 id="provider-zone-title" class="place-card__title"><i data-lucide="radar"></i>{{ 'provider.show.zone'|trans }}</h2>
+
+                    {% if provider.hasCoordinates %}
+                        {% set allowed = cookie_consent().allows('external') %}
+                        <div class="event-location__map place-card__map"
+                             data-component="event-map"
+                             data-latitude="{{ provider.latitude }}"
+                             data-longitude="{{ provider.longitude }}"
+                             data-radius="{{ radius * 1000 }}"
+                             data-zoom="{{ zoom }}"
+                             data-tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+                             data-attribution="{{ 'event.location.attribution'|trans }}"
+                             data-zoom-in="{{ 'event.location.zoom_in'|trans }}"
+                             data-zoom-out="{{ 'event.location.zoom_out'|trans }}"
+                             data-consent="external">
+                            <div class="event-location__canvas" data-map-canvas role="img" aria-label="{{ 'provider.show.map_label'|trans({city: provider.cityName, radius: radius}) }}"></div>
+                            <div class="event-location__consent" data-map-consent {% if allowed %}hidden{% endif %}>
+                                <span class="event-location__consent-icon" aria-hidden="true"><i data-lucide="map"></i></span>
+                                <p class="event-location__consent-title">{{ 'event.location.consent.title'|trans }}</p>
+                                <button type="button" class="btn btn--primary btn--sm" data-consent-grant="external">
+                                    <i data-lucide="eye"></i>
+                                    {{ 'event.location.consent.show'|trans }}
+                                </button>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <ul class="place-contact">
+                        <li>
+                            <div class="place-contact__row">
+                                <span class="place-contact__icon" aria-hidden="true"><i data-lucide="map-pin"></i></span>
+                                <span class="place-contact__text">
+                                    <span class="place-contact__label">{{ 'provider.show.base'|trans }}</span>
+                                    <span class="place-contact__value">{{ provider.postalCode }} {{ provider.cityName }}</span>
+                                </span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="place-contact__row">
+                                <span class="place-contact__icon" aria-hidden="true"><i data-lucide="radar"></i></span>
+                                <span class="place-contact__text">
+                                    <span class="place-contact__label">{{ 'provider.show.radius_label'|trans }}</span>
+                                    <span class="place-contact__value">{{ 'provider.show.radius'|trans({radius: radius, city: provider.cityName}) }}</span>
+                                </span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="place-contact__row">
+                                <span class="place-contact__icon" aria-hidden="true"><i data-lucide="layers"></i></span>
+                                <span class="place-contact__text">
+                                    <span class="place-contact__label">{{ 'provider.show.capacity_label'|trans }}</span>
+                                    <span class="place-contact__value">{{ 'provider.show.capacity'|trans({count: provider.capacity}) }}</span>
+                                </span>
+                            </div>
+                        </li>
+                    </ul>
+                </section>
+
+                {% set phone = provider.phone ? provider.phone|replace({' ': '', '.': '', '-': ''}) : null %}
+                {% set rows = [
+                    phone ? {icon: 'phone', label: 'phone', value: phone matches '/^0\\d{9}$/' ? phone|split('', 2)|join(' ') : provider.phone, url: 'tel:' ~ phone} : null,
+                    provider.email ? {icon: 'mail', label: 'email', value: provider.email, url: 'mailto:' ~ provider.email} : null,
+                    provider.website ? {icon: 'globe', label: 'website', value: provider.website|replace({'https://': '', 'http://': '', 'www.': ''})|trim('/', 'right'), url: provider.website, external: true} : null,
+                ]|filter(row => row) %}
+
+                {% if rows is not empty or provider.instagram or provider.facebook %}
+                    <section class="place-card" aria-labelledby="provider-contact-title">
+                        <h2 id="provider-contact-title" class="place-card__title"><i data-lucide="contact"></i>{{ 'provider.show.contact'|trans }}</h2>
+
+                        {% if rows is not empty %}
+                            <ul class="place-contact">
+                                {% for row in rows %}
+                                    <li>
+                                        <a class="place-contact__row" href="{{ row.url }}"{% if row.external ?? false %} target="_blank" rel="noopener noreferrer nofollow"{% endif %}>
+                                            <span class="place-contact__icon" aria-hidden="true"><i data-lucide="{{ row.icon }}"></i></span>
+                                            <span class="place-contact__text">
+                                                <span class="place-contact__label">{{ ('establishment.show.labels.' ~ row.label)|trans }}</span>
+                                                <span class="place-contact__value">{{ row.value }}</span>
+                                            </span>
+                                            <i class="place-contact__arrow" data-lucide="{{ row.external ?? false ? 'arrow-up-right' : 'chevron-right' }}" aria-hidden="true"></i>
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+
+                        {% if provider.instagram or provider.facebook %}
+                            <div class="place-social">
+                                {% if provider.instagram %}<a class="btn btn--secondary btn--sm" href="{{ provider.instagram }}" target="_blank" rel="noopener noreferrer nofollow">{{ social.icon('instagram') }}Instagram</a>{% endif %}
+                                {% if provider.facebook %}<a class="btn btn--secondary btn--sm" href="{{ provider.facebook }}" target="_blank" rel="noopener noreferrer nofollow">{{ social.icon('facebook') }}Facebook</a>{% endif %}
+                            </div>
+                        {% endif %}
+                    </section>
+                {% endif %}
+            </aside>
+        </div>
+    </div>
+{% endblock %}

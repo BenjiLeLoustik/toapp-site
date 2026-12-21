@@ -9,6 +9,7 @@ use App\Entity\Event;
 use App\Entity\EventOption;
 use App\Entity\EventTicket;
 use App\Entity\Locality;
+use App\Entity\ProviderCategory;
 use App\Entity\User;
 use App\Event\Enum\EventAccess;
 use App\Event\Enum\EventStatus;
@@ -23,6 +24,7 @@ use App\Repository\CityRepository;
 use App\Repository\EstablishmentRepository;
 use App\Repository\EventReservationRepository;
 use App\Repository\LocalityRepository;
+use App\Repository\ProviderCategoryRepository;
 use App\Service\FormatContext;
 use App\Shared\Exception\NotFoundException;
 use App\Website\WebsiteContext;
@@ -58,6 +60,7 @@ class EventEditor
         private CityRepository $cities,
         private LocalityRepository $localities,
         private EventReservationRepository $reservations,
+        private ProviderCategoryRepository $providerCategories,
         private WebsiteContext $website,
         private FormatContext $format,
         #[Autowire(param: 'kernel.public_path')]
@@ -94,6 +97,7 @@ class EventEditor
             ],
             self::STEP_OPTIONS => [
                 'options' => $this->optionRows($event),
+                'needs' => array_map(static fn (ProviderCategory $category): string => (string) $category->getId(), $event->getNeedList()),
                 'memories' => $event->hasMemories(),
                 'status' => $event->getStatus()->value,
             ],
@@ -291,7 +295,8 @@ class EventEditor
     {
         $event
             ->setStatus(EventStatus::from($data['status']))
-            ->setMemoriesEnabled((bool) ($data['memories'] ?? false));
+            ->setMemoriesEnabled((bool) ($data['memories'] ?? false))
+            ->setNeeds($this->needs($data['needs'] ?? []));
 
         $rows = (array) ($data['options'] ?? []);
         $options = [];
@@ -319,6 +324,13 @@ class EventEditor
                     ->setPosition($position++)
             );
         }
+    }
+
+    private function needs(mixed $ids): array
+    {
+        $ids = array_values(array_unique(array_map('intval', (array) $ids)));
+
+        return $ids === [] ? [] : $this->providerCategories->findBy(['id' => $ids]);
     }
 
     private function validateInfo(array $data, ?Event $event): array

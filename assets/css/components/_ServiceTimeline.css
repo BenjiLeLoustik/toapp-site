@@ -1,0 +1,50 @@
+@layer components {
+    .service-timeline {
+        @apply flex flex-col;
+    }
+
+    .service-timeline__item {
+        @apply relative flex gap-4 pb-8 last:pb-0;
+
+        &:not(:last-child)::before {
+            content: "";
+            @apply absolute top-10 bottom-0 left-5 w-px bg-border;
+        }
+    }
+
+    .service-timeline__icon {
+        @apply relative flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-foreground;
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .service-timeline__icon--success {
+        @apply bg-primary/10 text-primary;
+    }
+
+    .service-timeline__icon--warning {
+        @apply bg-warning/10 text-warning;
+    }
+
+    .service-timeline__icon--danger {
+        @apply bg-danger/10 text-danger;
+    }
+
+    .service-timeline__body {
+        @apply flex min-w-0 flex-1 flex-col gap-0.5 pt-1.5;
+    }
+
+    .service-timeline__title {
+        @apply font-semibold wrap-anywhere text-foreground;
+    }
+
+    .service-timeline__date {
+        @apply text-xs text-muted;
+    }
+
+    .service-timeline__content {
+        @apply mt-3 rounded-2xl bg-surface-muted px-4 py-3 text-sm/relaxed wrap-anywhere text-foreground;
+    }
+}

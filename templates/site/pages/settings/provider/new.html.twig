@@ -1,0 +1,73 @@
+{% extends 'site/pages/settings/_layout.html.twig' %}
+
+{% import 'site/pages/settings/provider/_macros.html.twig' as pro %}
+
+{% set section = 'provider' %}
+{% set panel = 'provider_new' %}
+
+{% block panel %}
+    {% set view = form.view %}
+
+    <section class="settings-card pro-intro pro-intro--compact">
+        <span class="pro-intro__icon" aria-hidden="true"><i data-lucide="briefcase-business"></i></span>
+        <h3 class="pro-intro__title">{{ 'provider.intro.title'|trans }}</h3>
+        <p class="pro-intro__text">{{ 'provider.intro.text'|trans({site: website().name}) }}</p>
+
+        <ul class="pro-intro__benefits">
+            {% for key, icon in {page: 'layout-template', zone: 'radar', requests: 'inbox', verified: 'badge-check'} %}
+                <li>
+                    <span class="pro-intro__benefit-icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+                    <span>
+                        <strong>{{ ('provider.intro.benefits.' ~ key ~ '.title')|trans }}</strong>
+                        {{ ('provider.intro.benefits.' ~ key ~ '.text')|trans }}
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    {{ form_start(view, {attr: {class: 'settings-form', novalidate: true}}) }}
+        {{ form_errors(view) }}
+
+        <section class="settings-card">
+            <div class="settings-row">
+                <div class="settings-row__intro">
+                    <h3 class="settings-row__title"><span class="pro-step" aria-hidden="true">1</span>{{ 'provider.request.identity'|trans }}</h3>
+                    <p class="settings-row__help">{{ 'provider.request.identity_help'|trans }}</p>
+                </div>
+                <div class="settings-row__control settings-row__fields">
+                    {{ form_row(view.name) }}
+                    {{ pro.categories(view.categories, categoryIcons, true, constant('App\\Provider\\ProviderManager::MAX_CATEGORIES')) }}
+                </div>
+            </div>
+
+            <div class="settings-row">
+                <div class="settings-row__intro">
+                    <h3 class="settings-row__title"><span class="pro-step" aria-hidden="true">2</span>{{ 'provider.request.zone'|trans }}</h3>
+                    <p class="settings-row__help">{{ 'provider.request.zone_help'|trans }}</p>
+                </div>
+                <div class="settings-row__control settings-row__fields">
+                    {{ pro.location(view, locality) }}
+                    {{ pro.radius(view.radius, constant('App\\Form\\Provider\\ProviderZoneForm::RADIUS_PRESETS')) }}
+                </div>
+            </div>
+
+            <div class="settings-row">
+                <div class="settings-row__intro">
+                    <h3 class="settings-row__title"><span class="pro-step" aria-hidden="true">3</span>{{ 'provider.request.legal'|trans }}</h3>
+                    <p class="settings-row__help">{{ 'provider.request.legal_help'|trans }}</p>
+                </div>
+                <div class="settings-row__control settings-row__fields">
+                    {% include 'site/pages/settings/establishments/_legal_fields.html.twig' with {view: view} only %}
+                </div>
+            </div>
+        </section>
+
+        <footer class="settings-panel__actions">
+            <button type="submit" class="btn btn--primary">
+                <i data-lucide="send"></i>
+                {{ 'settings.sections.provider_new.submit'|trans }}
+            </button>
+        </footer>
+    {{ form_end(view) }}
+{% endblock %}

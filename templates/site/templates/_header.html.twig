@@ -50,6 +50,10 @@
 
             {% if app.user %}
                 {% set user_name = app.user.fullName ?? '' ?: app.user.userIdentifier %}
+                {% set provider_links = app.user.provider ? [
+                    {label: 'layout.account.provider', icon: 'briefcase-business', href: path('settings_provider')},
+                    {label: 'layout.account.service_requests', icon: 'inbox', href: path('service_request_received')},
+                ] : [] %}
                 {% set account_links = [
                     {label: 'layout.account.create_event', icon: 'calendar-plus', href: path('event_create', {step: 1})},
                     {label: 'layout.account.profile', icon: 'user', href: path('profile_show', {publicId: app.user.publicId})},
@@ -121,16 +125,18 @@
                             <span class="dropdown__email">{{ app.user.userIdentifier }}</span>
                         </div>
 
-                        <ul class="dropdown__list">
-                            {% for link in account_links %}
-                                <li>
-                                    <a class="dropdown__item" href="{{ link.href }}">
-                                        <i data-lucide="{{ link.icon }}"></i>
-                                        {{ link.label|trans }}
-                                    </a>
-                                </li>
-                            {% endfor %}
-                        </ul>
+                        {% for links in [provider_links, account_links]|filter(links => links is not empty) %}
+                            <ul class="dropdown__list">
+                                {% for link in links %}
+                                    <li>
+                                        <a class="dropdown__item" href="{{ link.href }}">
+                                            <i data-lucide="{{ link.icon }}"></i>
+                                            {{ link.label|trans }}
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endfor %}
 
                         {% if is_granted('ROLE_ADMIN') %}
                             <ul class="dropdown__list">

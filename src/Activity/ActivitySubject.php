@@ -21,6 +21,10 @@ use App\Entity\EventReport;
 use App\Entity\EventReservation;
 use App\Entity\Newsletter;
 use App\Entity\NewsletterSubscriber;
+use App\Entity\Provider;
+use App\Entity\ProviderCategory;
+use App\Entity\ProviderReview;
+use App\Entity\ServiceRequest;
 use App\Entity\User;
 use App\Entity\UserReport;
 use App\Entity\UserVote;
@@ -66,6 +70,10 @@ class ActivitySubject
             AdminPermission::Categories => Category::class,
             AdminPermission::EstablishmentTypes => EstablishmentType::class,
             AdminPermission::EstablishmentReviews => EstablishmentReview::class,
+            AdminPermission::Providers => Provider::class,
+            AdminPermission::ProviderCategories => ProviderCategory::class,
+            AdminPermission::ServiceRequests => ServiceRequest::class,
+            AdminPermission::ProviderReviews => ProviderReview::class,
             AdminPermission::Users => User::class,
             AdminPermission::Articles => Article::class,
             AdminPermission::BlogCategories => ArticleCategory::class,
@@ -83,8 +91,8 @@ class ActivitySubject
     public function route(AdminPermission $section): ?string
     {
         return match ($section) {
-            AdminPermission::Events, AdminPermission::Establishments, AdminPermission::Reservations, AdminPermission::Reports, AdminPermission::MemberReports, AdminPermission::Contacts, AdminPermission::Users, AdminPermission::Newsletters => $section->section() . 'show',
-            AdminPermission::Subscribers, AdminPermission::Reviews, AdminPermission::EstablishmentReviews => null,
+            AdminPermission::Events, AdminPermission::Establishments, AdminPermission::Reservations, AdminPermission::Reports, AdminPermission::MemberReports, AdminPermission::Contacts, AdminPermission::Users, AdminPermission::Newsletters, AdminPermission::Providers, AdminPermission::ServiceRequests => $section->section() . 'show',
+            AdminPermission::Subscribers, AdminPermission::Reviews, AdminPermission::EstablishmentReviews, AdminPermission::ProviderReviews => null,
             default => $this->entityClass($section) === null ? null : $section->section() . 'edit',
         };
     }
@@ -95,13 +103,15 @@ class ActivitySubject
             $entity instanceof Event => $entity->getTitle(),
             $entity instanceof EventReport => $entity->getEventTitle(),
             $entity instanceof EventReservation => $entity->getReference(),
+            $entity instanceof ProviderReview => $entity->getProvider()?->getName(),
+            $entity instanceof ServiceRequest => $entity->getProviderName() . ' · ' . $entity->getEventTitle(),
             $entity instanceof UserReport => $entity->getTargetName(),
             $entity instanceof UserVote => $entity->getTarget()?->getFullName(),
-            $entity instanceof Establishment => $entity->getName(),
+            $entity instanceof Establishment, $entity instanceof Provider => $entity->getName(),
             $entity instanceof EstablishmentReview => $entity->getEstablishment()?->getName(),
             $entity instanceof User => $entity->getFullName() ?: $entity->getEmail(),
             $entity instanceof Article, $entity instanceof WebsiteMaintenance, $entity instanceof WebsitePage => $entity->translate()?->getTitle(),
-            $entity instanceof Category, $entity instanceof EstablishmentType, $entity instanceof ArticleCategory, $entity instanceof ContactSubject, $entity instanceof ContactDetail, $entity instanceof AdminRole => $entity->translate()?->getName(),
+            $entity instanceof Category, $entity instanceof EstablishmentType, $entity instanceof ProviderCategory, $entity instanceof ArticleCategory, $entity instanceof ContactSubject, $entity instanceof ContactDetail, $entity instanceof AdminRole => $entity->translate()?->getName(),
             $entity instanceof Newsletter => $entity->translate()?->getSubject(),
             $entity instanceof NewsletterSubscriber => $this->mask($entity->getEmail()),
             $entity instanceof City, $entity instanceof WebsiteSocialLink => $entity->getName(),

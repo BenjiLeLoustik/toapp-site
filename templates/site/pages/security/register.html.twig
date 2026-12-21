@@ -2,7 +2,10 @@
 
 {% block page_class %}page-auth{% endblock %}
 
-{% block page_title %}{{ 'security.register.title'|trans }}{% endblock %}
+{% set provider = provider ?? false %}
+{% set total = provider ? 3 : 2 %}
+
+{% block page_title %}{{ (provider ? 'provider.register.title' : 'security.register.title')|trans }}{% endblock %}
 
 {% block content %}
     <div class="auth__background" aria-hidden="true">
@@ -13,9 +16,10 @@
     <div class="site-container auth">
         <div class="auth__card">
             <header class="auth__head">
-                <p class="auth__steps">{{ 'security.register.step'|trans({current: 1, total: 2}) }}</p>
-                <h1 class="auth__title">{{ 'security.register.title'|trans }}</h1>
-                <p class="auth__lead">{{ 'security.register.lead'|trans({site: website().name}) }}</p>
+                {% if provider %}<p class="auth__badge"><i data-lucide="briefcase-business"></i>{{ 'provider.register.badge'|trans }}</p>{% endif %}
+                <p class="auth__steps">{{ 'security.register.step'|trans({current: 1, total: total}) }}</p>
+                <h1 class="auth__title">{{ (provider ? 'provider.register.title' : 'security.register.title')|trans }}</h1>
+                <p class="auth__lead">{{ (provider ? 'provider.register.lead' : 'security.register.lead')|trans({site: website().name}) }}</p>
             </header>
 
             {% set view = form.view %}
@@ -55,6 +59,17 @@
             <p class="auth__footer">
                 {{ 'security.register.has_account'|trans }}
                 <a href="{{ path('security_login') }}">{{ 'layout.nav.login'|trans }}</a>
+            </p>
+
+            <p class="auth__switch">
+                {% if provider %}
+                    {{ 'provider.register.member'|trans }}
+                    <a href="{{ path('security_register') }}">{{ 'provider.register.member_link'|trans }}</a>
+                {% else %}
+                    <i data-lucide="briefcase-business"></i>
+                    {{ 'provider.register.cta'|trans }}
+                    <a href="{{ path('security_register_provider') }}">{{ 'provider.register.cta_link'|trans }}</a>
+                {% endif %}
             </p>
         </div>
     </div>

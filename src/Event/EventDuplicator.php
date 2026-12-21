@@ -43,6 +43,7 @@ class EventDuplicator
             ->setPostalCode($event->getPostalCode())
             ->setCity($event->getCity())
             ->setRegion($event->getRegion())
+            ->setNeeds($event->getNeedList())
             ->setCoordinates($event->getLatitude(), $event->getLongitude());
 
         foreach ($event->getTickets() as $ticket) {

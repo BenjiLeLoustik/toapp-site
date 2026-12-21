@@ -10,10 +10,12 @@ use App\Entity\User;
 use App\Event\EventCanceller;
 use App\Event\EventManager;
 use App\Helper\StringHelper;
+use App\Provider\Request\ServiceRequestManager;
 use App\Repository\EventInvitationRepository;
 use App\Repository\EventRepository;
 use App\Repository\EventReservationRepository;
 use App\Repository\NewsletterSubscriberRepository;
+use App\Repository\ProviderReviewRepository;
 use App\Repository\UserRepository;
 use App\Repository\UserVoteRepository;
 use App\Reservation\ReservationManager;
@@ -38,10 +40,12 @@ class AccountEraser
         private EventReservationRepository $reservations,
         private EventInvitationRepository $invitations,
         private UserVoteRepository $votes,
+        private ProviderReviewRepository $providerReviews,
         private NewsletterSubscriberRepository $subscribers,
         private EventManager $eventManager,
         private EventCanceller $canceller,
         private ReservationManager $reservationManager,
+        private ServiceRequestManager $serviceRequests,
         private UserPasswordHasher $hasher,
         private SecurityManagerInterface $security,
         private ImageStorage $images,
@@ -70,6 +74,7 @@ class AccountEraser
 
         $this->closeEvents($user);
         $this->closeReservations($user, $name);
+        $this->serviceRequests->accountClosed($user);
         $this->forget($user, $email);
         $this->security->revokeAllRememberMeTokens($user, self::FIREWALL);
 
@@ -146,6 +151,7 @@ class AccountEraser
         $entities = [
             [$this->votes, $this->votes->findBy(['author' => $user])],
             [$this->votes, $this->votes->findBy(['target' => $user])],
+            [$this->providerReviews, $this->providerReviews->findBy(['author' => $user])],
             [$this->invitations, $this->invitations->findBy(['user' => $user])],
             [$this->invitations, $this->invitations->findBy(['email' => $email, 'user' => null])],
             [$this->subscribers, $subscriber === null ? [] : [$subscriber]],

@@ -38,6 +38,9 @@ import CookieConsent from '@core/website/CookieConsent';
 import EstablishmentGallery from '@core/website/EstablishmentGallery';
 import PhotoUpload from '@core/website/PhotoUpload';
 import EventMap from '@core/website/EventMap';
+import ChoiceGrid from '@core/website/ChoiceGrid';
+import RadiusField from '@core/website/RadiusField';
+import ServiceThread from '@core/website/ServiceThread';
 import IconPicker from '@core/shared/IconPicker';
 import Carousel from '@core/shared/Carousel';
 import Memory from '@core/website/Memory';
@@ -81,6 +84,9 @@ const COMPONENTS = [
     EstablishmentGallery,
     PhotoUpload,
     EventMap,
+    ChoiceGrid,
+    RadiusField,
+    ServiceThread,
     IconPicker,
     Carousel,
     Memory,

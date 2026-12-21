@@ -11,6 +11,7 @@ use App\Entity\EventReservationParticipant;
 use App\Entity\User;
 use App\Event\EventManager;
 use App\Export\ParticipantExport;
+use App\Repository\ServiceRequestRepository;
 use App\Reservation\AttendanceManager;
 use App\Review\TrustScore;
 use App\Shared\Exception\AppException;
@@ -48,6 +49,7 @@ class EventAttendanceController extends BaseController
             'event' => $event,
             'csrfId' => self::CSRF_ID,
             'duplicateCsrfId' => MyEventController::CSRF_ID,
+            'serviceRequests' => $this->get(ServiceRequestRepository::class)->countOpen($event),
             ...$overview,
         ]);
     }

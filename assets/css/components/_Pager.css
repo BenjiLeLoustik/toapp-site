@@ -2,6 +2,10 @@
     .pager {
         @apply flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm text-muted;
 
+        .site-container > & {
+            @apply mt-6;
+        }
+
         &[hidden] {
             @apply hidden;
         }

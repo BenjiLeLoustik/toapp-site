@@ -24,10 +24,16 @@
                 <p class="site-page__lead">{{ 'my_event.index.lead'|trans }}</p>
             </div>
 
-            <a class="btn btn--primary" href="{{ path('event_create', {step: 1}) }}">
-                <i data-lucide="plus"></i>
-                {{ 'layout.account.create_event'|trans }}
-            </a>
+            <div class="my-event-actions">
+                <a class="btn btn--secondary" href="{{ path('service_request_index') }}">
+                    <i data-lucide="handshake"></i>
+                    {{ 'service_request.index.sent.title'|trans }}
+                </a>
+                <a class="btn btn--primary" href="{{ path('event_create', {step: 1}) }}">
+                    <i data-lucide="plus"></i>
+                    {{ 'layout.account.create_event'|trans }}
+                </a>
+            </div>
         </header>
 
         {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
@@ -95,6 +101,13 @@
                                             <i data-lucide="scan-qr-code"></i>
                                             {{ 'my_event.index.manage'|trans }}
                                         </a>
+
+                                        {% if not event.cancelled and not event.past %}
+                                            {% set label = 'my_event.index.providers'|trans({title: event.title}) %}
+                                            <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('my_event_providers', {slug: event.slug}) }}" aria-label="{{ label }}" title="{{ label }}">
+                                                <i data-lucide="handshake"></i>
+                                            </a>
+                                        {% endif %}
 
                                         {% set label = 'my_event.index.view'|trans({title: event.title}) %}
                                         <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('event_show', {slug: event.slug}) }}" aria-label="{{ label }}" title="{{ label }}">

@@ -28,7 +28,9 @@
 @import "./pages/memory/_memory.css";
 @import "./pages/establishment/_establishment.css";
 @import "./pages/settings/_establishments.css";
+@import "./pages/settings/_provider.css";
 @import "./pages/settings/_settings.css";
+@import "./pages/service_request/_service_request.css";
 @import "./pages/security/_auth.css";
 @import "./pages/page/_page.css";
 @import "./pages/contact/_contact.css";

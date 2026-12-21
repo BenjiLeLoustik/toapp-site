@@ -16,6 +16,10 @@ enum AdminPermission: string
     case Establishments = 'admin.establishments';
     case EstablishmentTypes = 'admin.establishment_types';
     case EstablishmentReviews = 'admin.establishment_reviews';
+    case Providers = 'admin.providers';
+    case ProviderCategories = 'admin.provider_categories';
+    case ServiceRequests = 'admin.service_requests';
+    case ProviderReviews = 'admin.provider_reviews';
     case Articles = 'admin.articles';
     case BlogCategories = 'admin.blog_categories';
     case Pages = 'admin.pages';
@@ -37,7 +41,7 @@ enum AdminPermission: string
     case Maintenances = 'admin.maintenances';
     case Config = 'admin.config';
 
-    public const GROUPS = ['events', 'users', 'professionals', 'content', 'newsletters', 'contact', 'places', 'languages', 'administration', 'website'];
+    public const GROUPS = ['events', 'users', 'professionals', 'providers', 'content', 'newsletters', 'contact', 'places', 'languages', 'administration', 'website'];
 
     public static function grantable(): array
     {
@@ -76,6 +80,7 @@ enum AdminPermission: string
             self::Events, self::Categories, self::Reservations, self::Reports, self::Reviews => 'events',
             self::Users, self::MemberReports => 'users',
             self::Establishments, self::EstablishmentTypes, self::EstablishmentReviews => 'professionals',
+            self::Providers, self::ProviderCategories, self::ServiceRequests, self::ProviderReviews => 'providers',
             self::Articles, self::BlogCategories, self::Pages => 'content',
             self::Subscribers, self::Newsletters => 'newsletters',
             self::Contacts, self::ContactSubjects, self::ContactDetails, self::ContactSettings => 'contact',
@@ -103,6 +108,10 @@ enum AdminPermission: string
             self::Categories => 'tags',
             self::EstablishmentTypes => 'shapes',
             self::EstablishmentReviews => 'message-square-heart',
+            self::Providers => 'briefcase-business',
+            self::ProviderCategories => 'wrench',
+            self::ServiceRequests => 'handshake',
+            self::ProviderReviews => 'message-square-heart',
             self::Users => 'users',
             self::Articles => 'newspaper',
             self::BlogCategories => 'tag',
@@ -129,6 +138,10 @@ enum AdminPermission: string
             self::Establishments => 'admin_establishment_index',
             self::EstablishmentTypes => 'admin_place_type_index',
             self::EstablishmentReviews => 'admin_place_review_index',
+            self::Providers => 'admin_provider_index',
+            self::ProviderCategories => 'admin_service_category_index',
+            self::ServiceRequests => 'admin_service_request_index',
+            self::ProviderReviews => 'admin_service_review_index',
             self::Reservations => 'admin_reservation_index',
             self::Reports => 'admin_report_index',
             self::MemberReports => 'admin_member_report_index',

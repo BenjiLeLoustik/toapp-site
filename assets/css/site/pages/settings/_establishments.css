@@ -231,8 +231,16 @@
     .pro-amenity {
         @apply relative flex cursor-pointer items-center gap-3 rounded-2xl border border-border bg-surface px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 motion-reduce:transition-none;
 
+        &[hidden] {
+            @apply hidden;
+        }
+
         &:has(:checked) {
             @apply border-primary bg-primary/5 text-primary;
+        }
+
+        &:has(:disabled) {
+            @apply cursor-not-allowed bg-surface-muted opacity-50 hover:border-border;
         }
 
         &:has(:focus-visible) {

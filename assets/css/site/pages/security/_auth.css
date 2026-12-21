@@ -79,6 +79,26 @@
         }
     }
 
+    .auth__switch {
+        @apply mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 border-t border-border pt-4 text-center text-sm text-muted;
+
+        & svg {
+            @apply size-4 text-primary;
+        }
+
+        & a {
+            @apply font-semibold text-primary no-underline hover:underline;
+        }
+    }
+
+    .auth__badge {
+        @apply mb-4 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary;
+
+        & svg {
+            @apply size-3.5;
+        }
+    }
+
     .auth__steps {
         @apply mb-3 text-xs font-semibold tracking-wide text-primary uppercase;
     }

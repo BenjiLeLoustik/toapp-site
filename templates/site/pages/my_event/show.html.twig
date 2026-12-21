@@ -35,6 +35,12 @@
                         {{ 'my_event.manage.duplicate'|trans }}
                     </button>
                 </form>
+                {% if (not event.cancelled and not event.past) or serviceRequests > 0 %}
+                    <a class="btn btn--secondary" href="{{ path('my_event_providers', {slug: event.slug}) }}">
+                        <i data-lucide="handshake"></i>
+                        {{ 'service_request.suggest.title'|trans }}{% if serviceRequests > 0 %} ({{ serviceRequests }}){% endif %}
+                    </a>
+                {% endif %}
                 {% if event.access.value == 'invitation' %}
                     <a class="btn btn--secondary" href="{{ path('event_invitation_index', {slug: event.slug}) }}">
                         <i data-lucide="mail-plus"></i>

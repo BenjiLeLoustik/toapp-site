@@ -9,6 +9,10 @@ menu:
     establishments: Établissements
     establishment_types: Types d’établissements
     establishment_reviews: Avis d’établissements
+    providers: Prestataires
+    provider_categories: Métiers des prestataires
+    service_requests: Demandes de prestation
+    provider_reviews: Avis sur les prestataires
     reports: Signalements
     contacts: Messages de contact
     contact_subjects: Sujets de contact
@@ -40,6 +44,7 @@ menu:
         events: Évènements
         users: Utilisateurs
         professionals: Professionnels
+        providers: Prestataires
         content: Contenu
         newsletters: Newsletters
         contact: Contact
@@ -53,6 +58,9 @@ menu:
         contact_details: Informations
         contact_settings: Réglages
         establishment_reviews: Avis
+        provider_categories: Métiers
+        service_requests: Demandes
+        provider_reviews: Avis
         activity: Activités
     reservations: Réservations
     member_reports: Signalements de membres
@@ -99,6 +107,11 @@ columns:
     establishment: Établissement
     establishment_type: Type
     establishments: Établissements
+    provider: Prestataire
+    providers: Prestataires
+    provider_categories: Métiers
+    provider_zone: Zone d’intervention
+    provider_kind: Type
     owner: Responsable
     siret: SIRET
     submitted: Demande
@@ -119,6 +132,8 @@ columns:
     domain: Partie du site
     ends: Fin
     event: Évènement
+    event_date: Date de l’évènement
+    service_price: Prix
     events: Évènements
     featured: Mise en avant
     file: Utilisée dans
@@ -203,6 +218,12 @@ editor:
     preview: Aperçu
 
 fields:
+    address: Adresse
+    internal: Prestataire interne
+    invite: Envoyer l’invitation par e-mail
+    provider_categories: Métiers
+    provider_radius: Distance maximale (km)
+    provider_capacity: Prestations en même temps
     countryCode: Pays
     companyAddress: Adresse
     companyCapital: Capital social
@@ -858,11 +879,25 @@ activity:
         cookies: Cookies
         approved: Vérifiée
         rejected: Refusée
+        accepted: Acceptée
+        refused: Refusée
+        organizer: Organisateur
+        provider: Prestataire
+        team: Équipe
         suspended: Suspendue
         owner: Propriétaire
         manager: Gérant
         employee: Salarié
     fields:
+        provider: Prestataire
+        providerName: Prestataire
+        offeredBy: Prix proposé par
+        organizerSeen: Lu par l’organisateur
+        providerSeen: Lu par le prestataire
+        request: Demande de prestation
+        internal: Prestataire interne
+        radius: Distance maximale
+        createdBy: Créé par
         aboutEstablishmentReview: Concerne un avis d’établissement
         aboutMemory: Concerne un souvenir
         aboutReview: Concerne un avis
@@ -1219,6 +1254,10 @@ role:
         establishments: Vérifier les demandes de pages professionnelles, les valider, les refuser ou les suspendre.
         establishment_types: Gérer les types d’établissements proposés aux professionnels.
         establishment_reviews: Voir et supprimer les avis laissés sur les pages professionnelles.
+        providers: Créer des prestataires, vérifier leurs demandes, les valider, les refuser ou les suspendre.
+        provider_categories: Gérer les métiers proposés aux prestataires (nettoyage, sécurité, traiteur…).
+        service_requests: Suivre les demandes entre organisateurs et prestataires, lire leurs échanges et les annuler.
+        provider_reviews: Voir et supprimer les avis laissés sur les prestataires.
         reports: Traiter les signalements et écrire aux personnes concernées.
         contacts: Lire les messages de contact et y répondre.
         contact_subjects: Gérer les sujets proposés dans le formulaire de contact.
@@ -1767,6 +1806,127 @@ establishment:
         suspend: Suspendre
         suspend_title: Suspendre la page
         suspend_text: La page ne sera plus visible et ses évènements n’afficheront plus l’établissement.
+
+provider:
+    created: Le prestataire est créé. Il n’a pas encore reçu d’invitation.
+    created_invited: Le prestataire est créé et l’invitation est partie par e-mail.
+    invited: L’invitation est renvoyée par e-mail.
+    approved: La fiche est validée et en ligne. Le prestataire est prévenu.
+    rejected: La demande est refusée. Le prestataire est prévenu.
+    suspended: La fiche est suspendue. Le prestataire est prévenu.
+    marked_internal: Le prestataire est maintenant interne.
+    marked_external: Le prestataire est maintenant externe.
+    review: Vérifier
+    kind:
+        internal: Interne
+        external: Externe
+    status:
+        pending: À vérifier
+        approved: Validé
+        rejected: Refusé
+        suspended: Suspendu
+    index:
+        title: Prestataires
+        lead: Les entreprises de services (nettoyage, sécurité, traiteur…) que les organisateurs peuvent solliciter, et les demandes à vérifier.
+        create: Ajouter un prestataire
+        search: Nom, raison sociale, SIRET, ville ou responsable
+        empty: Aucun prestataire pour le moment.
+        all_categories: Tous les métiers
+        all_kinds: Internes et externes
+        zone: "{city} · {radius} km"
+    create:
+        title: Nouveau prestataire
+        submit: Créer le prestataire
+        kind: Type de prestataire
+        kind_lead: Un prestataire interne appartient à {site}. Un prestataire externe est une entreprise partenaire. Dans les deux cas, la fiche est validée tout de suite.
+        internal_help: Cochez si la prestation est assurée par votre propre équipe. Aucun justificatif légal ne sera demandé.
+        identity: Fiche
+        category_search: Rechercher un métier
+        account: Compte du prestataire
+        account_lead: Un compte prestataire est créé avec cette adresse. Il ne peut ni créer d’évènement ni réserver, seulement gérer sa fiche et répondre aux demandes.
+        zone: Base et zone d’intervention
+        zone_lead: Les organisateurs verront ce prestataire si leur évènement est dans sa zone.
+        radius_help: Distance maximale autour de la base, en kilomètres.
+        capacity_help: Nombre d’évènements qu’il peut assurer sur le même créneau.
+        invitation: Invitation
+        invite_help: Le prestataire reçoit un lien pour choisir son mot de passe, valable 7 jours.
+    show:
+        created: "Créé le {date} par {name}"
+        radius: "Jusqu’à {radius} km"
+        capacity: "{count, plural, one {# prestation à la fois} other {# prestations en même temps}}"
+        account: Compte prestataire
+        content: Contenu de la fiche
+        legal_internal: Prestataire interne à {site}, aucune information légale n’est demandée.
+        legal_missing: Le prestataire n’a pas encore envoyé ses informations légales.
+    invite:
+        submit: Renvoyer l’invitation
+        title: Renvoyer l’invitation ?
+        text: "Un nouveau lien pour choisir le mot de passe sera envoyé à {email}. Il est valable {days} jours."
+    internal:
+        set: Passer en interne
+        unset: Passer en externe
+        set_title: Passer en prestataire interne ?
+        set_text: "« {name} » sera affiché comme un service de {site}."
+        unset_title: Passer en prestataire externe ?
+        unset_text: "« {name} » sera affiché comme une entreprise partenaire. Il pourra envoyer ses informations légales depuis sa fiche."
+    decision:
+        approve: Valider la fiche
+        restore: Rétablir la fiche
+        approve_title: Valider ce prestataire ?
+        approve_text: "La fiche « {name} » sera publiée et proposée aux organisateurs de sa zone."
+        reject_title: Refuser la demande
+        reject_text: Expliquez ce qui manque ou ne correspond pas, le prestataire pourra corriger et renvoyer sa demande.
+        suspend_title: Suspendre la fiche
+        suspend_text: La fiche ne sera plus visible ni proposée aux organisateurs.
+
+provider_review:
+    deleted: L’avis est supprimé.
+    reply: "Réponse du prestataire :"
+    index:
+        title: Avis sur les prestataires
+        lead: Les notes et commentaires laissés par les organisateurs après une prestation.
+        search: Membre, prestataire ou commentaire
+        empty: Aucun avis pour le moment.
+    delete:
+        title: Supprimer cet avis ?
+        text: L’avis et la réponse du prestataire seront définitivement supprimés.
+
+service_request:
+    cancelled: La demande est annulée. L’organisateur et le prestataire sont prévenus.
+    index:
+        title: Demandes de prestation
+        lead: Tous les échanges entre organisateurs et prestataires, avec leur historique complet.
+        search: Référence, évènement, prestataire ou organisateur
+        empty: Aucune demande de prestation pour le moment.
+    show:
+        title: "Demande {reference}"
+        history: Historique
+        distance: "À {distance} de la base du prestataire"
+        price: Prix proposé
+        price_agreed: Prix convenu
+        price_none: À convenir sur place
+    cancel:
+        submit: Annuler la demande
+        title: Annuler cette demande ?
+        text: Le créneau du prestataire sera libéré. L’organisateur et le prestataire seront prévenus par e-mail.
+        note_help: L’organisateur et le prestataire verront ce message.
+
+provider_category:
+    created: Le métier est créé. Vous pouvez maintenant le traduire.
+    saved: Le métier est enregistré.
+    deleted: Le métier est supprimé.
+    index:
+        title: Métiers des prestataires
+        lead: Proposés aux prestataires pour leur fiche, et aux organisateurs pour indiquer leurs besoins.
+        create: Ajouter un métier
+        search: Rechercher un métier
+        empty: Aucun métier pour le moment.
+    create:
+        title: Nouveau métier
+        submit: Créer le métier
+    delete:
+        title: Supprimer le métier
+        text: "« {name} » et ses traductions seront supprimés définitivement."
 
 member_report:
     dismissed: Le signalement est classé sans suite.

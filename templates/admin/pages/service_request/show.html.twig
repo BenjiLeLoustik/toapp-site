@@ -1,0 +1,123 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/service_request/_macros.html.twig' as service %}
+
+{% macro person(id, title, user) %}
+    {% import 'site/components/macros/_avatar.html.twig' as avatar %}
+    <section class="admin-card" aria-labelledby="{{ id }}">
+        <h2 id="{{ id }}" class="admin-card__title">{{ title }}</h2>
+        {% if user %}
+            <div class="admin-event-organizer">
+                <span class="admin-avatar" aria-hidden="true">{{ avatar.content(user) }}</span>
+                <div class="admin-event-bookings__main">
+                    {% if is_granted('admin.users') and not user.deleted %}<a href="{{ path('admin_user_show', {id: user.id}) }}">{{ user.fullName ?: user.email }}</a>{% else %}<strong>{{ user.fullName ?: user.email }}</strong>{% endif %}
+                    {% if not user.deleted %}<span>{{ user.email }}</span>{% endif %}
+                </div>
+            </div>
+        {% else %}
+            <p class="stat-empty">{{ 'report.show.account_deleted'|trans({}, 'admin_messages') }}</p>
+        {% endif %}
+    </section>
+{% endmacro %}
+
+{% set heading = 'service_request.show.title'|trans({reference: request.reference}, 'admin_messages') %}
+{% set tones = {pending: 'pending', accepted: 'published', refused: 'refused', cancelled: 'cancelled', expired: null} %}
+{% set event = request.event %}
+{% set provider = request.provider %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack">
+        {{ ui.back(path('admin_service_request_index'), 'service_request.index.title'|trans({}, 'admin_messages')) }}
+
+        <header class="admin-head">
+            <div class="admin-title">
+                <h1>{{ heading }}</h1>
+                {{ ui.badge(('service_request.state.' ~ request.state)|trans, tones[request.state]) }}
+            </div>
+
+            {% if request.active %}
+                <div class="admin-head__actions">
+                    <button type="button" class="btn btn--secondary my-event__remove" data-modal-open="service-request-cancel" aria-haspopup="dialog">
+                        <i data-lucide="ban"></i>
+                        {{ 'service_request.cancel.submit'|trans({}, 'admin_messages') }}
+                    </button>
+                </div>
+            {% endif %}
+        </header>
+
+        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        <div class="admin-event-layout">
+            <div class="admin-stack">
+                <section class="admin-card" aria-labelledby="history-title">
+                    <h2 id="history-title" class="admin-card__title">{{ 'service_request.show.history'|trans({}, 'admin_messages') }}</h2>
+                    {{ service.timeline(request, true) }}
+                </section>
+            </div>
+
+            <aside class="admin-stack">
+                <section class="admin-card" aria-labelledby="provider-title">
+                    <h2 id="provider-title" class="admin-card__title">{{ 'columns.provider'|trans({}, 'admin_messages') }}</h2>
+                    {{ ui.thumb(provider ? provider.logoPath : null, request.category ? request.category.icon : 'briefcase-business', request.providerName, request.categoryName, provider and is_granted('admin.providers') ? path('admin_provider_show', {id: provider.id}) : null) }}
+                    {% if provider %}
+                        <ul class="report-facts">
+                            <li>{{ provider.owner.fullName ?: provider.owner.email }} · {{ provider.owner.email }}</li>
+                            <li>{{ 'provider.index.zone'|trans({city: provider.cityName, radius: provider.radius}, 'admin_messages') }}</li>
+                            <li>{{ 'provider.show.capacity'|trans({count: provider.capacity}, 'admin_messages') }}</li>
+                        </ul>
+                    {% else %}
+                        <p class="stat-empty">{{ 'report.show.account_deleted'|trans({}, 'admin_messages') }}</p>
+                    {% endif %}
+                </section>
+
+                <section class="admin-card" aria-labelledby="event-title">
+                    <h2 id="event-title" class="admin-card__title">{{ 'columns.event'|trans({}, 'admin_messages') }}</h2>
+                    {{ ui.thumb(event ? event.coverPath : null, 'calendar-days', request.eventTitle, service.slot(request), event and not event.deleted and is_granted('admin.events') ? path('admin_event_show', {id: event.id}) : null) }}
+                    {% if event %}
+                        <ul class="report-facts">
+                            <li>{{ event.postalAddress }}</li>
+                            {% if distance is not null %}<li>{{ 'service_request.show.distance'|trans({distance: distance|distance}, 'admin_messages') }}</li>{% endif %}
+                        </ul>
+                    {% else %}
+                        <p class="stat-empty">{{ 'report.show.event_deleted'|trans({}, 'admin_messages') }}</p>
+                    {% endif %}
+                </section>
+
+                <section class="admin-card" aria-labelledby="price-title">
+                    <h2 id="price-title" class="admin-card__title">{{ (request.accepted ? 'service_request.show.price_agreed' : 'service_request.show.price')|trans({}, 'admin_messages') }}</h2>
+                    <p class="report-text"><strong>{{ request.price is not null ? request.price|money(request.currency) : 'service_request.show.price_none'|trans({}, 'admin_messages') }}</strong></p>
+                </section>
+
+                {{ _self.person('organizer-title', 'columns.organizer'|trans({}, 'admin_messages'), request.organizer) }}
+            </aside>
+        </div>
+    </div>
+
+    {% if request.active %}
+        {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'service-request-cancel', request: request} only %}
+            {% block title %}{{ 'service_request.cancel.title'|trans({}, 'admin_messages') }}{% endblock %}
+            {% block content %}
+                <form id="service-request-cancel-form" class="admin-stack" method="post" action="{{ path('admin_service_request_cancel', {id: request.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                    <p class="my-event-remove">{{ 'service_request.cancel.text'|trans({}, 'admin_messages') }}</p>
+                    <div class="field">
+                        <label class="field__label" for="service-request-cancel-note">{{ 'establishment.decision.note'|trans({}, 'admin_messages') }}</label>
+                        <textarea id="service-request-cancel-note" class="input input--textarea" name="note" rows="4" maxlength="1000" required></textarea>
+                        <p class="field__hint">{{ 'service_request.cancel.note_help'|trans({}, 'admin_messages') }}</p>
+                    </div>
+                </form>
+            {% endblock %}
+            {% block actions %}
+                <button type="button" class="btn btn--secondary" data-modal-close>{{ 'form.cancel'|trans({}, 'admin_messages') }}</button>
+                <button type="submit" class="btn btn--danger" form="service-request-cancel-form">{{ 'service_request.cancel.submit'|trans({}, 'admin_messages') }}</button>
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
+{% endblock %}

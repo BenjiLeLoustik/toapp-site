@@ -10,6 +10,7 @@ use App\Event\Enum\EventStatus;
 use App\Event\Waitlist\WaitlistManager;
 use App\Notification\NotificationManager;
 use App\Profile\FollowManager;
+use App\Provider\Request\ServiceRequestManager;
 use App\Repository\EventRepository;
 use App\Repository\EventReservationRepository;
 use App\Shared\Exception\BadRequestException;
@@ -26,6 +27,7 @@ class EventManager
         private NotificationManager $notifications,
         private WaitlistManager $waitlist,
         private FollowManager $follows,
+        private ServiceRequestManager $serviceRequests,
     ) {
     }
 
@@ -88,6 +90,10 @@ class EventManager
         $moved = $this->place($event) !== $previousPlace;
         $rescheduled = $event->getStartsAt() != $previousStart || $event->getEndsAt() != $previousEnd;
 
+        if ($moved || $rescheduled) {
+            $this->serviceRequests->eventChanged($event, $rescheduled);
+        }
+
         if ((!$moved && !$rescheduled) || !$event->isPublished() || $event->isPast()) {
             return [];
         }
@@ -110,6 +116,7 @@ class EventManager
         }
 
         $this->events->save($event->setStatus(EventStatus::Cancelled), true);
+        $this->serviceRequests->eventCancelled($event);
     }
 
     public function delete(Event $event): void
@@ -117,6 +124,8 @@ class EventManager
         if (!$this->canDelete($event)) {
             throw new BadRequestException('event.has_reservations');
         }
+
+        $this->serviceRequests->eventCancelled($event);
 
         if ($this->reservations->count(['event' => $event]) > 0) {
             $this->events->save($event->softDelete(), true);

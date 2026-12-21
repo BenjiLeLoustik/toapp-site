@@ -1,0 +1,123 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/service_request/_macros.html.twig' as service %}
+
+{% block page_class %}site-page page-my-event-providers{% endblock %}
+
+{% block page_title %}{{ 'service_request.suggest.title'|trans }} · {{ event.title }}{% endblock %}
+
+{% block content %}
+    {% set edit_url = path('my_event_edit', {slug: event.slug, step: 4}) ~ '#event-needs' %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'my_event.index.title'|trans, url: path('my_event_index')},
+            {label: event.title, url: path('event_attendance_show', {slug: event.slug})},
+            {label: 'service_request.suggest.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'service_request.suggest.title'|trans }}</h1>
+                <p class="site-page__lead">{{ event.title }} · {{ event.startsAt|format_datetime(dateStyle: 'full', timeStyle: 'short') }} · {{ event.cityName }}</p>
+            </div>
+
+            <div class="my-event-actions">
+                <a class="btn btn--secondary" href="{{ path('event_attendance_show', {slug: event.slug}) }}"><i data-lucide="arrow-left"></i>{{ 'service_request.suggest.back'|trans }}</a>
+                {% if open %}<a class="btn btn--secondary" href="{{ edit_url }}"><i data-lucide="list-checks"></i>{{ 'service_request.suggest.edit'|trans }}</a>{% endif %}
+            </div>
+        </header>
+
+        <div class="service-notices">
+            {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+            {% if not open %}<div class="alert alert--info"><i data-lucide="info"></i><p>{{ 'service_request.suggest.closed'|trans }}</p></div>{% endif %}
+        </div>
+
+        {% if requests is not empty %}
+            <section class="service-section" aria-labelledby="service-requests-title">
+                <h2 id="service-requests-title" class="event-section__title">{{ 'service_request.suggest.requests'|trans }}</h2>
+                <ul class="service-requests">
+                    {% for request in requests %}
+                        <li>
+                            <a class="service-request" href="{{ path('service_request_show', {reference: request.reference}) }}">
+                                {{ service.logo(request.provider) }}
+                                <span class="service-request__body">
+                                    <strong>{{ request.providerName }}</strong>
+                                    <span>{{ [request.categoryName, 'service_request.suggest.sent'|trans({date: request.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'none')})]|filter(value => value)|join(' · ') }}</span>
+                                </span>
+                                {{ service.state(request) }}
+                                <i class="service-request__arrow" data-lucide="chevron-right" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if groups is not empty and event.needList is empty %}<p class="service-hint"><i data-lucide="info"></i>{{ 'service_request.suggest.all'|trans({city: event.cityName}) }}</p>{% endif %}
+
+        {% for group in groups %}
+            <section class="service-section" aria-labelledby="service-need-{{ group.category.id }}">
+                <header class="service-section__head">
+                    <span class="service-section__icon" aria-hidden="true"><i data-lucide="{{ group.category.icon }}"></i></span>
+                    <div>
+                        <h2 id="service-need-{{ group.category.id }}" class="event-section__title">{{ group.category.name }}</h2>
+                        <p class="event-section__lead">
+                            {{ 'service_request.suggest.available'|trans({count: group.rows|length}) }}
+                            {%- if group.busy %} · {{ 'service_request.suggest.busy'|trans({count: group.busy}) }}{% endif %}
+                        </p>
+                    </div>
+                </header>
+
+                {% if group.rows is not empty %}
+                    <ul class="service-grid">
+                        {% for row in group.rows %}
+                            {% set provider = row.provider %}
+                            {% set request = contacted[provider.id] ?? null %}
+                            <li class="service-card">
+                                <div class="service-card__head">
+                                    {{ service.logo(provider) }}
+                                    <div class="service-card__identity">
+                                        <h3><a href="{{ path('provider_show', {slug: provider.slug}) }}">{{ provider.name }}</a></h3>
+                                        {% if provider.internal %}
+                                            <span class="provider-internal"><i data-lucide="building"></i>{{ 'provider.internal'|trans({site: website().name}) }}</span>
+                                        {% elseif provider.hasLegal %}
+                                            <span class="establishment-verified"><i data-lucide="badge-check"></i>{{ 'establishment.verified'|trans }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% if provider.tagline %}<p class="service-card__tagline">{{ provider.tagline }}</p>{% endif %}
+                                <ul class="service-card__meta">
+                                    {% if row.rating %}<li class="service-card__rating"><i data-lucide="star"></i><strong>{{ row.rating.average|number_format(1, ',') }}</strong> ({{ row.rating.total }})</li>{% endif %}
+                                    <li><i data-lucide="map-pin"></i>{{ provider.cityName }}</li>
+                                    <li><i data-lucide="route"></i>{{ 'service_request.suggest.distance'|trans({distance: row.distance|distance}) }}</li>
+                                </ul>
+                                <div class="service-card__actions">
+                                    <a class="btn btn--secondary btn--sm" href="{{ path('provider_show', {slug: provider.slug}) }}">{{ 'service_request.view_provider'|trans }}</a>
+                                    {% if request and request.active %}
+                                        <a class="btn btn--secondary btn--sm" href="{{ path('service_request_show', {reference: request.reference}) }}"><i data-lucide="message-square-text"></i>{{ 'service_request.open'|trans }}</a>
+                                    {% else %}
+                                        <a class="btn btn--primary btn--sm" href="{{ path('service_request_create', {slug: provider.slug, event: event.slug, category: group.category.id}) }}"><i data-lucide="send"></i>{{ 'service_request.request'|trans }}</a>
+                                    {% endif %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="search-empty">{{ (group.busy ? 'service_request.suggest.all_busy' : 'service_request.suggest.none')|trans({city: event.cityName}) }}</p>
+                {% endif %}
+            </section>
+        {% endfor %}
+
+        {% if open and groups is empty %}
+            <div class="service-empty">
+                <span class="service-empty__icon" aria-hidden="true"><i data-lucide="handshake"></i></span>
+                <p class="service-empty__title">{{ 'service_request.suggest.empty'|trans({city: event.cityName}) }}</p>
+                <p>{{ 'service_request.suggest.empty_text'|trans }}</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

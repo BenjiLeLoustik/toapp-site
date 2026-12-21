@@ -1,0 +1,65 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+{% import 'site/pages/service_request/_macros.html.twig' as service %}
+
+{% block page_class %}site-page page-service-request-create{% endblock %}
+
+{% block page_title %}{{ 'service_request.create.title'|trans({name: provider.name}) }}{% endblock %}
+
+{% block content %}
+    {% set view = form.view %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            back ? {label: 'service_request.suggest.title'|trans, url: path('my_event_providers', {slug: back.slug})} : {label: 'my_event.index.title'|trans, url: path('my_event_index')},
+            {label: provider.name, url: path('provider_show', {slug: provider.slug})},
+            {label: 'service_request.request'|trans},
+        ]) }}
+
+        <div class="event-create">
+            <header class="event-create__head">
+                <h1 class="site-page__title">{{ 'service_request.create.title'|trans({name: provider.name}) }}</h1>
+                <p class="site-page__lead">{{ 'service_request.create.lead'|trans }}</p>
+            </header>
+
+            {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+            {% if events is empty %}
+                <div class="service-empty">
+                    <span class="service-empty__icon" aria-hidden="true"><i data-lucide="calendar-plus"></i></span>
+                    <p class="service-empty__title">{{ 'service_request.create.no_event'|trans }}</p>
+                    <p>{{ 'service_request.create.no_event_text'|trans }}</p>
+                    <a class="btn btn--primary" href="{{ path('event_create', {step: 1}) }}"><i data-lucide="plus"></i>{{ 'layout.account.create_event'|trans }}</a>
+                </div>
+            {% else %}
+                {{ form_start(view, {attr: {class: 'event-form', novalidate: true}}) }}
+                    <div class="event-form__card">
+                        <div class="service-recipient">
+                            {{ service.logo(provider) }}
+                            <div class="service-recipient__body">
+                                <strong>{{ provider.name }}</strong>
+                                <span>{{ provider.categoryList|map(category => category.name)|join(' · ') }}</span>
+                                <span>{{ 'provider.zone_summary'|trans({city: provider.cityName, radius: provider.radius}) }}</span>
+                            </div>
+                        </div>
+
+                        {{ form_errors(view) }}
+                        {{ search_select.row(view.event, events|length > 6 ? 'my_event.index.search'|trans : null) }}
+                        {{ search_select.row(view.category) }}
+                        {{ form_row(view.message, {attr: {class: 'input--textarea'}}) }}
+                        <p class="place-card__note"><i data-lucide="wallet"></i>{{ 'service_request.payment'|trans }}</p>
+                    </div>
+
+                    <footer class="event-form__actions">
+                        <a class="btn btn--secondary" href="{{ path('provider_show', {slug: provider.slug}) }}"><i data-lucide="arrow-left"></i>{{ 'service_request.view_provider'|trans }}</a>
+                        <button type="submit" class="btn btn--primary"><i data-lucide="send"></i>{{ 'service_request.create.submit'|trans }}</button>
+                    </footer>
+                {{ form_end(view) }}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

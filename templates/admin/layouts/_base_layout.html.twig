@@ -12,6 +12,18 @@
 {% block body %}
     <div class="admin-layout">
         {% include 'admin/templates/_sidebar.html.twig' %}
+        <script>
+            (() => {
+                const nav = document.querySelector('[data-sidebar-nav]');
+                const current = nav.querySelector('[aria-current="page"]');
+
+                nav.scrollTop = Number(sessionStorage.getItem('admin-sidebar-scroll')) || 0;
+
+                if (current && (current.offsetTop < nav.scrollTop || current.offsetTop + current.offsetHeight > nav.scrollTop + nav.clientHeight)) {
+                    nav.scrollTop = current.offsetTop - (nav.clientHeight - current.offsetHeight) / 2;
+                }
+            })();
+        </script>
 
         <main class="admin-main {% block page_class %}{% endblock %}">
             {% if app.user.hasDefaultPassword ?? false %}

@@ -1,6 +1,7 @@
 {% import 'site/pages/event/_create.html.twig' as create %}
 {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
 {% import 'shared/components/macros/_image_input.html.twig' as image_input %}
+{% import 'site/pages/settings/provider/_macros.html.twig' as pro %}
 
 {% if step == 1 %}
     {% if form.establishment.vars.choices is not empty %}
@@ -131,6 +132,14 @@
 
         {% do form.options.setRendered %}
     </section>
+
+    {% if form.needs.vars.choices is not empty %}
+        <section id="event-needs" class="event-form__section" aria-label="{{ form.needs.vars.label|trans }}">
+            {{ pro.categories(form.needs, provider_category_icons()) }}
+        </section>
+    {% else %}
+        {% do form.needs.setRendered %}
+    {% endif %}
 
     <label class="event-form__toggle">
         <span class="event-form__toggle-icon" aria-hidden="true"><i data-lucide="images"></i></span>

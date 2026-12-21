@@ -1,0 +1,208 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_trust.html.twig' as trusts %}
+{% import 'site/pages/service_request/_macros.html.twig' as service %}
+
+{% set event = request.event %}
+{% set provider = request.provider %}
+{% set organizer = request.organizer %}
+{% set organizer_name = organizer ? organizer.fullName : 'service_request.organizer_deleted'|trans %}
+{% set title = received ? request.eventTitle : request.providerName %}
+{% set full_address = event and (not received or request.accepted or event.addressVisible) %}
+{% set options = {csrfId: csrfId, max: noteMaxLength, name: received ? organizer_name : request.providerName, required: false, party: party, priceMax: priceMax} %}
+
+{% macro fact(icon, label, value) %}
+    <li>
+        <div class="place-contact__row">
+            <span class="place-contact__icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+            <span class="place-contact__text">
+                <span class="place-contact__label">{{ label }}</span>
+                <span class="place-contact__value">{{ value }}</span>
+            </span>
+        </div>
+    </li>
+{% endmacro %}
+
+{% block page_class %}site-page page-service-request-show{% endblock %}
+
+{% block page_title %}{{ 'service_request.show.title'|trans({name: title}) }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: ('service_request.index.' ~ (received ? 'received' : 'sent') ~ '.title')|trans, url: path(received ? 'service_request_received' : 'service_request_index')},
+            {label: request.reference},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <div>{{ service.state(request) }}</div>
+                <h1 class="site-page__title">{{ title }}</h1>
+                <p class="site-page__lead">{{ (received ? 'service_request.show.lead_received' : 'service_request.show.lead_sent')|trans({category: request.categoryName, name: received ? organizer_name : request.eventTitle}) }}</p>
+            </div>
+
+            {% if request.active %}
+                <div class="my-event-actions">
+                    {% if received %}
+                        {% if request.accepted %}
+                            {{ service.decision(request, 'withdraw', 'undo-2', 'secondary', options|merge({required: true})) }}
+                        {% else %}
+                            {{ service.decision(request, 'refuse', 'x', 'secondary', options) }}
+                        {% endif %}
+                    {% else %}
+                        {{ service.decision(request, 'cancel', 'ban', 'secondary', options) }}
+                    {% endif %}
+                </div>
+            {% endif %}
+        </header>
+
+        <div class="service-notices">
+            {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+            {% if not free %}
+                <div class="alert alert--danger"><i data-lucide="calendar-x"></i><p>{{ (received ? 'service_request.show.busy' : 'service_request.show.busy_provider')|trans({name: request.providerName}) }}</p></div>
+            {% endif %}
+        </div>
+
+        <div class="place-layout">
+            <div class="service-main">
+                {% if request.pending or request.accepted %}
+                    {% set deciding = request.pending and request.decider == party %}
+                    {% set other = received ? organizer_name : request.providerName %}
+                    {% if request.accepted %}
+                        {% set step = 'accepted' %}
+                    {% elseif request.price is null %}
+                        {% set step = received ? 'open_provider' : 'open_organizer' %}
+                    {% else %}
+                        {% set step = deciding ? 'offer_received' : 'offer_sent' %}
+                    {% endif %}
+                    <section class="service-deal{{ request.accepted ? ' service-deal--accepted' }}" aria-labelledby="service-deal-title">
+                        <span class="service-deal__icon" aria-hidden="true"><i data-lucide="{{ request.accepted ? 'handshake' : 'hand-coins' }}"></i></span>
+                        <div class="service-deal__body">
+                            <h2 id="service-deal-title" class="service-deal__title">{{ ('service_request.deal.' ~ step ~ '.title')|trans({name: other}) }}</h2>
+                            {% if request.price is not null %}<p class="service-deal__price">{{ request.price|money(request.currency) }}</p>{% endif %}
+                            <p class="service-deal__text">{{ ('service_request.deal.' ~ step ~ '.text')|trans({name: other}) }}</p>
+                        </div>
+                        {% if request.pending %}
+                            <div class="service-deal__actions">
+                                {{ service.offer(request, options) }}
+                                {% if deciding and free %}{{ service.decision(request, 'accept', 'check', 'primary', options) }}{% endif %}
+                            </div>
+                        {% endif %}
+                    </section>
+                {% endif %}
+
+                {% if reviewForm %}
+                    {% set view = reviewForm.view %}
+                    <section id="service-review" class="place-section" aria-label="{{ 'service_request.review.title'|trans({name: request.providerName}) }}">
+                        <details class="place-review-form"{% if review is null %} open{% endif %}>
+                            <summary>
+                                <span class="place-contact__icon"><i data-lucide="{{ review ? 'pencil' : 'star' }}"></i></span>
+                                <span class="place-review-form__title">{{ review ? 'establishment.reviews.form.edit'|trans : 'service_request.review.title'|trans({name: request.providerName}) }}</span>
+                                <i data-lucide="chevron-down" class="place-review-form__chevron"></i>
+                            </summary>
+                            {{ form_start(view, {action: path('service_request_review', {reference: request.reference}), attr: {class: 'place-review-form__body', novalidate: true}}) }}
+                                {{ form_errors(view) }}
+                                <fieldset class="place-review-form__rating">
+                                    <legend class="field__label">{{ 'establishment.reviews.form.rating'|trans }}</legend>
+                                    <div class="rating-input">
+                                        {% for choice in view.rating.vars.choices %}
+                                            <label class="rating-input__star" title="{{ choice.label|trans }}">
+                                                <input type="radio" name="{{ view.rating.vars.full_name }}" value="{{ choice.value }}" required {% if choice.value == view.rating.vars.value %}checked{% endif %}>
+                                                <i data-lucide="star"></i>
+                                                <span class="sr-only">{{ choice.label|trans }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+                                </fieldset>
+                                {% do view.rating.setRendered %}
+                                {{ form_row(view.comment, {attr: {class: 'input--textarea', placeholder: 'service_request.review.placeholder'|trans}, help: 'review.form.public'}) }}
+                                <div class="place-review-form__actions">
+                                    <button type="submit" class="btn btn--primary"><i data-lucide="send"></i>{{ 'establishment.reviews.form.submit'|trans }}</button>
+                                </div>
+                            {{ form_end(view) }}
+                        </details>
+                    </section>
+                {% endif %}
+
+                <section id="service-discussion"
+                         class="service-thread"
+                         data-component="service-thread"
+                         data-url="{{ path('service_request_show', {reference: request.reference}) }}"
+                         data-live="{{ request.discussable ? 'true' : 'false' }}"
+                         data-state="{{ [request.state, request.price, request.offeredBy ? request.offeredBy.value : '', request.startsAt|date('U')]|join('|') }}"
+                         aria-labelledby="service-thread-title">
+                    <header class="service-thread__head">
+                        <h2 id="service-thread-title">{{ 'service_request.show.discussion'|trans({name: received ? organizer_name : request.providerName}) }}</h2>
+                        <p><i data-lucide="shield-check"></i>{{ 'service_request.show.privacy'|trans({site: website().name}) }}</p>
+                    </header>
+
+                    <div class="service-thread__notice" role="status" data-thread-notice hidden>
+                        <p>{{ 'service_request.show.updated'|trans }}</p>
+                        <a class="btn btn--primary btn--sm" href="{{ path('service_request_show', {reference: request.reference}) }}"><i data-lucide="refresh-cw"></i>{{ 'service_request.show.reload'|trans }}</a>
+                    </div>
+
+                    {{ service.thread(request, party) }}
+
+                    {% if request.discussable %}
+                        <form class="service-composer" method="post" action="{{ path('service_request_message', {reference: request.reference}) }}" data-thread-form>
+                            <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                            <label class="sr-only" for="service-message">{{ 'service_request.show.message'|trans }}</label>
+                            <textarea id="service-message" class="input input--textarea" name="message" rows="2" maxlength="{{ messageMaxLength }}" placeholder="{{ 'service_request.show.message_placeholder'|trans }}" required></textarea>
+                            <button type="submit" class="btn btn--primary"><i data-lucide="send"></i>{{ 'service_request.show.send'|trans }}</button>
+                        </form>
+                    {% else %}
+                        <p class="service-thread__closed"><i data-lucide="lock"></i>{{ 'service_request.show.closed'|trans }}</p>
+                    {% endif %}
+                </section>
+            </div>
+
+            <aside class="place-aside">
+                <section class="place-card" aria-labelledby="service-event-title">
+                    <h2 id="service-event-title" class="place-card__title"><i data-lucide="calendar-days"></i>{{ 'service_request.show.event'|trans }}</h2>
+                    <ul class="place-contact">
+                        {{ _self.fact('ticket', 'service_request.columns.event'|trans, request.eventTitle) }}
+                        {{ _self.fact('clock', 'service_request.show.slot'|trans, service.slot(request)) }}
+                        {% if event %}
+                            {{ _self.fact('map-pin', 'service_request.show.place'|trans, full_address ? [event.venueName, event.postalAddress]|filter(value => value)|join(', ') : event.postalCode ~ ' ' ~ event.cityName) }}
+                            {% if distance is not null %}{{ _self.fact('route', 'service_request.show.distance'|trans, distance|distance) }}{% endif %}
+                            {{ _self.fact('users', 'service_request.show.guests'|trans, event.unlimited ? 'service_request.show.guests_unlimited'|trans : 'service_request.show.guests_count'|trans({count: event.capacity})) }}
+                        {% endif %}
+                    </ul>
+                    {% if received and event and not full_address %}
+                        <p class="place-card__note"><i data-lucide="lock"></i>{{ 'service_request.show.address_later'|trans }}</p>
+                    {% endif %}
+                    {% if not received and event %}
+                        <a class="btn btn--secondary" href="{{ path('my_event_providers', {slug: event.slug}) }}"><i data-lucide="users-round"></i>{{ 'service_request.show.all_providers'|trans }}</a>
+                    {% elseif event and event.listed %}
+                        <a class="btn btn--secondary" href="{{ path('event_show', {slug: event.slug}) }}"><i data-lucide="eye"></i>{{ 'my_event.manage.view'|trans }}</a>
+                    {% endif %}
+                </section>
+
+                <section class="place-card" aria-labelledby="service-party-title">
+                    <h2 id="service-party-title" class="place-card__title"><i data-lucide="{{ received ? 'user' : 'briefcase-business' }}"></i>{{ (received ? 'service_request.columns.organizer' : 'service_request.columns.provider')|trans }}</h2>
+                    {% if received %}
+                        <div class="service-party">
+                            <strong>{{ organizer_name }}</strong>
+                            {% if organizer %}{{ trusts.badge(organizer) }}{% endif %}
+                        </div>
+                        {% if organizer %}<a class="btn btn--secondary" href="{{ path('profile_show', {publicId: organizer.publicId}) }}"><i data-lucide="user"></i>{{ 'service_request.show.profile'|trans }}</a>{% endif %}
+                    {% else %}
+                        <div class="my-event">
+                            {{ service.logo(provider) }}
+                            <span class="my-event__body">
+                                <strong>{{ request.providerName }}</strong>
+                                <span class="my-event__meta">{{ [request.categoryName, provider ? provider.cityName : null]|filter(value => value)|join(' · ') }}</span>
+                            </span>
+                        </div>
+                        {% if provider and provider.approved %}<a class="btn btn--secondary" href="{{ path('provider_show', {slug: provider.slug}) }}"><i data-lucide="eye"></i>{{ 'service_request.view_provider'|trans }}</a>{% endif %}
+                    {% endif %}
+                    <p class="place-card__note"><i data-lucide="wallet"></i>{{ 'service_request.payment'|trans }}</p>
+                </section>
+            </aside>
+        </div>
+    </div>
+{% endblock %}

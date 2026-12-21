@@ -13,7 +13,7 @@
     <div class="site-container auth">
         <div class="auth__card">
             <header class="auth__head">
-                <p class="auth__steps">{{ 'security.register.step'|trans({current: 2, total: 2}) }}</p>
+                <p class="auth__steps">{{ 'security.register.step'|trans({current: 2, total: (provider ?? false) ? 3 : 2}) }}</p>
                 <h1 class="auth__title">{{ 'security.verify.title'|trans }}</h1>
                 <p class="auth__lead">
                     {{ 'security.verify.lead'|trans }}
@@ -47,7 +47,7 @@
                 <input type="hidden" name="_token" value="{{ csrf_token('register_resend') }}">
                 <button type="submit">{{ 'security.verify.resend'|trans }}</button>
                 <span aria-hidden="true">·</span>
-                <a href="{{ path('security_register') }}">{{ 'security.verify.change_email'|trans }}</a>
+                <a href="{{ path((provider ?? false) ? 'security_register_provider' : 'security_register') }}">{{ 'security.verify.change_email'|trans }}</a>
             </form>
         </div>
     </div>

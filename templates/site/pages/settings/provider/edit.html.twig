@@ -1,0 +1,262 @@
+{% extends 'site/pages/settings/_layout.html.twig' %}
+
+{% import 'site/pages/settings/provider/_macros.html.twig' as pro %}
+{% import 'site/pages/settings/establishments/_macros.html.twig' as place %}
+
+{% set section = 'provider' %}
+{% set panel = 'provider_edit' %}
+
+{% block panel %}
+    <header class="settings-card pro-head pro-head--provider">
+        <div class="pro-head__cover" aria-hidden="true">
+            {% if provider.coverPath %}<img src="{{ provider.coverPath }}" alt="">{% endif %}
+        </div>
+        <div class="pro-head__body">
+            {{ pro.logo(provider, 'pro-head__logo') }}
+            <div class="pro-head__identity">
+                <div class="pro-head__title">
+                    <h3 class="pro-head__name">{{ provider.name }}</h3>
+                    {{ pro.status(provider) }}
+                    {% if provider.internal %}<span class="provider-internal"><i data-lucide="building"></i>{{ 'provider.internal'|trans({site: website().name}) }}</span>{% endif %}
+                </div>
+                <ul class="pro-head__facts">
+                    <li><i data-lucide="{{ provider.icon }}"></i><span>{{ provider.categoryList|map(category => category.name)|join(' · ') }}</span></li>
+                    <li><i data-lucide="radar"></i><span>{{ 'provider.zone_summary'|trans({city: provider.cityName, radius: provider.radius}) }}</span></li>
+                </ul>
+            </div>
+        </div>
+        <div class="pro-head__footer">
+            <a class="btn btn--secondary btn--sm" href="{{ path('provider_show', {slug: provider.slug}) }}" target="_blank" rel="noopener">
+                <i data-lucide="{{ provider.approved ? 'external-link' : 'eye' }}"></i>
+                {{ (provider.approved ? 'establishment.view' : 'establishment.preview')|trans }}
+            </a>
+            <a class="btn btn--primary btn--sm" href="{{ path('service_request_received') }}">
+                <i data-lucide="inbox"></i>
+                {{ 'layout.account.service_requests'|trans }}
+            </a>
+        </div>
+    </header>
+
+    {% if not provider.approved %}
+        <div class="alert alert--{{ provider.pending ? 'info' : 'danger' }} pro-notice">
+            <i data-lucide="{{ provider.status.icon }}"></i>
+            <div>
+                <p>{{ ('provider.hints.' ~ provider.status.value)|trans }}</p>
+                {% if provider.reviewNote %}<p class="pro-notice__note"><strong>{{ 'establishment.review_note'|trans }}</strong> {{ provider.reviewNote }}</p>{% endif %}
+                {% if provider.rejected and tab != 'legal' %}<a class="pro-notice__link" href="{{ path('settings_provider_edit', {tab: 'legal'}) }}">{{ 'establishment.resubmit'|trans }}</a>{% endif %}
+            </div>
+        </div>
+    {% elseif not provider.internal and not provider.hasLegal and tab != 'legal' %}
+        <div class="alert alert--info pro-notice">
+            <i data-lucide="shield-check"></i>
+            <div>
+                <p>{{ 'provider.hints.legal_missing'|trans }}</p>
+                <a class="pro-notice__link" href="{{ path('settings_provider_edit', {tab: 'legal'}) }}">{{ 'provider.legal.complete'|trans }}</a>
+            </div>
+        </div>
+    {% endif %}
+
+    <nav class="pro-tabs" aria-label="{{ 'establishment.tabs.label'|trans }}">
+        {% for key, icon in tabs %}
+            <a class="pro-tabs__item" href="{{ path('settings_provider_edit', {tab: key}) }}" {% if key == tab %}aria-current="page"{% endif %}>
+                <i data-lucide="{{ icon }}"></i>
+                {{ ('provider.tabs.' ~ key)|trans }}
+                {% if key == 'photos' and provider.photos|length %}<span class="pro-tabs__count">{{ provider.photos|length }}</span>{% endif %}
+            </a>
+        {% endfor %}
+    </nav>
+
+    {% if tab == 'photos' %}
+        {% include 'site/pages/settings/provider/_photos.html.twig' %}
+    {% elseif tab == 'legal' %}
+        {% include 'site/pages/settings/provider/_legal.html.twig' %}
+    {% else %}
+        {% set view = form.view %}
+
+        {{ form_start(view, {attr: {class: 'settings-form', novalidate: true, 'data-component': 'settings-form'}}) }}
+            {{ form_errors(view) }}
+
+            {% if tab == 'presentation' %}
+                <section class="settings-card settings-cover" aria-label="{{ 'establishment.fields.images'|trans }}">
+                    <label class="settings-cover__banner" data-component="image-preview">
+                        {{ form_widget(view.cover, {attr: {class: 'sr-only', 'data-image-preview-input': '', 'aria-label': 'establishment.fields.cover'|trans}}) }}
+                        <img src="{{ provider.coverPath ?? '' }}" alt="" data-image-preview-image {% if not provider.coverPath %}hidden{% endif %}>
+                        <span class="settings-cover__change"><i data-lucide="camera"></i>{{ 'establishment.fields.change_cover'|trans }}</span>
+                    </label>
+
+                    <div class="settings-cover__body">
+                        <label class="settings-cover__avatar pro-cover__logo" data-component="image-preview">
+                            {{ form_widget(view.logo, {attr: {class: 'sr-only', 'data-image-preview-input': '', 'aria-label': 'establishment.fields.logo'|trans}}) }}
+                            <span class="settings-cover__picture">
+                                <img src="{{ provider.logoPath ?? '' }}" alt="" data-image-preview-image {% if not provider.logoPath %}hidden{% endif %}>
+                                <span data-image-preview-placeholder {% if provider.logoPath %}hidden{% endif %}><i data-lucide="{{ provider.icon }}"></i></span>
+                            </span>
+                            <span class="settings-cover__badge" aria-hidden="true"><i data-lucide="camera"></i></span>
+                        </label>
+
+                        <div class="settings-cover__identity">
+                            <p class="settings-cover__name" data-settings-mirror="name">{{ provider.name }}</p>
+                            <p class="settings-cover__location">{{ provider.mainCategory ? provider.mainCategory.name ~ ' · ' }}{{ provider.cityName }}</p>
+                        </div>
+
+                        {% if provider.coverPath or provider.logoPath %}
+                            <div class="settings-cover__remove">
+                                {% for key, path in {cover: provider.coverPath, logo: provider.logoPath} %}
+                                    {% set remove = attribute(view, 'remove' ~ key|capitalize) %}
+                                    {% if path %}
+                                        <label class="settings-remove">
+                                            {{ form_widget(remove) }}
+                                            <i data-lucide="trash-2"></i>
+                                            {{ remove.vars.label|trans }}
+                                        </label>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {% do view.removeCover.setRendered %}
+                    {% do view.removeLogo.setRendered %}
+
+                    <div class="settings-cover__notes">
+                        <p class="field__hint">{{ 'establishment.fields.images_help'|trans }}</p>
+                        {{ form_errors(view.cover) }}
+                        {{ form_errors(view.logo) }}
+                    </div>
+                </section>
+
+                <section class="settings-card">
+                    <div class="settings-row">
+                        <div class="settings-row__intro">
+                            <h3 class="settings-row__title">{{ 'establishment.sections.identity'|trans }}</h3>
+                            <p class="settings-row__help">{{ (provider.approved and not provider.internal ? 'provider.sections.identity_locked' : 'provider.sections.identity_help')|trans }}</p>
+                        </div>
+                        <div class="settings-row__control settings-row__fields">
+                            {{ form_row(view.name) }}
+                            {{ form_row(view.tagline) }}
+                        </div>
+                    </div>
+
+                    <div class="settings-row settings-row--stacked">
+                        <div class="settings-row__intro">
+                            <h3 class="settings-row__title">{{ 'provider.fields.categories'|trans }}</h3>
+                            <p class="settings-row__help">{{ 'provider.sections.categories_help'|trans({max: constant('App\\Provider\\ProviderManager::MAX_CATEGORIES')}) }}</p>
+                        </div>
+                        {{ pro.categories(view.categories, categoryIcons, false, constant('App\\Provider\\ProviderManager::MAX_CATEGORIES')) }}
+                    </div>
+
+                    <div class="settings-row">
+                        <div class="settings-row__intro">
+                            <h3 class="settings-row__title">{{ 'establishment.fields.description'|trans }}</h3>
+                            <p class="settings-row__help">{{ 'provider.sections.description_help'|trans }}</p>
+                        </div>
+                        <div class="settings-row__control settings-bio">
+                            {{ form_widget(view.description, {attr: {class: 'input--textarea', 'aria-label': 'establishment.fields.description'|trans, 'data-settings-counted': ''}}) }}
+                            <p class="settings-bio__count" aria-hidden="true"><span data-settings-count>{{ (view.description.vars.value ?? '')|length }}</span> / {{ view.description.vars.attr.maxlength }}</p>
+                            {{ form_errors(view.description) }}
+                        </div>
+                    </div>
+                </section>
+            {% elseif tab == 'zone' %}
+                <section class="settings-card">
+                    <div class="settings-row">
+                        <div class="settings-row__intro">
+                            <h3 class="settings-row__title">{{ 'provider.sections.base'|trans }}</h3>
+                            <p class="settings-row__help">{{ 'provider.sections.base_help'|trans }}</p>
+                        </div>
+                        <div class="settings-row__control settings-row__fields">
+                            {{ pro.location(view, locality) }}
+                        </div>
+                    </div>
+
+                    <div class="settings-row">
+                        <div class="settings-row__intro">
+                            <h3 class="settings-row__title">{{ 'provider.sections.radius'|trans }}</h3>
+                            <p class="settings-row__help">{{ 'provider.sections.radius_help'|trans }}</p>
+                        </div>
+                        <div class="settings-row__control settings-row__fields">
+                            {{ pro.radius(view.radius, radiusPresets) }}
+                        </div>
+                    </div>
+
+                    <div class="settings-row">
+                        <div class="settings-row__intro">
+                            <h3 class="settings-row__title">{{ 'provider.sections.capacity'|trans }}</h3>
+                            <p class="settings-row__help">{{ 'provider.sections.capacity_help'|trans }}</p>
+                        </div>
+                        <div class="settings-row__control settings-row__fields">
+                            {{ pro.number(view.capacity, 'provider.fields.capacity_unit'|trans) }}
+                        </div>
+                    </div>
+                </section>
+            {% elseif tab == 'contact' %}
+                <section class="settings-card">
+                    <div class="settings-row">
+                        <div class="settings-row__intro">
+                            <h3 class="settings-row__title">{{ 'establishment.sections.contact'|trans }}</h3>
+                            <p class="settings-row__help">{{ 'provider.sections.contact_help'|trans }}</p>
+                        </div>
+                        <div class="settings-row__control settings-row__fields">
+                            <div class="event-form__grid">
+                                {{ form_row(view.phone) }}
+                                {{ form_row(view.email) }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-row">
+                        <div class="settings-row__intro">
+                            <h3 class="settings-row__title">{{ 'establishment.sections.links'|trans }}</h3>
+                            <p class="settings-row__help">{{ 'establishment.sections.links_help'|trans }}</p>
+                        </div>
+                        <div class="settings-row__control settings-row__fields">
+                            {{ form_row(view.website) }}
+                            <div class="event-form__grid">
+                                {{ form_row(view.instagram) }}
+                                {{ form_row(view.facebook) }}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            {% elseif tab == 'prices' %}
+                <section class="settings-card pro-section" data-component="collection" data-max="{{ constant('App\\Form\\Establishment\\EstablishmentPricesForm::MAX_ITEMS') }}" aria-labelledby="pro-prices-title">
+                    <div class="pro-section__head">
+                        <h3 id="pro-prices-title" class="settings-row__title">{{ 'provider.prices.title'|trans }}</h3>
+                        <p class="settings-row__help">{{ 'provider.prices.lead'|trans({currency: provider.currency}) }}</p>
+                    </div>
+
+                    {{ form_errors(view.prices) }}
+
+                    <div class="event-form__options" data-collection-list>
+                        {% for price in view.prices %}{{ place.price_card(price) }}{% endfor %}
+                    </div>
+
+                    <p class="event-form__empty" data-collection-empty {% if view.prices|length > 0 %}hidden{% endif %}>
+                        <i data-lucide="receipt"></i>
+                        {{ 'provider.prices.empty'|trans }}
+                    </p>
+
+                    <template data-collection-template data-prototype-name="{{ view.prices.vars.prototype_name }}">
+                        {{ place.price_card(view.prices.vars.prototype) }}
+                    </template>
+
+                    <button type="button" class="booking-add" data-collection-add>
+                        <i data-lucide="plus"></i>
+                        {{ 'establishment.prices.add'|trans }}
+                    </button>
+
+                    {% do view.prices.setRendered %}
+
+                    <p class="field__hint pro-section__tip"><i data-lucide="hand-coins"></i>{{ 'provider.prices.tip'|trans }}</p>
+                </section>
+            {% endif %}
+
+            <footer class="settings-save">
+                <p class="settings-save__status" role="status">
+                    <span data-settings-dirty hidden>{{ 'settings.unsaved'|trans }}</span>
+                </p>
+                <button type="submit" class="btn btn--primary">{{ 'settings.sections.provider_edit.submit'|trans }}</button>
+            </footer>
+        {{ form_end(view) }}
+    {% endif %}
+{% endblock %}

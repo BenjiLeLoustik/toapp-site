@@ -110,11 +110,15 @@ class Event
     #[ORM\OneToMany(EventReservation::class, mappedBy: 'event', cascade: ['remove'])]
     private CollectionInterface $reservations;
 
+    #[ORM\ManyToMany(ProviderCategory::class, joinTable: 'event_provider_need', joinColumn: 'event_id', inverseJoinColumn: 'category_id')]
+    private CollectionInterface $needs;
+
     public function __construct()
     {
         $this->tickets = new ArrayCollection();
         $this->options = new ArrayCollection();
         $this->reservations = new ArrayCollection();
+        $this->needs = new ArrayCollection();
     }
 
     public function getOrganizer(): ?User
@@ -505,6 +509,36 @@ class Event
     public function getReservations(): CollectionInterface
     {
         return $this->reservations;
+    }
+
+    public function getNeeds(): CollectionInterface
+    {
+        return $this->needs;
+    }
+
+    public function getNeedList(): array
+    {
+        $needs = iterator_to_array($this->needs, false);
+        usort($needs, static fn (ProviderCategory $a, ProviderCategory $b): int => [$a->getPosition(), $a->getId()] <=> [$b->getPosition(), $b->getId()]);
+
+        return $needs;
+    }
+
+    public function setNeeds(array $needs): static
+    {
+        foreach (iterator_to_array($this->needs, false) as $need) {
+            if (!in_array($need, $needs, true)) {
+                $this->needs->removeElement($need);
+            }
+        }
+
+        foreach ($needs as $need) {
+            if (!$this->needs->contains($need)) {
+                $this->needs->add($need);
+            }
+        }
+
+        return $this;
     }
 
     public function getPostalAddress(): string

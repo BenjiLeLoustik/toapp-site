@@ -32,6 +32,9 @@ class FormThrottleMiddleware implements MiddlewareInterface
         'event_invitation_index' => ['invitation', false],
         'event_invitation_resend' => ['ticket_send', false],
         'event_favorite_toggle' => ['favorite', false],
+        'service_request_create' => ['service_request', false],
+        'service_request_message' => ['service_request_message', false],
+        'service_request_offer' => ['service_request_message', false],
         'event_waitlist_join' => ['waitlist', false],
         'profile_like' => ['favorite', false],
     ];

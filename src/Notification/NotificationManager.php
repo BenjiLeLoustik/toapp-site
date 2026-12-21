@@ -13,12 +13,17 @@ use App\Entity\EventInvitation;
 use App\Entity\EventReport;
 use App\Entity\EventReservation;
 use App\Entity\EventWaitlist;
+use App\Entity\Provider;
+use App\Entity\ProviderReview;
+use App\Entity\ServiceRequest;
 use App\Entity\User;
 use App\Entity\UserReport;
 use App\Event\Report\Enum\ReportParty;
 use App\Helper\GeoHelper;
+use App\Helper\MoneyHelper;
 use App\Mailer\AppMailer;
 use App\Notification\Enum\NotificationType;
+use App\Provider\Request\Enum\ServiceRequestParty;
 use App\Repository\EventReservationRepository;
 use App\Review\TrustScore;
 use App\Service\FormatContext;
@@ -292,6 +297,142 @@ class NotificationManager
             $url,
             null,
             $note === null || $note === '' ? [] : [['quote' => $note]],
+        );
+    }
+
+    public function providerReviewed(Provider $provider, string $key, string $url, ?string $note = null): bool
+    {
+        $owner = $provider->getOwner();
+
+        if ($owner === null) {
+            return false;
+        }
+
+        return $this->send(
+            (string) $owner->getEmail(),
+            $owner->getFirstName(),
+            $owner,
+            $key,
+            static fn (): array => ['name' => $provider->getName()],
+            $url,
+            null,
+            $note === null || $note === '' ? [] : [['quote' => $note]],
+        );
+    }
+
+    public function providerInvitation(Provider $provider, string $url, int $days): bool
+    {
+        $owner = $provider->getOwner();
+
+        if ($owner === null) {
+            return false;
+        }
+
+        return $this->send(
+            (string) $owner->getEmail(),
+            $owner->getFirstName(),
+            $owner,
+            'provider_invitation',
+            fn (): array => ['name' => $provider->getName(), 'site' => $this->website->name(), 'days' => $days],
+            $url,
+        );
+    }
+
+    public function serviceRequestTo(ServiceRequestParty $party, ServiceRequest $request, string $key, ?string $note = null): bool
+    {
+        return $party === ServiceRequestParty::Provider
+            ? $this->serviceRequestToProvider($request, $key, $note)
+            : $this->serviceRequestToOrganizer($request, $key, $note);
+    }
+
+    public function providerReviewReceived(ProviderReview $review): void
+    {
+        $provider = $review->getProvider();
+
+        if ($provider->getOwner() === null) {
+            return;
+        }
+
+        $this->notify(
+            $provider->getOwner(),
+            NotificationType::NewReview,
+            'new_provider_review',
+            ['author' => $review->getAuthor()->getFullName(), 'name' => $provider->getName(), 'rating' => $review->getRating()],
+            $this->providerReviewUrl($review),
+        );
+    }
+
+    public function providerReviewReplied(ProviderReview $review): void
+    {
+        $this->notify(
+            $review->getAuthor(),
+            NotificationType::NewReview,
+            'provider_review_reply',
+            ['name' => $review->getProvider()->getName()],
+            $this->providerReviewUrl($review),
+        );
+    }
+
+    public function providerReviewRequested(ServiceRequest $request): void
+    {
+        $this->notify(
+            $request->getOrganizer(),
+            NotificationType::ReviewRequest,
+            'provider_review_request',
+            ['provider' => $request->getProviderName(), 'event' => $request->getEventTitle()],
+            $this->routing->generate('service_request_show', ['reference' => $request->getReference()], true) . '#service-review',
+        );
+    }
+
+    private function providerReviewUrl(ProviderReview $review): string
+    {
+        return $this->routing->generate('provider_show', ['slug' => $review->getProvider()->getSlug()], true) . '#place-review-' . $review->getId();
+    }
+
+    private function price(ServiceRequest $request): string
+    {
+        if ($request->getPrice() === null) {
+            return $this->translator->translate('service_request.price_none');
+        }
+
+        $currency = $this->website->findCurrency($request->getCurrency());
+
+        return MoneyHelper::format($request->getPrice(), $request->getCurrency(), $currency?->getDecimals() ?? 2, $this->format->locale(), $currency?->getSymbol());
+    }
+
+    public function serviceRequestToProvider(ServiceRequest $request, string $key, ?string $note = null): bool
+    {
+        return $this->serviceRequest($request, $request->getProvider()?->getOwner(), $key, $note);
+    }
+
+    public function serviceRequestToOrganizer(ServiceRequest $request, string $key, ?string $note = null): bool
+    {
+        return $this->serviceRequest($request, $request->getOrganizer(), $key, $note);
+    }
+
+    private function serviceRequest(ServiceRequest $request, ?User $recipient, string $key, ?string $note): bool
+    {
+        if ($recipient === null || $recipient->isDeleted()) {
+            return false;
+        }
+
+        return $this->send(
+            (string) $recipient->getEmail(),
+            $recipient->getFirstName(),
+            $recipient,
+            'service_request_' . $key,
+            fn (): array => [
+                'event' => $request->getEventTitle(),
+                'provider' => $request->getProviderName(),
+                'organizer' => $request->getOrganizer()?->getFullName() ?? '',
+                'category' => $request->getCategoryName(),
+                'city' => $request->getEvent()?->getCityName() ?? '',
+                'date' => $this->format->format($request->getStartsAt(), 'full', 'short'),
+                'price' => $this->price($request),
+            ],
+            $this->routing->generate('service_request_show', ['reference' => $request->getReference()], true),
+            null,
+            $note === null ? [] : [['quote' => $note]],
         );
     }
 

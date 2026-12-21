@@ -453,6 +453,50 @@
         @apply shrink-0 font-heading text-base leading-snug font-semibold whitespace-nowrap text-foreground tabular-nums;
     }
 
+    .provider-rates {
+        @apply grid grid-cols-[fit-content(60%)_minmax(1.5rem,1fr)_auto] gap-x-4 rounded-3xl border border-border bg-surface px-6 py-6 sm:px-8 sm:py-7;
+
+        & .place-menu__group,
+        & .provider-rates__list,
+        & .provider-rates__item,
+        & .provider-rates__line {
+            @apply col-span-full grid grid-cols-subgrid;
+        }
+
+        & .place-menu__section,
+        & .place-menu__description {
+            @apply col-span-full;
+        }
+
+        & .place-menu__name {
+            @apply min-w-0 text-base leading-6 wrap-anywhere;
+        }
+
+        & .place-menu__price {
+            @apply text-right leading-6;
+        }
+    }
+
+    .provider-rates__list {
+        @apply gap-y-4;
+
+        .place-menu__section + & {
+            @apply mt-4;
+        }
+    }
+
+    .provider-rates__item {
+        @apply gap-y-1;
+    }
+
+    .provider-rates__line {
+        @apply items-center;
+    }
+
+    .provider-rates__leader {
+        @apply h-0 border-t border-dashed border-muted/50;
+    }
+
     .place-past {
         @apply flex flex-col divide-y divide-border rounded-3xl border border-border bg-surface;
     }

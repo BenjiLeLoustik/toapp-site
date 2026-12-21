@@ -1,0 +1,115 @@
+{% macro status(provider) %}
+    <span class="establishment-status establishment-status--{{ provider.status.value }}">
+        <i data-lucide="{{ provider.status.icon }}"></i>
+        {{ provider.status.label|trans }}
+    </span>
+{% endmacro %}
+
+{% macro logo(provider, class = '') %}
+    <span class="establishment-logo {{ class }}" aria-hidden="true">
+        {% if provider.logoPath %}
+            <img src="{{ provider.logoPath }}" alt="">
+        {% else %}
+            <i data-lucide="{{ provider.icon }}"></i>
+        {% endif %}
+    </span>
+{% endmacro %}
+
+{% macro categories(field, icons, titled = true, max = null) %}
+    {% set choices = field.vars.choices %}
+    {% set limit = 6 %}
+    {% set id = field.vars.id %}
+    <fieldset class="choice-grid" data-component="choice-grid" data-limit="{{ limit }}"{% if max %} data-max="{{ max }}"{% endif %}>
+        <legend class="{{ titled ? 'field__label' : 'sr-only' }}">{{ field.vars.label|trans }}</legend>
+        {% if titled and field.vars.help %}<p class="field__hint choice-grid__help">{{ field.vars.help|trans }}</p>{% endif %}
+
+        <div class="choice-grid__body">
+            {% if max or choices|length > limit %}
+            <div class="choice-grid__tools">
+            {% if choices|length > limit %}
+                <div class="search-field choice-grid__search" data-choice-tools hidden>
+                    <i data-lucide="search"></i>
+                    <input type="search" class="search-field__input" placeholder="{{ 'provider.fields.categories_search'|trans }}" aria-label="{{ 'provider.fields.categories_search'|trans }}" aria-controls="{{ id }}_choices" autocomplete="off" data-choice-search>
+                </div>
+            {% endif %}
+            {% if max %}
+                {% set selected = field.vars.value|length %}
+                <p class="choice-grid__limit" role="status" data-choice-limit data-full="{{ selected >= max ? 'true' : 'false' }}"><strong><span data-choice-selected>{{ selected }}</span> / {{ max }}</strong> {{ 'provider.fields.categories_selected'|trans }}<span class="choice-grid__full">{{ 'provider.fields.categories_full'|trans }}</span></p>
+            {% endif %}
+            </div>
+            {% endif %}
+
+            {% if choices is empty %}
+                <p class="field__hint">{{ 'provider.fields.categories_empty'|trans }}</p>
+            {% else %}
+                <div id="{{ id }}_choices" class="pro-amenities">
+                    {% for choice in choices %}
+                        <label class="pro-amenity" data-choice-item>
+                            <input type="checkbox" class="pro-amenity__input" name="{{ field.vars.full_name }}[]" value="{{ choice.value }}"{% if choice.value in field.vars.value %} checked{% endif %}>
+                            <span class="pro-amenity__icon" aria-hidden="true"><i data-lucide="{{ icons[choice.value] ?? 'briefcase-business' }}"></i></span>
+                            <span class="pro-amenity__label">{{ choice.label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if choices|length > limit %}
+                <p class="choice-grid__empty" role="status" data-choice-empty hidden>{{ 'provider.fields.categories_none'|trans }}</p>
+                <button type="button" class="btn btn--secondary btn--sm choice-grid__toggle" aria-expanded="false" aria-controls="{{ id }}_choices" data-choice-toggle hidden>
+                    <span class="choice-grid__state" data-choice-more>{{ 'provider.fields.categories_more'|trans }} (<span data-choice-count></span>)<i data-lucide="chevron-down"></i></span>
+                    <span class="choice-grid__state" data-choice-less hidden>{{ 'provider.fields.categories_less'|trans }}<i data-lucide="chevron-up"></i></span>
+                </button>
+            {% endif %}
+
+            {{ form_errors(field) }}
+        </div>
+    </fieldset>
+    {% do field.setRendered %}
+{% endmacro %}
+
+{% macro radius(field, presets) %}
+    <div class="field provider-radius" data-component="radius-field">
+        {{ form_label(field) }}
+        <div class="provider-radius__control">
+            <div class="provider-radius__input">
+                {{ form_widget(field, {attr: {class: 'input', 'data-radius-input': ''}}) }}
+                <span class="provider-radius__unit" aria-hidden="true">{{ 'provider.fields.km'|trans }}</span>
+            </div>
+            <div class="provider-radius__presets" role="group" aria-label="{{ 'provider.fields.radius_presets'|trans }}">
+                {% for preset in presets %}
+                    <button type="button" class="provider-radius__preset" data-radius-preset="{{ preset }}" aria-pressed="false">{{ 'provider.fields.radius_value'|trans({radius: preset}) }}</button>
+                {% endfor %}
+            </div>
+        </div>
+        {% if field.vars.help %}<p class="field__hint">{{ field.vars.help|trans }}</p>{% endif %}
+        {{ form_errors(field) }}
+    </div>
+{% endmacro %}
+
+{% macro number(field, unit) %}
+    <div class="field">
+        {{ form_label(field) }}
+        <div class="provider-radius__input provider-radius__input--wide">
+            {{ form_widget(field, {attr: {class: 'input'}}) }}
+            <span class="provider-radius__unit" aria-hidden="true">{{ unit }}</span>
+        </div>
+        {% if field.vars.help %}<p class="field__hint">{{ field.vars.help|trans }}</p>{% endif %}
+        {{ form_errors(field) }}
+    </div>
+{% endmacro %}
+
+{% macro location(view, locality) %}
+    {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+    <div class="event-form__grid">
+        {{ search_select.remote_row(view.locality, path('locality_search'), {
+            label: 'establishment.fields.city'|trans,
+            placeholder: 'event.create.fields.city_placeholder'|trans,
+            search: 'event.create.fields.city_search'|trans,
+            start: 'event.create.fields.city_start'|trans,
+            text: locality ? locality.name : '',
+            fill: {postalCode: view.postalCode.vars.id},
+        }) }}
+        {{ form_row(view.postalCode) }}
+    </div>
+    {{ form_row(view.address) }}
+{% endmacro %}

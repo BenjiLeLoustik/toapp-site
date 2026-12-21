@@ -1,0 +1,65 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% set resource = 'provider' %}
+{% set submit = 'provider.create.submit' %}
+{% set heading = 'provider.create.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_provider_index') %}
+
+{% block form %}
+    <section class="admin-card" aria-labelledby="provider-kind-title">
+        <div>
+            <h2 id="provider-kind-title" class="admin-card__title">{{ 'provider.create.kind'|trans({}, 'admin_messages') }}</h2>
+            <p class="admin-head__lead">{{ 'provider.create.kind_lead'|trans({site: website().name}, 'admin_messages') }}</p>
+        </div>
+        {{ field.row(view.internal) }}
+    </section>
+
+    <section class="admin-card" aria-labelledby="provider-identity-title">
+        <h2 id="provider-identity-title" class="admin-card__title">{{ 'provider.create.identity'|trans({}, 'admin_messages') }}</h2>
+        {{ field.row(view.name) }}
+        {{ search_select.row(view.categories, 'provider.create.category_search'|trans({}, 'admin_messages'), 'admin_messages', {}, categoryIcons ?? {}) }}
+    </section>
+
+    <section class="admin-card" aria-labelledby="provider-contact-title">
+        <div>
+            <h2 id="provider-contact-title" class="admin-card__title">{{ 'provider.create.account'|trans({}, 'admin_messages') }}</h2>
+            <p class="admin-head__lead">{{ 'provider.create.account_lead'|trans({}, 'admin_messages') }}</p>
+        </div>
+        <div class="event-form__grid">
+            {{ field.row(view.firstName) }}
+            {{ field.row(view.lastName) }}
+        </div>
+        {{ field.row(view.email) }}
+    </section>
+
+    <section class="admin-card" aria-labelledby="provider-zone-title">
+        <div>
+            <h2 id="provider-zone-title" class="admin-card__title">{{ 'provider.create.zone'|trans({}, 'admin_messages') }}</h2>
+            <p class="admin-head__lead">{{ 'provider.create.zone_lead'|trans({}, 'admin_messages') }}</p>
+        </div>
+        <div class="event-form__grid">
+            {{ search_select.remote_row(view.locality, path('locality_search'), {
+                label: 'fields.city'|trans({}, 'admin_messages'),
+                placeholder: 'event.create.fields.city_placeholder'|trans,
+                search: 'event.create.fields.city_search'|trans,
+                start: 'event.create.fields.city_start'|trans,
+                text: locality ? locality.name : '',
+                fill: {postalCode: view.postalCode.vars.id},
+            }) }}
+            {{ field.row(view.postalCode) }}
+        </div>
+        {{ field.row(view.address) }}
+        <div class="event-form__grid">
+            {{ field.row(view.radius) }}
+            {{ field.row(view.capacity) }}
+        </div>
+    </section>
+
+    <section class="admin-card" aria-labelledby="provider-invite-title">
+        <h2 id="provider-invite-title" class="admin-card__title">{{ 'provider.create.invitation'|trans({}, 'admin_messages') }}</h2>
+        {{ field.row(view.invite) }}
+    </section>
+{% endblock %}

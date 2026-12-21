@@ -1,0 +1,143 @@
+{% macro state(request) %}
+    {% set icons = {pending: 'hourglass', accepted: 'circle-check', refused: 'circle-x', cancelled: 'ban', expired: 'clock-alert'} %}
+    <span class="service-state service-state--{{ request.state }}">
+        <i data-lucide="{{ icons[request.state] }}"></i>
+        {{ ('service_request.state.' ~ request.state)|trans }}
+    </span>
+{% endmacro %}
+
+{% macro logo(provider, icon = 'briefcase-business') %}
+    <span class="service-logo" aria-hidden="true">
+        {% if provider and provider.logoPath %}
+            <img src="{{ provider.logoPath }}" alt="" loading="lazy">
+        {% else %}
+            <i data-lucide="{{ provider ? provider.icon : icon }}"></i>
+        {% endif %}
+    </span>
+{% endmacro %}
+
+{% macro slot(request) %}
+    {{- request.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }} → {{ request.startsAt|format_datetime(dateStyle: 'short', timeStyle: 'none') == request.endsAt|format_datetime(dateStyle: 'short', timeStyle: 'none') ? request.endsAt|format_datetime(dateStyle: 'none', timeStyle: 'short') : request.endsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') -}}
+{% endmacro %}
+
+{% macro title(request, entry, viewer = null, team = false) %}
+    {%- set organizer = request.organizer ? (request.organizer.fullName ?: 'service_request.organizer_deleted'|trans) : 'service_request.organizer_deleted'|trans -%}
+    {%- set party = entry.party ? entry.party.value : null -%}
+    {%- set name = party == 'provider' ? request.providerName : (party == 'team' ? (team and entry.author ? entry.author.fullName ?: entry.author.email : website().name) : organizer) -%}
+    {%- set key = entry.type.value ~ (entry.type.value == 'accepted' and entry.amount is not null ? '_price' : '') -%}
+    {{- ('service_request.entries.' ~ key)|trans({name: name, price: entry.amount|money(request.currency)}) -}}
+{% endmacro %}
+
+{% macro timeline(request, team = false) %}
+    <ol class="service-timeline">
+        {% for entry in request.entries %}
+            <li class="service-timeline__item">
+                <span class="service-timeline__icon service-timeline__icon--{{ entry.type.tone }}" aria-hidden="true"><i data-lucide="{{ entry.type.icon }}"></i></span>
+                <div class="service-timeline__body">
+                    <p class="service-timeline__title">{{ _self.title(request, entry, null, team) }}</p>
+                    <time class="service-timeline__date" datetime="{{ entry.createdAt|date('c') }}">{{ entry.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'short') }}</time>
+                    {% if entry.content %}<div class="service-timeline__content">{{ entry.content|nl2br }}</div>{% endif %}
+                </div>
+            </li>
+        {% endfor %}
+    </ol>
+{% endmacro %}
+
+{% macro thread(request, party) %}
+    {% import 'site/components/macros/_avatar.html.twig' as avatar %}
+    {% set entries = request.entries %}
+    <ol class="service-thread__list" data-thread-list data-last="{{ entries|length ? entries|last.id : 0 }}" tabindex="0" aria-label="{{ 'service_request.show.history'|trans }}">
+        {% for entry in entries %}
+            {% if entry.type.conversation %}
+                {% set mine = entry.party == party %}
+                <li class="service-message{{ mine ? ' service-message--mine' }}">
+                    {% if not mine %}
+                        {% if entry.party and entry.party.value == 'provider' %}
+                            {{ _self.logo(request.provider) }}
+                        {% else %}
+                            <span class="service-logo" aria-hidden="true">{% if request.organizer %}{{ avatar.content(request.organizer) }}{% else %}<i data-lucide="user"></i>{% endif %}</span>
+                        {% endif %}
+                    {% endif %}
+                    <div class="service-message__body">
+                        {% if entry.type.value != 'message' %}<p class="service-message__label"><i data-lucide="{{ entry.type.icon }}"></i>{{ _self.title(request, entry) }}</p>{% endif %}
+                        {% if entry.content %}<div class="service-message__text">{{ entry.content|nl2br }}</div>{% elseif entry.type.value == 'message' %}<div class="service-message__text"><em>{{ 'service_request.message_deleted'|trans }}</em></div>{% endif %}
+                        <time class="service-message__date" datetime="{{ entry.createdAt|date('c') }}">{{ entry.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</time>
+                    </div>
+                </li>
+            {% else %}
+                <li class="service-thread__event service-thread__event--{{ entry.type.tone }}">
+                    <p><i data-lucide="{{ entry.type.icon }}"></i>{{ _self.title(request, entry) }}</p>
+                    {% if entry.content %}<div class="service-thread__note">{{ entry.content|nl2br }}</div>{% endif %}
+                    <time datetime="{{ entry.createdAt|date('c') }}">{{ entry.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</time>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ol>
+{% endmacro %}
+
+{% macro offer(request, options) %}
+    {% set revising = request.price is not null %}
+    <button type="button" class="btn btn--secondary" data-modal-open="service-request-offer" aria-haspopup="dialog">
+        <i data-lucide="hand-coins"></i>
+        {{ (revising ? 'service_request.offer.revise' : 'service_request.offer.open')|trans }}
+    </button>
+
+    {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'service-request-offer', request: request, options: options} only %}
+        {% block title %}{{ 'service_request.offer.title'|trans }}{% endblock %}
+
+        {% block content %}
+            <form id="service-request-offer-form" class="service-decision" method="post" action="{{ path('service_request_offer', {reference: request.reference}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token(options.csrfId) }}">
+                <p class="my-event-remove">{{ 'service_request.offer.text'|trans({name: options.name}) }}</p>
+                <div class="field">
+                    <label class="field__label" for="service-request-price">{{ 'service_request.offer.price'|trans }}</label>
+                    <div class="provider-radius__input">
+                        <input id="service-request-price" class="input" type="number" name="price" min="0.01" max="{{ options.priceMax }}" step="0.01" inputmode="decimal" required>
+                        <span class="provider-radius__unit" aria-hidden="true">{{ request.currency }}</span>
+                    </div>
+                    <p class="field__hint">{{ 'service_request.payment'|trans }}</p>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="service-request-offer-note">{{ 'service_request.note'|trans }}</label>
+                    <textarea id="service-request-offer-note" class="input input--textarea" name="note" rows="3" maxlength="{{ options.max }}" placeholder="{{ 'service_request.offer.note_placeholder'|trans }}"></textarea>
+                </div>
+            </form>
+        {% endblock %}
+
+        {% block actions %}
+            <button type="button" class="btn btn--secondary" data-modal-close>{{ 'my_event.index.keep'|trans }}</button>
+            <button type="submit" class="btn btn--primary" form="service-request-offer-form">{{ 'service_request.offer.submit'|trans }}</button>
+        {% endblock %}
+    {% endembed %}
+{% endmacro %}
+
+{% macro decision(request, action, icon, style, options) %}
+    {% set id = 'service-request-' ~ action %}
+    <button type="button" class="btn btn--{{ style }}" data-modal-open="{{ id }}" aria-haspopup="dialog">
+        <i data-lucide="{{ icon }}"></i>
+        {{ action == 'accept' and request.price is not null ? 'service_request.offer.accept'|trans({price: request.price|money(request.currency)}) : ('service_request.actions.' ~ action ~ '.submit')|trans }}
+    </button>
+
+    {% embed 'shared/components/embeds/_modal.html.twig' with {id: id, request: request, action: action, options: options} only %}
+        {% block title %}{{ ('service_request.actions.' ~ action ~ '.title')|trans }}{% endblock %}
+
+        {% block content %}
+            <form id="{{ id }}-form" class="service-decision" method="post" action="{{ path('service_request_decide', {reference: request.reference, action: action}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token(options.csrfId) }}">
+                {% if action == 'accept' %}<input type="hidden" name="price" value="{{ request.price }}">{% endif %}
+                <p class="my-event-remove">{{ ('service_request.actions.' ~ action ~ (action == 'accept' and options.party.value == 'organizer' ? '.text_organizer' : '.text'))|trans({name: options.name}) }}</p>
+                {% if action == 'accept' %}<p class="service-price"><span>{{ 'service_request.offer.agreed'|trans }}</span><strong>{{ request.price is not null ? request.price|money(request.currency) : 'service_request.price_none'|trans }}</strong></p>{% endif %}
+                <div class="field">
+                    <label class="field__label" for="{{ id }}-note">{{ ('service_request.' ~ (options.required ? 'note_required' : 'note'))|trans }}</label>
+                    <textarea id="{{ id }}-note" class="input input--textarea" name="note" rows="4" maxlength="{{ options.max }}"{% if options.required %} required{% endif %}></textarea>
+                    <p class="field__hint">{{ 'service_request.note_help'|trans({name: options.name}) }}</p>
+                </div>
+            </form>
+        {% endblock %}
+
+        {% block actions %}
+            <button type="button" class="btn btn--secondary" data-modal-close>{{ 'my_event.index.keep'|trans }}</button>
+            <button type="submit" class="btn btn--{{ action == 'accept' ? 'primary' : 'danger' }}" form="{{ id }}-form">{{ ('service_request.actions.' ~ action ~ '.submit')|trans }}</button>
+        {% endblock %}
+    {% endembed %}
+{% endmacro %}

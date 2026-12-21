@@ -166,6 +166,23 @@ admin:
 invitation:
     emails: Indiquez au moins une adresse e-mail.
 
+provider:
+    name:
+        blank: Indiquez le nom de votre entreprise.
+    categories:
+        blank: Choisissez au moins un métier.
+        too_many: "Choisissez au plus {{ limit }} métiers."
+    radius:
+        blank: Indiquez une distance maximale.
+        range: "Indiquez une distance entre {{ min }} et {{ max }} km."
+    capacity:
+        blank: Indiquez le nombre de prestations simultanées.
+        range: "Indiquez un nombre entre {{ min }} et {{ max }}."
+    siret:
+        taken: Un prestataire utilise déjà ce SIRET.
+    email:
+        taken: Un compte existe déjà avec cette adresse e-mail.
+
 establishment:
     text:
         too_long: Ce texte est trop long.
@@ -233,3 +250,13 @@ memory:
         too_large: "Ce fichier est trop lourd : 15 Mo maximum pour une photo, 60 Mo pour une vidéo."
         invalid: "Ce format n’est pas accepté : JPG, PNG, WebP, GIF, MP4, WebM ou MOV."
     report_target: Le contenu à signaler est introuvable.
+
+service_request:
+    event:
+        blank: Choisissez un évènement.
+    category:
+        blank: Choisissez une prestation.
+    message:
+        blank: Décrivez votre besoin.
+        too_short: Décrivez votre besoin en 20 caractères minimum.
+        too_long: 2 000 caractères maximum.

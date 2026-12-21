@@ -46,7 +46,7 @@ enum ActivityType: string
             'review_delete' => self::RemoveReview,
             'memory_post_delete', 'memory_comment_delete' => self::RemoveMemory,
             'decision', 'dismiss', 'handle' => self::Decide,
-            'start', 'retry' => self::Send,
+            'start', 'retry', 'invite' => self::Send,
             default => self::tryFrom($action) ?? self::Update,
         };
     }

@@ -8,6 +8,7 @@ use App\Controller\BaseController;
 use App\Event\EventCanceller;
 use App\Event\EventEditor;
 use App\Event\EventManager;
+use App\Repository\ServiceRequestRepository;
 use App\Shared\Exception\AppException;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\RuntimeException;
@@ -61,8 +62,13 @@ class MyEventController extends BaseController
             }
 
             if ($errors === []) {
+                $accepted = $this->get(ServiceRequestRepository::class)->countAccepted($event);
                 $failed = $events->update($event, $step, $data, $form->has('cover') ? $form->get('cover')->getData() : null);
                 $this->addFlash('success', 'my_event.edit.success');
+
+                if ($this->get(ServiceRequestRepository::class)->countAccepted($event) < $accepted) {
+                    $this->addFlash('success', 'service_request.reopened');
+                }
 
                 if ($failed !== []) {
                     $this->addFlash('danger', $this->errorMessage(new RuntimeException('event.update_not_sent', [

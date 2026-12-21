@@ -1,6 +1,7 @@
 export default class AdminSidebar {
     static SELECTOR = '[data-component="admin-sidebar"]';
     static STORAGE_KEY = 'admin-sidebar';
+    static SCROLL_KEY = 'admin-sidebar-scroll';
     static OPEN_CLASS = 'is-sidebar-open';
     static DESKTOP_QUERY = '(min-width: 64rem)';
 
@@ -15,10 +16,13 @@ export default class AdminSidebar {
     constructor(sidebar) {
         this.sidebar = sidebar;
         this.root = document.documentElement;
+        this.nav = sidebar.querySelector('[data-sidebar-nav]');
         this.button = sidebar.querySelector('[data-sidebar-toggle]');
         this.desktop = window.matchMedia(AdminSidebar.DESKTOP_QUERY);
 
         AdminSidebar.instances.set(sidebar, this);
+
+        window.addEventListener('pagehide', () => this.remember());
 
         if (!this.button) {
             return;
@@ -30,6 +34,12 @@ export default class AdminSidebar {
         this.desktop.addEventListener('change', () => this.close());
 
         this.sync();
+    }
+
+    remember() {
+        if (this.nav) {
+            sessionStorage.setItem(AdminSidebar.SCROLL_KEY, String(Math.round(this.nav.scrollTop)));
+        }
     }
 
     isOpen() {

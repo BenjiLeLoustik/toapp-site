@@ -1,0 +1,374 @@
+@layer components {
+    .service-state {
+        @apply inline-flex shrink-0 items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-bold whitespace-nowrap text-muted;
+
+        & .lucide {
+            @apply size-3.5;
+        }
+    }
+
+    .service-state--pending {
+        @apply bg-warning/10 text-warning;
+    }
+
+    .service-state--accepted {
+        @apply bg-primary/10 text-primary;
+    }
+
+    .service-state--refused,
+    .service-state--cancelled {
+        @apply bg-danger/10 text-danger;
+    }
+
+    .service-logo {
+        @apply flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-6;
+        }
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .service-notices {
+        @apply mb-8 flex flex-col gap-3 empty:hidden;
+
+        &:not(:has(.alert)) {
+            @apply hidden;
+        }
+    }
+
+    .service-section {
+        @apply mt-12 flex flex-col gap-5 first-of-type:mt-0;
+    }
+
+    .service-section__head {
+        @apply flex items-center gap-4;
+    }
+
+    .service-section__icon {
+        @apply flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground;
+
+        & .lucide {
+            @apply size-6;
+        }
+    }
+
+    .service-grid {
+        @apply grid gap-4 md:grid-cols-2 xl:grid-cols-3;
+    }
+
+    .service-card {
+        @apply flex flex-col gap-4 rounded-3xl border border-border bg-surface p-5 transition-colors hover:border-primary/40 motion-reduce:transition-none;
+    }
+
+    .service-card__head {
+        @apply flex items-center gap-4;
+    }
+
+    .service-card__identity {
+        @apply flex min-w-0 flex-col items-start gap-1.5;
+
+        & h3 {
+            @apply font-heading text-lg/tight font-bold wrap-anywhere;
+        }
+
+        & a {
+            @apply text-foreground no-underline hover:text-primary;
+        }
+    }
+
+    .service-card__tagline {
+        @apply line-clamp-2 text-sm/relaxed text-foreground;
+    }
+
+    .service-card__meta {
+        @apply flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted;
+
+        & li {
+            @apply inline-flex items-center gap-1.5;
+        }
+
+        & .lucide {
+            @apply size-4 shrink-0;
+        }
+    }
+
+    .service-card__actions {
+        @apply mt-auto flex flex-wrap gap-2 border-t border-border pt-4;
+
+        & .btn {
+            @apply flex-1;
+        }
+    }
+
+    .service-requests {
+        @apply divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface;
+    }
+
+    .service-request {
+        @apply flex flex-wrap items-center gap-x-4 gap-y-3 p-4 text-foreground no-underline transition-colors hover:bg-surface-muted hover:no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none sm:px-5;
+    }
+
+    .service-request__body {
+        @apply flex min-w-0 flex-1 basis-40 flex-col gap-0.5;
+
+        & strong {
+            @apply wrap-anywhere;
+        }
+
+        & span {
+            @apply text-sm text-muted;
+        }
+    }
+
+    .service-request__arrow {
+        @apply size-5 shrink-0 text-muted max-sm:hidden;
+    }
+
+    .service-recipient {
+        @apply flex items-center gap-4 rounded-2xl bg-surface-muted p-4;
+    }
+
+    .service-recipient__body {
+        @apply flex min-w-0 flex-col gap-0.5 text-sm text-muted;
+
+        & strong {
+            @apply font-heading text-lg/tight text-foreground wrap-anywhere;
+        }
+    }
+
+    .service-empty {
+        @apply flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border px-6 py-14 text-center text-muted;
+
+        & .btn {
+            @apply mt-3;
+        }
+    }
+
+    .service-empty__icon {
+        @apply mb-2 flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-7;
+        }
+    }
+
+    .service-empty__title {
+        @apply font-heading text-xl font-bold text-foreground;
+    }
+
+    .service-decision {
+        @apply flex flex-col gap-5;
+    }
+
+    .service-party {
+        @apply flex flex-col items-start gap-2 text-foreground;
+    }
+
+    .service-card__rating {
+        @apply text-foreground;
+
+        & .lucide {
+            @apply fill-warning text-warning;
+        }
+    }
+
+    .service-unread {
+        @apply mt-1 inline-flex w-fit items-center rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground;
+    }
+
+    .service-hint {
+        @apply mb-8 flex items-start gap-2 text-sm text-muted;
+
+        & .lucide {
+            @apply mt-0.5 size-4 shrink-0;
+        }
+    }
+
+    .service-tabs {
+        @apply mb-6 w-fit max-w-full;
+    }
+
+    .service-tabs__count {
+        @apply rounded-full bg-primary px-1.5 py-0.5 text-xs font-bold text-primary-foreground tabular-nums;
+    }
+
+    .service-main {
+        @apply flex min-w-0 flex-col gap-6;
+    }
+
+    .service-price {
+        @apply flex items-baseline justify-between gap-4 rounded-2xl bg-surface-muted px-4 py-3 text-sm text-muted;
+
+        & strong {
+            @apply text-right font-heading text-xl font-bold text-foreground tabular-nums;
+        }
+    }
+
+    .service-deal {
+        @apply flex flex-wrap items-start gap-x-4 gap-y-5 rounded-3xl border border-border bg-surface p-5 sm:p-6;
+    }
+
+    .service-deal--accepted {
+        @apply border-primary/30 bg-primary/5;
+    }
+
+    .service-deal__icon {
+        @apply flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-6;
+        }
+
+        .service-deal--accepted & {
+            @apply bg-primary text-primary-foreground;
+        }
+    }
+
+    .service-deal__body {
+        @apply flex min-w-0 flex-1 basis-60 flex-col gap-1;
+    }
+
+    .service-deal__title {
+        @apply text-base/snug font-bold wrap-anywhere text-foreground;
+    }
+
+    .service-deal__price {
+        @apply font-heading text-3xl font-bold text-foreground tabular-nums;
+    }
+
+    .service-deal__text {
+        @apply text-sm/relaxed text-muted;
+    }
+
+    .service-deal__actions {
+        @apply flex w-full flex-wrap gap-2 border-t border-border pt-5 sm:justify-end;
+
+        & > .btn {
+            @apply max-sm:flex-1;
+        }
+    }
+
+    .service-thread {
+        @apply flex scroll-mt-24 flex-col overflow-hidden rounded-3xl border border-border bg-surface;
+    }
+
+    .service-thread__head {
+        @apply flex flex-col gap-1 border-b border-border px-5 py-4;
+
+        & h2 {
+            @apply text-base font-bold wrap-anywhere text-foreground;
+        }
+
+        & p {
+            @apply flex items-start gap-1.5 text-xs text-muted;
+        }
+
+        & .lucide {
+            @apply mt-px size-3.5 shrink-0;
+        }
+    }
+
+    .service-thread__notice {
+        @apply flex flex-wrap items-center justify-between gap-3 bg-primary/10 px-5 py-3 text-sm font-medium text-foreground;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .service-thread__list {
+        @apply flex max-h-[36rem] min-h-48 flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary;
+    }
+
+    .service-message {
+        @apply flex max-w-[85%] items-end gap-3 self-start;
+
+        & .service-logo {
+            @apply size-9 rounded-full text-sm font-bold;
+
+            & .lucide {
+                @apply size-4;
+            }
+        }
+    }
+
+    .service-message--mine {
+        @apply self-end;
+    }
+
+    .service-message__body {
+        @apply flex min-w-0 flex-col gap-1.5 rounded-3xl rounded-bl-md bg-surface-muted px-4 py-3 text-foreground;
+
+        .service-message--mine & {
+            @apply rounded-br-md rounded-bl-3xl bg-primary text-primary-foreground;
+        }
+    }
+
+    .service-message__label {
+        @apply flex items-center gap-2 text-sm font-bold wrap-anywhere;
+
+        & .lucide {
+            @apply size-4 shrink-0;
+        }
+    }
+
+    .service-message__text {
+        @apply text-sm/relaxed wrap-anywhere;
+    }
+
+    .service-message__date {
+        @apply self-end text-xs opacity-75;
+    }
+
+    .service-thread__event {
+        @apply flex flex-col items-center gap-1 text-center text-xs text-muted;
+
+        & > p {
+            @apply inline-flex items-center gap-2 rounded-full bg-surface-muted px-3 py-1.5 font-semibold text-foreground;
+        }
+
+        & .lucide {
+            @apply size-4 shrink-0;
+        }
+    }
+
+    .service-thread__event--success > p {
+        @apply bg-primary/10 text-primary;
+    }
+
+    .service-thread__event--warning > p {
+        @apply bg-warning/10 text-warning;
+    }
+
+    .service-thread__event--danger > p {
+        @apply bg-danger/10 text-danger;
+    }
+
+    .service-thread__note {
+        @apply max-w-md text-sm/relaxed wrap-anywhere text-foreground;
+    }
+
+    .service-composer {
+        @apply flex items-end gap-3 border-t border-border p-4 max-sm:flex-col max-sm:items-stretch;
+
+        & .input--textarea {
+            @apply min-h-14 flex-1 resize-y;
+        }
+
+        & .btn {
+            @apply shrink-0;
+        }
+    }
+
+    .service-thread__closed {
+        @apply flex items-center justify-center gap-2 border-t border-border px-5 py-4 text-sm text-muted;
+
+        & .lucide {
+            @apply size-4 shrink-0;
+        }
+    }
+}

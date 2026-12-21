@@ -5,7 +5,14 @@
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
 
-{% set sections = {
+{% set sections = app.user.provider ? {
+    index: 'user',
+    provider: 'briefcase-business',
+    display: 'sliders-horizontal',
+    notifications: 'bell',
+    security: 'shield',
+    data: 'database',
+} : {
     index: 'user',
     display: 'sliders-horizontal',
     notifications: 'bell',

@@ -1,0 +1,113 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+{% import 'site/pages/service_request/_macros.html.twig' as service %}
+
+{% set side = received ? 'received' : 'sent' %}
+
+{% block page_class %}site-page page-service-request-index{% endblock %}
+
+{% block page_title %}{{ ('service_request.index.' ~ side ~ '.title')|trans }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            received ? {label: 'layout.account.provider'|trans, url: path('settings_provider')} : {label: 'my_event.index.title'|trans, url: path('my_event_index')},
+            {label: ('service_request.index.' ~ side ~ '.title')|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ ('service_request.index.' ~ side ~ '.title')|trans }}</h1>
+                <p class="site-page__lead">{{ ('service_request.index.' ~ side ~ '.lead')|trans }}</p>
+            </div>
+        </header>
+
+        {% if app.user.provider %}
+            <nav class="pro-tabs service-tabs" aria-label="{{ 'service_request.index.tabs'|trans }}">
+                {% for key, tab in {received: {route: 'service_request_received', icon: 'inbox'}, sent: {route: 'service_request_index', icon: 'send'}} %}
+                    <a class="pro-tabs__item" href="{{ path(tab.route) }}"{% if key == side %} aria-current="page"{% endif %}>
+                        <i data-lucide="{{ tab.icon }}"></i>
+                        {{ ('service_request.index.tab_' ~ key)|trans }}
+                        {% if news[key] %}<span class="service-tabs__count">{{ news[key] }}</span>{% endif %}
+                    </a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {% if requests is not empty %}
+            {% set choices = [{value: '', label: 'my_event.index.all_statuses'|trans}] %}
+            {% for state in ['pending', 'accepted', 'refused', 'cancelled', 'expired'] %}{% set choices = choices|merge([{value: state, label: ('service_request.state.' ~ state)|trans}]) %}{% endfor %}
+
+            <div class="search-bar my-events__filters">
+                {{ search.field('service-request-search', 'service-request-list', ('service_request.index.' ~ side ~ '.search')|trans, null, 'service-request-status') }}
+                {{ search_select.filter('service-request-status', 'my_event.index.status'|trans, choices) }}
+            </div>
+
+            <div id="service-request-list" class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ (received ? 'service_request.columns.event' : 'service_request.columns.provider')|trans }}</th>
+                            <th scope="col">{{ (received ? 'service_request.columns.organizer' : 'service_request.columns.event')|trans }}</th>
+                            <th scope="col">{{ 'service_request.columns.date'|trans }}</th>
+                            <th scope="col">{{ 'my_event.index.columns.status'|trans }}</th>
+                            <th scope="col"><span class="sr-only">{{ 'my_event.index.columns.actions'|trans }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for request in requests %}
+                            {% set url = path('service_request_show', {reference: request.reference}) %}
+                            {% set organizer = request.organizer ? request.organizer.fullName : 'service_request.organizer_deleted'|trans %}
+                            {% set city = request.event ? request.event.cityName : '' %}
+                            <tr data-list-item data-filter="{{ request.state }}" data-search="{{ request.reference }} {{ request.eventTitle }} {{ request.providerName }} {{ request.categoryName }} {{ received ? organizer }} {{ city }}">
+                                <td>
+                                    <div class="my-event">
+                                        {% if received %}
+                                            <span class="my-event__cover" aria-hidden="true">
+                                                {% if request.event and request.event.coverPath %}<img src="{{ request.event.coverPath }}" alt="" loading="lazy">{% else %}<i data-lucide="calendar-days"></i>{% endif %}
+                                            </span>
+                                        {% else %}
+                                            {{ service.logo(request.provider) }}
+                                        {% endif %}
+                                        <span class="my-event__body">
+                                            <a class="my-event__title" href="{{ url }}">{{ received ? request.eventTitle : request.providerName }}</a>
+                                            {% if unread[request.id] ?? 0 %}<span class="service-unread">{{ 'service_request.unread'|trans({count: unread[request.id]}) }}</span>{% endif %}
+                                            <span class="my-event__meta">{{ [request.categoryName, received ? city : null]|filter(value => value)|join(' · ') }}</span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td data-label="{{ (received ? 'service_request.columns.organizer' : 'service_request.columns.event')|trans }}">{{ received ? organizer : request.eventTitle }}</td>
+                                <td data-label="{{ 'service_request.columns.date'|trans }}">{{ request.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+                                <td data-label="{{ 'my_event.index.columns.status'|trans }}">{{ service.state(request) }}</td>
+                                <td>
+                                    <div class="data-table__actions">
+                                        <a class="btn btn--{{ received and request.pending ? 'primary' : 'secondary' }} btn--sm" href="{{ url }}">{{ (received and request.pending ? 'service_request.answer' : 'service_request.open')|trans }}</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="service-request-list-empty" class="search-empty" role="status" hidden>{{ 'category.search.empty'|trans }}</p>
+
+            {{ pager.client('service-request-list', requests|length) }}
+        {% else %}
+            <div class="service-empty">
+                <span class="service-empty__icon" aria-hidden="true"><i data-lucide="handshake"></i></span>
+                <p class="service-empty__title">{{ ('service_request.index.' ~ side ~ '.empty')|trans }}</p>
+                <p>{{ ('service_request.index.' ~ side ~ '.empty_text')|trans }}</p>
+                <a class="btn btn--primary" href="{{ received ? path('settings_provider') : path('my_event_index') }}">{{ (received ? 'layout.account.provider' : 'my_event.index.title')|trans }}</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

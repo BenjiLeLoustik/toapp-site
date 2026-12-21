@@ -43,7 +43,7 @@ class RegistrationManager
         return $this->users->findOneBy(['email' => self::normalizeEmail($email)]) !== null;
     }
 
-    public function start(array $data): void
+    public function start(array $data, bool $provider = false): void
     {
         $email = self::normalizeEmail($data['email']);
 
@@ -52,7 +52,13 @@ class RegistrationManager
             'firstName' => trim($data['firstName']),
             'lastName' => trim($data['lastName']),
             'password' => $this->hasher->hashPassword((new User())->setEmail($email), $data['password']),
+            'provider' => $provider,
         ]);
+    }
+
+    public function isProvider(): bool
+    {
+        return (bool) ($this->pending()['provider'] ?? false);
     }
 
     public function pending(): ?array
@@ -111,7 +117,7 @@ class RegistrationManager
             ->setFirstName($pending['firstName'])
             ->setLastName($pending['lastName'])
             ->setPassword($pending['password'])
-            ->setRoles([])
+            ->setRoles(($pending['provider'] ?? false) ? [User::ROLE_PROVIDER] : [])
             ->acceptTerms();
 
         $this->users->save($user, true);

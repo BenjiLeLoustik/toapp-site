@@ -61,7 +61,7 @@ class EventController extends BaseController
                 $event = $drafts->publish($this->getUser());
                 $this->addFlash('success', 'event.create.success.' . $event->getStatus()->value);
 
-                return $this->redirectToRoute('event_show', ['slug' => $event->getSlug()]);
+                return $this->redirectToRoute($event->getNeedList() === [] ? 'event_show' : 'my_event_providers', ['slug' => $event->getSlug()]);
             }
         }
 

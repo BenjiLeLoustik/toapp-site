@@ -533,7 +533,7 @@ class EstablishmentManager
         }
     }
 
-    private function isSiretValid(string $siret): bool
+    public function isSiretValid(string $siret): bool
     {
         if (!preg_match('/^\d{14}$/', $siret)) {
             return false;

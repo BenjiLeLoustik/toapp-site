@@ -1,0 +1,44 @@
+{% import 'site/pages/settings/provider/_macros.html.twig' as pro %}
+
+{% if provider.hasLegal %}
+    <section class="settings-card pro-section">
+        <div class="pro-section__head">
+            <h3 class="settings-row__title">{{ 'establishment.legal.title'|trans }}</h3>
+            <p class="settings-row__help">{{ 'provider.legal.lead'|trans }}</p>
+        </div>
+
+        <dl class="pro-legal">
+            <div><dt>{{ 'establishment.fields.legal_name'|trans }}</dt><dd>{{ provider.legalName }}</dd></div>
+            <div><dt>{{ 'establishment.fields.siret'|trans }}</dt><dd class="pro-legal__mono">{{ provider.siret|slice(0, 3) }} {{ provider.siret|slice(3, 3) }} {{ provider.siret|slice(6, 3) }} {{ provider.siret|slice(9, 5) }}</dd></div>
+            {% if provider.vatNumber %}<div><dt>{{ 'establishment.fields.vat'|trans }}</dt><dd class="pro-legal__mono">{{ provider.vatNumber }}</dd></div>{% endif %}
+            {% if provider.requesterRole %}<div><dt>{{ 'establishment.fields.role'|trans }}</dt><dd>{{ provider.requesterRole.label|trans }}</dd></div>{% endif %}
+            <div><dt>{{ 'establishment.fields.proof'|trans }}</dt><dd><i data-lucide="paperclip"></i>{{ provider.proofName ?? '—' }}</dd></div>
+            <div><dt>{{ 'establishment.legal.submitted'|trans }}</dt><dd>{{ provider.submittedAt|format_datetime(dateStyle: 'long', timeStyle: 'short') }}</dd></div>
+            <div><dt>{{ 'establishment.legal.status'|trans }}</dt><dd>{{ pro.status(provider) }}</dd></div>
+        </dl>
+
+        <p class="field__hint pro-section__tip"><i data-lucide="lock"></i>{{ 'establishment.legal.private'|trans }}</p>
+    </section>
+{% endif %}
+
+{% if form %}
+    {% set view = form.view %}
+    {{ form_start(view, {attr: {class: 'settings-form', novalidate: true}}) }}
+        {{ form_errors(view) }}
+        <section class="settings-card">
+            <div class="settings-row">
+                <div class="settings-row__intro">
+                    <h3 class="settings-row__title">{{ (provider.rejected ? 'establishment.legal.resubmit_title' : 'provider.legal.complete_title')|trans }}</h3>
+                    <p class="settings-row__help">{{ (provider.rejected ? 'establishment.legal.resubmit_help' : 'provider.legal.complete_help')|trans }}</p>
+                </div>
+                <div class="settings-row__control settings-row__fields">
+                    {% include 'site/pages/settings/establishments/_legal_fields.html.twig' with {view: view} only %}
+                </div>
+            </div>
+        </section>
+
+        <footer class="settings-panel__actions">
+            <button type="submit" class="btn btn--primary"><i data-lucide="send"></i>{{ (provider.rejected ? 'establishment.legal.resubmit_submit' : 'provider.legal.complete_submit')|trans }}</button>
+        </footer>
+    {{ form_end(view) }}
+{% endif %}

@@ -250,6 +250,8 @@ event:
             currency: Devise
             address_visible: Afficher l’adresse complète sur la page de l’évènement
             address_visible_help: Sinon, seuls la ville et le pays sont affichés. L’adresse complète est toujours indiquée sur le billet.
+            needs: Avez-vous besoin de prestataires ?
+            needs_help: Facultatif et visible par vous seul. Nous vous proposerons ensuite les prestataires disponibles autour de votre évènement.
             memories: Page souvenirs
             memories_help: Une fois l’évènement terminé, les participants à la réservation confirmée partagent photos, vidéos et messages sur une page privée.
             host: Publier au nom de
@@ -371,6 +373,7 @@ event:
 
 my_event:
     index:
+        providers: "Trouver un prestataire pour « {title} »"
         title: Mes évènements
         lead: Modifiez vos évènements, suivez les réservations et gérez les entrées.
         empty: Vous n’avez pas encore créé d’évènement.
@@ -758,6 +761,20 @@ settings:
             hint: Présentation, horaires, carte
             lead: Complétez votre page pour donner envie de venir.
             submit: Enregistrer
+        provider:
+            title: Prestataire
+            hint: Votre fiche et vos prestations
+            lead: Présentez vos services aux organisateurs d’évènements de votre zone.
+        provider_new:
+            title: Créer ma fiche prestataire
+            hint: Demande de fiche prestataire
+            lead: Présentez votre activité, votre zone d’intervention et vos informations professionnelles. Notre équipe les vérifie avant la mise en ligne.
+            submit: Envoyer ma demande
+        provider_edit:
+            title: Ma fiche prestataire
+            hint: Présentation, zone, tarifs
+            lead: Une fiche complète inspire confiance aux organisateurs.
+            submit: Enregistrer
         index:
             title: Profil
             hint: Photo, nom, présentation
@@ -1049,6 +1066,86 @@ email:
             subject: "Votre demande pour « {name} » n’a pas été validée"
             content: "Notre équipe n’a pas pu valider votre demande de page professionnelle pour « {name} ». Voici son message ci-dessous. Vous pouvez corriger vos informations et renvoyer la demande."
             action: Corriger ma demande
+        provider_approved:
+            subject: "Votre fiche prestataire « {name} » est en ligne"
+            content: "Bonne nouvelle : notre équipe a validé votre fiche « {name} ». Elle est maintenant visible et proposée aux organisateurs d’évènements de votre zone."
+            action: Voir ma fiche
+        provider_rejected:
+            subject: "Votre demande pour « {name} » n’a pas été validée"
+            content: "Notre équipe n’a pas pu valider votre fiche prestataire « {name} ». Voici son message ci-dessous. Vous pouvez corriger vos informations et renvoyer la demande."
+            action: Corriger ma demande
+        provider_suspended:
+            subject: "Votre fiche « {name} » a été suspendue"
+            content: "Notre équipe a suspendu votre fiche prestataire « {name} » : elle n’est plus visible ni proposée aux organisateurs. Voici son message ci-dessous."
+            action: Voir ma fiche
+        provider_invitation:
+            subject: "Votre compte prestataire {site} est prêt"
+            content: "L’équipe {site} a créé la fiche prestataire « {name} » pour vous. Choisissez votre mot de passe pour accéder à votre espace, compléter votre fiche et répondre aux demandes des organisateurs. Ce lien est valable {days} jours."
+            action: Choisir mon mot de passe
+        service_request_received:
+            subject: "Nouvelle demande de prestation pour « {event} »"
+            content: "{organizer} vous demande une prestation ({category}) pour « {event} », le {date} à {city}. Son message est ci-dessous.\n\nAcceptez ou refusez la demande depuis votre espace."
+            action: Répondre à la demande
+        service_request_message:
+            subject: "Nouveau message à propos de « {event} »"
+            content: "Vous avez reçu un message au sujet de la prestation « {category} » ({provider}) pour « {event} », le {date}."
+            action: Lire et répondre
+        service_request_offer:
+            subject: "Proposition de prix pour « {event} » : {price}"
+            content: "Un prix de {price} vous est proposé pour la prestation « {category} » ({provider}) pour « {event} », le {date}. Vous pouvez l’accepter ou proposer un autre montant."
+            action: Voir la proposition
+        service_request_confirmed:
+            subject: "Prestation confirmée pour « {event} »"
+            content: "{organizer} a accepté votre prix pour la prestation « {category} » : {price}. Rendez-vous le {date} à {city} pour « {event} ». Le règlement se fait directement sur place."
+            action: Voir la prestation
+        new_provider_review:
+            subject: "Nouvel avis sur « {name} »"
+            content: "{author} a laissé une note de {rating}/5 sur votre fiche « {name} ». Vous pouvez lui répondre publiquement."
+            action: Voir l’avis
+        provider_review_reply:
+            subject: "« {name} » a répondu à votre avis"
+            content: "Le prestataire « {name} » a publié une réponse à l’avis que vous avez laissé sur sa fiche."
+            action: Voir la réponse
+        provider_review_request:
+            subject: "Comment s’est passée la prestation de {provider} ?"
+            content: "{provider} est intervenu pour « {event} ». Votre avis aide les autres organisateurs à choisir."
+            action: Donner mon avis
+        service_request_accepted:
+            subject: "{provider} a accepté votre demande"
+            content: "{provider} assurera la prestation « {category} » pour « {event} », le {date}. Prix convenu : {price}. Le règlement se fait directement sur place avec le prestataire."
+            action: Voir la demande
+        service_request_refused:
+            subject: "{provider} n’est pas disponible"
+            content: "{provider} a refusé votre demande de prestation ({category}) pour « {event} », le {date}. Vous pouvez solliciter un autre prestataire."
+            action: Voir la demande
+        service_request_withdrawn:
+            subject: "{provider} s’est désisté"
+            content: "{provider} ne pourra finalement pas assurer la prestation « {category} » pour « {event} », le {date}. Pensez à solliciter un autre prestataire."
+            action: Voir la demande
+        service_request_cancelled:
+            subject: "Prestation annulée pour « {event} »"
+            content: "{organizer} a annulé sa demande de prestation ({category}) pour « {event} », le {date}. Ce créneau est de nouveau libre."
+            action: Voir la demande
+        service_request_cancelled_by_team:
+            subject: "Demande de prestation annulée pour « {event} »"
+            content: "Notre équipe a annulé la prestation « {category} » de {provider} pour « {event} », le {date}. Voici son message ci-dessous."
+            action: Voir la demande
+        service_request_event_cancelled:
+            subject: "« {event} » est annulé"
+            content: "L’évènement « {event} » prévu le {date} n’aura pas lieu. Votre prestation est annulée et ce créneau est de nouveau libre."
+            action: Voir la demande
+        service_request_event_changed:
+            subject: "« {event} » a été modifié"
+            content: "{organizer} a modifié « {event} » : il est prévu le {date} à {city}. Vérifiez que la prestation vous convient toujours."
+            action: Voir la demande
+        service_request_reopened:
+            subject: "À confirmer de nouveau : « {event} » a changé"
+            content: "{organizer} a modifié « {event} » : il est maintenant prévu le {date} à {city}. Votre accord n’est plus valable, confirmez ou refusez ces nouvelles conditions."
+            action: Répondre à la demande
+        service_request_account_closed:
+            subject: "{provider} n’est plus disponible"
+            content: "{provider} a fermé son compte et n’assurera pas la prestation « {category} » pour « {event} », le {date}. Pensez à solliciter un autre prestataire."
+            action: Voir la demande
         establishment_suspended:
             subject: "La page « {name} » a été suspendue"
             content: "Notre équipe a suspendu la page « {name} » : elle n’est plus visible et vos évènements ne s’affichent plus en son nom. Voici son message ci-dessous."
@@ -1209,6 +1306,8 @@ layout:
         memories: Mes souvenirs
         settings: Paramètres
         favorites: Mes favoris
+        provider: Ma fiche prestataire
+        service_requests: Demandes reçues
 
 footer:
     locale:
@@ -1387,6 +1486,294 @@ cookies:
         audience:
             label: Mesure d’audience
             help: Nous aiderait à compter les visites et à comprendre les pages utilisées, de façon anonyme. Aucun outil de mesure n’est actif pour le moment.
+
+service_request:
+    created: Votre demande est envoyée. Vous serez prévenu dès que le prestataire répond.
+    reopened: La date ou le lieu a changé. Les prestataires concernés doivent confirmer de nouveau.
+    request: Demander une prestation
+    answer: Répondre
+    open: Voir la demande
+    view_provider: Voir la fiche
+    organizer_deleted: Compte supprimé
+    payment: Le règlement se fait directement sur place avec le prestataire.
+    price_none: à convenir sur place
+    message_deleted: Message supprimé
+    unread: "{count, plural, one {# nouveau} other {# nouveaux}}"
+    note: Message (facultatif)
+    note_required: Expliquez votre décision
+    note_help: "{name} verra ce message."
+    state:
+        pending: En attente
+        accepted: Acceptée
+        refused: Refusée
+        cancelled: Annulée
+        expired: Sans réponse
+    columns:
+        event: Évènement
+        provider: Prestataire
+        organizer: Organisateur
+        date: Date
+    done:
+        offer: Votre prix est proposé. Il faut maintenant qu’il soit accepté.
+        accept: La prestation est confirmée et le créneau est réservé. L’autre partie est prévenue.
+        refuse: La demande est refusée. L’organisateur est prévenu.
+        withdraw: Votre désistement est enregistré. L’organisateur est prévenu.
+        cancel: La demande est annulée. Le prestataire est prévenu.
+    actions:
+        accept:
+            submit: Accepter
+            title: Accepter la demande
+            text: "Vous vous engagez auprès de {name} à assurer cette prestation. Le créneau sera réservé dans votre planning."
+            text_organizer: "Vous confirmez la prestation avec {name}. Son créneau sera réservé pour votre évènement."
+        refuse:
+            submit: Refuser
+            title: Refuser la demande
+            text: "{name} sera prévenu et pourra solliciter un autre prestataire."
+        withdraw:
+            submit: Me désister
+            title: Se désister de la prestation
+            text: "{name} compte sur vous. Ne vous désistez qu’en cas d’empêchement et expliquez pourquoi."
+        cancel:
+            submit: Annuler la demande
+            title: Annuler la demande
+            text: "{name} sera prévenu que vous n’avez plus besoin de cette prestation."
+    entries:
+        created: "{name} a envoyé la demande"
+        message: "{name} a écrit"
+        offer: "{name} propose {price}"
+        accepted: "{name} a accepté la demande"
+        accepted_price: "{name} a accepté le prix de {price}"
+        refused: "{name} a refusé la demande"
+        withdrawn: "{name} s’est désisté"
+        cancelled: "{name} a annulé la demande"
+        cancelled_by_team: "{name} a annulé la demande pour l’équipe"
+        event_cancelled: L’évènement a été annulé
+        event_changed: "{name} a modifié la date ou le lieu de l’évènement"
+        reopened: "{name} a modifié l’évènement, la prestation est à confirmer de nouveau"
+        account_closed: "{name} a fermé son compte"
+    index:
+        tabs: Demandes reçues et envoyées
+        tab_received: Reçues
+        tab_sent: Envoyées
+        sent:
+            title: Mes demandes de prestation
+            lead: Les prestataires que vous avez sollicités pour vos évènements.
+            search: Prestataire, métier ou évènement
+            empty: Aucune demande pour le moment
+            empty_text: Ouvrez un de vos évènements pour trouver des prestataires disponibles autour de lui.
+        received:
+            title: Demandes reçues
+            lead: Les organisateurs qui souhaitent travailler avec vous.
+            search: Évènement, organisateur ou ville
+            empty: Aucune demande pour le moment
+            empty_text: Une fiche complète, avec des photos et des tarifs, donne plus envie de vous solliciter.
+    show:
+        title: "Prestation · {name}"
+        lead_received: "{category} demandé par {name}"
+        lead_sent: "{category} pour « {name} »"
+        history: Suivi de la demande
+        discussion: "Discussion avec {name}"
+        privacy: "Échanges privés. L’équipe {site} peut les consulter en cas de litige."
+        updated: La demande vient d’être mise à jour.
+        reload: Actualiser
+        message: Votre message
+        message_placeholder: Écrivez votre message…
+        send: Envoyer
+        closed: Cette discussion est fermée.
+        busy_provider: "{name} vient d’être réservé sur ce créneau et ne peut plus confirmer pour le moment."
+        event: L’évènement
+        slot: Créneau
+        place: Lieu
+        distance: Distance depuis la base
+        guests: Participants
+        guests_count: "{count, plural, one {# place} other {# places}}"
+        guests_unlimited: Places illimitées
+        address_later: L’adresse exacte s’affichera une fois la demande acceptée.
+        all_providers: Prestataires de l’évènement
+        profile: Voir le profil
+        busy: Vous avez déjà atteint votre nombre maximal de prestations sur ce créneau. Vous ne pouvez pas accepter cette demande.
+    offer:
+        open: Proposer un prix
+        revise: Proposer un autre prix
+        title: Proposer un prix
+        text: "{name} pourra accepter ce prix ou vous en proposer un autre. Il remplace la proposition en cours."
+        price: Prix total de la prestation
+        note_placeholder: Ce que le prix comprend, conditions…
+        submit: Envoyer la proposition
+        accept: "Accepter {price}"
+        agreed: Prix convenu
+    deal:
+        open_provider:
+            title: "{name} attend votre réponse"
+            text: Acceptez la demande telle quelle, ou proposez d’abord un prix.
+        open_organizer:
+            title: "En attente de {name}"
+            text: Le prestataire peut accepter, refuser ou vous proposer un prix. Vous pouvez aussi en proposer un.
+        offer_received:
+            title: "{name} vous propose un prix"
+            text: Acceptez-le pour confirmer la prestation, ou proposez un autre montant.
+        offer_sent:
+            title: Votre proposition est envoyée
+            text: "{name} doit l’accepter pour confirmer la prestation."
+        accepted:
+            title: Prestation confirmée
+            text: Le créneau est réservé. Le règlement se fait directement sur place.
+    review:
+        title: "Donner mon avis sur {name}"
+        placeholder: Ponctualité, qualité du travail, échanges…
+    create:
+        title: "Demander une prestation à {name}"
+        lead: Choisissez l’évènement et décrivez votre besoin. Vous pourrez ensuite discuter et convenir d’un prix avec le prestataire.
+        submit: Envoyer la demande
+        no_event: Aucun évènement à venir
+        no_event_text: Une demande est toujours liée à un évènement. Créez-le d’abord, même en brouillon.
+    fields:
+        event: Évènement
+        category: Prestation souhaitée
+        message: Votre besoin
+        message_help: Horaires sur place, surface, nombre de personnes, matériel à prévoir…
+        message_placeholder: Bonjour, nous cherchons…
+    suggest:
+        title: Prestataires
+        back: Gérer l’évènement
+        edit: Modifier mes besoins
+        closed: Cet évènement est passé ou annulé, vous ne pouvez plus envoyer de demande.
+        requests: Demandes envoyées
+        sent: "Envoyée le {date}"
+        available: "{count, plural, =0 {Aucun prestataire disponible} one {# prestataire disponible} other {# prestataires disponibles}}"
+        busy: "{count, plural, one {# déjà réservé ce jour-là} other {# déjà réservés ce jour-là}}"
+        all_busy: Tous les prestataires de la zone sont déjà réservés sur ce créneau.
+        none: "Aucun prestataire n’intervient à {city} pour ce métier pour le moment."
+        distance: "à {distance}"
+        all: "Tous les prestataires qui interviennent à {city}. Précisez vos besoins pour ne voir que les métiers recherchés."
+        empty: "Aucun prestataire à {city} pour le moment"
+        empty_text: De nouveaux prestataires s’inscrivent régulièrement, revenez voir un peu plus tard.
+
+provider:
+    requested: Votre demande est envoyée. Nous vous prévenons dès qu’elle est vérifiée.
+    saved: Votre fiche est enregistrée.
+    renamed: Votre fiche est enregistrée. Le nouveau nom doit être vérifié par notre équipe avant d’être de nouveau en ligne.
+    resubmitted: Votre demande est renvoyée à notre équipe.
+    legal_saved: Vos informations légales sont enregistrées.
+    zone_summary: "{city} · jusqu’à {radius} km"
+    internal: Service {site}
+    internal_help: Cette prestation est assurée directement par l’équipe {site}.
+    verified_help: Notre équipe a vérifié les informations professionnelles de ce prestataire.
+    status:
+        pending: En attente de vérification
+        approved: En ligne
+        rejected: Refusée
+        suspended: Suspendue
+    hints:
+        pending: Notre équipe vérifie vos informations. Votre fiche n’est pas encore visible, mais vous pouvez déjà la compléter.
+        approved: Votre fiche est en ligne et proposée aux organisateurs de votre zone.
+        rejected: Votre demande n’a pas été validée. Corrigez vos informations puis renvoyez-la.
+        suspended: Votre fiche est suspendue et n’est plus visible.
+        legal_missing: Ajoutez vos informations légales (SIRET et justificatif) pour obtenir le badge vérifié.
+    register:
+        badge: Compte prestataire
+        title: Devenir prestataire
+        lead: Créez votre compte pour proposer vos services aux organisateurs d’évènements sur {site}. Vous pourrez aussi réserver et créer vos propres évènements.
+        cta: Vous proposez des services pour les évènements ?
+        cta_link: Devenir prestataire
+        member: Vous ne proposez pas de services ?
+        member_link: Créer un compte membre
+    intro:
+        title: Présentez votre activité
+        text: Votre fiche prestataire permet aux organisateurs d’évènements sur {site} de vous trouver et de vous solliciter.
+        benefits:
+            page:
+                title: Une fiche à votre image
+                text: Logo, photos, description et tarifs indicatifs.
+            zone:
+                title: Votre zone d’intervention
+                text: Proposé seulement aux évènements dans votre rayon.
+            requests:
+                title: Des demandes ciblées
+                text: Les organisateurs vous contactent pour une date précise.
+            verified:
+                title: Badge vérifié
+                text: Vos informations légales sont contrôlées par notre équipe.
+    request:
+        identity: Votre activité
+        identity_help: Le nom affiché aux organisateurs et les métiers que vous exercez.
+        zone: Votre zone d’intervention
+        zone_help: L’adresse de votre base et la distance maximale que vous acceptez de parcourir.
+        legal: Informations professionnelles
+        legal_help: Elles restent privées et servent uniquement à vérifier votre entreprise.
+    tabs:
+        presentation: Présentation
+        zone: Zone
+        contact: Contact
+        prices: Tarifs
+        photos: Photos
+        legal: Légal
+    sections:
+        identity_help: Le nom et l’accroche affichés en haut de votre fiche.
+        identity_locked: Changer le nom remet votre fiche en vérification.
+        categories_help: "Choisissez jusqu’à {max} métiers. Les organisateurs vous trouvent grâce à eux."
+        description_help: Vos services, votre expérience, le matériel fourni, ce qui vous distingue.
+        base: Votre base
+        base_help: L’adresse d’où vous partez. Seuls la ville et le code postal sont affichés.
+        radius: Distance maximale
+        radius_help: Vous serez proposé aux évènements situés dans ce rayon autour de votre base.
+        capacity: Prestations en même temps
+        capacity_help: Combien d’évènements pouvez-vous assurer sur le même créneau ? Indiquez 1 si vous travaillez seul.
+        contact_help: Affichés sur votre fiche pour que les organisateurs puissent vous joindre.
+    fields:
+        name: Nom de l’entreprise
+        name_placeholder: "Exemple : Net’Évènement"
+        categories: Métiers
+        categories_help: Sélectionnez au moins un métier.
+        categories_empty: Aucun métier n’est encore proposé.
+        categories_selected: sélectionnés
+        categories_full: " · décochez un métier pour en choisir un autre"
+        categories_search: Rechercher un métier
+        categories_none: Aucun métier ne correspond à votre recherche.
+        categories_more: Voir plus
+        categories_less: Voir moins
+        tagline_help: Une phrase qui résume votre offre.
+        tagline_placeholder: "Exemple : Nettoyage avant et après vos soirées, 7 j/7"
+        description_placeholder: Décrivez vos prestations, votre équipe et votre matériel.
+        radius: Distance maximale
+        radius_help: En kilomètres autour de votre base.
+        radius_presets: Distances fréquentes
+        radius_value: "{radius} km"
+        km: km
+        capacity: Prestations simultanées
+        capacity_help: Le nombre d’évènements que vous pouvez assurer en même temps.
+        capacity_unit: évènement(s)
+    prices:
+        title: Prestations et tarifs
+        lead: "Vos prestations et leurs tarifs indicatifs, en {currency}. Rangez-les par rubrique si besoin."
+        empty: Aucune prestation pour le moment.
+        tip: Le paiement se fait directement entre vous et l’organisateur, sur place. Le prix final se négocie dans chaque demande.
+    legal:
+        lead: Ces informations ont servi à vérifier votre entreprise.
+        complete: Ajouter mes informations légales
+        complete_title: Vos informations légales
+        complete_help: Ajoutez votre SIRET et un justificatif pour obtenir le badge vérifié.
+        complete_submit: Envoyer
+    show:
+        no_review: Aucun avis pour le moment. Seuls les organisateurs qui ont fait appel à ce prestataire peuvent le noter.
+        breadcrumb: Prestataires
+        preview: Cette fiche n’est pas encore publique. Vous la voyez parce que vous en êtes responsable ou membre de l’équipe.
+        edit: Modifier ma fiche
+        write: Écrire
+        about: À propos
+        no_description: Ce prestataire n’a pas encore présenté son activité.
+        prices: Prestations et tarifs
+        prices_note: Tarifs indicatifs. Le prix final est convenu avec le prestataire, et le paiement se fait sur place.
+        photos: Photos
+        zone: Zone d’intervention
+        base: Basé à
+        radius_label: Se déplace
+        radius: "Jusqu’à {radius} km autour de {city}"
+        radius_short: "Jusqu’à {radius} km"
+        capacity_label: Disponibilité
+        capacity: "{count, plural, one {Un évènement à la fois} other {Jusqu’à # évènements en même temps}}"
+        map_label: "Zone d’intervention de {radius} km autour de {city}"
+        contact: Contact
 
 establishment:
     create: Créer une page professionnelle

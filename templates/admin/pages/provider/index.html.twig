@@ -1,0 +1,47 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'provider' %}
+{% set create = 'admin_provider_create' %}
+{% set columns = ['provider', 'provider_categories', 'provider_zone', 'submitted', 'status'] %}
+{% set searching = query or status or category or kind %}
+
+{% block filters %}
+    {% set status_choices = [{value: '', label: 'list.all_statuses'|trans({}, 'admin_messages')}] %}
+    {% for item in statuses %}{% set status_choices = status_choices|merge([{value: item.value, label: ('provider.status.' ~ item.value)|trans({}, 'admin_messages')}]) %}{% endfor %}
+
+    {% set category_choices = [{value: '', label: 'provider.index.all_categories'|trans({}, 'admin_messages')}] %}
+    {% for item in categories %}{% set category_choices = category_choices|merge([{value: item.id ~ '', label: item.name}]) %}{% endfor %}
+
+    {% set kind_choices = [{value: '', label: 'provider.index.all_kinds'|trans({}, 'admin_messages')}] %}
+    {% for item in ['internal', 'external'] %}{% set kind_choices = kind_choices|merge([{value: item, label: ('provider.kind.' ~ item)|trans({}, 'admin_messages')}]) %}{% endfor %}
+
+    {{ ui.search(query, 'provider.index.search'|trans({}, 'admin_messages'), {}, [
+        {name: 'status', value: status, label: 'columns.status'|trans({}, 'admin_messages'), choices: status_choices},
+        {name: 'category', value: category, label: 'columns.provider_categories'|trans({}, 'admin_messages'), choices: category_choices},
+        {name: 'kind', value: kind, label: 'columns.provider_kind'|trans({}, 'admin_messages'), choices: kind_choices},
+    ]) }}
+{% endblock %}
+
+{% block rows %}
+    {% for provider in rows %}
+        {% set list = provider.categoryList %}
+        <tr>
+            <td>{{ ui.thumb(provider.logoPath, provider.icon, provider.name, (provider.internal ? 'provider.kind.internal' : 'provider.kind.external')|trans({}, 'admin_messages') ~ ' · ' ~ (provider.owner.fullName ?: provider.owner.email), path('admin_provider_show', {id: provider.id})) }}</td>
+            <td data-label="{{ 'columns.provider_categories'|trans({}, 'admin_messages') }}">
+                {{ list|slice(0, 2)|map(item => item.name)|join(', ') }}{% if list|length > 2 %} +{{ list|length - 2 }}{% endif %}
+            </td>
+            <td data-label="{{ 'columns.provider_zone'|trans({}, 'admin_messages') }}">{{ 'provider.index.zone'|trans({city: provider.cityName, radius: provider.radius}, 'admin_messages') }}</td>
+            <td data-label="{{ 'columns.submitted'|trans({}, 'admin_messages') }}">{{ provider.submittedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.badge(('provider.status.' ~ provider.status.value)|trans({}, 'admin_messages'), provider.status.tone) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    <a class="btn btn--{{ provider.pending ? 'primary' : 'secondary' }} btn--sm" href="{{ path('admin_provider_show', {id: provider.id}) }}">{{ (provider.pending ? 'provider.review' : 'list.manage')|trans({}, 'admin_messages') }}</a>
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_provider_index', page, {q: query, status: status, category: category, kind: kind}) }}{% endblock %}

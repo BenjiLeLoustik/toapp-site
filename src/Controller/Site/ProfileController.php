@@ -11,6 +11,7 @@ use App\Profile\FollowManager;
 use App\Profile\ProfileManager;
 use App\Profile\Report\Enum\UserReportReason;
 use App\Profile\Report\UserReportManager;
+use App\Provider\ProviderManager;
 use App\Shared\Exception\AppException;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Translation\ExceptionTranslator;
@@ -33,11 +34,15 @@ class ProfileController extends BaseController
     {
         $profiles = $this->profiles();
         $user = $profiles->find($publicId);
+
+        $provider = $user->isProvider() ? $this->get(ProviderManager::class)->forOwner($user) : null;
+
         $overview = $profiles->overview($user, $this->getUser());
         $follows = $this->get(FollowManager::class);
 
         return $this->renderPage('profile/show.html.twig', [
             ...$overview,
+            'provider' => $provider !== null && ($provider->isApproved() || $provider->isOwnedBy($this->getUser())) ? $provider : null,
             'followers' => $follows->countFollowers($user),
             'csrfId' => self::CSRF_ID,
             'reasons' => UserReportReason::cases(),

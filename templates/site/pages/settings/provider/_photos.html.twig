@@ -1,0 +1,78 @@
+{% set photos = provider.photos %}
+
+{% if form %}
+    {% set view = form.view %}
+    {{ form_start(view, {attr: {class: 'settings-form', novalidate: true}}) }}
+        <section class="settings-card pro-section">
+            <div class="pro-section__head">
+                <h3 class="settings-row__title">{{ 'establishment.photos.title'|trans }}</h3>
+                <p class="settings-row__help">{{ 'establishment.photos.lead'|trans({count: photos|length, max: maxPhotos}) }}</p>
+            </div>
+
+            <div class="pro-uploader" data-component="photo-upload" data-max="{{ maxPhotos - photos|length }}" data-label-one="{{ 'establishment.photos.selected_one'|trans }}" data-label-other="{{ 'establishment.photos.selected_other'|trans }}">
+                <label class="pro-upload pro-upload--large" data-photo-upload-zone>
+                    {{ form_widget(view.photos, {attr: {class: 'pro-upload__input', 'data-photo-upload-input': ''}}) }}
+                    <span class="pro-upload__icon" aria-hidden="true"><i data-lucide="image-plus"></i></span>
+                    <span class="pro-upload__text">
+                        <strong>{{ 'establishment.photos.cta'|trans }}</strong>
+                        <span>{{ 'establishment.photos.help'|trans }}</span>
+                    </span>
+                </label>
+                {{ form_errors(view.photos) }}
+
+                <div class="pro-pending" data-photo-upload-pending hidden>
+                    <ul class="pro-pending__list" data-photo-upload-list></ul>
+
+                    <div class="pro-pending__bar">
+                        <p class="pro-pending__count" data-photo-upload-count aria-live="polite"></p>
+                        <div class="pro-pending__actions">
+                            <button type="button" class="btn btn--secondary" data-photo-upload-clear>{{ 'establishment.photos.cancel'|trans }}</button>
+                            <button type="submit" class="btn btn--primary">
+                                <i data-lucide="plus"></i>
+                                {{ 'establishment.photos.submit'|trans }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <template data-photo-upload-template>
+                        <li class="pro-pending__item">
+                            <img src="" alt="" data-photo-upload-image>
+                            <button type="button" class="pro-photo__button pro-photo__button--danger pro-pending__remove" data-photo-upload-remove aria-label="{{ 'establishment.photos.unselect'|trans }}" title="{{ 'establishment.photos.unselect'|trans }}"><i data-lucide="x"></i></button>
+                        </li>
+                    </template>
+                </div>
+            </div>
+        </section>
+    {{ form_end(view) }}
+{% else %}
+    <div class="alert alert--info pro-notice">
+        <i data-lucide="images"></i>
+        <p>{{ 'establishment.photos.full'|trans({max: maxPhotos}) }}</p>
+    </div>
+{% endif %}
+
+{% if photos is not empty %}
+    <ul class="pro-photos">
+        {% for photo in photos %}
+            <li class="pro-photo">
+                <img src="{{ image(photo.path, 'medium') }}" alt="" loading="lazy">
+                {% if loop.first %}<span class="pro-photo__badge">{{ 'establishment.photos.first'|trans }}</span>{% endif %}
+                <div class="pro-photo__actions">
+                    {% for direction, icon in {up: 'arrow-left', down: 'arrow-right'} %}
+                        {% if (direction == 'up' and not loop.parent.loop.first) or (direction == 'down' and not loop.parent.loop.last) %}
+                            <form method="post" action="{{ path('settings_provider_photo_move', {photo: photo.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                                <input type="hidden" name="direction" value="{{ direction }}">
+                                <button type="submit" class="pro-photo__button" aria-label="{{ ('establishment.photos.move_' ~ direction)|trans }}" title="{{ ('establishment.photos.move_' ~ direction)|trans }}"><i data-lucide="{{ icon }}"></i></button>
+                            </form>
+                        {% endif %}
+                    {% endfor %}
+                    <form method="post" action="{{ path('settings_provider_photo_delete', {photo: photo.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                        <button type="submit" class="pro-photo__button pro-photo__button--danger" aria-label="{{ 'establishment.photos.delete'|trans }}" title="{{ 'establishment.photos.delete'|trans }}"><i data-lucide="trash-2"></i></button>
+                    </form>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

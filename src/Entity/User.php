@@ -25,6 +25,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
 
     public const ROLE_ADMIN = 'ROLE_ADMIN';
 
+    public const ROLE_PROVIDER = 'ROLE_PROVIDER';
+
     public const DEFAULT_PASSWORD = 'defaultPassword';
 
     private const PUBLIC_ID_BYTES = 8;
@@ -335,6 +337,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
         $this->setTwoFactor(null);
 
         return $this->setBlocked(true)->softDelete();
+    }
+
+    public function isProvider(): bool
+    {
+        return in_array(self::ROLE_PROVIDER, $this->roles, true);
     }
 
     public function isAdmin(): bool

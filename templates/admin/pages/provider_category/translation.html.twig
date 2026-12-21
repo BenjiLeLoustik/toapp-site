@@ -1,0 +1,10 @@
+{% extends 'admin/layouts/_translation_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'provider_category' %}
+{% set heading = category.name %}
+{% set back = path('admin_service_category_index') %}
+{% set remove = removable ? path('admin_service_category_translation_delete', {id: category.id, locale: locale.code}) : null %}
+
+{% block tabs %}{{ ui.tabs(category, locales, 'admin_service_category_edit', 'admin_service_category_translation_edit', locale.code) }}{% endblock %}

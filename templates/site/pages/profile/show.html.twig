@@ -44,6 +44,12 @@
                 </div>
 
                 <div class="profile-head__action">
+                    {% if provider %}
+                        <a class="btn btn--primary" href="{{ path('provider_show', {slug: provider.slug}) }}">
+                            <i data-lucide="briefcase-business"></i>
+                            {{ 'service_request.view_provider'|trans }}
+                        </a>
+                    {% endif %}
                     {% if own %}
                         <a class="btn btn--secondary" href="{{ path('settings_index') }}">
                             <i data-lucide="pencil"></i>

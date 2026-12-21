@@ -21,7 +21,7 @@
         <input id="admin-sidebar-search" type="search" name="q" value="{{ app.current_route == 'admin_search_index' ? app.request.query.get('q') : '' }}" placeholder="{{ 'search.short'|trans({}, 'admin_messages') }}" autocomplete="off">
     </form>
 
-    <nav class="admin-sidebar__nav" aria-label="{{ 'menu.label'|trans({}, 'admin_messages') }}">
+    <nav class="admin-sidebar__nav" data-sidebar-nav aria-label="{{ 'menu.label'|trans({}, 'admin_messages') }}">
         {% set label = 'search.title'|trans({}, 'admin_messages') %}
         <a class="admin-sidebar__link admin-sidebar__search-link" href="{{ path('admin_search_index') }}" title="{{ label }}" {% if app.current_route == 'admin_search_index' %}aria-current="page"{% endif %}>
             <i data-lucide="search"></i>
@@ -54,7 +54,7 @@
                     {% set short = 'menu.short.' ~ permission.key %}
                     {% set label = short|trans({}, 'admin_messages') %}
                     {% if label == short %}{% set label = ('menu.' ~ permission.key)|trans({}, 'admin_messages') %}{% endif %}
-                    {% set count = permission.key == 'reports' ? pending_reports() : (permission.key == 'contacts' ? pending_contacts() : (permission.key == 'member_reports' ? pending_member_reports() : (permission.key == 'establishments' ? pending_establishments() : 0))) %}
+                    {% set count = permission.key == 'reports' ? pending_reports() : (permission.key == 'contacts' ? pending_contacts() : (permission.key == 'member_reports' ? pending_member_reports() : (permission.key == 'establishments' ? pending_establishments() : (permission.key == 'providers' ? pending_providers() : 0)))) %}
                     <li>
                         <a class="admin-sidebar__link" href="{{ path(permission.route) }}" title="{{ label }}" {% if app.current_route starts with permission.section %}aria-current="page"{% endif %}>
                             <i data-lucide="{{ permission.icon }}"></i>

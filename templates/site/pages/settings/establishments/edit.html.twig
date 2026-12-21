@@ -153,11 +153,11 @@
                             <p class="settings-row__help">{{ 'establishment.sections.amenities_help'|trans }}</p>
                         </div>
                         <div class="pro-amenities">
-                            {% for child in view.amenities %}
+                            {% for choice in view.amenities.vars.choices %}
                                 <label class="pro-amenity">
-                                    {{ form_widget(child, {attr: {class: 'pro-amenity__input'}}) }}
-                                    <span class="pro-amenity__icon" aria-hidden="true"><i data-lucide="{{ amenityIcons[child.vars.value] ?? 'check' }}"></i></span>
-                                    <span class="pro-amenity__label">{{ child.vars.label|trans }}</span>
+                                    <input type="checkbox" class="pro-amenity__input" name="{{ view.amenities.vars.full_name }}[]" value="{{ choice.value }}"{% if choice.value in view.amenities.vars.value %} checked{% endif %}>
+                                    <span class="pro-amenity__icon" aria-hidden="true"><i data-lucide="{{ amenityIcons[choice.value] ?? 'check' }}"></i></span>
+                                    <span class="pro-amenity__label">{{ choice.label|trans }}</span>
                                 </label>
                             {% endfor %}
                         </div>

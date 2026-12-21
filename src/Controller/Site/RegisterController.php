@@ -20,10 +20,23 @@ class RegisterController extends BaseController
 {
     private const HOME_ROUTE = 'home_index';
 
+    private const PROVIDER_ROUTE = 'settings_provider';
+
     private const RESEND_CSRF_ID = 'register_resend';
 
     #[Route('/register', name: 'register', methods: ['GET', 'POST'])]
     public function register(Request $request): Response
+    {
+        return $this->start($request, false);
+    }
+
+    #[Route('/register/provider', name: 'register_provider', methods: ['GET', 'POST'])]
+    public function registerProvider(Request $request): Response
+    {
+        return $this->start($request, true);
+    }
+
+    private function start(Request $request, bool $provider): Response
     {
         if ($this->getUser() !== null) {
             return $this->redirectToRoute(self::HOME_ROUTE);
@@ -39,7 +52,7 @@ class RegisterController extends BaseController
             if ($registration->isEmailTaken($data['email'])) {
                 $form->get('email')->addError(new FormError('register.email.taken'));
             } else {
-                $registration->start($data);
+                $registration->start($data, $provider);
 
                 return $this->redirectToRoute('security_register_verify');
             }
@@ -47,6 +60,7 @@ class RegisterController extends BaseController
 
         return $this->renderPage('security/register.html.twig', [
             'form' => $form,
+            'provider' => $provider,
         ]);
     }
 
@@ -65,9 +79,10 @@ class RegisterController extends BaseController
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->loginUser($registration->verify((string) $form->get('code')->getData()));
+                $user = $registration->verify((string) $form->get('code')->getData());
+                $this->loginUser($user);
 
-                return $this->redirectToRoute(self::HOME_ROUTE);
+                return $this->redirectToRoute($user->isProvider() ? self::PROVIDER_ROUTE : self::HOME_ROUTE);
             } catch (AppException $exception) {
                 $form->get('code')->addError(new FormError($this->translateException($exception)));
             }
@@ -76,6 +91,7 @@ class RegisterController extends BaseController
         return $this->renderPage('security/register_verify.html.twig', [
             'form' => $form,
             'email' => $pending['email'],
+            'provider' => $registration->isProvider(),
             'codeTtl' => $registration->codeTtlMinutes(),
         ]);
     }

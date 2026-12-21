@@ -12,6 +12,7 @@ use App\Entity\EventOption;
 use App\Entity\EventTicket;
 use App\Entity\MemoryComment;
 use App\Entity\MemoryPost;
+use App\Entity\ProviderReview;
 use App\Entity\User;
 use App\Entity\UserVote;
 use App\Event\Enum\EventStatus;
@@ -265,7 +266,7 @@ class ActivityTracker
         $change = match (true) {
             $entity instanceof MemoryPost => $this->changeReader->removed('memoryPost', $entity->getAuthor()?->getFullName(), $entity->getContent()),
             $entity instanceof MemoryComment => $this->changeReader->removed('memoryComment', $entity->getAuthor()?->getFullName(), $entity->getContent()),
-            $entity instanceof EstablishmentReview => $this->changeReader->removed('review', $entity->getAuthor()?->getFullName() . ' · ' . $entity->getRating() . '/5', $entity->getComment()),
+            $entity instanceof EstablishmentReview, $entity instanceof ProviderReview => $this->changeReader->removed('review', $entity->getAuthor()?->getFullName() . ' · ' . $entity->getRating() . '/5', $entity->getComment()),
             $entity instanceof UserVote => $this->changeReader->removed('review', $entity->getAuthor()?->getFullName() . ' · ' . $entity->getRating() . '/5', $entity->getComment()),
             default => null,
         };

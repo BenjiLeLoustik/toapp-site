@@ -1,0 +1,39 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'service_request' %}
+{% set columns = ['provider', 'event', 'organizer', 'event_date', 'service_price', 'created', 'status'] %}
+{% set searching = query or status or category %}
+
+{% block filters %}
+    {% set status_choices = [{value: '', label: 'list.all_statuses'|trans({}, 'admin_messages')}] %}
+    {% for item in statuses %}{% set status_choices = status_choices|merge([{value: item.value, label: ('service_request.state.' ~ item.value)|trans}]) %}{% endfor %}
+
+    {% set category_choices = [{value: '', label: 'provider.index.all_categories'|trans({}, 'admin_messages')}] %}
+    {% for item in categories %}{% set category_choices = category_choices|merge([{value: item.id ~ '', label: item.name}]) %}{% endfor %}
+
+    {{ ui.search(query, 'service_request.index.search'|trans({}, 'admin_messages'), {}, [
+        {name: 'status', value: status, label: 'columns.status'|trans({}, 'admin_messages'), choices: status_choices},
+        {name: 'category', value: category, label: 'columns.provider_categories'|trans({}, 'admin_messages'), choices: category_choices},
+    ]) }}
+{% endblock %}
+
+{% block rows %}
+    {% set tones = {pending: 'pending', accepted: 'published', refused: 'refused', cancelled: 'cancelled', expired: null} %}
+    {% for request in rows %}
+        {% set url = path('admin_service_request_show', {id: request.id}) %}
+        <tr>
+            <td>{{ ui.thumb(request.provider ? request.provider.logoPath : null, request.category ? request.category.icon : 'briefcase-business', request.providerName, [request.reference, request.categoryName]|filter(value => value)|join(' · '), url) }}</td>
+            <td data-label="{{ 'columns.event'|trans({}, 'admin_messages') }}">{{ request.eventTitle }}</td>
+            <td data-label="{{ 'columns.organizer'|trans({}, 'admin_messages') }}">{{ request.organizer ? (request.organizer.fullName ?: request.organizer.email) : '—' }}</td>
+            <td data-label="{{ 'columns.event_date'|trans({}, 'admin_messages') }}">{{ request.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+            <td data-label="{{ 'columns.service_price'|trans({}, 'admin_messages') }}">{{ request.price is not null ? request.price|money(request.currency) : '—' }}</td>
+            <td data-label="{{ 'columns.created'|trans({}, 'admin_messages') }}">{{ request.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.badge(('service_request.state.' ~ request.state)|trans, tones[request.state]) }}</td>
+            <td><div class="data-table__actions"><a class="btn btn--secondary btn--sm" href="{{ url }}">{{ 'list.manage'|trans({}, 'admin_messages') }}</a></div></td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_service_request_index', page, {q: query, status: status, category: category}) }}{% endblock %}
