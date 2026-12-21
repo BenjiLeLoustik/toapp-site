@@ -64,7 +64,8 @@
         {% do view.fullAccess.setRendered %}
 
         <div class="role-form__access" data-role-access {% if full %}hidden{% endif %}>
-            {% for group in ['activity', 'content', 'contact', 'places', 'languages', 'website'] %}
+            {% for group in constant('App\\Access\\Enum\\AdminPermission::GROUPS') %}
+                {% if permissions|filter(permission => permission.group == group) is not empty %}
                 <div class="role-form__group" role="group" aria-labelledby="role-group-{{ group }}">
                     <h3 id="role-group-{{ group }}" class="field__label">{{ ('menu.groups.' ~ group)|trans({}, 'admin_messages') }}</h3>
                     <div class="role-permissions">
@@ -80,6 +81,7 @@
                         {% endfor %}
                     </div>
                 </div>
+                {% endif %}
             {% endfor %}
         </div>
         {{ form_errors(view.permissions) }}

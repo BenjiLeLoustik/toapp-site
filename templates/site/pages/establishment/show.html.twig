@@ -3,6 +3,9 @@
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_event.html.twig' as cards %}
 {% import 'shared/components/macros/_social.html.twig' as social %}
+{% import 'shared/components/macros/_trust.html.twig' as trusts %}
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
 
 {% set url = url('establishment_show', {slug: establishment.slug}) %}
 {% set full_address = [establishment.name, establishment.fullAddress, establishment.countryCode|country_name]|filter(part => part)|join(', ') %}
@@ -10,7 +13,7 @@
 
 {% block page_class %}site-page page-establishment{% endblock %}
 
-{% block page_title %}{{ establishment.name }} · {{ establishment.type.label|trans }} · {{ establishment.cityName }}{% endblock %}
+{% block page_title %}{{ establishment.name }} · {{ establishment.type.name }} · {{ establishment.cityName }}{% endblock %}
 
 {% block description %}{{ (establishment.tagline ?: establishment.description ?: establishment.name)|excerpt(160) }}{% endblock %}
 
@@ -21,7 +24,7 @@
     <meta property="og:site_name" content="{{ website().name }}">
     <meta property="og:type" content="place">
     <meta property="og:title" content="{{ establishment.name }}">
-    <meta property="og:description" content="{{ (establishment.tagline ?: establishment.description ?: establishment.type.label|trans)|excerpt(160) }}">
+    <meta property="og:description" content="{{ (establishment.tagline ?: establishment.description ?: establishment.type.name)|excerpt(160) }}">
     <meta property="og:url" content="{{ url }}">
     {% if establishment.coverPath ?: establishment.logoPath %}
         <meta property="og:image" content="{{ url('home_index')|trim('/', 'right') ~ (establishment.coverPath ?: establishment.logoPath) }}">
@@ -37,7 +40,7 @@
         ]) }}
 
         {% if not establishment.approved %}
-            <div class="alert alert--info" role="status">
+            <div class="alert alert--info place-flash" role="status">
                 <i data-lucide="eye-off"></i>
                 <p>{{ 'establishment.show.preview'|trans }}</p>
             </div>
@@ -68,8 +71,9 @@
                     {% if establishment.tagline %}<p class="place-hero__tagline">{{ establishment.tagline }}</p>{% endif %}
 
                     <ul class="place-hero__meta">
-                        <li><i data-lucide="{{ establishment.type.icon }}"></i>{{ establishment.type.label|trans }}</li>
+                        <li><i data-lucide="{{ establishment.type.icon }}"></i>{{ establishment.type.name }}</li>
                         <li><i data-lucide="map-pin"></i>{{ establishment.cityName }}</li>
+                        {% if reviews.summary.average %}<li><a class="place-hero__rating" href="#place-reviews"><i data-lucide="star"></i><strong>{{ reviews.summary.average|number_format(1, ',') }}</strong><span>{{ 'establishment.reviews.count'|trans({count: reviews.summary.total}) }}</span></a></li>{% endif %}
                         {% if establishment.priceLevel %}<li class="place-hero__price" title="{{ ('establishment.price_levels.' ~ establishment.priceLevel)|trans }}">{% for level in 1..4 %}<span{% if level > establishment.priceLevel %} class="is-off"{% endif %}>€</span>{% endfor %}</li>{% endif %}
                         {% if opening %}
                             <li class="place-open place-open--{{ opening.open ? 'open' : 'closed' }}">
@@ -135,7 +139,7 @@
                         </div>
                         <div class="place-gallery place-gallery--{{ min(photos|length, 5) }}"
                              data-component="establishment-gallery"
-                             data-photos="{{ photos|map(photo => image(photo.path, 'large'))|json_encode }}"
+                             data-photos="{{ photos|map(photo => image(photo.path, 'medium'))|json_encode }}"
                              data-label-previous="{{ 'carousel.previous'|trans }}"
                              data-label-next="{{ 'carousel.next'|trans }}"
                              data-label-close="{{ 'modal.close'|trans }}"
@@ -176,7 +180,11 @@
                         <div class="place-menu">
                             {% for section, items in menu %}
                                 <div class="place-menu__group">
-                                    {% if section %}<h3 class="place-menu__section">{{ section }}</h3>{% endif %}
+                                    {% if section %}
+                                        <h3 class="place-menu__section">
+                                            <span class="place-menu__section-name">{{ section }}</span>
+                                        </h3>
+                                    {% endif %}
                                     <ul class="place-menu__list">
                                         {% for item in items %}
                                             <li class="place-menu__item">
@@ -184,7 +192,6 @@
                                                     <span class="place-menu__name">{{ item.name }}</span>
                                                     {% if item.description %}<span class="place-menu__description">{{ item.description }}</span>{% endif %}
                                                 </div>
-                                                <span class="place-menu__dots" aria-hidden="true"></span>
                                                 <span class="place-menu__price">{{ item.price|money(establishment.currency, free: true) }}</span>
                                             </li>
                                         {% endfor %}
@@ -194,6 +201,159 @@
                         </div>
                     </section>
                 {% endif %}
+
+                <section class="place-section" id="place-reviews" aria-labelledby="place-reviews-title">
+                    <h2 id="place-reviews-title" class="place-section__title">{{ 'establishment.reviews.title'|trans }}</h2>
+
+                    <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger')) }}</div>
+
+                    <div class="place-reviews">
+                        <div class="place-rating">
+                            <div class="place-rating__score">
+                                <strong>{{ reviews.summary.average ? reviews.summary.average|number_format(1, ',') : '–' }}</strong>
+                                {{ trusts.stars(reviews.summary.average ? reviews.summary.average|round : null) }}
+                                <span>{{ 'establishment.reviews.count'|trans({count: reviews.summary.total}) }}</span>
+                            </div>
+                            <ul class="place-rating__bars">
+                                {% for rating, count in reviews.summary.counts %}
+                                    <li>
+                                        <span class="place-rating__label">{{ rating }}<i data-lucide="star"></i></span>
+                                        <span class="place-rating__bar"><span style="width: {{ reviews.summary.total ? (count / reviews.summary.total * 100)|round : 0 }}%"></span></span>
+                                        <span class="place-rating__count">{{ count }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        {% if reviewForm %}
+                            {% set view = reviewForm.view %}
+                            <details class="place-review-form"{% if reviews.mine is null %} open{% endif %}>
+                                <summary>
+                                    <span class="place-contact__icon"><i data-lucide="{{ reviews.mine ? 'pencil' : 'star' }}"></i></span>
+                                    <span class="place-review-form__title">{{ (reviews.mine ? 'establishment.reviews.form.edit' : 'establishment.reviews.form.add')|trans }}</span>
+                                    <i data-lucide="chevron-down" class="place-review-form__chevron"></i>
+                                </summary>
+
+                                {{ form_start(view, {action: path('establishment_review_save', {slug: establishment.slug}), attr: {class: 'place-review-form__body', novalidate: true}}) }}
+                                    {{ form_errors(view) }}
+
+                                    <fieldset class="place-review-form__rating">
+                                        <legend class="field__label">{{ 'establishment.reviews.form.rating'|trans }}</legend>
+                                        <div class="rating-input">
+                                            {% for choice in view.rating.vars.choices %}
+                                                <label class="rating-input__star" title="{{ choice.label|trans }}">
+                                                    <input type="radio" name="{{ view.rating.vars.full_name }}" value="{{ choice.value }}" required {% if choice.value == view.rating.vars.value %}checked{% endif %}>
+                                                    <i data-lucide="star"></i>
+                                                    <span class="sr-only">{{ choice.label|trans }}</span>
+                                                </label>
+                                            {% endfor %}
+                                        </div>
+                                    </fieldset>
+                                    {% do view.rating.setRendered %}
+
+                                    {{ form_row(view.comment, {attr: {class: 'input--textarea'}, help: 'review.form.public'}) }}
+
+                                    <div class="place-review-form__actions">
+                                        {% if reviews.mine %}
+                                            <button type="submit" class="btn btn--ghost" form="place-review-remove">
+                                                <i data-lucide="trash-2"></i>
+                                                {{ 'establishment.reviews.form.remove'|trans }}
+                                            </button>
+                                        {% endif %}
+                                        <button type="submit" class="btn btn--primary">
+                                            <i data-lucide="send"></i>
+                                            {{ 'establishment.reviews.form.submit'|trans }}
+                                        </button>
+                                    </div>
+                                {{ form_end(view) }}
+
+                                {% if reviews.mine %}
+                                    <form id="place-review-remove" method="post" action="{{ path('establishment_review_remove', {slug: establishment.slug}) }}" hidden>
+                                        <input type="hidden" name="_token" value="{{ csrf_token(csrfRemove) }}">
+                                    </form>
+                                {% endif %}
+                            </details>
+                        {% elseif not app.user and establishment.approved %}
+                            <div class="place-review-login">
+                                <span class="place-contact__icon"><i data-lucide="message-square-heart"></i></span>
+                                <p>{{ 'establishment.reviews.login'|trans }}</p>
+                                <a class="btn btn--secondary btn--sm" href="{{ path('security_login') }}">{{ 'establishment.reviews.login_action'|trans }}</a>
+                            </div>
+                        {% endif %}
+
+                        {% if reviews.items is empty %}
+                            <p class="place-reviews__empty">{{ 'establishment.reviews.empty'|trans }}</p>
+                        {% else %}
+                            <ul class="place-reviews__list">
+                                {% for review in reviews.items %}
+                                    <li>
+                                        <article class="place-review" id="place-review-{{ review.id }}">
+                                            <header class="place-review__head">
+                                                <a class="place-review__author" href="{{ path('profile_show', {publicId: review.author.publicId}) }}">
+                                                    <span class="place-review__avatar" aria-hidden="true">{{ avatar.content(review.author) }}</span>
+                                                    <span class="place-review__who">
+                                                        <span class="place-review__name">{{ review.author.fullName ?: 'event.organizer_fallback'|trans }}</span>
+                                                        <time datetime="{{ review.createdAt|date('c') }}">{{ review.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'none') }}</time>
+                                                    </span>
+                                                </a>
+                                                {{ trusts.stars(review.rating) }}
+                                            </header>
+
+                                            {% if review.comment %}<p class="place-review__comment">{{ review.comment|nl2br }}</p>{% endif %}
+
+                                            {% if review.reply %}
+                                                <div class="place-review__reply">
+                                                    <span class="place-review__reply-logo" aria-hidden="true">
+                                                        {% if establishment.logoPath %}<img src="{{ establishment.logoPath }}" alt="">{% else %}<i data-lucide="{{ establishment.type.icon }}"></i>{% endif %}
+                                                    </span>
+                                                    <div>
+                                                        <p class="place-review__reply-title">{{ 'establishment.reviews.reply.from'|trans({name: establishment.name}) }}</p>
+                                                        <p class="place-review__reply-text">{{ review.reply|nl2br }}</p>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+
+                                            {% if reviews.canReply or (reportForm and not review.writtenBy(app.user)) %}
+                                                <div class="place-review__actions">
+                                                    {% if reviews.canReply %}
+                                                        <details class="place-review__respond">
+                                                            <summary class="btn btn--link">
+                                                                <i data-lucide="reply"></i>
+                                                                {{ (review.reply ? 'establishment.reviews.reply.edit' : 'establishment.reviews.reply.add')|trans }}
+                                                            </summary>
+                                                            <form method="post" action="{{ path('establishment_review_reply', {slug: establishment.slug, id: review.id}) }}" class="place-review__respond-form">
+                                                                <input type="hidden" name="_token" value="{{ csrf_token(csrfReply) }}">
+                                                                <label class="sr-only" for="place-reply-{{ review.id }}">{{ 'establishment.reviews.reply.label'|trans }}</label>
+                                                                <textarea id="place-reply-{{ review.id }}" class="input input--textarea" name="reply" rows="3" maxlength="1000" placeholder="{{ 'establishment.reviews.reply.placeholder'|trans }}">{{ review.reply }}</textarea>
+                                                                <p class="field__help">{{ 'establishment.reviews.reply.help'|trans }}</p>
+                                                                <div class="place-review-form__actions">
+                                                                    <button type="submit" class="btn btn--primary btn--sm">{{ 'establishment.reviews.reply.submit'|trans }}</button>
+                                                                </div>
+                                                            </form>
+                                                        </details>
+                                                    {% endif %}
+                                                    {% if reportForm and not review.writtenBy(app.user) %}
+                                                        <button type="button" class="btn btn--link place-review__report" data-modal-open="place-review-report" data-modal-field="review" data-modal-value="{{ review.id }}" aria-haspopup="dialog">
+                                                            <i data-lucide="flag"></i>
+                                                            {{ 'profile.report.open_review'|trans }}
+                                                        </button>
+                                                    {% endif %}
+                                                </div>
+                                            {% endif %}
+                                        </article>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+
+                            {% if reviews.hasMore %}
+                                <a class="btn btn--secondary place-reviews__more" href="{{ path('establishment_show', {slug: establishment.slug, reviews: 'all'}) }}#place-reviews">
+                                    {{ 'establishment.reviews.more'|trans({count: reviews.summary.total}) }}
+                                    <i data-lucide="chevron-down"></i>
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </section>
 
                 {% if past is not empty %}
                     <section class="place-section" aria-labelledby="place-past-title">
@@ -268,15 +428,29 @@
                         </div>
                     {% endif %}
 
+                    {% set phone = establishment.phone ? establishment.phone|replace({' ': '', '.': '', '-': ''}) : null %}
+                    {% set rows = [
+                        {icon: 'map-pin', label: 'address', value: establishment.address ~ '\n' ~ establishment.postalCode ~ ' ' ~ establishment.cityName, url: 'https://www.openstreetmap.org/search?query=' ~ establishment.fullAddress|url_encode, external: true},
+                        establishment.capacity ? {icon: 'users', label: 'capacity', value: 'establishment.show.capacity'|trans({count: establishment.capacity})} : null,
+                        phone ? {icon: 'phone', label: 'phone', value: phone matches '/^0\\d{9}$/' ? phone|split('', 2)|join(' ') : establishment.phone, url: 'tel:' ~ phone} : null,
+                        establishment.email ? {icon: 'mail', label: 'email', value: establishment.email, url: 'mailto:' ~ establishment.email} : null,
+                        establishment.website ? {icon: 'globe', label: 'website', value: establishment.website|replace({'https://': '', 'http://': '', 'www.': ''})|trim('/', 'right'), url: establishment.website, external: true} : null,
+                    ]|filter(row => row) %}
+
                     <ul class="place-contact">
-                        <li>
-                            <i data-lucide="map-pin"></i>
-                            <address>{{ establishment.address }}<br>{{ establishment.postalCode }} {{ establishment.cityName }}</address>
-                        </li>
-                        {% if establishment.capacity %}<li><i data-lucide="users"></i>{{ 'establishment.show.capacity'|trans({count: establishment.capacity}) }}</li>{% endif %}
-                        {% if establishment.phone %}<li><i data-lucide="phone"></i><a href="tel:{{ establishment.phone|replace({' ': '', '.': '', '-': ''}) }}">{{ establishment.phone }}</a></li>{% endif %}
-                        {% if establishment.email %}<li><i data-lucide="mail"></i><a href="mailto:{{ establishment.email }}">{{ establishment.email }}</a></li>{% endif %}
-                        {% if establishment.website %}<li><i data-lucide="globe"></i><a href="{{ establishment.website }}" target="_blank" rel="noopener noreferrer nofollow">{{ establishment.website|replace({'https://': '', 'http://': ''})|trim('/', 'right') }}</a></li>{% endif %}
+                        {% for row in rows %}
+                            <li>
+                                {% set tag = row.url is defined ? 'a' : 'div' %}
+                                <{{ tag }} class="place-contact__row"{% if row.url is defined %} href="{{ row.url }}"{% if row.external ?? false %} target="_blank" rel="noopener noreferrer nofollow"{% endif %}{% endif %}>
+                                    <span class="place-contact__icon" aria-hidden="true"><i data-lucide="{{ row.icon }}"></i></span>
+                                    <span class="place-contact__text">
+                                        <span class="place-contact__label">{{ ('establishment.show.labels.' ~ row.label)|trans }}</span>
+                                        <span class="place-contact__value">{{ row.value|nl2br }}</span>
+                                    </span>
+                                    {% if row.url is defined %}<i class="place-contact__arrow" data-lucide="{{ row.external ?? false ? 'arrow-up-right' : 'chevron-right' }}" aria-hidden="true"></i>{% endif %}
+                                </{{ tag }}>
+                            </li>
+                        {% endfor %}
                     </ul>
 
                     {% if establishment.instagram or establishment.facebook %}
@@ -289,4 +463,54 @@
             </aside>
         </div>
     </div>
+    {% if reportForm %}
+        {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'place-review-report', steps: true, reasons: reasons, view: reportForm.view, action: path('establishment_review_report', {slug: establishment.slug})} only %}
+            {% block title %}{{ 'establishment.reviews.report_title'|trans }}{% endblock %}
+
+            {% block content %}
+                {{ form_start(view, {action: action, method: 'POST', attr: {id: 'place-review-report-form', class: 'report'}}) }}
+                    <fieldset class="report__step" data-modal-step="reason">
+                        <legend class="report__lead">{{ 'profile.report.reason'|trans }}</legend>
+
+                        <div class="report__reasons">
+                            {% for reason in reasons %}
+                                <label class="choice">
+                                    <input type="radio" name="{{ view.reason.vars.full_name }}" value="{{ reason.value }}" required>
+                                    <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ reason.icon }}"></i></span>
+                                    <span class="choice__body">
+                                        <span class="choice__label">{{ reason.label|trans }}</span>
+                                        <span class="choice__description">{{ reason.description|trans }}</span>
+                                    </span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+
+                    <div class="report__step" data-modal-step="message" hidden>
+                        <p class="report__lead">{{ 'profile.report.lead'|trans }}</p>
+
+                        {{ form_row(view.message, {attr: {class: 'input--textarea', placeholder: 'event.report.message_placeholder'|trans}, help: 'event.report.message_hint'}) }}
+                    </div>
+                    {% do view.reason.setRendered %}
+                {{ form_end(view) }}
+            {% endblock %}
+
+            {% block actions %}
+                <button type="button" class="btn btn--secondary" data-modal-close data-modal-step-visible="reason">{{ 'event.report.cancel'|trans }}</button>
+                <button type="button" class="btn btn--primary" data-modal-step-next data-modal-step-visible="reason">
+                    {{ 'event.report.next'|trans }}
+                    <i data-lucide="arrow-right"></i>
+                </button>
+
+                <button type="button" class="btn btn--secondary" data-modal-step-previous data-modal-step-visible="message" hidden>
+                    <i data-lucide="arrow-left"></i>
+                    {{ 'event.report.previous'|trans }}
+                </button>
+                <button type="submit" class="btn btn--primary" form="place-review-report-form" data-modal-step-visible="message" hidden>
+                    <i data-lucide="send"></i>
+                    {{ 'event.report.submit'|trans }}
+                </button>
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
 {% endblock %}

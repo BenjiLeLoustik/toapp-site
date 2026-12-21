@@ -3,6 +3,7 @@
 {% import 'shared/components/macros/_role.html.twig' as role %}
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
 {% import 'site/pages/my_event/_status.html.twig' as status %}
 {% import 'shared/components/macros/_search.html.twig' as search %}
 {% import 'shared/components/macros/_trust.html.twig' as trusts %}
@@ -210,6 +211,8 @@
                 </div>
 
                 <p id="participant-list-empty" class="search-empty" role="status" hidden>{{ 'category.search.empty'|trans }}</p>
+
+                {{ pager.client('participant-list', participants|length) }}
             {% else %}
                 <p class="search-empty">{{ 'my_event.manage.participants.empty'|trans }}</p>
             {% endif %}

@@ -37,6 +37,15 @@ class UserReport
     #[ORM\Column]
     private bool $aboutReview = false;
 
+    #[ORM\ManyToOne(EstablishmentReview::class, onDelete: 'SET NULL')]
+    private ?EstablishmentReview $establishmentReview = null;
+
+    #[ORM\Column(length: 200, nullable: true)]
+    private ?string $establishmentReviewUrl = null;
+
+    #[ORM\Column]
+    private bool $aboutEstablishmentReview = false;
+
     #[ORM\ManyToOne(MemoryPost::class, onDelete: 'SET NULL')]
     private ?MemoryPost $memoryPost = null;
 
@@ -128,6 +137,38 @@ class UserReport
         return $this->aboutReview;
     }
 
+    public function setEstablishmentReview(EstablishmentReview $review, string $url): static
+    {
+        $this->establishmentReview = $review;
+        $this->reviewComment = $review->getComment();
+        $this->establishmentReviewUrl = $url;
+        $this->aboutEstablishmentReview = true;
+
+        return $this;
+    }
+
+    public function clearEstablishmentReview(): static
+    {
+        $this->establishmentReview = null;
+
+        return $this;
+    }
+
+    public function getEstablishmentReview(): ?EstablishmentReview
+    {
+        return $this->establishmentReview;
+    }
+
+    public function getEstablishmentReviewUrl(): ?string
+    {
+        return $this->establishmentReviewUrl;
+    }
+
+    public function isAboutEstablishmentReview(): bool
+    {
+        return $this->aboutEstablishmentReview;
+    }
+
     public function setMemory(MemoryPost $post, ?MemoryComment $comment, string $url): static
     {
         $this->memoryPost = $comment === null ? $post : null;
@@ -186,6 +227,7 @@ class UserReport
     {
         return match (true) {
             $this->aboutMemory => 'memory',
+            $this->aboutEstablishmentReview => 'establishment_review',
             $this->aboutReview => 'review',
             default => 'profile',
         };

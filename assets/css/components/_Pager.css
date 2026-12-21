@@ -1,0 +1,62 @@
+@layer components {
+    .pager {
+        @apply flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm text-muted;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .pager__summary {
+        @apply font-medium tabular-nums;
+    }
+
+    .pager__nav {
+        @apply flex items-center gap-1 sm:order-none;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .pager__pages {
+        @apply flex items-center gap-1;
+    }
+
+    .pager__link {
+        @apply inline-flex size-9 cursor-pointer items-center justify-center rounded-full font-semibold text-foreground tabular-nums no-underline transition-colors hover:bg-primary/10 hover:text-primary hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+
+        &.is-current {
+            @apply cursor-default bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground;
+        }
+
+        &.is-disabled,
+        &:disabled {
+            @apply cursor-default text-border hover:bg-transparent hover:text-border;
+        }
+
+        & .lucide {
+            @apply size-4.5;
+        }
+    }
+
+    .pager__link--arrow {
+        @apply border border-border bg-surface;
+    }
+
+    .pager__gap {
+        @apply inline-flex w-6 justify-center text-muted;
+    }
+
+    .pager__size {
+        @apply flex items-center gap-2.5;
+    }
+
+    .pager__size-label {
+        @apply whitespace-nowrap;
+    }
+
+    .pager__select {
+        @apply h-9 w-auto pr-10 pl-4 bg-position-[right_0.75rem_center];
+    }
+}

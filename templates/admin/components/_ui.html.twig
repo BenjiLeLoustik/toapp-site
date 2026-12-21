@@ -49,19 +49,9 @@
     </form>
 {% endmacro %}
 
-{% macro pagination(route, page, query) %}
-    {% if page.count > 1 %}
-        {% set parameters = query|filter(v => v != '') %}
-        <nav class="admin-pages" aria-label="{{ 'list.pages'|trans({}, 'admin_messages') }}">
-            {% if page.number > 1 %}
-                <a class="btn btn--secondary btn--sm" rel="prev" href="{{ path(route, parameters|merge({page: page.number - 1})) }}">{{ 'list.previous'|trans({}, 'admin_messages') }}</a>
-            {% endif %}
-            <span>{{ 'list.page'|trans({page: page.number, pages: page.count, total: page.total}, 'admin_messages') }}</span>
-            {% if page.number < page.count %}
-                <a class="btn btn--secondary btn--sm" rel="next" href="{{ path(route, parameters|merge({page: page.number + 1})) }}">{{ 'list.next'|trans({}, 'admin_messages') }}</a>
-            {% endif %}
-        </nav>
-    {% endif %}
+{% macro pagination(route, page, query = {}) %}
+    {% import 'shared/components/macros/_pager.html.twig' as pager %}
+    {{ pager.server(route, page, query) }}
 {% endmacro %}
 
 {% macro thumb(path, icon, title, meta, url) %}

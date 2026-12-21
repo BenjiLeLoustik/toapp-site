@@ -118,7 +118,6 @@ class EstablishmentSettingsController extends BaseController
             'form' => $form,
             'locality' => $tab === 'contact' && $form !== null ? $manager->locality($form->get('locality')->getData()) : null,
             'maxPhotos' => EstablishmentManager::MAX_PHOTOS,
-            'sections' => array_values(array_unique(array_filter(array_map(static fn ($price): ?string => $price->getSection(), iterator_to_array($establishment->getPrices()))))),
             'days' => EstablishmentSchedule::DAYS,
             'csrfId' => self::CSRF_ID,
             'amenityIcons' => array_combine(
@@ -162,7 +161,7 @@ class EstablishmentSettingsController extends BaseController
         $manager = $this->establishments();
 
         return match ($tab) {
-            'presentation' => $this->createForm(EstablishmentPresentationForm::class, $manager->presentation($establishment)),
+            'presentation' => $this->createForm(EstablishmentPresentationForm::class, $manager->presentation($establishment), ['type' => $establishment->getType()]),
             'contact' => $this->createForm(EstablishmentContactForm::class, $manager->contact($establishment)),
             'hours' => $this->createForm(EstablishmentHoursForm::class, $manager->hours($establishment)),
             'prices' => $this->createForm(EstablishmentPricesForm::class, $manager->prices($establishment)),

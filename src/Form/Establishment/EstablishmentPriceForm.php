@@ -11,6 +11,7 @@ use NeoPHP\Component\Form\Type\TextType;
 use NeoPHP\Component\Validator\Constraint\Length;
 use NeoPHP\Component\Validator\Constraint\NotBlank;
 use NeoPHP\Component\Validator\Constraint\Range;
+use NeoPHP\Package\Translation\TranslationManagerInterface;
 
 class EstablishmentPriceForm extends AbstractForm
 {
@@ -22,6 +23,11 @@ class EstablishmentPriceForm extends AbstractForm
 
     public const PRICE_MAX = 100000;
 
+    public function __construct(
+        protected TranslationManagerInterface $translator,
+    ) {
+    }
+
     public function buildForm(FormBuilder $builder, array $options): void
     {
         $builder
@@ -30,8 +36,8 @@ class EstablishmentPriceForm extends AbstractForm
                 'required' => false,
                 'attr' => [
                     'maxlength' => self::SECTION_MAX_LENGTH,
-                    'placeholder' => 'establishment.fields.price_section_placeholder',
-                    'list' => 'establishment-sections',
+                    'autocomplete' => 'off',
+                    'placeholder' => $this->translator->translate('establishment.fields.price_section_placeholder'),
                 ],
                 'constraints' => [
                     new Length(max: self::SECTION_MAX_LENGTH, maxMessage: 'establishment.text.too_long'),
@@ -41,7 +47,7 @@ class EstablishmentPriceForm extends AbstractForm
                 'label' => 'establishment.fields.price_name',
                 'attr' => [
                     'maxlength' => self::NAME_MAX_LENGTH,
-                    'placeholder' => 'establishment.fields.price_name_placeholder',
+                    'placeholder' => $this->translator->translate('establishment.fields.price_name_placeholder'),
                 ],
                 'constraints' => [
                     new NotBlank('establishment.prices.name_blank'),

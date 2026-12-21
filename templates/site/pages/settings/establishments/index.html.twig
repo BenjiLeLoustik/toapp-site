@@ -58,7 +58,7 @@
                             <h3 class="pro-card__name">{{ establishment.name }}</h3>
                             <p class="pro-card__meta">
                                 <i data-lucide="{{ establishment.type.icon }}"></i>
-                                {{ establishment.type.label|trans }} · {{ establishment.cityName }}
+                                {{ establishment.type.name }} · {{ establishment.cityName }}
                             </p>
                         </div>
 
@@ -85,16 +85,19 @@
                     </div>
                 </li>
             {% endfor %}
+            {% if canCreate %}
+                <li>
+                    <a class="pro-add" href="{{ path('settings_establishment_new') }}">
+                        <span class="pro-add__icon"><i data-lucide="plus"></i></span>
+                        <strong class="pro-add__title">{{ 'establishment.add'|trans }}</strong>
+                        <span class="pro-add__text">{{ 'establishment.count'|trans({count: establishments|length, max: max}) }}</span>
+                    </a>
+                </li>
+            {% endif %}
         </ul>
 
-        <footer class="pro-list__footer">
-            <p class="field__hint">{{ 'establishment.count'|trans({count: establishments|length, max: max}) }}</p>
-            {% if canCreate %}
-                <a class="btn btn--secondary" href="{{ path('settings_establishment_new') }}">
-                    <i data-lucide="plus"></i>
-                    {{ 'establishment.add'|trans }}
-                </a>
-            {% endif %}
-        </footer>
+        {% if not canCreate %}
+            <p class="pro-list__footer field__hint">{{ 'establishment.count'|trans({count: establishments|length, max: max}) }}</p>
+        {% endif %}
     {% endif %}
 {% endblock %}

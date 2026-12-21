@@ -38,7 +38,7 @@ class LogController extends AdminBaseController
             in_array($channel, $channels, true) ? $channel : '',
             LogPeriod::tryFrom($request->query->getString('period')),
         );
-        $page = $this->logs()->paginate($filter, $this->pageNumber($request));
+        $page = $this->logs()->paginate($filter, $this->pageNumber($request), $this->pageSize($request));
 
         return $this->renderPage('log/index.html.twig', [
             'rows' => $page->getItems(),

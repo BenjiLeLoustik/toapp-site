@@ -129,7 +129,7 @@
                                     <span class="profile-place__logo" aria-hidden="true">{% if place.logoPath %}<img src="{{ place.logoPath }}" alt="">{% else %}<i data-lucide="{{ place.type.icon }}"></i>{% endif %}</span>
                                     <span class="profile-place__body">
                                         <span class="profile-place__name">{{ place.name }}<i data-lucide="badge-check"></i></span>
-                                        <span class="profile-place__meta">{{ place.type.label|trans }} · {{ place.cityName }}</span>
+                                        <span class="profile-place__meta">{{ place.type.name }} · {{ place.cityName }}</span>
                                     </span>
                                     <i data-lucide="chevron-right"></i>
                                 </a>

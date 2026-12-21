@@ -30,6 +30,7 @@ class ReservationController extends AdminBaseController
         $page = $this->get(Paginator::class)->paginate(
             $this->repository()->createSearchQuery($query, $status),
             $this->pageNumber($request),
+            $this->pageSize($request),
         );
 
         return $this->renderPage('reservation/index.html.twig', [

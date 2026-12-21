@@ -42,6 +42,7 @@ export default class ListFilter {
                 && (query === '' || ListFilter.normalize(item.dataset.search ?? item.textContent).includes(query));
 
             item.hidden = !match;
+            item.toggleAttribute('data-filtered-out', !match);
             visible += match ? 1 : 0;
         });
 
@@ -50,5 +51,7 @@ export default class ListFilter {
         if (this.empty) {
             this.empty.hidden = visible > 0;
         }
+
+        this.list.dispatchEvent(new CustomEvent('list-filter:change', {detail: {visible}}));
     }
 }

@@ -275,6 +275,10 @@ notification:
 follow:
     self: Vous ne pouvez pas vous suivre vous-même.
 
+establishment_type:
+    not_found: Ce type d’établissement est introuvable.
+    in_use: Des établissements utilisent ce type. Désactivez-le plutôt.
+
 establishment:
     not_found: Cet établissement est introuvable.
     limit: "Vous pouvez gérer {max} établissements au maximum."
@@ -301,3 +305,9 @@ memory:
     delete_forbidden: Vous ne pouvez supprimer que vos propres contenus.
     report_own: Vous ne pouvez pas signaler votre propre contenu.
     target_invalid: Ce contenu est introuvable.
+establishment_review:
+    not_found: Cet avis n’existe pas ou a été supprimé.
+    invalid: Votre demande n’a pas pu être traitée, réessayez.
+    forbidden: Vous ne pouvez pas noter cet établissement.
+    reply_forbidden: Seul le responsable de la page peut répondre aux avis.
+    reply_too_long: La réponse ne doit pas dépasser 1 000 caractères.

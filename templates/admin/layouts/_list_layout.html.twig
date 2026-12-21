@@ -2,6 +2,7 @@
 
 {% import 'admin/components/_ui.html.twig' as ui %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
 
 
 {% block page_class %}admin-page{% endblock %}
@@ -66,7 +67,7 @@
 
             <p id="admin-list-empty" class="search-empty" role="status" hidden>{{ 'list.no_result'|trans({}, 'admin_messages') }}</p>
 
-            {% block pagination %}{% endblock %}
+            {% block pagination %}{{ pager.client('admin-list', rows|length) }}{% endblock %}
         {% else %}
             <p class="search-empty">{{ (searching ?? false ? 'list.no_result' : resource ~ '.index.empty')|trans({}, 'admin_messages') }}</p>
         {% endif %}

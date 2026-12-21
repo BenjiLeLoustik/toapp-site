@@ -35,6 +35,7 @@ class ReportController extends AdminBaseController
         $page = $this->get(Paginator::class)->paginate(
             $this->reports()->createSearchQuery($query, $status),
             $this->pageNumber($request),
+            $this->pageSize($request),
         );
 
         return $this->renderPage('report/index.html.twig', [

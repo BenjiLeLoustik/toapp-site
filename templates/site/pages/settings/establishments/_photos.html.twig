@@ -9,21 +9,38 @@
                 <p class="settings-row__help">{{ 'establishment.photos.lead'|trans({count: photos|length, max: maxPhotos}) }}</p>
             </div>
 
-            <label class="pro-upload pro-upload--large">
-                {{ form_widget(view.photos, {attr: {class: 'pro-upload__input'}}) }}
-                <span class="pro-upload__icon" aria-hidden="true"><i data-lucide="image-plus"></i></span>
-                <span class="pro-upload__text">
-                    <strong>{{ 'establishment.photos.cta'|trans }}</strong>
-                    <span>{{ 'establishment.photos.help'|trans }}</span>
-                </span>
-            </label>
-            {{ form_errors(view.photos) }}
+            <div class="pro-uploader" data-component="photo-upload" data-max="{{ maxPhotos - photos|length }}" data-label-one="{{ 'establishment.photos.selected_one'|trans }}" data-label-other="{{ 'establishment.photos.selected_other'|trans }}">
+                <label class="pro-upload pro-upload--large" data-photo-upload-zone>
+                    {{ form_widget(view.photos, {attr: {class: 'pro-upload__input', 'data-photo-upload-input': ''}}) }}
+                    <span class="pro-upload__icon" aria-hidden="true"><i data-lucide="image-plus"></i></span>
+                    <span class="pro-upload__text">
+                        <strong>{{ 'establishment.photos.cta'|trans }}</strong>
+                        <span>{{ 'establishment.photos.help'|trans }}</span>
+                    </span>
+                </label>
+                {{ form_errors(view.photos) }}
 
-            <div class="pro-section__submit">
-                <button type="submit" class="btn btn--primary">
-                    <i data-lucide="upload"></i>
-                    {{ 'establishment.photos.submit'|trans }}
-                </button>
+                <div class="pro-pending" data-photo-upload-pending hidden>
+                    <ul class="pro-pending__list" data-photo-upload-list></ul>
+
+                    <div class="pro-pending__bar">
+                        <p class="pro-pending__count" data-photo-upload-count aria-live="polite"></p>
+                        <div class="pro-pending__actions">
+                            <button type="button" class="btn btn--secondary" data-photo-upload-clear>{{ 'establishment.photos.cancel'|trans }}</button>
+                            <button type="submit" class="btn btn--primary">
+                                <i data-lucide="plus"></i>
+                                {{ 'establishment.photos.submit'|trans }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <template data-photo-upload-template>
+                        <li class="pro-pending__item">
+                            <img src="" alt="" data-photo-upload-image>
+                            <button type="button" class="pro-photo__button pro-photo__button--danger pro-pending__remove" data-photo-upload-remove aria-label="{{ 'establishment.photos.unselect'|trans }}" title="{{ 'establishment.photos.unselect'|trans }}"><i data-lucide="x"></i></button>
+                        </li>
+                    </template>
+                </div>
             </div>
         </section>
     {{ form_end(view) }}

@@ -43,7 +43,7 @@ class TaskController extends AdminBaseController
         }
 
         return $this->renderPage('task/index.html.twig', [
-            ...$this->tasks()->board($filter, $this->pageNumber($request), $this->getUser()),
+            ...$this->tasks()->board($filter, $this->pageNumber($request), $this->getUser(), $this->pageSize($request)),
             'query' => $filter->toQuery(),
             'back' => $this->generateUrl(self::INDEX_ROUTE, [...$filter->toQuery(), ...($this->pageNumber($request) > 1 ? ['page' => $this->pageNumber($request)] : [])]),
             'detail' => $task === null ? null : $this->tasks()->detail($task),

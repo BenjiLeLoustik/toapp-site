@@ -2,6 +2,7 @@
 
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
 {% import 'site/pages/my_event/_status.html.twig' as status %}
 {% import 'shared/components/macros/_search.html.twig' as search %}
 {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
@@ -125,6 +126,8 @@
             </div>
 
             <p id="my-event-list-empty" class="search-empty" role="status" hidden>{{ 'category.search.empty'|trans }}</p>
+
+            {{ pager.client('my-event-list', rows|length) }}
 
             {% for row in rows %}
                 {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'my-event-remove-' ~ row.event.id, event: row.event, held: row.held, action: row.deletable ? 'delete' : 'cancel', csrfId: csrfId} only %}

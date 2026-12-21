@@ -2,6 +2,7 @@
 
 {% import 'admin/components/_ui.html.twig' as ui %}
 {% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'shared/components/macros/_trust.html.twig' as trusts %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
 
 {% macro detail(icon, label, value, mono = false) %}
@@ -61,7 +62,7 @@
                 </div>
 
                 <ul class="admin-meta">
-                    <li><i data-lucide="{{ establishment.type.icon }}"></i>{{ establishment.type.label|trans }}</li>
+                    <li><i data-lucide="{{ establishment.type.icon }}"></i>{{ establishment.type.name }}</li>
                     <li><i data-lucide="map-pin"></i>{{ establishment.fullAddress }}</li>
                     <li><i data-lucide="send"></i>{{ 'establishment.show.submitted'|trans({date: establishment.submittedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short')}, 'admin_messages') }}</li>
                     <li><i data-lucide="calendar-days"></i>{{ 'establishment.show.events'|trans({count: events}, 'admin_messages') }}</li>
@@ -146,6 +147,31 @@
                         </div>
                     </section>
                 {% endif %}
+
+                <section class="admin-card" aria-labelledby="reviews-title">
+                    <h2 id="reviews-title" class="admin-card__title">{{ 'establishment.show.reviews'|trans({count: reviewSummary.total}, 'admin_messages') }}{% if reviewSummary.average %} · {{ reviewSummary.average|number_format(1, ',') }} / 5{% endif %}</h2>
+                    {% if reviews is empty %}
+                        <p class="stat-empty">{{ 'establishment.show.no_reviews'|trans({}, 'admin_messages') }}</p>
+                    {% else %}
+                        <ul class="admin-place-reviews">
+                            {% for review in reviews %}
+                                <li class="admin-place-review">
+                                    <div class="admin-place-review__head">
+                                        <span class="admin-avatar" aria-hidden="true">{{ avatar.content(review.author) }}</span>
+                                        <div class="admin-event-bookings__main">
+                                            {% if is_granted('admin.users') %}<a href="{{ path('admin_user_show', {id: review.author.id}) }}">{{ review.author.fullName ?: review.author.email }}</a>{% else %}<strong>{{ review.author.fullName ?: review.author.email }}</strong>{% endif %}
+                                            <span>{{ review.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</span>
+                                        </div>
+                                        {{ trusts.stars(review.rating) }}
+                                        {{ ui.remove('review-delete-' ~ review.id, path('admin_establishment_review_delete', {id: establishment.id, review: review.id}), 'establishment.review_delete.title'|trans({}, 'admin_messages'), 'establishment.review_delete.text'|trans({}, 'admin_messages')) }}
+                                    </div>
+                                    {% if review.comment %}<p class="admin-place-review__text">{{ review.comment|nl2br }}</p>{% endif %}
+                                    {% if review.reply %}<p class="admin-place-review__reply"><strong>{{ 'establishment.show.reply'|trans({}, 'admin_messages') }}</strong> {{ review.reply|nl2br }}</p>{% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </section>
             </div>
 
             <aside class="admin-stack">

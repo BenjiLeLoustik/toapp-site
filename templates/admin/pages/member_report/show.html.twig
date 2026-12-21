@@ -4,6 +4,7 @@
 {% import 'site/components/macros/_avatar.html.twig' as avatar %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
 {% import 'admin/pages/member_report/_status.html.twig' as state %}
+{% import 'shared/components/macros/_trust.html.twig' as trusts %}
 
 {% set heading = 'report.number'|trans({number: report.id}, 'admin_messages') %}
 
@@ -50,6 +51,15 @@
                     </section>
                 {% endif %}
 
+                {% if report.aboutEstablishmentReview %}
+                    <section class="admin-card" aria-labelledby="place-review-title">
+                        <h2 id="place-review-title" class="admin-card__title">{{ 'member_report.show.establishment_review'|trans({}, 'admin_messages') }}</h2>
+                        {% if report.establishmentReview %}<p>{{ trusts.stars(report.establishmentReview.rating) }} <a href="{{ report.establishmentReviewUrl }}" target="_blank" rel="noopener">{{ report.establishmentReview.establishment.name }}</a></p>{% endif %}
+                        {% if report.reviewComment %}<blockquote class="report-quote">{{ report.reviewComment|nl2br }}</blockquote>{% else %}<p class="stat-empty">{{ 'member_report.show.no_comment'|trans({}, 'admin_messages') }}</p>{% endif %}
+                        {% if not report.establishmentReview %}<p class="stat-empty">{{ 'member_report.show.review_deleted'|trans({}, 'admin_messages') }}</p>{% endif %}
+                    </section>
+                {% endif %}
+
                 {% if report.aboutMemory %}
                     <section class="admin-card" aria-labelledby="memory-title">
                         <h2 id="memory-title" class="admin-card__title">{{ (report.aboutMemoryComment ? 'member_report.show.memory_comment' : 'member_report.show.memory_post')|trans({}, 'admin_messages') }}</h2>
@@ -85,7 +95,7 @@
                             <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
 
                             {% for option in [
-                                {name: 'removeReview', visible: report.review is not null},
+                                {name: 'removeReview', visible: report.review is not null or report.establishmentReview is not null},
                                 {name: 'removeMemory', visible: report.hasMemoryContent},
                                 {name: 'block', visible: blockable},
                             ]|filter(option => option.visible) %}

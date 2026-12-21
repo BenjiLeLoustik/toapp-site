@@ -25,12 +25,23 @@ class PositionSorter
 
     public function sort(AbstractRepository $repository, array $ids, array $criteria = []): void
     {
-        $ranks = array_flip(array_values(array_unique(array_map('intval', array_filter($ids, 'is_scalar')))));
+        $order = array_values(array_unique(array_map('intval', array_filter($ids, 'is_scalar'))));
         $entities = $repository->findBy($criteria, self::ORDER);
+        $moved = [];
+        $slots = [];
 
-        usort($entities, static fn (object $a, object $b): int => ($ranks[$a->getId()] ?? PHP_INT_MAX) <=> ($ranks[$b->getId()] ?? PHP_INT_MAX));
+        foreach ($entities as $index => $entity) {
+            if (in_array($entity->getId(), $order, true)) {
+                $moved[$entity->getId()] = $entity;
+                $slots[] = $index;
+            }
+        }
 
-        foreach ($entities as $position => $entity) {
+        foreach (array_values(array_filter(array_map(static fn (int $id): ?object => $moved[$id] ?? null, $order))) as $rank => $entity) {
+            $entities[$slots[$rank]] = $entity;
+        }
+
+        foreach (array_values($entities) as $position => $entity) {
             $entity->setPosition($position);
         }
 

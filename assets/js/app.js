@@ -6,6 +6,7 @@ import Collection from '@core/shared/Collection';
 import ConditionalField from '@core/shared/ConditionalField';
 import ImagePreview from '@core/shared/ImagePreview';
 import ListFilter from '@core/shared/ListFilter';
+import TablePager from '@core/shared/TablePager';
 import Dropdown from '@core/shared/Dropdown';
 import Popover from '@core/shared/Popover';
 import SearchSelect from '@core/shared/SearchSelect';
@@ -35,6 +36,7 @@ import ColorField from '@core/admin/ColorField';
 import TaskBoard from '@core/admin/TaskBoard';
 import CookieConsent from '@core/website/CookieConsent';
 import EstablishmentGallery from '@core/website/EstablishmentGallery';
+import PhotoUpload from '@core/website/PhotoUpload';
 import EventMap from '@core/website/EventMap';
 import IconPicker from '@core/shared/IconPicker';
 import Carousel from '@core/shared/Carousel';
@@ -47,6 +49,7 @@ const COMPONENTS = [
     ConditionalField,
     ImagePreview,
     ListFilter,
+    TablePager,
     Dropdown,
     Popover,
     SearchSelect,
@@ -76,6 +79,7 @@ const COMPONENTS = [
     TaskBoard,
     CookieConsent,
     EstablishmentGallery,
+    PhotoUpload,
     EventMap,
     IconPicker,
     Carousel,

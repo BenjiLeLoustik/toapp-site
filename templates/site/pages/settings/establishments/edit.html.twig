@@ -15,7 +15,7 @@
             {{ pro.logo(establishment, 'pro-head__logo') }}
             <div class="pro-head__identity">
                 <h3 class="pro-head__name">{{ establishment.name }}</h3>
-                <p class="pro-card__meta"><i data-lucide="{{ establishment.type.icon }}"></i>{{ establishment.type.label|trans }} · {{ establishment.cityName }}</p>
+                <p class="pro-card__meta"><i data-lucide="{{ establishment.type.icon }}"></i>{{ establishment.type.name }} · {{ establishment.cityName }}</p>
             </div>
             <div class="pro-head__actions">
                 {{ pro.status(establishment) }}
@@ -78,7 +78,7 @@
 
                         <div class="settings-cover__identity">
                             <p class="settings-cover__name" data-settings-mirror="name">{{ establishment.name }}</p>
-                            <p class="settings-cover__location">{{ establishment.type.label|trans }} · {{ establishment.cityName }}</p>
+                            <p class="settings-cover__location">{{ establishment.type.name }} · {{ establishment.cityName }}</p>
                         </div>
 
                         {% if establishment.coverPath or establishment.logoPath %}
@@ -282,9 +282,6 @@
                         {{ 'establishment.prices.add'|trans }}
                     </button>
 
-                    <datalist id="establishment-sections">
-                        {% for item in sections|merge(('establishment.prices.suggestions'|trans)|split('|')) %}<option value="{{ item }}"></option>{% endfor %}
-                    </datalist>
 
                     {% do view.prices.setRendered %}
                 </section>

@@ -13,6 +13,9 @@ use App\Entity\City;
 use App\Entity\ContactDetail;
 use App\Entity\ContactMessage;
 use App\Entity\ContactSubject;
+use App\Entity\Establishment;
+use App\Entity\EstablishmentReview;
+use App\Entity\EstablishmentType;
 use App\Entity\Event;
 use App\Entity\EventReport;
 use App\Entity\EventReservation;
@@ -50,6 +53,7 @@ class ActivitySubject
         return match ($section) {
             AdminPermission::Events => Event::class,
             AdminPermission::Reports => EventReport::class,
+            AdminPermission::Establishments => Establishment::class,
             AdminPermission::Reservations => EventReservation::class,
             AdminPermission::MemberReports => UserReport::class,
             AdminPermission::Reviews => UserVote::class,
@@ -60,6 +64,8 @@ class ActivitySubject
             AdminPermission::Pages => WebsitePage::class,
             AdminPermission::SocialLinks => WebsiteSocialLink::class,
             AdminPermission::Categories => Category::class,
+            AdminPermission::EstablishmentTypes => EstablishmentType::class,
+            AdminPermission::EstablishmentReviews => EstablishmentReview::class,
             AdminPermission::Users => User::class,
             AdminPermission::Articles => Article::class,
             AdminPermission::BlogCategories => ArticleCategory::class,
@@ -77,8 +83,8 @@ class ActivitySubject
     public function route(AdminPermission $section): ?string
     {
         return match ($section) {
-            AdminPermission::Events, AdminPermission::Reservations, AdminPermission::Reports, AdminPermission::MemberReports, AdminPermission::Contacts, AdminPermission::Users, AdminPermission::Newsletters => $section->section() . 'show',
-            AdminPermission::Subscribers, AdminPermission::Reviews => null,
+            AdminPermission::Events, AdminPermission::Establishments, AdminPermission::Reservations, AdminPermission::Reports, AdminPermission::MemberReports, AdminPermission::Contacts, AdminPermission::Users, AdminPermission::Newsletters => $section->section() . 'show',
+            AdminPermission::Subscribers, AdminPermission::Reviews, AdminPermission::EstablishmentReviews => null,
             default => $this->entityClass($section) === null ? null : $section->section() . 'edit',
         };
     }
@@ -91,9 +97,11 @@ class ActivitySubject
             $entity instanceof EventReservation => $entity->getReference(),
             $entity instanceof UserReport => $entity->getTargetName(),
             $entity instanceof UserVote => $entity->getTarget()?->getFullName(),
+            $entity instanceof Establishment => $entity->getName(),
+            $entity instanceof EstablishmentReview => $entity->getEstablishment()?->getName(),
             $entity instanceof User => $entity->getFullName() ?: $entity->getEmail(),
             $entity instanceof Article, $entity instanceof WebsiteMaintenance, $entity instanceof WebsitePage => $entity->translate()?->getTitle(),
-            $entity instanceof Category, $entity instanceof ArticleCategory, $entity instanceof ContactSubject, $entity instanceof ContactDetail, $entity instanceof AdminRole => $entity->translate()?->getName(),
+            $entity instanceof Category, $entity instanceof EstablishmentType, $entity instanceof ArticleCategory, $entity instanceof ContactSubject, $entity instanceof ContactDetail, $entity instanceof AdminRole => $entity->translate()?->getName(),
             $entity instanceof Newsletter => $entity->translate()?->getSubject(),
             $entity instanceof NewsletterSubscriber => $this->mask($entity->getEmail()),
             $entity instanceof City, $entity instanceof WebsiteSocialLink => $entity->getName(),

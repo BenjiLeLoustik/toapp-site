@@ -6,6 +6,8 @@ namespace App\Notification;
 
 use App\Entity\AdminTask;
 use App\Entity\ContactMessage;
+use App\Entity\Establishment;
+use App\Entity\EstablishmentReview;
 use App\Entity\Event;
 use App\Entity\EventInvitation;
 use App\Entity\EventReport;
@@ -89,6 +91,37 @@ class NotificationManager
             'new_review',
             ['author' => $author->getFullName()],
             $this->routing->generate('profile_show', ['publicId' => $target->getPublicId()], true),
+        );
+    }
+
+    public function establishmentReviewReceived(EstablishmentReview $review): void
+    {
+        $establishment = $review->getEstablishment();
+        $owner = $establishment->getOwner();
+
+        if ($owner === null) {
+            return;
+        }
+
+        $this->notify(
+            $owner,
+            NotificationType::NewReview,
+            'new_establishment_review',
+            ['author' => $review->getAuthor()->getFullName(), 'name' => $establishment->getName(), 'rating' => $review->getRating()],
+            $this->routing->generate('establishment_show', ['slug' => $establishment->getSlug()], true) . '#place-review-' . $review->getId(),
+        );
+    }
+
+    public function establishmentReviewReplied(EstablishmentReview $review): void
+    {
+        $establishment = $review->getEstablishment();
+
+        $this->notify(
+            $review->getAuthor(),
+            NotificationType::NewReview,
+            'establishment_review_reply',
+            ['name' => $establishment->getName()],
+            $this->routing->generate('establishment_show', ['slug' => $establishment->getSlug()], true) . '#place-review-' . $review->getId(),
         );
     }
 
@@ -239,6 +272,26 @@ class NotificationManager
                 'reference' => $reservation->getReference(),
             ],
             $this->routing->generate('reservation_show', ['reference' => $reservation->getReference()], true),
+        );
+    }
+
+    public function establishmentReviewed(Establishment $establishment, string $key, string $url, ?string $note = null): bool
+    {
+        $owner = $establishment->getOwner();
+
+        if ($owner === null) {
+            return false;
+        }
+
+        return $this->send(
+            (string) $owner->getEmail(),
+            $owner->getFirstName(),
+            $owner,
+            $key,
+            static fn (): array => ['name' => $establishment->getName()],
+            $url,
+            null,
+            $note === null || $note === '' ? [] : [['quote' => $note]],
         );
     }
 
@@ -597,14 +650,14 @@ class NotificationManager
         }
     }
 
-    private function send(string $email, string $name, ?User $user, string $key, callable $parameters, string $url, ?string $settingsUrl = null): bool
+    private function send(string $email, string $name, ?User $user, string $key, callable $parameters, string $url, ?string $settingsUrl = null, array $blocks = []): bool
     {
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             return false;
         }
 
         $values = [];
-        $message = $this->format->forRecipient($user, function () use ($email, $name, $key, $parameters, $url, $settingsUrl, &$values): Email {
+        $message = $this->format->forRecipient($user, function () use ($email, $name, $key, $parameters, $url, $settingsUrl, $blocks, &$values): Email {
             $values = $parameters();
 
             return $this->compose(
@@ -615,6 +668,8 @@ class NotificationManager
                 $this->translator->translate('email.notification.' . $key . '.action'),
                 $url,
                 $settingsUrl,
+                false,
+                $blocks,
             );
         });
 

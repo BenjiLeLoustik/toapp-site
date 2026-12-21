@@ -42,7 +42,7 @@ class LogReader
             $entries[] = $this->parser->parse($this->lineAt($file, $offset), basename($file));
         }
 
-        return new Page(array_values(array_filter($entries)), $number, $count, $total);
+        return new Page(array_values(array_filter($entries)), $number, $count, $total, $perPage);
     }
 
     public function get(string $id): LogEntry

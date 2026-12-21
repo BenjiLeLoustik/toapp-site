@@ -7,33 +7,37 @@ namespace App\Access\Enum;
 enum AdminPermission: string
 {
     case Events = 'admin.events';
-    case Establishments = 'admin.establishments';
+    case Categories = 'admin.categories';
     case Reservations = 'admin.reservations';
     case Reports = 'admin.reports';
-    case MemberReports = 'admin.member_reports';
-    case Categories = 'admin.categories';
-    case Users = 'admin.users';
     case Reviews = 'admin.reviews';
+    case Users = 'admin.users';
+    case MemberReports = 'admin.member_reports';
+    case Establishments = 'admin.establishments';
+    case EstablishmentTypes = 'admin.establishment_types';
+    case EstablishmentReviews = 'admin.establishment_reviews';
     case Articles = 'admin.articles';
     case BlogCategories = 'admin.blog_categories';
-    case Newsletters = 'admin.newsletters';
-    case Subscribers = 'admin.subscribers';
     case Pages = 'admin.pages';
+    case Subscribers = 'admin.subscribers';
+    case Newsletters = 'admin.newsletters';
     case Contacts = 'admin.contacts';
     case ContactSubjects = 'admin.contact_subjects';
     case ContactDetails = 'admin.contact_details';
     case ContactSettings = 'admin.contact_settings';
     case Cities = 'admin.cities';
     case Countries = 'admin.countries';
+    case Currencies = 'admin.currencies';
     case Locales = 'admin.locales';
     case Translations = 'admin.translations';
-    case Config = 'admin.config';
-    case Currencies = 'admin.currencies';
-    case SocialLinks = 'admin.social_links';
-    case Maintenances = 'admin.maintenances';
     case Roles = 'admin.roles';
-    case Logs = 'admin.logs';
+    case SocialLinks = 'admin.social_links';
     case Activity = 'admin.activity';
+    case Logs = 'admin.logs';
+    case Maintenances = 'admin.maintenances';
+    case Config = 'admin.config';
+
+    public const GROUPS = ['events', 'users', 'professionals', 'content', 'newsletters', 'contact', 'places', 'languages', 'administration', 'website'];
 
     public static function grantable(): array
     {
@@ -69,12 +73,16 @@ enum AdminPermission: string
     public function group(): string
     {
         return match ($this) {
-            self::Events, self::Establishments, self::Reservations, self::Reports, self::MemberReports, self::Categories, self::Users, self::Reviews => 'activity',
-            self::Articles, self::BlogCategories, self::Newsletters, self::Subscribers, self::Pages => 'content',
+            self::Events, self::Categories, self::Reservations, self::Reports, self::Reviews => 'events',
+            self::Users, self::MemberReports => 'users',
+            self::Establishments, self::EstablishmentTypes, self::EstablishmentReviews => 'professionals',
+            self::Articles, self::BlogCategories, self::Pages => 'content',
+            self::Subscribers, self::Newsletters => 'newsletters',
             self::Contacts, self::ContactSubjects, self::ContactDetails, self::ContactSettings => 'contact',
-            self::Cities, self::Countries => 'places',
+            self::Cities, self::Countries, self::Currencies => 'places',
             self::Locales, self::Translations => 'languages',
-            self::Config, self::Currencies, self::SocialLinks, self::Maintenances, self::Roles, self::Logs, self::Activity => 'website',
+            self::Roles => 'administration',
+            self::SocialLinks, self::Activity, self::Logs, self::Maintenances, self::Config => 'website',
         };
     }
 
@@ -93,6 +101,8 @@ enum AdminPermission: string
             self::ContactDetails => 'contact',
             self::ContactSettings => 'settings-2',
             self::Categories => 'tags',
+            self::EstablishmentTypes => 'shapes',
+            self::EstablishmentReviews => 'message-square-heart',
             self::Users => 'users',
             self::Articles => 'newspaper',
             self::BlogCategories => 'tag',
@@ -117,6 +127,8 @@ enum AdminPermission: string
         return match ($this) {
             self::Events => 'admin_event_index',
             self::Establishments => 'admin_establishment_index',
+            self::EstablishmentTypes => 'admin_place_type_index',
+            self::EstablishmentReviews => 'admin_place_review_index',
             self::Reservations => 'admin_reservation_index',
             self::Reports => 'admin_report_index',
             self::MemberReports => 'admin_member_report_index',

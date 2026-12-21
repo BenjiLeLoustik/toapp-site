@@ -28,6 +28,7 @@ class ReviewController extends AdminBaseController
         $page = $this->get(Paginator::class)->paginate(
             $this->get(UserVoteRepository::class)->createSearchQuery($query, self::OPINIONS[$opinion] ?? []),
             $this->pageNumber($request),
+            $this->pageSize($request),
         );
 
         return $this->renderPage('review/index.html.twig', [

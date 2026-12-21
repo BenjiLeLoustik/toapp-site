@@ -21,13 +21,13 @@ class CountryLocalities
     ) {
     }
 
-    public function paginate(WebsiteCountry $country, string $query, ?LocalityStatus $status, int $number): Page
+    public function paginate(WebsiteCountry $country, string $query, ?LocalityStatus $status, int $number, int $perPage = Paginator::PER_PAGE): Page
     {
         $code = $country->getCode();
         $created = $status === null ? [] : $this->createdIds($code);
 
         if ($status === LocalityStatus::Created && $created === []) {
-            return new Page([], 1, 1, 0);
+            return new Page([], 1, 1, 0, $perPage);
         }
 
         $filter = [
@@ -37,12 +37,12 @@ class CountryLocalities
             'except' => $status === LocalityStatus::Missing ? $created : [],
         ];
         $total = $this->localities->countGroups(...$filter);
-        $count = max(1, (int) ceil($total / Paginator::PER_PAGE));
+        $count = max(1, (int) ceil($total / $perPage));
         $number = min(max(1, $number), $count);
         $groups = $this->localities->findGroups(
             ...$filter,
-            limit: Paginator::PER_PAGE,
-            offset: ($number - 1) * Paginator::PER_PAGE,
+            limit: $perPage,
+            offset: ($number - 1) * $perPage,
         );
         $cities = $this->cities->matchLocalities(array_column($groups, 'locality'), $code);
 
@@ -54,6 +54,7 @@ class CountryLocalities
             $number,
             $count,
             $total,
+            $perPage,
         );
     }
 

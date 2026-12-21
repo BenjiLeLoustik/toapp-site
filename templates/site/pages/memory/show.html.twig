@@ -73,7 +73,7 @@
                 <div class="event-show__host">
                     {% if event.host %}
                     <a class="event-show__organizer" href="{{ path('establishment_show', {slug: event.host.slug}) }}">
-                        <span class="event-show__avatar event-show__avatar--host" aria-hidden="true">{% if event.host.logoPath %}<img src="{{ event.host.logoPath }}" alt="">{% else %}{{ event.host.name|initials }}{% endif %}</span>
+                        <span class="event-show__avatar event-show__avatar--host" aria-hidden="true">{% if event.host.logoPath %}<img src="{{ event.host.logoPath }}" alt="">{% else %}<i data-lucide="{{ event.host.type.icon }}"></i>{% endif %}</span>
                         <span>{{ 'event.show.organizer'|trans({name: event.host.name}) }}</span>
                     {% else %}
                     <a class="event-show__organizer" href="{{ path('profile_show', {publicId: event.organizer.publicId}) }}">

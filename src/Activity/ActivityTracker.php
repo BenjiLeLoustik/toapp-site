@@ -6,10 +6,14 @@ namespace App\Activity;
 
 use App\Access\Enum\AdminPermission;
 use App\Activity\Enum\ActivityType;
+use App\Entity\EstablishmentReview;
 use App\Entity\Event;
 use App\Entity\EventOption;
 use App\Entity\EventTicket;
+use App\Entity\MemoryComment;
+use App\Entity\MemoryPost;
 use App\Entity\User;
+use App\Entity\UserVote;
 use App\Event\Enum\EventStatus;
 use App\Repository\AdminActivityRepository;
 use NeoPHP\Component\Event\Attribute\AsListener;
@@ -43,6 +47,8 @@ class ActivityTracker
     private ?string $locale = null;
 
     private array $changes = [];
+
+    private array $removed = [];
 
     private array $pending = [];
 
@@ -127,6 +133,8 @@ class ActivityTracker
             if ($this->subject instanceof Event) {
                 $this->noteEventPart($event->getEntity());
             }
+
+            $this->noteRemoved($event->getEntity());
         }
     }
 
@@ -195,7 +203,7 @@ class ActivityTracker
                 $this->subjectId,
                 $this->subjectName,
                 $this->locale,
-                $ordered ? [] : array_values(array_column($this->changes, null, 'field')),
+                [...($ordered ? [] : array_values(array_column($this->changes, null, 'field'))), ...$this->removed],
             );
 
             foreach ($related as [$entity, $changeSet]) {
@@ -252,6 +260,21 @@ class ActivityTracker
         }
     }
 
+    private function noteRemoved(object $entity): void
+    {
+        $change = match (true) {
+            $entity instanceof MemoryPost => $this->changeReader->removed('memoryPost', $entity->getAuthor()?->getFullName(), $entity->getContent()),
+            $entity instanceof MemoryComment => $this->changeReader->removed('memoryComment', $entity->getAuthor()?->getFullName(), $entity->getContent()),
+            $entity instanceof EstablishmentReview => $this->changeReader->removed('review', $entity->getAuthor()?->getFullName() . ' · ' . $entity->getRating() . '/5', $entity->getComment()),
+            $entity instanceof UserVote => $this->changeReader->removed('review', $entity->getAuthor()?->getFullName() . ' · ' . $entity->getRating() . '/5', $entity->getComment()),
+            default => null,
+        };
+
+        if ($change !== null) {
+            $this->removed[] = $change;
+        }
+    }
+
     private function noteEventPart(object $entity): bool
     {
         $field = match (true) {
@@ -273,7 +296,7 @@ class ActivityTracker
     {
         $this->user = $this->type = $this->section = $this->subject = null;
         $this->subjectId = $this->subjectName = $this->locale = null;
-        $this->changes = $this->pending = $this->created = $this->updated = [];
+        $this->changes = $this->removed = $this->pending = $this->created = $this->updated = [];
         $this->done = false;
     }
 }

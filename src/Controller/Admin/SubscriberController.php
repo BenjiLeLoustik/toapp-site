@@ -27,6 +27,7 @@ class SubscriberController extends AdminBaseController
         $page = $this->get(Paginator::class)->paginate(
             $this->get(NewsletterSubscriberRepository::class)->createSearchQuery($query, $filter),
             $this->pageNumber($request),
+            $this->pageSize($request),
         );
 
         return $this->renderPage('subscriber/index.html.twig', [

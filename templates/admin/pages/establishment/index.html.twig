@@ -21,7 +21,7 @@
 {% block rows %}
     {% for establishment in rows %}
         <tr>
-            <td>{{ ui.thumb(establishment.logoPath, establishment.type.icon, establishment.name, (establishment.type.label|trans) ~ ' · ' ~ establishment.cityName, path('admin_establishment_show', {id: establishment.id})) }}</td>
+            <td>{{ ui.thumb(establishment.logoPath, establishment.type.icon, establishment.name, establishment.type.name ~ ' · ' ~ establishment.cityName, path('admin_establishment_show', {id: establishment.id})) }}</td>
             <td data-label="{{ 'columns.owner'|trans({}, 'admin_messages') }}">{% if is_granted('admin.users') %}<a href="{{ path('admin_user_show', {id: establishment.owner.id}) }}">{{ establishment.owner.fullName ?: establishment.owner.email }}</a>{% else %}{{ establishment.owner.fullName ?: establishment.owner.email }}{% endif %}</td>
             <td data-label="{{ 'columns.siret'|trans({}, 'admin_messages') }}"><span class="admin-mono">{{ establishment.siret }}</span></td>
             <td data-label="{{ 'columns.submitted'|trans({}, 'admin_messages') }}">{{ establishment.submittedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>

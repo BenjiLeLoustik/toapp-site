@@ -1,0 +1,10 @@
+{% extends 'admin/layouts/_translation_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'establishment_type' %}
+{% set heading = type.name %}
+{% set back = path('admin_place_type_index') %}
+{% set remove = removable ? path('admin_place_type_translation_delete', {id: type.id, locale: locale.code}) : null %}
+
+{% block tabs %}{{ ui.tabs(type, locales, 'admin_place_type_edit', 'admin_place_type_translation_edit', locale.code) }}{% endblock %}

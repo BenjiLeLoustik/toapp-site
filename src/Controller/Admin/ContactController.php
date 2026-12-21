@@ -40,6 +40,7 @@ class ContactController extends AdminBaseController
         $page = $this->get(Paginator::class)->paginate(
             $this->messages()->createSearchQuery($query, $status, $subject),
             $this->pageNumber($request),
+            $this->pageSize($request),
         );
 
         return $this->renderPage('contact/index.html.twig', [

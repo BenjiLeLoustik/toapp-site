@@ -10,12 +10,18 @@ use NeoPHP\Component\Form\Type\CollectionType;
 use NeoPHP\Component\Form\Type\TextType;
 use NeoPHP\Component\Validator\Constraint\Count;
 use NeoPHP\Component\Validator\Constraint\Length;
+use NeoPHP\Package\Translation\TranslationManagerInterface;
 
 class EstablishmentHoursForm extends AbstractForm
 {
     public const MAX_SLOTS = 21;
 
     public const NOTE_MAX_LENGTH = 255;
+
+    public function __construct(
+        protected TranslationManagerInterface $translator,
+    ) {
+    }
 
     public function buildForm(FormBuilder $builder, array $options): void
     {
@@ -36,7 +42,7 @@ class EstablishmentHoursForm extends AbstractForm
                 'required' => false,
                 'attr' => [
                     'maxlength' => self::NOTE_MAX_LENGTH,
-                    'placeholder' => 'establishment.fields.hours_note_placeholder',
+                    'placeholder' => $this->translator->translate('establishment.fields.hours_note_placeholder'),
                 ],
                 'constraints' => [
                     new Length(max: self::NOTE_MAX_LENGTH, maxMessage: 'establishment.text.too_long'),

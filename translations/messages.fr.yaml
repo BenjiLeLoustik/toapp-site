@@ -1043,10 +1043,24 @@ email:
             subject: "{name} a réagi {reaction} à votre commentaire sur « {event} »"
         establishment_approved:
             subject: "La page « {name} » est vérifiée et en ligne"
+            content: "Bonne nouvelle : notre équipe a vérifié vos informations professionnelles. La page « {name} » est maintenant visible avec le badge vérifié, et vous pouvez publier des évènements en son nom."
+            action: Voir la page
         establishment_rejected:
             subject: "Votre demande pour « {name} » n’a pas été validée"
+            content: "Notre équipe n’a pas pu valider votre demande de page professionnelle pour « {name} ». Voici son message ci-dessous. Vous pouvez corriger vos informations et renvoyer la demande."
+            action: Corriger ma demande
         establishment_suspended:
             subject: "La page « {name} » a été suspendue"
+            content: "Notre équipe a suspendu la page « {name} » : elle n’est plus visible et vos évènements ne s’affichent plus en son nom. Voici son message ci-dessous."
+            action: Voir ma page
+        new_establishment_review:
+            subject: "Nouvel avis sur « {name} »"
+            content: "{author} a laissé une note de {rating}/5 sur la page « {name} ». Vous pouvez lui répondre publiquement depuis la page."
+            action: Voir l’avis
+        establishment_review_reply:
+            subject: "« {name} » a répondu à votre avis"
+            content: "L’établissement « {name} » a publié une réponse à l’avis que vous avez laissé sur sa page."
+            action: Voir la réponse
     newsletter:
         reason: "Vous recevez cet e-mail car cette adresse est inscrite à la newsletter de {site}."
         unsubscribe: Se désinscrire
@@ -1114,6 +1128,7 @@ email:
         profile: "Le profil de {name} a été signalé. Motif : {reason}."
         review: "Un avis écrit par {name} a été signalé. Motif : {reason}."
         memory: "Un souvenir publié par {name} a été signalé. Motif : {reason}."
+        establishment_review: "Un avis d’établissement écrit par {name} a été signalé. Motif : {reason}."
 
 page:
     hidden: Cette page est masquée, seule l’équipe la voit.
@@ -1375,6 +1390,35 @@ cookies:
 
 establishment:
     create: Créer une page professionnelle
+    reviews:
+        title: Avis
+        count: "{count, plural, =0 {Aucun avis} one {# avis} other {# avis}}"
+        empty: Aucun avis pour le moment. Soyez le premier à partager votre expérience.
+        more: "Voir les {count} avis"
+        login: Connectez-vous pour noter cet établissement et partager votre expérience.
+        login_action: Se connecter
+        report_title: Signaler cet avis
+        form:
+            add: Donner mon avis
+            edit: Modifier mon avis
+            rating: Votre note
+            comment: Votre avis
+            comment_placeholder: Qu’avez-vous pensé de l’accueil, de l’ambiance, des prix… ?
+            submit: Publier
+            remove: Supprimer mon avis
+        reply:
+            add: Répondre
+            edit: Modifier la réponse
+            from: "Réponse de {name}"
+            label: Votre réponse
+            placeholder: Remerciez le client ou apportez des précisions…
+            help: Votre réponse est publique. Laissez le champ vide pour la retirer.
+            submit: Publier la réponse
+        flash:
+            saved: Votre avis est publié, merci !
+            removed: Votre avis est supprimé.
+            replied: Votre réponse est publiée.
+            reply_removed: Votre réponse est retirée.
     add: Ajouter un établissement
     manage: Gérer la page
     view: Voir la page
@@ -1402,22 +1446,6 @@ establishment:
         approved: Votre page est en ligne et vous pouvez publier des évènements au nom de l’établissement.
         rejected: Votre demande n’a pas été validée. Corrigez vos informations et renvoyez-la.
         suspended: Cette page a été suspendue par notre équipe et n’est plus visible.
-    types:
-        bar: Bar
-        pub: Pub
-        cocktail_bar: Bar à cocktails
-        wine_bar: Bar à vin
-        nightclub: Discothèque
-        restaurant: Restaurant
-        cafe: Café
-        concert_hall: Salle de concert
-        theatre: Théâtre
-        cinema: Cinéma
-        gallery: Galerie, musée
-        hotel: Hôtel
-        sports: Lieu sportif
-        venue: Salle de réception
-        other: Autre lieu
     roles:
         owner: Propriétaire ou gérant
         manager: Responsable
@@ -1576,13 +1604,16 @@ establishment:
         add: Ajouter un tarif
         remove: Retirer ce tarif
         item: Tarif
-        suggestions: Boissons|Cocktails|Bières|Vins|Softs|Plats|Desserts|Formules|Entrées
     photos:
         title: Galerie photos
         lead: "{count} sur {max} photos. La première est mise en avant sur la page."
         cta: Ajouter des photos
         help: Plusieurs fichiers possibles, JPG, PNG ou WebP, 8 Mo maximum chacun.
-        submit: Envoyer les photos
+        submit: Ajouter
+        cancel: Annuler
+        unselect: Retirer cette photo
+        selected_one: "{count} photo prête à être ajoutée"
+        selected_other: "{count} photos prêtes à être ajoutées"
         full: "Vous avez atteint la limite de {max} photos. Supprimez-en pour en ajouter d’autres."
         first: Mise en avant
         move_up: Déplacer avant
@@ -1619,6 +1650,12 @@ establishment:
         closed: Fermé
         info: Infos pratiques
         capacity: "{count} personnes maximum"
+        labels:
+            address: Adresse
+            capacity: Capacité
+            phone: Téléphone
+            email: E-mail
+            website: Site web
         open_until: "Ouvert · ferme à {time}"
         opens_today: "Fermé · ouvre à {time}"
         opens_tomorrow: "Fermé · ouvre demain à {time}"
@@ -1738,3 +1775,12 @@ memory:
             private: Seuls l’organisateur et les participants à la réservation confirmée voient cette page.
             notify: Chaque publication prévient les autres participants. Tapez @ pour mentionner quelqu’un.
             report: Un contenu vous dérange ? Signalez-le depuis le menu de la publication.
+
+pager:
+    label: Pagination
+    summary: "Total : {total} · lignes {from} à {to}"
+    page: "Page {page}"
+    previous: Page précédente
+    next: Page suivante
+    size: Lignes par page
+    apply: Afficher

@@ -15,6 +15,10 @@ enum ActivityType: string
     case Block = 'block';
     case Unblock = 'unblock';
     case RemoveReview = 'remove_review';
+    case RemoveMemory = 'remove_memory';
+    case Approve = 'approve';
+    case Reject = 'reject';
+    case Suspend = 'suspend';
     case Cancel = 'cancel';
     case Message = 'message';
     case Decide = 'decide';
@@ -40,6 +44,7 @@ enum ActivityType: string
             'translation_edit' => self::Translate,
             'translation_delete' => self::RemoveTranslation,
             'review_delete' => self::RemoveReview,
+            'memory_post_delete', 'memory_comment_delete' => self::RemoveMemory,
             'decision', 'dismiss', 'handle' => self::Decide,
             'start', 'retry' => self::Send,
             default => self::tryFrom($action) ?? self::Update,
@@ -49,8 +54,8 @@ enum ActivityType: string
     public function tone(): string
     {
         return match ($this) {
-            self::Create, self::Unblock, self::Reopen => 'success',
-            self::Delete, self::RemoveTranslation, self::RemoveReview, self::Block, self::Cancel => 'danger',
+            self::Create, self::Unblock, self::Reopen, self::Approve => 'success',
+            self::Delete, self::RemoveTranslation, self::RemoveReview, self::RemoveMemory, self::Block, self::Cancel, self::Reject, self::Suspend => 'danger',
             self::Login, self::Logout, self::Reorder, self::Test => 'neutral',
             default => 'info',
         };

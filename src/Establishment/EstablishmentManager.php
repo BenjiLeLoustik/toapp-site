@@ -8,15 +8,16 @@ use App\Entity\Establishment;
 use App\Entity\EstablishmentHour;
 use App\Entity\EstablishmentPhoto;
 use App\Entity\EstablishmentPrice;
+use App\Entity\EstablishmentType;
 use App\Entity\Locality;
 use App\Entity\User;
 use App\Establishment\Enum\EstablishmentRole;
 use App\Establishment\Enum\EstablishmentStatus;
-use App\Establishment\Enum\EstablishmentType;
 use App\Helper\MoneyHelper;
-use App\Notification\NotificationInbox;
+use App\Notification\NotificationManager;
 use App\Repository\CityRepository;
 use App\Repository\EstablishmentRepository;
+use App\Repository\EstablishmentTypeRepository;
 use App\Repository\LocalityRepository;
 use App\Service\ImageStorage;
 use App\Shared\Exception\BadRequestException;
@@ -61,13 +62,14 @@ class EstablishmentManager
 
     public function __construct(
         private EstablishmentRepository $establishments,
+        private EstablishmentTypeRepository $types,
         private CityRepository $cities,
         private LocalityRepository $localities,
         private EstablishmentProofStorage $proofs,
         private ImageStorage $images,
         private UploadManagerInterface $uploads,
         private ImageManagerInterface $optimizer,
-        private NotificationInbox $inbox,
+        private NotificationManager $notifications,
         private RoutingManagerInterface $routing,
         private WebsiteContext $website,
     ) {
@@ -163,7 +165,7 @@ class EstablishmentManager
             ->setOwner($owner)
             ->setStatus(EstablishmentStatus::Pending)
             ->setName(trim($data['name']))
-            ->setType(EstablishmentType::from($data['type']))
+            ->setType($this->type($data['type']))
             ->setCurrency($this->website->currency()?->getCode() ?? Establishment::DEFAULT_CURRENCY)
             ->setSubmittedAt(new DateTimeImmutable());
 
@@ -192,7 +194,7 @@ class EstablishmentManager
     {
         return [
             'name' => $establishment->getName(),
-            'type' => $establishment->getType()->value,
+            'type' => (string) $establishment->getType()?->getId(),
             'tagline' => $establishment->getTagline(),
             'description' => $establishment->getDescription(),
             'amenities' => array_map(static fn ($amenity): string => $amenity->value, $establishment->getAmenityCases()),
@@ -209,7 +211,7 @@ class EstablishmentManager
 
         $establishment
             ->setName($name)
-            ->setType(EstablishmentType::from($data['type']))
+            ->setType($this->type($data['type']))
             ->setTagline($this->text($data['tagline'] ?? null))
             ->setDescription($this->text($data['description'] ?? null))
             ->setAmenities((array) ($data['amenities'] ?? []))
@@ -455,7 +457,7 @@ class EstablishmentManager
     {
         $establishment->setReview(EstablishmentStatus::Approved, $reviewer, null);
         $this->establishments->save($establishment, true);
-        $this->notify($establishment, 'establishment_approved', $this->routing->generate('establishment_show', ['slug' => $establishment->getSlug()], true));
+        $this->notifications->establishmentReviewed($establishment, 'establishment_approved', $this->routing->generate('establishment_show', ['slug' => $establishment->getSlug()], true));
     }
 
     public function reject(Establishment $establishment, User $reviewer, string $note): void
@@ -484,14 +486,7 @@ class EstablishmentManager
 
         $establishment->setReview($status, $reviewer, mb_substr($note, 0, 1000));
         $this->establishments->save($establishment, true);
-        $this->notify($establishment, $notification, $this->routing->generate('settings_establishment_edit', ['id' => $establishment->getId(), 'tab' => 'legal'], true));
-    }
-
-    private function notify(Establishment $establishment, string $type, string $url): void
-    {
-        if ($establishment->getOwner() !== null) {
-            $this->inbox->record($establishment->getOwner(), $type, ['name' => $establishment->getName()], $url);
-        }
+        $this->notifications->establishmentReviewed($establishment, $notification, $this->routing->generate('settings_establishment_edit', ['id' => $establishment->getId(), 'tab' => 'legal'], true), $establishment->getReviewNote());
     }
 
     private function applyLocation(Establishment $establishment, array $data): void
@@ -591,6 +586,11 @@ class EstablishmentManager
     private function decimals(Establishment $establishment): int
     {
         return $this->website->findCurrency($establishment->getCurrency())?->getDecimals() ?? self::DEFAULT_DECIMALS;
+    }
+
+    private function type(mixed $id): EstablishmentType
+    {
+        return $this->types->find((int) $id) ?? throw new NotFoundException('establishment_type.not_found');
     }
 
     private function text(mixed $value): ?string

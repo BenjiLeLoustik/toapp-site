@@ -10,7 +10,6 @@ use App\Entity\Trait\TimestampableTrait;
 use App\Establishment\Enum\EstablishmentAmenity;
 use App\Establishment\Enum\EstablishmentRole;
 use App\Establishment\Enum\EstablishmentStatus;
-use App\Establishment\Enum\EstablishmentType;
 use App\Repository\EstablishmentRepository;
 use DateTimeImmutable;
 use NeoPHP\Package\Orm\Collection\ArrayCollection;
@@ -38,8 +37,8 @@ class Establishment
     #[ORM\Column(length: 150)]
     private string $name = '';
 
-    #[ORM\Column(length: 30)]
-    private EstablishmentType $type = EstablishmentType::Bar;
+    #[ORM\ManyToOne(EstablishmentType::class, nullable: false)]
+    private ?EstablishmentType $type = null;
 
     #[ORM\Column(length: 160, nullable: true)]
     private ?string $tagline = null;
@@ -188,7 +187,7 @@ class Establishment
         return $this;
     }
 
-    public function getType(): EstablishmentType
+    public function getType(): ?EstablishmentType
     {
         return $this->type;
     }

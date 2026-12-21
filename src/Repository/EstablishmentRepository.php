@@ -69,6 +69,16 @@ class EstablishmentRepository extends AbstractRepository
         return (int) $query->getSingleScalarResult() > 0;
     }
 
+    public function countByType(): array
+    {
+        $rows = $this->createQueryBuilder('e')
+            ->select('e.type AS owner', 'COUNT(e.id) AS total')
+            ->groupBy('e.type')
+            ->getScalarResult();
+
+        return array_map('intval', array_column($rows, 'total', 'owner'));
+    }
+
     public function countPending(): int
     {
         return $this->count(['status' => EstablishmentStatus::Pending]);

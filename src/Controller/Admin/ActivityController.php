@@ -39,6 +39,7 @@ class ActivityController extends AdminBaseController
         $page = $this->get(Paginator::class)->paginate(
             $this->activities()->createSearchQuery($filter),
             $this->pageNumber($request),
+            $this->pageSize($request),
         );
 
         return $this->renderPage('activity/index.html.twig', [

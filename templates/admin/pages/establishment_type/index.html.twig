@@ -1,0 +1,35 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+
+{% set resource = 'establishment_type' %}
+{% set create = 'admin_place_type_create' %}
+{% set reorder = 'admin_place_type_reorder' %}
+{% set columns = ['establishment_type', 'establishments', 'languages', 'status'] %}
+
+{% block filters %}{{ search.field('admin-search', 'admin-list', 'establishment_type.index.search'|trans({}, 'admin_messages')) }}{% endblock %}
+
+{% block rows %}
+    {% for type in rows %}
+        {% set name = type.name %}
+
+        <tr data-sortable-item="{{ type.id }}" data-name="{{ name }}" data-list-item data-search="{% for item in type.translations %}{{ item.name }} {% endfor %}">
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(name, rows|length) }}
+                    {{ ui.thumb(null, type.icon, name, null, path('admin_place_type_edit', {id: type.id})) }}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.establishments'|trans({}, 'admin_messages') }}">{{ (establishmentCounts[type.id] ?? 0)|compact }}</td>
+            <td data-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">{{ ui.languages(type, locales, 'admin_place_type_translation_edit') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.enabled(type.enabled) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_place_type_edit', {id: type.id})) }}
+                    {{ ui.remove('delete-' ~ type.id, path('admin_place_type_delete', {id: type.id}), 'establishment_type.delete.title'|trans({}, 'admin_messages'), 'establishment_type.delete.text'|trans({name: name}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

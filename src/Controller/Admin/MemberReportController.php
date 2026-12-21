@@ -27,6 +27,7 @@ class MemberReportController extends AdminBaseController
         $page = $this->get(Paginator::class)->paginate(
             $this->get(UserReportRepository::class)->createSearchQuery($query, $status),
             $this->pageNumber($request),
+            $this->pageSize($request),
         );
 
         return $this->renderPage('member_report/index.html.twig', [

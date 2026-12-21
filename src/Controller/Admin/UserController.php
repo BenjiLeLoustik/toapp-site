@@ -38,6 +38,7 @@ class UserController extends AdminBaseController
         $page = $this->get(Paginator::class)->paginate(
             $this->get(UserRepository::class)->createSearchQuery($query, $filter),
             $this->pageNumber($request),
+            $this->pageSize($request),
         );
 
         return $this->renderPage('user/index.html.twig', [

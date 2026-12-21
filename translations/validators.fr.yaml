@@ -169,6 +169,8 @@ invitation:
 establishment:
     text:
         too_long: Ce texte est trop long.
+    review:
+        too_long: 1 000 caractères maximum.
     name:
         blank: Indiquez le nom de l’établissement.
     type:

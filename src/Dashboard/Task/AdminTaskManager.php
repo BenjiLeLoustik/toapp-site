@@ -71,12 +71,12 @@ class AdminTaskManager
         ];
     }
 
-    public function board(TaskFilter $filter, int $number, ?User $viewer): array
+    public function board(TaskFilter $filter, int $number, ?User $viewer, int $perPage = self::PER_PAGE): array
     {
         $this->automaticTasks->sync();
 
         return [
-            'page' => $this->paginate($filter, $number, $viewer),
+            'page' => $this->paginate($filter, $number, $viewer, $perPage),
             'filter' => $filter,
             'spaces' => $this->spaces->all(),
             'statuses' => $this->statuses->all(),
@@ -268,9 +268,9 @@ class AdminTaskManager
         $this->tasks->delete($task, true);
     }
 
-    private function paginate(TaskFilter $filter, int $number, ?User $viewer): Page
+    private function paginate(TaskFilter $filter, int $number, ?User $viewer, int $perPage): Page
     {
-        return $this->paginator->paginate($this->tasks->createFilterQuery($filter, $viewer), $number, self::PER_PAGE);
+        return $this->paginator->paginate($this->tasks->createFilterQuery($filter, $viewer), $number, $perPage);
     }
 
     private function fill(AdminTask $task, array $data, array $assignees): void

@@ -1,0 +1,47 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_trust.html.twig' as trusts %}
+
+{% set resource = 'establishment_review' %}
+{% set columns = ['author', 'establishment', 'comment', 'created', 'opinion'] %}
+{% set searching = query or opinion %}
+
+{% block filters %}
+    {% set choices = [{value: '', label: 'review.index.all'|trans({}, 'admin_messages')}] %}
+    {% for item in opinions %}{% set choices = choices|merge([{value: item, label: ('user.review.' ~ item)|trans({}, 'admin_messages')}]) %}{% endfor %}
+
+    {{ ui.search(query, 'establishment_review.index.search'|trans({}, 'admin_messages'), {}, {
+        name: 'opinion',
+        value: opinion,
+        label: 'columns.opinion'|trans({}, 'admin_messages'),
+        choices: choices,
+    }) }}
+{% endblock %}
+
+{% block rows %}
+    {% for review in rows %}
+        {% set linked = is_granted('admin.users') %}
+
+        <tr>
+            <td>{{ ui.thumb(review.author.avatarPath, 'user', review.author.fullName ?: review.author.email, null, linked ? path('admin_user_show', {id: review.author.id}) : null) }}</td>
+            <td data-label="{{ 'columns.establishment'|trans({}, 'admin_messages') }}">
+                <a class="my-event__title" href="{{ is_granted('admin.establishments') ? path('admin_establishment_show', {id: review.establishment.id}) : path('establishment_show', {slug: review.establishment.slug}) }}">{{ review.establishment.name }}</a>
+            </td>
+            <td data-label="{{ 'columns.comment'|trans({}, 'admin_messages') }}">
+                <span class="admin-review-comment">{{ review.comment ?: '—' }}</span>
+                {% if review.reply %}<span class="my-event__meta">{{ 'establishment.show.reply'|trans({}, 'admin_messages') }} {{ review.reply }}</span>{% endif %}
+            </td>
+            <td data-label="{{ 'columns.created'|trans({}, 'admin_messages') }}">{{ review.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</td>
+            <td data-label="{{ 'columns.opinion'|trans({}, 'admin_messages') }}">{{ trusts.stars(review.rating) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.icon_link(path('establishment_show', {slug: review.establishment.slug}) ~ '#place-review-' ~ review.id, 'external-link', 'list.view'|trans({}, 'admin_messages')) }}
+                    {{ ui.remove('delete-' ~ review.id, path('admin_place_review_delete', {id: review.id}), 'establishment.review_delete.title'|trans({}, 'admin_messages'), 'establishment.review_delete.text'|trans({}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_place_review_index', page, {q: query, opinion: opinion}) }}{% endblock %}

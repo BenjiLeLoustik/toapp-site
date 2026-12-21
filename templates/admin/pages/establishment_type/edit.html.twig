@@ -1,0 +1,9 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'establishment_type' %}
+{% set heading = type.name %}
+{% set back = path('admin_place_type_index') %}
+
+{% block tabs %}{{ ui.tabs(type, locales, 'admin_place_type_edit', 'admin_place_type_translation_edit', null) }}{% endblock %}

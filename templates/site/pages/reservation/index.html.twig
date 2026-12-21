@@ -2,6 +2,7 @@
 
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
 {% import 'site/pages/reservation/_state.html.twig' as states %}
 {% import 'shared/components/macros/_search.html.twig' as search %}
 {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
@@ -132,6 +133,8 @@
             </div>
 
             <p id="ticket-list-empty" class="search-empty" role="status" hidden>{{ 'category.search.empty'|trans }}</p>
+
+            {{ pager.client('ticket-list', rows|length) }}
 
             {% for row in rows|filter(row => row.cancellable) %}
                 {% include 'site/pages/reservation/_cancel.html.twig' with {id: 'reservation-cancel-' ~ row.reservation.reference, reservation: row.reservation, csrfId: csrfId} only %}

@@ -2,6 +2,7 @@
 
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
 
 {% set open = event.published and not event.past %}
 
@@ -57,7 +58,7 @@
             </header>
 
             {% if rows is not empty %}
-                <div class="data-table">
+                <div id="invitation-rows" class="data-table">
                     <table>
                         <thead>
                             <tr>
@@ -105,6 +106,8 @@
                         </tbody>
                     </table>
                 </div>
+
+                {{ pager.client('invitation-rows', rows|length) }}
             {% else %}
                 <p class="search-empty">{{ 'my_event.invitation.empty'|trans }}</p>
             {% endif %}

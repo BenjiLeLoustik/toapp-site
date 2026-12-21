@@ -37,6 +37,7 @@ class EventController extends AdminBaseController
         $page = $this->get(Paginator::class)->paginate(
             $this->get(EventRepository::class)->createSearchQuery($query, $status),
             $this->pageNumber($request),
+            $this->pageSize($request),
         );
 
         return $this->renderPage('event/index.html.twig', [

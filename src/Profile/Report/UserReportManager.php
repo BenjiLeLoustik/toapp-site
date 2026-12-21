@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Profile\Report;
 
 use App\Dashboard\Task\AutomaticTasks;
+use App\Entity\EstablishmentReview;
 use App\Entity\MemoryComment;
 use App\Entity\MemoryPost;
 use App\Entity\User;
@@ -15,6 +16,7 @@ use App\Notification\NotificationManager;
 use App\Profile\Enum\UserVoteType;
 use App\Profile\Report\Enum\UserReportReason;
 use App\Profile\Report\Enum\UserReportStatus;
+use App\Repository\EstablishmentReviewRepository;
 use App\Repository\UserReportRepository;
 use App\Repository\UserVoteRepository;
 use App\Shared\Exception\BadRequestException;
@@ -33,6 +35,7 @@ class UserReportManager
         private NotificationManager $notifications,
         private AutomaticTasks $automaticTasks,
         private MemoryManager $memories,
+        private EstablishmentReviewRepository $establishmentReviews,
     ) {
     }
 
@@ -103,6 +106,34 @@ class UserReportManager
         $this->automaticTasks->memberReport($report);
     }
 
+    public function submitEstablishmentReview(User $reporter, EstablishmentReview $review, array $data, string $url): void
+    {
+        $target = $review->getAuthor();
+
+        if ($target === null || $target->getId() === $reporter->getId()) {
+            throw new BadRequestException('member_report.own');
+        }
+
+        if ($this->reports->findOneBy(['establishmentReview' => $review, 'reporter' => $reporter, 'status' => UserReportStatus::Pending]) !== null) {
+            throw new BadRequestException('member_report.already_sent');
+        }
+
+        if ($this->reports->countSince($reporter, new DateTimeImmutable('-1 day')) >= self::DAILY_LIMIT) {
+            throw new BadRequestException('report.too_many');
+        }
+
+        $report = (new UserReport())
+            ->setTarget($target)
+            ->setReporter($reporter)
+            ->setReason(UserReportReason::from((string) $data['reason']))
+            ->setMessage($data['message'] ?? null)
+            ->setEstablishmentReview($review, $url);
+
+        $this->reports->save($report, true);
+        $this->notifications->memberReportReceived($report);
+        $this->automaticTasks->memberReport($report);
+    }
+
     public function isBlockable(UserReport $report): bool
     {
         $target = $report->getTarget();
@@ -138,6 +169,16 @@ class UserReportManager
             } elseif ($report->getMemoryPost() !== null) {
                 $this->memories->removePost($report->getMemoryPost());
             }
+        }
+
+        $establishmentReview = $report->getEstablishmentReview();
+
+        if ($removeReview && $establishmentReview !== null) {
+            foreach ($this->reports->findBy(['establishmentReview' => $establishmentReview]) as $item) {
+                $this->reports->save($item->clearEstablishmentReview());
+            }
+
+            $this->establishmentReviews->delete($establishmentReview, true);
         }
 
         if ($removeReview && $review !== null) {

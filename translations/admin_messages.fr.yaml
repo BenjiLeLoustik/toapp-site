@@ -7,6 +7,8 @@ menu:
     tasks_mine: tâches ouvertes pour vous
     events: Évènements
     establishments: Établissements
+    establishment_types: Types d’établissements
+    establishment_reviews: Avis d’établissements
     reports: Signalements
     contacts: Messages de contact
     contact_subjects: Sujets de contact
@@ -35,11 +37,23 @@ menu:
     collapse: Replier le menu
     groups:
         activity: Activité
+        events: Évènements
+        users: Utilisateurs
+        professionals: Professionnels
         content: Contenu
+        newsletters: Newsletters
         contact: Contact
         places: Lieux
         languages: Langues
+        administration: Administration
         website: Site
+    short:
+        contacts: Messages
+        contact_subjects: Sujets
+        contact_details: Informations
+        contact_settings: Réglages
+        establishment_reviews: Avis
+        activity: Activités
     reservations: Réservations
     member_reports: Signalements de membres
     reviews: Avis
@@ -83,6 +97,8 @@ state:
 columns:
     access: Accès
     establishment: Établissement
+    establishment_type: Type
+    establishments: Établissements
     owner: Responsable
     siret: SIRET
     submitted: Demande
@@ -374,6 +390,23 @@ category:
     delete:
         title: Supprimer la catégorie
         text: "« {name} » et ses traductions seront supprimées définitivement."
+
+establishment_type:
+    created: Le type est créé. Vous pouvez maintenant le traduire.
+    saved: Le type est enregistré.
+    deleted: Le type est supprimé.
+    index:
+        title: Types d’établissements
+        lead: Proposés aux professionnels pour leur page. L’icône remplace le logo tant qu’il n’y en a pas.
+        create: Ajouter un type
+        search: Rechercher un type
+        empty: Aucun type pour le moment.
+    create:
+        title: Nouveau type d’établissement
+        submit: Créer le type
+    delete:
+        title: Supprimer le type
+        text: "« {name} » et ses traductions seront supprimés définitivement."
 
 blog_category:
     created: La catégorie est créée. Vous pouvez maintenant la traduire.
@@ -763,6 +796,10 @@ activity:
         block: Compte bloqué
         unblock: Compte débloqué
         remove_review: Avis supprimé
+        remove_memory: Souvenir supprimé
+        approve: Validation
+        reject: Refus
+        suspend: Suspension
         cancel: Annulation
         message: Message envoyé
         decide: Décision
@@ -803,12 +840,38 @@ activity:
         address: Adresse
         link: Lien
         text: Texte libre
+        scam: Arnaque
+        inappropriate: Contenu inapproprié
+        wrong_info: Informations erronées
+        duplicate: Doublon
+        other: Autre
+        popularity: Popularité
+        trust: Confiance
+        offensive: Propos offensants
+        false_information: Fausses informations
+        impersonation: Usurpation d’identité
+        spam: Spam
+        about: À propos
+        'legal-notice': Mentions légales
+        terms: Conditions d’utilisation
+        privacy: Confidentialité
+        cookies: Cookies
+        approved: Vérifiée
+        rejected: Refusée
+        suspended: Suspendue
+        owner: Propriétaire
+        manager: Gérant
+        employee: Salarié
     fields:
+        aboutEstablishmentReview: Concerne un avis d’établissement
+        aboutMemory: Concerne un souvenir
+        aboutReview: Concerne un avis
         access: Accès
         address: Adresse
         addressVisible: Adresse affichée
         adminRole: Rôle d’administration
         allowedIps: Adresses IP autorisées
+        amenities: Équipements
         area: Région
         attendanceVisible: Participations visibles
         author: Auteur
@@ -848,13 +911,20 @@ activity:
         defaultLocale: Langue principale
         department: Département
         description: Description
+        digestSentAt: Dernier récapitulatif le
         distanceUnit: Unité de distance
         email: E-mail
         emailAsSender: E-mail comme expéditeur
         emailVisible: E-mail affiché
         enabled: Activé
         endsAt: Fin
+        establishment: Établissement
+        establishmentReview: Avis d’établissement
+        establishmentReviewUrl: Lien de l’avis
+        event: Évènement
+        eventTitle: Évènement
         excerpt: Résumé
+        facebook: Facebook
         faviconPath: Icône du site
         featured: Mise en avant
         firstName: Prénom
@@ -867,12 +937,20 @@ activity:
         hoursVisible: Horaires affichés
         icon: Icône
         imagePath: Image
+        instagram: Instagram
         lastName: Nom
+        legalName: Raison sociale
         localitiesImportedAt: Localités téléchargées le
+        locality: Localité
         location: Ville
         logoPath: Logo
         maxPerReservation: Places par réservation
         maxQuantity: Quantité maximale
+        memoriesEnabled: Souvenirs activés
+        memoryComment: Commentaire souvenir
+        memoryContent: Contenu du souvenir
+        memoryPost: Publication souvenir
+        memoryUrl: Lien du souvenir
         message: Texte
         metaDescription: Description pour les moteurs de recherche
         metaTitle: Titre pour les moteurs de recherche
@@ -882,44 +960,70 @@ activity:
         notifiedAt: Prévenu le
         options: Options
         organizer: Organisateur
+        owner: Responsable
         password: Mot de passe
         periods: Horaires ToDay et ToNight
         permissions: Accès
         perParticipant: Par participant
+        phone: Téléphone
         postalCode: Code postal
         preferences: Préférences
         preheader: Texte d’aperçu
         price: Prix
+        priceLevel: Gamme de prix
+        proofName: Nom du justificatif
+        proofPath: Justificatif
         publicationDirector: Directeur de la publication
         publishedAt: Publié le
         quantity: Quantité
         rate: Taux de change
         rating: Note
         reason: Motif
+        reference: Référence
         region: Région
+        repliedAt: Répondu le
         repliesAllowed: Réponses par e-mail
+        reply: Réponse
         replyMessage: Texte de la réponse automatique
         replySubject: Objet de la réponse automatique
+        reporter: Auteur du signalement
+        requesterRole: Rôle du demandeur
+        review: Avis
+        reviewComment: Commentaire de l’avis
+        reviewedAt: Décision le
+        reviewedBy: Décision par
+        reviewNote: Message au responsable
         reviewRequestedAt: Avis demandé le
         search: Texte de recherche
         searchRadius: Rayon de recherche
         sentAt: Envoyée le
+        siret: SIRET
         slogan: Slogan
         socialLinks: Réseaux sociaux
         startedAt: Envoi lancé le
         startsAt: Début
         status: Statut
         subject: Objet
+        subjectDetail: Précision du sujet
+        submittedAt: Demande le
         symbol: Symbole
+        tagline: Accroche
+        target: Membre concerné
+        targetName: Membre concerné
         tickets: Tarifs
         timezone: Fuseau horaire
         title: Titre
+        total: Total
         totpSecret: Double authentification
         type: Type
         unsubscribedAt: Désinscrit le
         url: Lien
+        user: Membre
         value: Valeur
+        vatNumber: Numéro de TVA
         venueName: Nom du lieu
+        views: Vues
+        website: Site internet
 
 report:
     number: "Signalement n° {number}"
@@ -1113,6 +1217,8 @@ role:
     access:
         events: Voir, modifier, annuler et supprimer les évènements.
         establishments: Vérifier les demandes de pages professionnelles, les valider, les refuser ou les suspendre.
+        establishment_types: Gérer les types d’établissements proposés aux professionnels.
+        establishment_reviews: Voir et supprimer les avis laissés sur les pages professionnelles.
         reports: Traiter les signalements et écrire aux personnes concernées.
         contacts: Lire les messages de contact et y répondre.
         contact_subjects: Gérer les sujets proposés dans le formulaire de contact.
@@ -1606,6 +1712,14 @@ review:
         all: Tous les avis
         empty: Aucun avis pour le moment.
 
+establishment_review:
+    deleted: L’avis est supprimé.
+    index:
+        title: Avis d’établissements
+        lead: Les notes et commentaires laissés par les membres sur les pages professionnelles.
+        search: Membre, établissement ou commentaire
+        empty: Aucun avis pour le moment.
+
 establishment:
     approved: La page est vérifiée et en ligne. Le responsable est prévenu.
     rejected: La demande est refusée. Le responsable est prévenu.
@@ -1621,7 +1735,14 @@ establishment:
         approved: Vérifiée
         rejected: Refusée
         suspended: Suspendue
+    review_deleted: L’avis est supprimé.
+    review_delete:
+        title: Supprimer cet avis ?
+        text: L’avis et la réponse de l’établissement seront définitivement supprimés.
     show:
+        reviews: "{count, plural, =0 {Avis} one {# avis} other {# avis}}"
+        no_reviews: Aucun avis pour le moment.
+        reply: "Réponse :"
         submitted: "Demande du {date}"
         events: "{count, plural, =0 {Aucun évènement} one {# évènement} other {# évènements}}"
         reviewed: "Décision du {date} par {name}."
@@ -1652,7 +1773,7 @@ member_report:
     handled: Le signalement est traité.
     index:
         title: Signalements de membres
-        lead: Les profils, les avis et les souvenirs signalés par les membres.
+        lead: Les profils, les avis, les avis d’établissements et les souvenirs signalés par les membres.
         search: Nom du membre ou message
         empty: Aucun signalement pour le moment.
     status:
@@ -1663,8 +1784,10 @@ member_report:
         profile: Profil
         review: Avis
         memory: Souvenir
+        establishment_review: Avis d’établissement
     show:
         review: Avis signalé
+        establishment_review: Avis d’établissement signalé
         memory_post: Publication signalée
         memory_comment: Commentaire signalé
         memory_open: Voir sur la page souvenirs

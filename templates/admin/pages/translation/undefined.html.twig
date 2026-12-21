@@ -1,5 +1,7 @@
 {% extends 'admin/layouts/_base_layout.html.twig' %}
 
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
+
 {% import 'admin/components/_ui.html.twig' as ui %}
 
 {% block page_class %}admin-page{% endblock %}
@@ -18,7 +20,7 @@
         </header>
 
         {% if rows is not empty %}
-            <div class="data-table">
+            <div id="undefined-list" class="data-table">
                 <table>
                     <thead>
                         <tr>
@@ -45,6 +47,8 @@
                     </tbody>
                 </table>
             </div>
+
+            {{ pager.client('undefined-list', rows|length) }}
         {% else %}
             <p class="search-empty">{{ 'translation.undefined.empty'|trans({}, 'admin_messages') }}</p>
         {% endif %}

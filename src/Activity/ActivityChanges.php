@@ -21,7 +21,7 @@ class ActivityChanges
 
     private const VALUELESS_FIELDS = [
         'password', 'totpSecret', 'backupCodes', 'content', 'message', 'bio', 'periods', 'hours', 'replyMessage', 'preferences',
-        'coverPath', 'imagePath', 'avatarPath', 'bannerPath', 'logoPath', 'faviconPath',
+        'coverPath', 'imagePath', 'avatarPath', 'bannerPath', 'logoPath', 'faviconPath', 'proofPath',
     ];
 
     private const USER_FIELDS = ['adminRole', 'blockedAt'];
@@ -62,6 +62,13 @@ class ActivityChanges
         }
 
         return $changes;
+    }
+
+    public function removed(string $field, ?string $author, ?string $text): array
+    {
+        $parts = array_filter([$author, $this->clean((string) $text)], static fn (?string $part): bool => $part !== null && $part !== '');
+
+        return ['field' => $field, 'old' => $parts === [] ? null : $this->shorten(implode(' · ', $parts)), 'new' => null];
     }
 
     public function valueless(string $field): array

@@ -35,6 +35,7 @@ class CityController extends AdminBaseController
         $page = $this->get(Paginator::class)->paginate(
             $this->get(CityRepository::class)->createSearchQuery($query, $country ?: null),
             $this->pageNumber($request),
+            $this->pageSize($request),
         );
 
         return $this->renderPage('city/index.html.twig', [

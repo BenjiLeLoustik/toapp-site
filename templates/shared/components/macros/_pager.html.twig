@@ -1,0 +1,82 @@
+{% macro server(route, page, query = {}) %}
+    {% if page.total > 0 %}
+        {% set parameters = query|filter(v => v is not null and v != '') %}
+        {% if page.resizable and page.perPage != constant('App\\Shared\\Pagination\\Paginator::PER_PAGE') %}{% set parameters = parameters|merge({limit: page.perPage}) %}{% endif %}
+
+        <div class="pager">
+            <p class="pager__summary" role="status">{{ 'pager.summary'|trans({from: page.from, to: page.to, total: page.total}) }}</p>
+
+            {% if page.count > 1 %}
+                <nav class="pager__nav" aria-label="{{ 'pager.label'|trans }}">
+                    {% if page.number > 1 %}
+                        <a class="pager__link pager__link--arrow" rel="prev" href="{{ path(route, parameters|merge({page: page.number - 1})) }}" aria-label="{{ 'pager.previous'|trans }}" title="{{ 'pager.previous'|trans }}"><i data-lucide="chevron-left"></i></a>
+                    {% else %}
+                        <span class="pager__link pager__link--arrow is-disabled" aria-hidden="true"><i data-lucide="chevron-left"></i></span>
+                    {% endif %}
+
+                    {% for number in page.links %}
+                        {% if number is null %}
+                            <span class="pager__gap" aria-hidden="true">…</span>
+                        {% elseif number == page.number %}
+                            <span class="pager__link is-current" aria-current="page">{{ number }}</span>
+                        {% else %}
+                            <a class="pager__link" href="{{ path(route, parameters|merge({page: number})) }}" aria-label="{{ 'pager.page'|trans({page: number}) }}">{{ number }}</a>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page.number < page.count %}
+                        <a class="pager__link pager__link--arrow" rel="next" href="{{ path(route, parameters|merge({page: page.number + 1})) }}" aria-label="{{ 'pager.next'|trans }}" title="{{ 'pager.next'|trans }}"><i data-lucide="chevron-right"></i></a>
+                    {% else %}
+                        <span class="pager__link pager__link--arrow is-disabled" aria-hidden="true"><i data-lucide="chevron-right"></i></span>
+                    {% endif %}
+                </nav>
+            {% endif %}
+
+            {% if page.resizable %}
+                {% set id = 'pager-size-' ~ random() %}
+                <form class="pager__size" method="get" action="{{ app.request.requestPath }}" data-component="auto-submit">
+                    {% for name, value in app.request.query.all %}
+                        {% if name not in ['page', 'limit'] %}
+                            {% if value is iterable %}
+                                {% for item in value %}<input type="hidden" name="{{ name }}[]" value="{{ item }}">{% endfor %}
+                            {% elseif value != '' %}
+                                <input type="hidden" name="{{ name }}" value="{{ value }}">
+                            {% endif %}
+                        {% endif %}
+                    {% endfor %}
+                    {{ _self.size_field(id, page.perPage) }}
+                    <noscript><button type="submit" class="btn btn--secondary btn--sm">{{ 'pager.apply'|trans }}</button></noscript>
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{% macro client(list, total) %}
+    {% set id = 'pager-size-' ~ list %}
+    <div class="pager" data-component="table-pager" data-list="#{{ list }}" data-size="{{ constant('App\\Shared\\Pagination\\Paginator::PER_PAGE') }}"
+         data-summary="{{ 'pager.summary'|trans({from: '__from__', to: '__to__', total: '__total__'}) }}"
+         data-page-label="{{ 'pager.page'|trans({page: '__page__'}) }}"{% if total == 0 %} hidden{% endif %}>
+        <p class="pager__summary" role="status" data-pager-summary>{{ 'pager.summary'|trans({from: total ? 1 : 0, to: min(total, constant('App\\Shared\\Pagination\\Paginator::PER_PAGE')), total: total}) }}</p>
+
+        <nav class="pager__nav" aria-label="{{ 'pager.label'|trans }}" data-pager-nav hidden>
+            <button type="button" class="pager__link pager__link--arrow" data-pager-previous aria-label="{{ 'pager.previous'|trans }}" title="{{ 'pager.previous'|trans }}"><i data-lucide="chevron-left"></i></button>
+            <span class="pager__pages" data-pager-pages></span>
+            <button type="button" class="pager__link pager__link--arrow" data-pager-next aria-label="{{ 'pager.next'|trans }}" title="{{ 'pager.next'|trans }}"><i data-lucide="chevron-right"></i></button>
+        </nav>
+
+        <div class="pager__size">{{ _self.size_field(id, constant('App\\Shared\\Pagination\\Paginator::PER_PAGE'), true) }}</div>
+
+        <template data-pager-link><button type="button" class="pager__link"></button></template>
+        <template data-pager-gap><span class="pager__gap" aria-hidden="true">…</span></template>
+    </div>
+{% endmacro %}
+
+{% macro size_field(id, current, client = false) %}
+    <label class="pager__size-label" for="{{ id }}">{{ 'pager.size'|trans }}</label>
+    <select id="{{ id }}" class="input input--select pager__select" {% if client %}data-pager-size{% else %}name="limit"{% endif %}>
+        {% for size in constant('App\\Shared\\Pagination\\Paginator::SIZES') %}
+            <option value="{{ size }}"{% if size == current %} selected{% endif %}>{{ size }}</option>
+        {% endfor %}
+    </select>
+{% endmacro %}

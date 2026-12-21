@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace App\Form\Establishment;
 
+use App\Entity\EstablishmentType;
 use App\Establishment\Enum\EstablishmentAmenity;
-use App\Establishment\Enum\EstablishmentType;
+use App\Repository\EstablishmentTypeRepository;
 use NeoPHP\Component\Form\Contract\AbstractForm;
 use NeoPHP\Component\Form\Model\FormBuilder;
 use NeoPHP\Component\Form\Type\CheckboxType;
 use NeoPHP\Component\Form\Type\ChoiceType;
 use NeoPHP\Component\Form\Type\FileType;
 use NeoPHP\Component\Form\Type\IntegerType;
-use NeoPHP\Component\Form\Type\TextareaType;
 use NeoPHP\Component\Form\Type\TextType;
+use NeoPHP\Component\Form\Type\TextareaType;
 use NeoPHP\Component\Validator\Constraint\Image;
 use NeoPHP\Component\Validator\Constraint\Length;
 use NeoPHP\Component\Validator\Constraint\NotBlank;
 use NeoPHP\Component\Validator\Constraint\Range;
+use NeoPHP\Package\Translation\TranslationManagerInterface;
 
 class EstablishmentPresentationForm extends AbstractForm
 {
@@ -35,20 +37,37 @@ class EstablishmentPresentationForm extends AbstractForm
 
     public const PRICE_LEVELS = [1, 2, 3, 4];
 
-    public static function addIdentityFields(FormBuilder $builder): void
-    {
-        $types = [];
+    public function __construct(
+        protected TranslationManagerInterface $translator,
+        protected EstablishmentTypeRepository $types,
+    ) {
+    }
 
-        foreach (EstablishmentType::cases() as $type) {
-            $types[$type->label()] = $type->value;
+    public static function typeChoices(EstablishmentTypeRepository $repository, ?EstablishmentType $current = null): array
+    {
+        $types = $repository->findEnabled();
+
+        if ($current !== null && !in_array($current, $types, true)) {
+            $types[] = $current;
         }
 
+        $choices = [];
+
+        foreach ($types as $type) {
+            $choices[$type->getName()] = (string) $type->getId();
+        }
+
+        return $choices;
+    }
+
+    public static function addIdentityFields(FormBuilder $builder, TranslationManagerInterface $translator, array $types): void
+    {
         $builder
             ->add('name', TextType::class, [
                 'label' => 'establishment.fields.name',
                 'attr' => [
                     'maxlength' => self::NAME_MAX_LENGTH,
-                    'placeholder' => 'establishment.fields.name_placeholder',
+                    'placeholder' => $translator->translate('establishment.fields.name_placeholder'),
                 ],
                 'constraints' => [
                     new NotBlank('establishment.name.blank'),
@@ -67,7 +86,7 @@ class EstablishmentPresentationForm extends AbstractForm
 
     public function buildForm(FormBuilder $builder, array $options): void
     {
-        self::addIdentityFields($builder);
+        self::addIdentityFields($builder, $this->translator, self::typeChoices($this->types, $options['type']));
 
         $amenities = [];
 
@@ -112,7 +131,7 @@ class EstablishmentPresentationForm extends AbstractForm
                 'required' => false,
                 'attr' => [
                     'maxlength' => self::TAGLINE_MAX_LENGTH,
-                    'placeholder' => 'establishment.fields.tagline_placeholder',
+                    'placeholder' => $this->translator->translate('establishment.fields.tagline_placeholder'),
                 ],
                 'constraints' => [
                     new Length(max: self::TAGLINE_MAX_LENGTH, maxMessage: 'establishment.text.too_long'),
@@ -124,7 +143,7 @@ class EstablishmentPresentationForm extends AbstractForm
                 'attr' => [
                     'rows' => 8,
                     'maxlength' => self::DESCRIPTION_MAX_LENGTH,
-                    'placeholder' => 'establishment.fields.description_placeholder',
+                    'placeholder' => $this->translator->translate('establishment.fields.description_placeholder'),
                 ],
                 'constraints' => [
                     new Length(max: self::DESCRIPTION_MAX_LENGTH, maxMessage: 'establishment.text.too_long'),
@@ -161,6 +180,7 @@ class EstablishmentPresentationForm extends AbstractForm
     {
         return [
             'csrf_token_id' => 'establishment_presentation',
+            'type' => null,
         ];
     }
 }

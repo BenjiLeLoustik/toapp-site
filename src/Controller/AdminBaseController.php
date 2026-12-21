@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Activity\ActivityTracker;
 use App\Shared\Exception\AppException;
 use App\Shared\Ordering\PositionSorter;
+use App\Shared\Pagination\Paginator;
 use App\Shared\Translation\ContentLocales;
 use App\Shared\Translation\ExceptionTranslator;
 use App\Website\WebsiteContext;
@@ -58,6 +59,11 @@ class AdminBaseController extends AbstractController
     protected function pageNumber(Request $request): int
     {
         return max(1, (int) $request->query->getString('page', '1'));
+    }
+
+    protected function pageSize(Request $request): int
+    {
+        return Paginator::size($request);
     }
 
     protected function submit(FormInterface $form, Request $request, Closure $save): bool

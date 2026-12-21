@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Form\Establishment;
 
-use App\Establishment\EstablishmentProofStorage;
 use App\Establishment\Enum\EstablishmentRole;
+use App\Establishment\EstablishmentProofStorage;
 use NeoPHP\Component\Form\Contract\AbstractForm;
 use NeoPHP\Component\Form\Model\FormBuilder;
 use NeoPHP\Component\Form\Type\CheckboxType;
@@ -18,6 +18,7 @@ use NeoPHP\Component\Validator\Constraint\Length;
 use NeoPHP\Component\Validator\Constraint\NotBlank;
 use NeoPHP\Component\Validator\Constraint\NotNull;
 use NeoPHP\Component\Validator\Constraint\Regex;
+use NeoPHP\Package\Translation\TranslationManagerInterface;
 
 class EstablishmentLegalForm extends AbstractForm
 {
@@ -28,6 +29,11 @@ class EstablishmentLegalForm extends AbstractForm
     private const SIRET_PATTERN = '/^\s*(?:\d\s*){14}$/';
 
     private const VAT_PATTERN = '/^[A-Za-z]{2}[0-9A-Za-z\s]{2,18}$/';
+
+    public function __construct(
+        protected TranslationManagerInterface $translator,
+    ) {
+    }
 
     public function buildForm(FormBuilder $builder, array $options): void
     {

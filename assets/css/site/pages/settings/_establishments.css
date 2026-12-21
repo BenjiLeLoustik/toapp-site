@@ -93,7 +93,7 @@
     }
 
     .pro-card__cover {
-        @apply relative h-24 bg-linear-to-br from-primary/25 via-primary/10 to-surface;
+        @apply relative h-24 bg-linear-to-br from-primary/60 to-primary/15;
 
         & img {
             @apply absolute inset-0 size-full object-cover;
@@ -137,7 +137,31 @@
     }
 
     .pro-list__footer {
-        @apply mt-4 flex flex-wrap items-center justify-between gap-3;
+        @apply mt-4;
+    }
+
+    .pro-add {
+        @apply flex h-full min-h-64 flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-border p-6 text-center text-foreground no-underline transition-colors hover:border-primary/50 hover:bg-primary/5 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none;
+    }
+
+    .pro-add__icon {
+        @apply flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors;
+
+        & .lucide {
+            @apply size-6;
+        }
+
+        .pro-add:hover & {
+            @apply bg-primary text-primary-foreground;
+        }
+    }
+
+    .pro-add__title {
+        @apply text-base font-bold;
+    }
+
+    .pro-add__text {
+        @apply text-sm text-muted;
     }
 
     .pro-head {
@@ -145,7 +169,7 @@
     }
 
     .pro-head__cover {
-        @apply relative h-28 bg-linear-to-br from-primary/25 via-primary/10 to-surface sm:h-36;
+        @apply relative h-28 bg-linear-to-br from-primary/60 to-primary/15 sm:h-36;
 
         & img {
             @apply absolute inset-0 size-full object-cover;
@@ -196,12 +220,8 @@
         @apply rounded-full bg-surface-muted px-1.5 text-xs;
     }
 
-    .pro-cover__logo .settings-cover__picture {
-        @apply rounded-2xl;
-
-        & .lucide {
-            @apply size-8;
-        }
+    .pro-cover__logo .settings-cover__picture .lucide {
+        @apply size-10;
     }
 
     .pro-amenities {
@@ -284,6 +304,14 @@
         @apply mb-1;
     }
 
+    .pro-roles {
+        @apply flex flex-col gap-2;
+
+        & > legend {
+            @apply mb-2 p-0;
+        }
+    }
+
     .pro-roles__list {
         @apply flex flex-wrap gap-2;
     }
@@ -318,6 +346,50 @@
 
     .pro-upload--large {
         @apply flex-col justify-center px-6 py-10 text-center;
+    }
+
+    .pro-upload.is-dropping {
+        @apply border-primary bg-primary/5;
+    }
+
+    .pro-uploader {
+        @apply flex flex-col gap-4;
+    }
+
+    .pro-pending {
+        @apply flex flex-col gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-4;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .pro-pending__list {
+        @apply grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6;
+    }
+
+    .pro-pending__item {
+        @apply relative aspect-square overflow-hidden rounded-xl bg-surface-muted ring-2 ring-surface;
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .pro-pending__remove {
+        @apply absolute top-1.5 right-1.5 size-7;
+    }
+
+    .pro-pending__bar {
+        @apply flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between;
+    }
+
+    .pro-pending__count {
+        @apply text-sm font-semibold text-foreground;
+    }
+
+    .pro-pending__actions {
+        @apply flex flex-wrap gap-2;
     }
 
     .pro-upload__input {

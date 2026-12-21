@@ -2,6 +2,7 @@
 
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
 {% import 'shared/components/macros/_search.html.twig' as search %}
 {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
 
@@ -118,6 +119,8 @@
             </div>
 
             <p id="memory-list-empty" class="search-empty" role="status" hidden>{{ 'category.search.empty'|trans }}</p>
+
+            {{ pager.client('memory-list', events|length) }}
         {% endif %}
     </div>
 {% endblock %}

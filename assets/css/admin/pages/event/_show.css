@@ -400,4 +400,28 @@
             @apply max-h-96 w-full object-contain;
         }
     }
+
+    .admin-place-reviews {
+        @apply flex flex-col divide-y divide-border;
+    }
+
+    .admin-place-review {
+        @apply flex flex-col gap-2 py-4 first:pt-0 last:pb-0;
+    }
+
+    .admin-place-review__head {
+        @apply flex items-center gap-3;
+
+        & .admin-event-bookings__main {
+            @apply min-w-0 flex-1;
+        }
+    }
+
+    .admin-place-review__text {
+        @apply text-sm/relaxed wrap-anywhere text-foreground;
+    }
+
+    .admin-place-review__reply {
+        @apply rounded-xl bg-surface-muted px-3 py-2 text-sm/relaxed wrap-anywhere text-muted;
+    }
 }

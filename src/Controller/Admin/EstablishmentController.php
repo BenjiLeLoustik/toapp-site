@@ -7,9 +7,11 @@ namespace App\Controller\Admin;
 use App\Access\Enum\AdminPermission;
 use App\Controller\AdminBaseController;
 use App\Establishment\EstablishmentManager;
+use App\Establishment\Review\EstablishmentReviewManager;
 use App\Establishment\EstablishmentProofStorage;
 use App\Establishment\Enum\EstablishmentStatus;
 use App\Repository\EstablishmentRepository;
+use App\Repository\EstablishmentReviewRepository;
 use App\Repository\EventRepository;
 use App\Shared\Pagination\Paginator;
 use NeoPHP\Component\Http\Request\Request;
@@ -30,6 +32,7 @@ class EstablishmentController extends AdminBaseController
         $page = $this->get(Paginator::class)->paginate(
             $this->get(EstablishmentRepository::class)->createSearchQuery($query, $status),
             $this->pageNumber($request),
+            $this->pageSize($request),
         );
 
         return $this->renderPage('establishment/index.html.twig', [
@@ -50,6 +53,8 @@ class EstablishmentController extends AdminBaseController
         return $this->renderPage('establishment/show.html.twig', [
             'establishment' => $establishment,
             'events' => $this->get(EventRepository::class)->countByEstablishment($establishment),
+            'reviews' => $this->get(EstablishmentReviewRepository::class)->findForEstablishment($establishment),
+            'reviewSummary' => $this->get(EstablishmentReviewRepository::class)->summary($establishment),
             'proofImage' => $proof !== null && !str_ends_with($proof, '.pdf'),
             'proofAvailable' => $this->get(EstablishmentProofStorage::class)->path($proof) !== null,
         ]);
@@ -101,6 +106,18 @@ class EstablishmentController extends AdminBaseController
             $request,
             'establishment.suspended',
             fn () => $this->establishments()->suspend($this->establishments()->find($id), $this->getUser(), $request->request->getString('note')),
+            'admin_establishment_show',
+            ['id' => $id],
+        );
+    }
+
+    #[Route('/{id}/reviews/{review}/delete', name: 'review_delete', methods: ['POST'], requirements: ['id' => self::ID_PATTERN, 'review' => self::ID_PATTERN])]
+    public function deleteReview(Request $request, int $id, int $review): Response
+    {
+        return $this->perform(
+            $request,
+            'establishment.review_deleted',
+            fn () => $this->get(EstablishmentReviewManager::class)->delete($review),
             'admin_establishment_show',
             ['id' => $id],
         );

@@ -90,7 +90,7 @@ class CountryController extends AdminBaseController
         $country = $this->countryManager()->find($id);
         $query = mb_substr(trim($request->query->getString('q')), 0, self::QUERY_MAX_LENGTH);
         $status = LocalityStatus::tryFrom($request->query->getString('status'));
-        $page = $this->get(CountryLocalities::class)->paginate($country, $query, $status, $this->pageNumber($request));
+        $page = $this->get(CountryLocalities::class)->paginate($country, $query, $status, $this->pageNumber($request), $this->pageSize($request));
 
         return $this->renderPage('country/localities.html.twig', [
             'country' => $country,

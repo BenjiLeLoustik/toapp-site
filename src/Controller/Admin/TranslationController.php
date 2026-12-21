@@ -10,6 +10,7 @@ use App\Activity\ActivityTracker;
 use App\Controller\AdminBaseController;
 use App\Form\Admin\Translation\TranslationCreateForm;
 use App\Form\Admin\Translation\TranslationMessagesForm;
+use App\Shared\Pagination\Page;
 use App\Shared\Translation\TranslationProgress;
 use App\Shared\Translation\TranslationStorage;
 use NeoPHP\Component\Http\Request\Request;
@@ -146,7 +147,7 @@ class TranslationController extends AdminBaseController
             'domain' => $domain,
             'query' => $query,
             'filter' => $filter,
-            'page' => ['number' => $page, 'count' => $pages, 'total' => count($visible)],
+            'page' => new Page([], $page, $pages, count($visible), self::PER_PAGE),
         ]);
     }
 
