@@ -53,7 +53,7 @@
             </p>
 
             <div class="event-card__footer">
-                <span class="event-card__price">{{ event.minPrice|converted_money(event.currency) ?: event.minPrice|money(event.currency, free: true) }}</span>
+                <span class="event-card__price">{{ event.minPrice|event_price(event) }}</span>
                 <a class="btn btn--secondary btn--sm" href="{{ url }}" tabindex="-1">{{ 'home.events.view'|trans }}</a>
             </div>
         </div>

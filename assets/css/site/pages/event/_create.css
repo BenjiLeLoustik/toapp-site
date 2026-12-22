@@ -103,6 +103,10 @@
         @apply grid gap-2 sm:grid-cols-2;
     }
 
+    .event-form__choice-grid--3 {
+        @apply sm:grid-cols-1 lg:grid-cols-3;
+    }
+
     .event-form__section {
         @apply flex flex-col gap-4;
     }

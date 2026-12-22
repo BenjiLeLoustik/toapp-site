@@ -136,7 +136,7 @@
                                             <i data-lucide="pencil"></i>
                                         </a>
 
-                                        {% if reservation.participants|length > 1 %}
+                                        {% if reducible %}
                                             {% set label = 'reservation.participant.remove'|trans({name: name}) %}
                                             <button type="button"
                                                     class="btn btn--secondary btn--icon my-event__remove"
@@ -208,21 +208,33 @@
                         {% for line in lines %}
                             <li class="reservation__summary-line">
                                 <span>{{ line.quantity }} × {{ line.name }}</span>
-                                <span>{{ (line.quantity * line.price)|money(reservation.currency, free: true) }}</span>
+                                <span>{{ reservation|reservation_price(line.quantity * line.price) }}</span>
                             </li>
                         {% endfor %}
                     </ul>
 
                     <div class="reservation__total">
                         <span>{{ 'event.reservation.total'|trans }}</span>
-                        <strong>{{ reservation.total|money(reservation.currency, free: true) }}</strong>
+                        <strong>{{ reservation|reservation_price }}</strong>
                     </div>
-                    <p class="reservation__converted">{{ reservation.total|converted_money(reservation.currency) }}</p>
+                    {% if not reservation.paidInTikos %}<p class="reservation__converted">{{ reservation.total|converted_money(reservation.currency) }}</p>{% endif %}
 
-                    <p class="reservation__payment">
-                        <i data-lucide="wallet"></i>
-                        {{ 'event.reservation.note'|trans }}
-                    </p>
+                    {% if reservation.refunded %}
+                        <p class="reservation__payment">
+                            <i data-lucide="undo-2"></i>
+                            {{ 'reservation.payment.refunded'|trans({date: reservation.refundedAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}) }}
+                        </p>
+                    {% elseif reservation.paidInTikos %}
+                        <p class="reservation__payment">
+                            <i data-lucide="wallet"></i>
+                            {{ (cancellable ? 'reservation.payment.paid_refundable' : 'reservation.payment.paid')|trans }}
+                        </p>
+                    {% elseif active and reservation.total > 0 %}
+                        <p class="reservation__payment">
+                            <i data-lucide="wallet"></i>
+                            {{ 'event.reservation.notes.on_site'|trans }}
+                        </p>
+                    {% endif %}
 
                     {% if messageForm %}
                         <button type="button" class="btn btn--primary reservation__submit" data-modal-open="organizer-message" aria-haspopup="dialog">
@@ -300,13 +312,14 @@
         {% include 'site/pages/reservation/_cancel.html.twig' with {id: 'reservation-cancel', reservation: reservation, csrfId: manageCsrfId} only %}
     {% endif %}
 
-    {% if active and reservation.participants|length > 1 %}
+    {% if reducible %}
         {% for participant in reservation.participants|filter(participant => not participant.checkedIn) %}
             {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'participant-remove-' ~ participant.id, participant: participant, reservation: reservation, csrfId: manageCsrfId} only %}
                 {% block title %}{{ 'reservation.participant.remove_title'|trans }}{% endblock %}
 
                 {% block content %}
                     <p class="my-event-remove">{{ 'reservation.participant.remove_lead'|trans({name: participant.fullName}) }}</p>
+                    {% if reservation.paidInTikos %}<p class="my-event-remove">{{ 'reservation.participant.remove_refund'|trans }}</p>{% endif %}
                 {% endblock %}
 
                 {% block actions %}

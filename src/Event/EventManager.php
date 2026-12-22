@@ -13,6 +13,7 @@ use App\Profile\FollowManager;
 use App\Provider\Request\ServiceRequestManager;
 use App\Repository\EventRepository;
 use App\Repository\EventReservationRepository;
+use App\Reservation\ReservationPayments;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\NotFoundException;
 use NeoPHP\Component\Http\Request\UploadedFile;
@@ -28,6 +29,7 @@ class EventManager
         private WaitlistManager $waitlist,
         private FollowManager $follows,
         private ServiceRequestManager $serviceRequests,
+        private ReservationPayments $payments,
     ) {
     }
 
@@ -116,6 +118,7 @@ class EventManager
         }
 
         $this->events->save($event->setStatus(EventStatus::Cancelled), true);
+        $this->payments->refundEvent($event);
         $this->serviceRequests->eventCancelled($event);
     }
 

@@ -106,7 +106,7 @@
                                 <td data-label="{{ 'reservation.index.columns.participants'|trans }}">
                                     <span title="{{ names }}">{{ 'reservation.index.count'|trans({count: reservation.participants|length}) }}</span>
                                 </td>
-                                <td data-label="{{ 'reservation.index.columns.total'|trans }}">{{ reservation.total|money(reservation.currency, free: true) }}</td>
+                                <td data-label="{{ 'reservation.index.columns.total'|trans }}">{{ reservation|reservation_price }}</td>
                                 <td>
                                     <div class="data-table__actions">
                                         <a class="btn btn--secondary btn--sm" href="{{ url }}">

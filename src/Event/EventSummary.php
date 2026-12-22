@@ -15,6 +15,8 @@ class EventSummary
 
     public int $amount = 0;
 
+    public int $tikos = 0;
+
     public int $expected = 0;
 
     public int $checkedIn = 0;
@@ -39,6 +41,7 @@ class EventSummary
         $confirmed = $status === EventReservationStatus::Confirmed;
         $this->pending += $confirmed ? 0 : 1;
         $this->amount += $confirmed ? $reservation->getTotal() : 0;
+        $this->tikos += $confirmed && !$reservation->isRefunded() ? $reservation->getTikoTotal() : 0;
 
         foreach ($reservation->getParticipants() as $participant) {
             $ticket = $participant->getTicket()?->getId();

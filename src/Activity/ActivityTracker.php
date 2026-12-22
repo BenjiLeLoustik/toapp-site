@@ -185,7 +185,7 @@ class ActivityTracker
             }
 
             foreach ($this->updated as [$entity, $changeSet]) {
-                if ($entity === $this->subject || ($entity instanceof TranslationInterface && $entity->getTranslatable() === $this->subject) || in_array($this->section, [AdminPermission::Config, AdminPermission::ContactSettings], true)) {
+                if ($entity === $this->subject || ($entity instanceof TranslationInterface && $entity->getTranslatable() === $this->subject) || in_array($this->section, [AdminPermission::Config, AdminPermission::ContactSettings, AdminPermission::ShopSettings], true)) {
                     $this->changes = [...$this->changes, ...$this->changeReader->fromEntity($entity, $changeSet)];
                 } elseif (!$this->noteEventPart($entity)) {
                     $related[] = [$entity, $changeSet];

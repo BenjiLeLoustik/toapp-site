@@ -20,6 +20,9 @@ use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\NotFoundException;
 use App\Shared\Exception\RuntimeException;
 use App\Shared\Translation\ExceptionTranslator;
+use App\Wallet\Shop\ShopSettingsManager;
+use App\Wallet\TikoConverter;
+use App\Wallet\WalletManager;
 use Closure;
 use NeoPHP\Component\Form\Model\FormError;
 use NeoPHP\Component\Http\Request\Request;
@@ -64,10 +67,12 @@ class ReservationController extends BaseController
         $user = $this->getUser();
         $reservations = $this->reservations();
         $limit = $availability->participantLimit($event);
+        $tikos = $this->get(TikoConverter::class)->accepts($event);
 
         $form = $this->createForm(ReservationForm::class, $reservations->initialData($event, $request->query->all(), $user), [
             'event' => $event,
             'limit' => $limit,
+            'tikos' => $tikos,
         ]);
         $form->handleRequest($request);
 
@@ -86,6 +91,9 @@ class ReservationController extends BaseController
             'form' => $form,
             'remaining' => $availability->remaining($event),
             'participantLimit' => $limit,
+            'tikos' => $tikos,
+            'shopOpen' => $tikos && $this->get(ShopSettingsManager::class)->isOpen(),
+            'balance' => $tikos ? $this->get(WalletManager::class)->balance($user) : 0,
         ]);
     }
 
@@ -102,6 +110,7 @@ class ReservationController extends BaseController
             'active' => $reservations->isActive($reservation),
             'reviewable' => $this->get(ReviewManager::class)->canReview($reservation->getEvent(), $this->getUser()),
             'cancellable' => $reservations->isCancellable($reservation),
+            'reducible' => $reservations->isReducible($reservation),
             'qrCodes' => $reservations->qrCodes($reservation),
             'sendCsrfId' => self::SEND_CSRF_ID,
             'manageCsrfId' => self::MANAGE_CSRF_ID,

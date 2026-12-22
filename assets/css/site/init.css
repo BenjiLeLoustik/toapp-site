@@ -31,6 +31,8 @@
 @import "./pages/settings/_provider.css";
 @import "./pages/settings/_settings.css";
 @import "./pages/service_request/_service_request.css";
+@import "./pages/wallet/_shop.css";
+@import "./pages/wallet/_wallet.css";
 @import "./pages/security/_auth.css";
 @import "./pages/page/_page.css";
 @import "./pages/contact/_contact.css";

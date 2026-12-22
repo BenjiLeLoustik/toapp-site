@@ -10,6 +10,7 @@ use App\Entity\EventReservation;
 use App\Entity\EventReservationOption;
 use App\Entity\EventReservationParticipant;
 use App\Entity\User;
+use App\Event\Enum\EventPayment;
 use App\Event\Enum\EventReservationStatus;
 use App\Event\EventAvailability;
 use App\Event\Invitation\InvitationManager;
@@ -57,6 +58,7 @@ class ReservationManager
         private FormatContext $format,
         private InvitationManager $invitations,
         private WaitlistManager $waitlist,
+        private ReservationPayments $payments,
     ) {
     }
 
@@ -107,6 +109,7 @@ class ReservationManager
             'participants' => $participants,
             'extras' => $extras,
             'message' => null,
+            'payment' => EventPayment::OnSite->value,
         ];
     }
 
@@ -114,6 +117,7 @@ class ReservationManager
     {
         $this->invitations->assertInvited($event, $user);
         $reservation = $this->build($event, $data, $user);
+        $this->payments->prepare($reservation, $data);
 
         $this->entityManager->transactional(function () use ($event, $reservation): void {
             $this->events->lock($event);
@@ -122,6 +126,7 @@ class ReservationManager
                 throw new BadRequestException('reservation.full');
             }
 
+            $this->payments->charge($reservation);
             $this->entityManager->persist($reservation);
         });
 
@@ -166,7 +171,12 @@ class ReservationManager
 
     public function isCancellable(EventReservation $reservation): bool
     {
-        return $this->isActive($reservation) && !$reservation->hasCheckedInParticipant();
+        return $this->isActive($reservation) && !$reservation->hasCheckedInParticipant() && $this->payments->isRefundable($reservation);
+    }
+
+    public function isReducible(EventReservation $reservation): bool
+    {
+        return $this->isActive($reservation) && count($reservation->getParticipants()) > 1 && $this->payments->isRefundable($reservation);
     }
 
     public function cancel(EventReservation $reservation): void
@@ -175,7 +185,7 @@ class ReservationManager
             throw new BadRequestException('reservation.not_editable');
         }
 
-        $this->reservations->save($reservation->setStatus(EventReservationStatus::Cancelled), true);
+        $this->payments->transition($reservation, EventReservationStatus::Cancelled);
         $this->notifications->reservationCancelled($reservation);
         $this->waitlist->release($reservation->getEvent());
     }
@@ -186,7 +196,7 @@ class ReservationManager
             throw new BadRequestException('reservation.not_editable');
         }
 
-        $this->reservations->save($reservation->setStatus(EventReservationStatus::Cancelled), true);
+        $this->payments->transition($reservation, EventReservationStatus::Cancelled);
         $this->notifications->reservationCancelled($reservation);
         $this->waitlist->release($reservation->getEvent());
 
@@ -238,13 +248,20 @@ class ReservationManager
             throw new BadRequestException('reservation.last_participant');
         }
 
-        foreach (iterator_to_array($reservation->getOptions()) as $option) {
-            if ($option->getParticipant()?->getId() === $participant->getId()) {
-                $reservation->removeOption($option);
-            }
+        if (!$this->isReducible($reservation)) {
+            throw new BadRequestException('reservation.not_editable');
         }
 
-        $this->reservations->save($reservation->removeParticipant($participant)->computeTotal(), true);
+        $this->payments->reduce($reservation, $participantId, static function () use ($reservation, $participant): void {
+            foreach (iterator_to_array($reservation->getOptions()) as $option) {
+                if ($option->getParticipant()?->getId() === $participant->getId()) {
+                    $reservation->removeOption($option);
+                }
+            }
+
+            $reservation->removeParticipant($participant)->computeTotal();
+        });
+
         $this->notifications->participantRemoved($reservation, $participant->getFullName());
         $this->waitlist->release($reservation->getEvent());
     }

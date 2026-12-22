@@ -2,6 +2,7 @@
 
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/pages/reservation/_participant.html.twig' as participant_macro %}
+{% import 'shared/components/macros/_tiko.html.twig' as tiko %}
 
 {% set shared_extras = event.sharedOptions %}
 
@@ -11,6 +12,8 @@
 
 {% block content %}
     {% set form = form.view %}
+    {% set payment = event.payment.value != 'on_site' and not tikos ? 'on_site' : event.payment.value %}
+    {% set choosable = form.payment is defined %}
 
     <div class="site-container">
         {{ breadcrumb.render([
@@ -36,6 +39,9 @@
             'data-decimals': website().findCurrency(event.currency).decimals ?? 2,
             'data-free': 0|money(free: true),
             'data-conversion': currency_conversion(event.currency),
+            'data-payment': payment,
+            'data-tiko': constant('App\\Wallet\\TikoFormatter::SYMBOL'),
+            'data-balance': balance,
         }}) }}
             <div class="booking__main">
                 {{ form_errors(form) }}
@@ -107,7 +113,7 @@
                                     </div>
 
                                     <div class="event-extra__side">
-                                        <span class="event-extra__price">{{ extra.price|money(event.currency, free: true) }}<span class="event-extra__converted">{{ extra.price|converted_money(event.currency) }}</span></span>
+                                        <span class="event-extra__price">{{ extra.price|event_price(event) }}<span class="event-extra__converted">{{ extra.price|event_original_price(event) }}</span></span>
 
                                         <div class="stepper">
                                             <button type="button" class="stepper__button" data-step="-1" aria-label="{{ 'event.reservation.decrease'|trans({name: extra.name}) }}">
@@ -136,6 +142,38 @@
                         </ul>
 
                         {% do form.extras.setRendered %}
+                    </section>
+                {% endif %}
+
+                {% if choosable %}
+                    <section class="booking-section" aria-labelledby="booking-payment-title">
+                        <div class="booking-section__head">
+                            <div>
+                                <h2 id="booking-payment-title" class="booking-section__title">{{ form.payment.vars.label|trans }}</h2>
+                                <p class="booking-section__lead">{{ 'reservation.payment.lead'|trans }}</p>
+                            </div>
+                        </div>
+
+                        <div class="booking-payment" role="radiogroup" aria-labelledby="booking-payment-title">
+                            {% for choice in form.payment.vars.choices %}
+                                <label class="choice">
+                                    <input type="radio"
+                                           name="{{ form.payment.vars.full_name }}"
+                                           value="{{ choice.value }}"
+                                           required
+                                           data-booking-payment
+                                           {% if choice.value == form.payment.vars.value %}checked{% endif %}>
+                                    <span class="choice__icon" aria-hidden="true">{% if choice.value == 'tiko' %}{{ tiko.coin() }}{% else %}<i data-lucide="store"></i>{% endif %}</span>
+                                    <span class="choice__body">
+                                        <span class="choice__label">{{ choice.label|trans }}</span>
+                                        <span class="choice__description">{{ choice.label|replace({'.label': '.description'})|trans({balance: balance|tiko}) }}</span>
+                                    </span>
+                                </label>
+                            {% endfor %}
+                        </div>
+
+                        {{ form_errors(form.payment) }}
+                        {% do form.payment.setRendered %}
                     </section>
                 {% endif %}
 
@@ -171,14 +209,14 @@
 
                     <ul class="reservation__summary" aria-live="polite">
                         {% for ticket in event.tickets %}
-                            <li class="reservation__summary-line" data-booking-summary="ticket:{{ ticket.id }}" data-price="{{ ticket.price }}" hidden>
+                            <li class="reservation__summary-line" data-booking-summary="ticket:{{ ticket.id }}" data-price="{{ ticket.price }}" data-tikos="{{ ticket.price|to_tiko(event.currency) }}" hidden>
                                 <span><span data-booking-summary-quantity>0</span> × {{ ticket.name }}</span>
                                 <span data-booking-summary-amount></span>
                             </li>
                         {% endfor %}
 
                         {% for extra in event.options %}
-                            <li class="reservation__summary-line" data-booking-summary="extra:{{ extra.id }}" data-price="{{ extra.price }}" hidden>
+                            <li class="reservation__summary-line" data-booking-summary="extra:{{ extra.id }}" data-price="{{ extra.price }}" data-tikos="{{ extra.price|to_tiko(event.currency) }}" hidden>
                                 <span><span data-booking-summary-quantity>0</span> × {{ extra.name }}</span>
                                 <span data-booking-summary-amount></span>
                             </li>
@@ -191,15 +229,39 @@
                     </div>
                     <p class="reservation__converted" data-booking-converted></p>
 
-                    <button type="submit" class="btn btn--primary reservation__submit">
+                    {% if payment != 'on_site' %}
+                        <div class="reservation__wallet" data-booking-wallet hidden>
+                            <p class="reservation__wallet-line">
+                                <span>{{ 'reservation.payment.balance'|trans }}</span>
+                                <strong>{{ balance|tiko }}</strong>
+                            </p>
+                            <p class="reservation__wallet-line" data-booking-wallet-after>
+                                <span>{{ 'reservation.payment.after'|trans }}</span>
+                                <strong data-booking-wallet-amount></strong>
+                            </p>
+                            <div role="alert" data-booking-wallet-missing hidden>
+                                <p class="reservation__wallet-line reservation__wallet-line--missing">
+                                    <span>{{ 'reservation.payment.missing'|trans }}</span>
+                                    <strong data-booking-wallet-amount></strong>
+                                </p>
+                                {% if shopOpen %}<a class="reservation__wallet-shop" href="{{ path('wallet_shop') }}" target="_blank" rel="noopener">{{ 'wallet.shop.open'|trans }}</a>{% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn--primary reservation__submit" data-booking-submit>
                         {{ 'reservation.create.submit'|trans }}
                         <i data-lucide="arrow-right"></i>
                     </button>
 
-                    <p class="reservation__payment">
-                        <i data-lucide="wallet"></i>
-                        {{ 'event.reservation.note'|trans }}
-                    </p>
+                    {% if event.hasPaidPrice %}
+                        {% for method in choosable ? ['on_site', 'tiko'] : [payment] %}
+                            <p class="reservation__payment" {% if choosable %}data-condition="{{ form.payment.vars.full_name }}" data-condition-value="{{ method }}"{% if method != form.payment.vars.value %} hidden{% endif %}{% endif %}>
+                                <i data-lucide="wallet"></i>
+                                {{ ('event.reservation.notes.' ~ method)|trans }}
+                            </p>
+                        {% endfor %}
+                    {% endif %}
                 </div>
             </aside>
         {{ form_end(form) }}

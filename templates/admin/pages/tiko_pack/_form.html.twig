@@ -1,0 +1,39 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+
+{% set resource = 'tiko_pack' %}
+{% set back = path('admin_tiko_pack_index') %}
+
+{% block fields %}
+    {% set empty = '—' %}
+    {% set discounted = pack is defined and pack.price < pack.tikos %}
+
+    <div class="pack-form" data-component="tiko-pack-form" data-currency="{{ currency }}">
+        {{ field.row(view.tikos) }}
+
+        <div class="field">
+            <span id="pack-price-label" class="field__label">{{ 'tiko_pack.form.price'|trans({}, 'admin_messages') }}</span>
+            <output class="pack-form__price" for="{{ view.tikos.vars.id }} {{ view.discountType.vars.id }} {{ view.discount.vars.id }}" aria-labelledby="pack-price-label">
+                <strong><bdi data-pack-price data-empty="{{ empty }}">{{ pack is defined ? pack.price|money(currency) : empty }}</bdi></strong>
+                <s data-pack-original {% if not discounted %}hidden{% endif %}>{{ pack is defined ? pack.tikos|money(currency) }}</s>
+            </output>
+            <p class="field__hint">{{ 'tiko_pack.form.price_help'|trans({}, 'admin_messages') }}</p>
+        </div>
+
+        {{ field.row(view.discountType) }}
+
+        <div class="field" data-pack-discount {% if not view.discountType.vars.value %}hidden{% endif %}>
+            {{ form_label(view.discount) }}
+            <div class="pack-form__control">
+                {{ form_widget(view.discount) }}
+                <span class="pack-form__unit" aria-hidden="true" data-pack-unit data-percent="%" data-amount="{{ website().priceMarker(currency) }}">{{ view.discountType.vars.value == 'amount' ? website().priceMarker(currency) : '%' }}</span>
+            </div>
+            <p class="field__hint">{{ 'tiko_pack.form.discount_help'|trans({}, 'admin_messages') }}</p>
+            {{ form_errors(view.discount) }}
+        </div>
+        {% do view.discount.setRendered %}
+    </div>
+    {{ field.row(view.featured) }}
+    {{ field.row(view.enabled) }}
+{% endblock %}

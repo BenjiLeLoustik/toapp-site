@@ -60,7 +60,15 @@
 
         {{ form_errors(form.tickets) }}
 
-        {% if form.currency is defined %}{{ search_select.row(form.currency) }}{% endif %}
+        {{ create.choice_cards(form.payment, {on_site: 'store', tiko: 'wallet', both: 'arrow-left-right'}, 3) }}
+
+        {% if form.currency is defined %}
+            <div data-condition="{{ form.payment.vars.full_name }}" data-condition-value="on_site both">
+                {{ search_select.row(form.currency) }}
+            </div>
+        {% endif %}
+
+        <p class="field__hint" data-condition="{{ form.payment.vars.full_name }}" data-condition-value="tiko both">{{ 'event.create.payment.hint'|trans({unit: 100|tiko(trim: true), value: 100|money('EUR', trim: true)}) }}</p>
 
         <div class="event-form__options" data-collection-list>
             {% for ticket in form.tickets %}

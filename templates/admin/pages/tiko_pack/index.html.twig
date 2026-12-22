@@ -1,0 +1,47 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_tiko.html.twig' as tiko %}
+
+{% set resource = 'tiko_pack' %}
+{% set create = 'admin_tiko_pack_create' %}
+{% set reorder = 'admin_tiko_pack_reorder' %}
+{% set columns = ['tiko_pack', 'price', 'discount', 'status'] %}
+
+{% block actions %}
+    {% if is_granted('admin.shop_settings') %}
+        <a class="btn btn--secondary" href="{{ path('admin_shop_edit') }}">
+            <i data-lucide="settings-2"></i>
+            {{ 'shop.index.title'|trans({}, 'admin_messages') }}
+        </a>
+    {% endif %}
+    {{ parent() }}
+{% endblock %}
+
+{% block filters %}
+    <p class="admin-note"><i data-lucide="info"></i>{{ 'tiko_pack.index.payment_note'|trans({}, 'admin_messages') }}</p>
+{% endblock %}
+
+{% block rows %}
+    {% for pack in rows %}
+        {% set name = pack.tikos|tiko(trim: true) %}
+
+        <tr data-sortable-item="{{ pack.id }}" data-name="{{ name }}" data-list-item>
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(name, rows|length) }}
+                    {{ ui.thumb(null, 'coins', name, pack.featured ? 'tiko_pack.index.featured'|trans({}, 'admin_messages') : null, path('admin_tiko_pack_edit', {id: pack.id})) }}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.price'|trans({}, 'admin_messages') }}">{{ pack.price|money(currency) }}</td>
+            <td data-label="{{ 'columns.discount'|trans({}, 'admin_messages') }}">{% if pack.discountType %}{{ tiko.discount(pack, currency) }}{% else %}—{% endif %}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.enabled(pack.enabled) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_tiko_pack_edit', {id: pack.id})) }}
+                    {{ ui.remove('delete-' ~ pack.id, path('admin_tiko_pack_delete', {id: pack.id}), 'tiko_pack.delete.title'|trans({}, 'admin_messages'), 'tiko_pack.delete.text'|trans({name: name}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

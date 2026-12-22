@@ -50,7 +50,7 @@
                                     <span>{{ participant.email }}</span>
                                 </div>
                                 <div class="admin-event-bookings__side">
-                                    <strong>{{ participant.price|money(reservation.currency, free: true) }}</strong>
+                                    <strong>{{ reservation|reservation_price(participant.price) }}</strong>
                                     <span>{{ [participant.ticketName]|merge(participant.options|map(option => option.name))|join(' · ') }}</span>
                                 </div>
                                 <div class="admin-event-bookings__status">
@@ -89,7 +89,10 @@
                 <section class="admin-card" aria-labelledby="total-title">
                     <h2 id="total-title" class="admin-card__title">{{ 'columns.total'|trans({}, 'admin_messages') }}</h2>
                     <ul class="report-facts">
-                        <li>{{ reservation.total|money(reservation.currency, free: true) }}</li>
+                        <li>{{ reservation|reservation_price }}</li>
+                        {% if reservation.total > 0 %}<li>{{ reservation.payment.translationKey|trans({}, 'enum') }}</li>{% endif %}
+                        {% if reservation.refunded %}<li>{{ 'reservation.show.refunded'|trans({date: reservation.refundedAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}, 'admin_messages') }}</li>{% endif %}
+                        {% if reservation.paidOutAt %}<li>{{ 'reservation.show.paid_out'|trans({date: reservation.paidOutAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}, 'admin_messages') }}</li>{% endif %}
                         {% for option in reservation.sharedOptions %}<li>{{ option.quantity }} × {{ option.name }}</li>{% endfor %}
                         <li>{{ 'reservation.show.booked'|trans({date: reservation.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}, 'admin_messages') }}</li>
                     </ul>

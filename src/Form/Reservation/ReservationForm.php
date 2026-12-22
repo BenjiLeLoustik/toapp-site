@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Form\Reservation;
 
+use App\Event\Enum\EventPayment;
 use NeoPHP\Component\Form\Contract\AbstractForm;
 use NeoPHP\Component\Form\Model\FormBuilder;
+use NeoPHP\Component\Form\Type\ChoiceType;
 use NeoPHP\Component\Form\Type\CollectionType;
+use NeoPHP\Component\Form\Type\HiddenType;
 use NeoPHP\Component\Form\Type\TextareaType;
 use NeoPHP\Component\Validator\Constraint\Count;
 use NeoPHP\Component\Validator\Constraint\Length;
+use NeoPHP\Component\Validator\Constraint\NotBlank;
+use NeoPHP\Component\Validator\Constraint\Regex;
 
 class ReservationForm extends AbstractForm
 {
@@ -47,6 +52,10 @@ class ReservationForm extends AbstractForm
             ]);
         }
 
+        if ($options['tikos'] && $event->hasPaidPrice()) {
+            $this->addPayment($builder, $event->getPayment());
+        }
+
         $builder->add('message', TextareaType::class, [
             'label' => 'reservation.form.message',
             'required' => false,
@@ -60,11 +69,37 @@ class ReservationForm extends AbstractForm
         ]);
     }
 
+    private function addPayment(FormBuilder $builder, EventPayment $payment): void
+    {
+        if ($payment === EventPayment::Both) {
+            $builder->add('payment', ChoiceType::class, [
+                'label' => 'reservation.payment.title',
+                'choices' => [
+                    'reservation.payment.on_site.label' => EventPayment::OnSite->value,
+                    'reservation.payment.tiko.label' => EventPayment::Tiko->value,
+                ],
+                'expanded' => true,
+                'constraints' => [
+                    new NotBlank('reservation.payment.blank'),
+                ],
+            ]);
+        }
+
+        $builder->add('tikoTotal', HiddenType::class, [
+            'required' => false,
+            'attr' => ['data-booking-tiko-total' => ''],
+            'constraints' => [
+                new Regex('/^\d{1,10}$/', message: 'reservation.payment.blank'),
+            ],
+        ]);
+    }
+
     public function configureOptions(): array
     {
         return [
             'event' => null,
             'limit' => 1,
+            'tikos' => false,
             'csrf_token_id' => 'reservation',
         ];
     }

@@ -7,6 +7,7 @@ namespace App\Event;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Event\Enum\EventAccess;
+use App\Event\Enum\EventPayment;
 use App\Event\Enum\EventStatus;
 use App\Profile\FollowManager;
 use App\Repository\EventRepository;
@@ -117,6 +118,7 @@ class EventDraftManager
                 ]],
                 'maxPerReservation' => self::DEFAULT_MAX_PER_RESERVATION,
                 'currency' => $this->website->currency()?->getCode(),
+                'payment' => EventPayment::OnSite->value,
             ],
             EventEditor::STEP_LOCATION => $this->hostDefaults() ?? [
                 'addressVisible' => true,

@@ -37,6 +37,7 @@ class EventDuplicator
             ->setMaxPerReservation($event->getMaxPerReservation())
             ->setMinimumAge($event->getMinimumAge())
             ->setCurrency($event->getCurrency())
+            ->setPayment($event->getPayment())
             ->setVenueName($event->getVenueName())
             ->setAddress($event->getAddress())
             ->setAddressVisible($event->isAddressVisible())

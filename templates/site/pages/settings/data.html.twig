@@ -30,7 +30,7 @@
                 <p class="settings-row__help">{{ 'settings.data.delete_help'|trans }}</p>
 
                 <ul class="settings-delete__list">
-                    {% for key in ['events', 'reservations', 'profile', 'final'] %}
+                    {% for key in ['events', 'reservations', 'wallet', 'profile', 'final'] %}
                         <li>{{ ('settings.data.effects.' ~ key)|trans }}</li>
                     {% endfor %}
                 </ul>

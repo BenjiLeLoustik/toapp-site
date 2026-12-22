@@ -10,6 +10,7 @@ use App\Entity\Trait\SoftDeletableTrait;
 use App\Entity\Trait\TimestampableTrait;
 use App\Repository\EventRepository;
 use App\Event\Enum\EventAccess;
+use App\Event\Enum\EventPayment;
 use App\Event\Enum\EventStatus;
 use DateTimeImmutable;
 use NeoPHP\Package\Orm\Collection\ArrayCollection;
@@ -73,6 +74,9 @@ class Event
 
     #[ORM\Column(length: 3)]
     private string $currency = self::DEFAULT_CURRENCY;
+
+    #[ORM\Column(length: 20)]
+    private EventPayment $payment = EventPayment::OnSite;
 
     #[ORM\Column(length: 150, nullable: true)]
     private ?string $venueName = null;
@@ -343,6 +347,29 @@ class Event
         $this->currency = strtoupper($currency);
 
         return $this;
+    }
+
+    public function getPayment(): EventPayment
+    {
+        return $this->payment;
+    }
+
+    public function setPayment(EventPayment $payment): static
+    {
+        $this->payment = $payment;
+
+        return $this;
+    }
+
+    public function hasPaidPrice(): bool
+    {
+        foreach ([...$this->tickets, ...$this->options] as $item) {
+            if ($item->getPrice() > 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function getVenueName(): ?string

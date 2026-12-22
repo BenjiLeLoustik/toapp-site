@@ -93,13 +93,17 @@
             </a>
         {% endif %}
 
+        {% set payment = event.payment.value == 'both' and event.minPrice|to_tiko(event.currency) is null ? 'on_site' : event.payment.value %}
+
         <div class="event-show"
              {% if bookable %}data-component="reservation"{% endif %}
              data-locale="{{ website('locale.code', 'fr') }}"
              data-currency="{{ event.currency }}"
              data-decimals="{{ website().findCurrency(event.currency).decimals ?? 2 }}"
              data-conversion="{{ currency_conversion(event.currency) }}"
-             data-free="{{ 0|money(free: true) }}">
+             data-free="{{ 0|money(free: true) }}"
+             data-payment="{{ payment }}"
+             data-tiko="{{ constant('App\\Wallet\\TikoFormatter::SYMBOL') }}">
             <div class="event-show__content">
                 <header class="event-show__head">
                     <h1 class="event-show__title">{{ event.title }}</h1>
@@ -188,13 +192,13 @@
                         </dt>
                         <dd class="event-fact__value">
                             {%- if event.minPrice > 0 -%}
-                                {{ 'event.show.price_from'|trans({price: event.minPrice|money(event.currency)}) }}
+                                {{ 'event.show.price_from'|trans({price: event.minPrice|event_price(event)}) }}
                             {%- else -%}
                                 {{ 0|money(free: true) }}
                             {%- endif -%}
-                            {% set converted = event.minPrice|converted_money(event.currency) %}
-                            {% if converted %}<span class="event-fact__hint">{{ converted }}</span>{% endif %}
-                            {% if event.minPrice > 0 %}<span class="event-fact__hint">{{ 'event.show.payment_on_site'|trans }}</span>{% endif %}
+                            {% set original = event.minPrice|event_original_price(event) %}
+                            {% if original %}<span class="event-fact__hint">{{ original }}</span>{% endif %}
+                            {% if event.hasPaidPrice %}<span class="event-fact__hint">{{ ('event.show.payment.' ~ payment)|trans }}</span>{% endif %}
                         </dd>
                     </div>
 
@@ -233,6 +237,7 @@
                                 <li class="event-extra"
                                     data-reservation-item="option-{{ extra.id }}"
                                     data-price="{{ extra.price }}"
+                                    data-tikos="{{ extra.price|to_tiko(event.currency) }}"
                                     {% if extra.perParticipant %}data-per-person{% elseif extra.maxQuantity %}data-max="{{ extra.maxQuantity }}"{% endif %}>
                                     <span class="event-extra__icon" aria-hidden="true"><i data-lucide="{{ extra.icon }}"></i></span>
 
@@ -254,7 +259,7 @@
                                     </div>
 
                                     <div class="event-extra__side">
-                                        <span class="event-extra__price">{{ extra.price|money(event.currency, free: true) }}<span class="event-extra__converted">{{ extra.price|converted_money(event.currency) }}</span></span>
+                                        <span class="event-extra__price">{{ extra.price|event_price(event) }}<span class="event-extra__converted">{{ extra.price|event_original_price(event) }}</span></span>
                                         {% if bookable %}
                                             <div class="stepper">
                                                 <button type="button" class="stepper__button" data-step="-1" aria-label="{{ 'event.reservation.decrease'|trans({name: extra.name}) }}">
@@ -313,13 +318,13 @@
                             {% for ticket in event.tickets %}
                                 {% set quantity = loop.first ? 1 : 0 %}
 
-                                <div class="reservation__line" data-reservation-item="ticket-{{ ticket.id }}" data-price="{{ ticket.price }}" data-max="{{ participantLimit }}">
+                                <div class="reservation__line" data-reservation-item="ticket-{{ ticket.id }}" data-price="{{ ticket.price }}" data-tikos="{{ ticket.price|to_tiko(event.currency) }}" data-max="{{ participantLimit }}">
                                     <div class="reservation__info">
                                         <span class="reservation__name">{{ ticket.name }}</span>
                                         {% if ticket.description %}
                                             <span class="reservation__description">{{ ticket.description }}</span>
                                         {% endif %}
-                                        <span class="reservation__price">{{ ticket.price|money(event.currency, free: true) }} {{ ticket.price|converted_money(event.currency) }}</span>
+                                        <span class="reservation__price">{{ ticket.price|event_price(event) }}{% set original = ticket.price|event_original_price(event) %}{% if original %} · {{ original }}{% endif %}</span>
                                     </div>
 
                                     <div class="stepper">
@@ -347,7 +352,7 @@
                             {% for ticket in event.tickets %}
                                 <li class="reservation__summary-line" data-reservation-summary="ticket-{{ ticket.id }}" {% if not loop.first %}hidden{% endif %}>
                                     <span><span data-reservation-summary-quantity>{{ loop.first ? 1 : 0 }}</span> × {{ ticket.name }}</span>
-                                    <span data-reservation-summary-amount>{{ (loop.first ? ticket.price : 0)|money(event.currency, free: true) }}</span>
+                                    <span data-reservation-summary-amount>{{ (loop.first ? ticket.price : 0)|event_price(event) }}</span>
                                 </li>
                             {% endfor %}
 
@@ -359,9 +364,9 @@
                             {% endfor %}
                         </ul>
 
-                        <div class="reservation__total">
+                        <div class="reservation__total reservation__total--{{ payment }}">
                             <span>{{ 'event.reservation.total'|trans }}</span>
-                            <strong data-reservation-total aria-live="polite">{{ (event.tickets|first).price|money(event.currency, free: true) }}</strong>
+                            <strong data-reservation-total aria-live="polite">{{ (event.tickets|first).price|event_price(event) }}</strong>
                         </div>
                         <p class="reservation__converted" data-reservation-converted></p>
 
@@ -370,10 +375,12 @@
                             <i data-lucide="arrow-right"></i>
                         </button>
 
-                        <p class="reservation__payment">
-                            <i data-lucide="wallet"></i>
-                            {{ 'event.reservation.note'|trans }}
-                        </p>
+                        {% if event.hasPaidPrice %}
+                            <p class="reservation__payment">
+                                <i data-lucide="wallet"></i>
+                                {{ ('event.reservation.notes.' ~ payment)|trans }}
+                            </p>
+                        {% endif %}
                     </form>
                 {% else %}
                     <div class="reservation">

@@ -3,6 +3,7 @@
 
     {% block content %}
         <p class="my-event-remove">{{ 'reservation.cancel.lead'|trans({event: reservation.event.title}) }}</p>
+        {% if reservation.paidInTikos %}<p class="my-event-remove">{{ 'reservation.cancel.refund'|trans({amount: reservation.tikoTotal|tiko}) }}</p>{% endif %}
     {% endblock %}
 
     {% block actions %}

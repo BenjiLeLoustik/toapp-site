@@ -18,6 +18,7 @@ use App\Entity\ProviderReview;
 use App\Entity\ServiceRequest;
 use App\Entity\User;
 use App\Entity\UserReport;
+use App\Entity\WalletTransaction;
 use App\Event\Report\Enum\ReportParty;
 use App\Helper\GeoHelper;
 use App\Helper\MoneyHelper;
@@ -27,6 +28,8 @@ use App\Provider\Request\Enum\ServiceRequestParty;
 use App\Repository\EventReservationRepository;
 use App\Review\TrustScore;
 use App\Service\FormatContext;
+use App\Wallet\Enum\WalletTransactionType;
+use App\Wallet\TikoFormatter;
 use App\Website\WebsiteContext;
 use Closure;
 use NeoPHP\Component\Mailer\Exception\MailerException;
@@ -52,6 +55,7 @@ class NotificationManager
         private WebsiteContext $website,
         private TrustScore $trust,
         private NotificationInbox $inbox,
+        private TikoFormatter $tikos,
     ) {
     }
 
@@ -499,6 +503,30 @@ class NotificationManager
                 'date' => $this->format->format($event->getStartsAt(), 'full', 'short'),
             ],
             $this->routing->generate('event_show', ['slug' => $event->getSlug()], true),
+        );
+    }
+
+    public function walletChanged(WalletTransaction $transaction): bool
+    {
+        $user = $transaction->getWallet()->getUser();
+
+        return $this->send(
+            (string) $user->getEmail(),
+            $user->getFirstName(),
+            $user,
+            match ($transaction->getType()) {
+                WalletTransactionType::Refund => 'wallet_refunded',
+                WalletTransactionType::Sale => 'wallet_sale',
+                default => $transaction->getAmount() > 0 ? 'wallet_credited' : 'wallet_debited',
+            },
+            fn (): array => [
+                'amount' => $this->tikos->format(abs($transaction->getAmount())),
+                'balance' => $this->tikos->format($transaction->getBalanceAfter()),
+                'event' => (string) $transaction->getReason(),
+            ],
+            $this->routing->generate('wallet_index', [], true),
+            null,
+            $transaction->getReason() === null || !in_array($transaction->getType(), WalletTransactionType::manual(), true) ? [] : [['quote' => $transaction->getReason()]],
         );
     }
 

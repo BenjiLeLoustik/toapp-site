@@ -1,0 +1,18 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'shop' %}
+{% set heading = 'shop.index.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_dashboard_index') %}
+
+{% block actions %}
+    {% if is_granted('admin.tiko_packs') %}
+        <a class="btn btn--secondary" href="{{ path('admin_tiko_pack_index') }}">
+            <i data-lucide="shopping-bag"></i>
+            {{ 'shop.index.packs'|trans({}, 'admin_messages') }}
+        </a>
+    {% endif %}
+{% endblock %}
+
+{% block tabs %}{{ ui.tabs(settings, locales, 'admin_shop_edit', 'admin_shop_translation_edit', null) }}{% endblock %}

@@ -5,7 +5,7 @@
 {% set resource = 'translation' %}
 {% set create = 'admin_translation_create' %}
 {% set columns = ['domain', 'keys', 'progress'] %}
-{% set icons = {undefined: 'key-round', interface: 'panels-top-left', article: 'newspaper', category: 'tags', blog_category: 'tag', page: 'file-text', subject: 'messages-square', detail: 'contact', inbox: 'settings-2', role: 'shield-check', config: 'settings'} %}
+{% set icons = {undefined: 'key-round', interface: 'panels-top-left', article: 'newspaper', category: 'tags', blog_category: 'tag', page: 'file-text', subject: 'messages-square', detail: 'contact', inbox: 'settings-2', shop: 'shopping-bag', role: 'shield-check', config: 'settings'} %}
 
 {% block filters %}
     {% if languages|length > 1 %}
@@ -29,10 +29,10 @@
         {% else %}
             <ul class="admin-todo__list">
                 {% for type, count in todo %}
-                    {% set access = {article: 'admin.articles', category: 'admin.categories', blog_category: 'admin.blog_categories', page: 'admin.pages', subject: 'admin.contact_subjects', detail: 'admin.contact_details', inbox: 'admin.contact_settings', role: 'admin.roles', config: 'admin.config'}[type] ?? null %}
+                    {% set access = {article: 'admin.articles', category: 'admin.categories', blog_category: 'admin.blog_categories', page: 'admin.pages', subject: 'admin.contact_subjects', detail: 'admin.contact_details', inbox: 'admin.contact_settings', shop: 'admin.shop_settings', role: 'admin.roles', config: 'admin.config'}[type] ?? null %}
                     {% set tag = access is null or is_granted(access) ? 'a' : 'span' %}
                     <li>
-                        <{{ tag }} class="admin-todo__item" {% if tag == 'a' %}href="{{ type == 'interface' ? '#admin-list' : path({undefined: 'admin_translation_undefined', config: 'admin_config_edit'}[type] ?? ('admin_' ~ type ~ '_index')) }}"{% endif %}>
+                        <{{ tag }} class="admin-todo__item" {% if tag == 'a' %}href="{{ type == 'interface' ? '#admin-list' : path({undefined: 'admin_translation_undefined', config: 'admin_config_edit', inbox: 'admin_inbox_edit', shop: 'admin_shop_edit'}[type] ?? ('admin_' ~ type ~ '_index')) }}"{% endif %}>
                             <i data-lucide="{{ icons[type] }}"></i>
                             <span class="admin-todo__label">{{ ('translation.index.contents.' ~ type)|trans({}, 'admin_messages') }}</span>
                             <span class="admin-todo__count">{{ count|compact }}</span>

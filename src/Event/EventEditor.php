@@ -12,6 +12,7 @@ use App\Entity\Locality;
 use App\Entity\ProviderCategory;
 use App\Entity\User;
 use App\Event\Enum\EventAccess;
+use App\Event\Enum\EventPayment;
 use App\Event\Enum\EventStatus;
 use App\Form\Event\EventInfoForm;
 use App\Form\Event\EventLocationForm;
@@ -27,6 +28,8 @@ use App\Repository\LocalityRepository;
 use App\Repository\ProviderCategoryRepository;
 use App\Service\FormatContext;
 use App\Shared\Exception\NotFoundException;
+use App\Wallet\TikoConverter;
+use App\Wallet\TikoFormatter;
 use App\Website\WebsiteContext;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -63,6 +66,7 @@ class EventEditor
         private ProviderCategoryRepository $providerCategories,
         private WebsiteContext $website,
         private FormatContext $format,
+        private TikoConverter $tikos,
         #[Autowire(param: 'kernel.public_path')]
         private string $publicPath,
     ) {
@@ -87,6 +91,7 @@ class EventEditor
                 'maxPerReservation' => $event->getMaxPerReservation(),
                 'minimumAge' => $event->getMinimumAge(),
                 'currency' => $event->getCurrency(),
+                'payment' => $event->getPayment()->value,
             ],
             self::STEP_LOCATION => [
                 'venue' => $event->getVenueName(),
@@ -221,9 +226,11 @@ class EventEditor
 
     private function applyTickets(Event $event, array $data): void
     {
-        $this->changeCurrency($event, $data['currency'] ?? null);
+        $payment = $this->payment($data);
+        $this->changeCurrency($event, $payment === EventPayment::Tiko ? TikoFormatter::VALUE_CURRENCY : ($data['currency'] ?? null));
 
         $event
+            ->setPayment($payment)
             ->setCapacity($data['unlimited'] ? null : (int) $data['capacity'])
             ->setMaxPerReservation((int) $data['maxPerReservation'])
             ->setMinimumAge(($data['minimumAge'] ?? null) === null ? null : (int) $data['minimumAge']);
@@ -257,15 +264,15 @@ class EventEditor
     {
         $currency = $code === null ? null : $this->website->findCurrency($code);
 
-        if ($currency === null || $currency->getCode() === $event->getCurrency()) {
+        if ($code === null || $code === $event->getCurrency() || ($currency === null && $code !== TikoFormatter::VALUE_CURRENCY)) {
             return;
         }
 
         $previous = $this->decimals($event);
-        $event->setCurrency($currency->getCode());
+        $event->setCurrency($code);
 
         foreach ($event->getOptions() as $option) {
-            $option->setPrice(MoneyHelper::toMinor(MoneyHelper::fromMinor($option->getPrice(), $previous), $currency->getDecimals()));
+            $option->setPrice(MoneyHelper::toMinor(MoneyHelper::fromMinor($option->getPrice(), $previous), $this->decimals($event)));
         }
     }
 
@@ -326,6 +333,11 @@ class EventEditor
         }
     }
 
+    private function payment(array $data): EventPayment
+    {
+        return EventPayment::tryFrom((string) ($data['payment'] ?? '')) ?? EventPayment::OnSite;
+    }
+
     private function needs(mixed $ids): array
     {
         $ids = array_values(array_unique(array_map('intval', (array) $ids)));
@@ -358,10 +370,15 @@ class EventEditor
     {
         $errors = [];
         $capacity = $data['capacity'] ?? null;
-        $currency = $data['currency'] ?? null;
+        $payment = $this->payment($data);
+        $currency = $payment === EventPayment::Tiko ? TikoFormatter::VALUE_CURRENCY : ($data['currency'] ?? null);
 
         if ($event !== null && $currency !== null && $currency !== $event->getCurrency() && $this->reservations->count(['event' => $event]) > 0) {
-            $errors['currency'] = 'event_create.currency.reserved';
+            $errors[$payment === EventPayment::Tiko ? 'payment' : 'currency'] = 'event_create.currency.reserved';
+        }
+
+        if ($payment === EventPayment::Both && $this->tikos->convert(TikoFormatter::VALUE, $currency ?? $event?->getCurrency() ?? $this->website->currency()?->getCode() ?? Event::DEFAULT_CURRENCY) === null) {
+            $errors['payment'] = 'event_create.payment.unavailable';
         }
 
         if ($data['unlimited']) {

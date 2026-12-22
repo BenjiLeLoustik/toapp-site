@@ -24,6 +24,12 @@
                     <i data-lucide="eye"></i>
                     {{ 'list.view'|trans({}, 'admin_messages') }}
                 </a>
+                {% if is_granted('admin.wallets') %}
+                    <a class="btn btn--secondary" href="{{ path('admin_wallet_show', {id: user.id}) }}">
+                        <i data-lucide="wallet"></i>
+                        {{ 'wallet.show.open'|trans({}, 'admin_messages') }}
+                    </a>
+                {% endif %}
                 {% if not current and manageable and not user.blocked %}
                     {{ ui.confirm('user-password', {
                         label: 'user.password.submit'|trans({}, 'admin_messages'),
@@ -129,7 +135,7 @@
 
         {% set reservation_rows = [] %}
         {% for reservation in reservations %}
-            {% set details = 'user.show.places'|trans({count: reservation.participants|length}, 'admin_messages') ~ ' · ' ~ reservation.total|money(reservation.currency, free: true) %}
+            {% set details = 'user.show.places'|trans({count: reservation.participants|length}, 'admin_messages') ~ ' · ' ~ reservation|reservation_price %}
             {% set reservation_rows = reservation_rows|merge([activity.event(reservation.event, details, ui.badge(reservation.status.translationKey|trans({}, 'enum'), reservation.status.value))]) %}
         {% endfor %}
 

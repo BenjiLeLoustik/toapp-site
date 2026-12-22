@@ -295,8 +295,44 @@
         @apply flex items-baseline justify-between gap-4 text-base font-semibold text-foreground;
 
         & strong {
-            @apply font-heading text-3xl font-bold tabular-nums;
+            @apply text-end font-heading text-3xl font-bold tabular-nums;
         }
+    }
+
+    .reservation__total--both strong {
+        @apply text-xl;
+    }
+
+    .reservation__wallet {
+        @apply flex flex-col gap-2 rounded-2xl border border-border px-4 py-3;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .reservation__wallet-line {
+        @apply flex items-baseline justify-between gap-4 text-sm text-muted;
+
+        &[hidden] {
+            @apply hidden;
+        }
+
+        & strong {
+            @apply font-semibold whitespace-nowrap text-foreground tabular-nums;
+        }
+    }
+
+    .reservation__wallet-line--missing {
+        @apply font-medium text-danger;
+
+        & strong {
+            @apply text-danger;
+        }
+    }
+
+    .reservation__wallet-shop {
+        @apply mt-2 inline-block text-sm font-semibold text-primary;
     }
 
     .reservation__submit {
@@ -321,6 +357,10 @@
 
     .reservation__payment {
         @apply flex items-start gap-2.5 rounded-2xl bg-primary/8 px-4 py-3 text-sm font-medium text-foreground;
+
+        &[hidden] {
+            @apply hidden;
+        }
 
         & .lucide {
             @apply mt-0.5 size-4 shrink-0 text-primary;

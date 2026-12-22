@@ -26,7 +26,7 @@ home:
             text: Chaque participant reçoit son propre billet avec un QR code, par e-mail.
         enjoy:
             title: Profitez sur place
-            text: Présentez votre billet à l’entrée. Pour un évènement payant, vous réglez sur place.
+            text: Présentez votre billet à l’entrée. Pour un évènement payant, vous réglez en Tikos ou sur place, selon le choix de l’organisateur.
     organizer:
         title: Vous organisez un évènement ?
         text: Publiez-le sur {site} et retrouvez tout au même endroit, du premier inscrit au dernier billet scanné.
@@ -184,7 +184,10 @@ event:
         time_range: "De {start} à {end}"
         date_from: "Du {date} à {time}"
         date_to: "Au {date} à {time}"
-        payment_on_site: Réglé sur place
+        payment:
+            on_site: Réglé sur place
+            tiko: Payé en ligne, en Tikos
+            both: En ligne en Tikos ou sur place
     create:
         title: Créer un évènement
         lead: Quatre étapes pour mettre votre évènement en ligne. Vous pourrez revenir en arrière à tout moment.
@@ -248,6 +251,7 @@ event:
             option_max_help: "Ex. : 1 pour une table VIP."
             status: Enregistrement
             currency: Devise
+            payment: Comment vos participants paient-ils ?
             address_visible: Afficher l’adresse complète sur la page de l’évènement
             address_visible_help: Sinon, seuls la ville et le pays sont affichés. L’adresse complète est toujours indiquée sur le billet.
             needs: Avez-vous besoin de prestataires ?
@@ -272,10 +276,21 @@ event:
                 description: Vous acceptez ou refusez chaque réservation.
         tickets:
             title: Tarifs
-            lead: Un ou plusieurs tarifs, réglés sur place le jour de l’évènement.
+            lead: Un ou plusieurs tarifs, gratuits ou payants.
             label: Tarif
             add: Ajouter un tarif
             remove: Supprimer ce tarif
+        payment:
+            on_site:
+                label: Sur place
+                description: Vous encaissez vous-même, le jour de l’évènement.
+            tiko:
+                label: En ligne, en Tikos
+                description: Le participant paie en réservant, avec son portefeuille.
+            both:
+                label: Les deux
+                description: Le participant choisit au moment de réserver.
+            hint: "{unit} = {value}. Les Tikos sont versés sur votre portefeuille après la fin de l’évènement. Si un participant annule avant le début, il est remboursé."
         status:
             draft:
                 label: Brouillon
@@ -340,7 +355,10 @@ event:
         increase: Ajouter « {name} »
         total: Total
         submit: Réserver
-        note: "Paiement uniquement sur place, le jour de l’évènement. ToApp ne vous demandera jamais de payer en ligne."
+        notes:
+            on_site: Vous réglez sur place, le jour de l’évènement. Aucun paiement en ligne ne vous sera demandé.
+            tiko: Vous payez en Tikos en réservant. Vous êtes remboursé si vous annulez avant le début de l’évènement, mais pas en cas d’absence.
+            both: Au moment de réserver, vous choisissez de payer en Tikos ou sur place.
     search:
         title: Évènements
         lead: "Trouvez une sortie près de chez vous : choisissez une ville, une date et un budget."
@@ -397,7 +415,7 @@ my_event:
     cancel:
         title: Annuler l’évènement
         lead: "{count, plural, one {# place est déjà réservée} other {# places sont déjà réservées}} pour « {title} ». Vous ne pouvez pas le supprimer, mais vous pouvez l’annuler."
-        warning: L’annulation est définitive. La page de l’évènement indiquera qu’il est annulé et les participants seront prévenus par e-mail.
+        warning: L’annulation est définitive. La page de l’évènement indiquera qu’il est annulé et les participants seront prévenus par e-mail. Les réservations payées en Tikos sont remboursées.
         submit: Annuler l’évènement
         success: L’évènement est annulé.
     delete:
@@ -418,6 +436,11 @@ my_event:
             held: Places réservées
             checked_in: Entrées validées
             pending: Demandes à valider
+            tikos_held: Tikos à recevoir
+            tikos_paid: Tikos reçus
+        payment:
+            tiko: Payé en Tikos
+            on_site: À régler sur place
         pending:
             title: Demandes à valider
             lead: Ces places sont retenues jusqu’à votre réponse. Si vous acceptez, chaque participant reçoit son billet par e-mail.
@@ -500,6 +523,7 @@ my_event:
         birth_date: Date de naissance
         ticket: Billet
         options: Options
+        payment: Paiement
         status: Statut
         booked_at: Réservé le
         checked_in_at: Entrée validée le
@@ -557,6 +581,7 @@ reservation:
         submit: Annuler la réservation
         keep: Retour
         success: Votre réservation est annulée.
+        refund: "{amount} seront remboursés sur votre portefeuille."
     participant:
         edit: Modifier {name}
         title: Modifier le participant
@@ -568,13 +593,29 @@ reservation:
         remove: Retirer {name}
         remove_title: Retirer le participant
         remove_lead: "{name} sera retiré de la réservation et son billet ne sera plus valable. La place sera libérée."
+        remove_refund: Le prix de son billet et de ses options sera remboursé sur votre portefeuille.
         remove_submit: Retirer
         removed: Le participant est retiré de la réservation.
         checked_in: Entrée validée
     create:
         title: Réservation
-        lead: Renseignez chaque participant, choisissez vos options et validez. Le paiement se fait sur place.
+        lead: Renseignez chaque participant, choisissez vos options et validez.
         submit: Confirmer la réservation
+    payment:
+        title: Paiement
+        lead: Choisissez comment vous réglez votre réservation.
+        on_site:
+            label: Sur place
+            description: Vous payez l’organisateur le jour de l’évènement.
+        tiko:
+            label: En Tikos
+            description: "Vous payez maintenant. Solde disponible : {balance}."
+        balance: Votre solde
+        after: Solde après paiement
+        missing: Solde insuffisant, il vous manque
+        paid: Cette réservation est payée en Tikos. Elle ne peut plus être remboursée après le début de l’évènement, même en cas d’absence.
+        paid_refundable: Cette réservation est payée en Tikos. Vous êtes remboursé si vous annulez avant le début de l’évènement, mais pas en cas d’absence.
+        refunded: "Vos Tikos ont été remboursés le {date}."
     participants:
         title: Participants
         lead: Chaque participant reçoit son propre billet avec un QR code.
@@ -937,6 +978,7 @@ settings:
         effects:
             events: Vos évènements à venir sont annulés et les participants sont prévenus par e-mail.
             reservations: Vos réservations à venir sont annulées et vos places sont libérées.
+            wallet: Votre portefeuille est fermé et les Tikos restants sont perdus.
             profile: Votre nom, votre adresse e-mail, vos photos et votre présentation sont effacés.
             final: La suppression est définitive, votre compte ne pourra pas être récupéré.
 
@@ -963,6 +1005,7 @@ email:
         location: Lieu
         instructions: Ce QR code est personnel. Gardez cet e-mail sur votre téléphone ou imprimez-le.
         payment: Le paiement de votre billet et de vos options se fait sur place.
+        payment_tiko: Votre billet et vos options sont déjà payés en Tikos, vous n’avez rien à régler sur place.
     notification:
         settings: Gérer mes notifications
         new_reservation:
@@ -1106,6 +1149,22 @@ email:
             subject: "« {name} » a répondu à votre avis"
             content: "Le prestataire « {name} » a publié une réponse à l’avis que vous avez laissé sur sa fiche."
             action: Voir la réponse
+        wallet_credited:
+            subject: "{amount} ajoutés à votre portefeuille"
+            content: "Votre portefeuille vient d’être crédité de {amount}. Votre solde est maintenant de {balance}. Le motif est indiqué ci-dessous."
+            action: Voir mon portefeuille
+        wallet_debited:
+            subject: "{amount} retirés de votre portefeuille"
+            content: "{amount} viennent d’être retirés de votre portefeuille. Votre solde est maintenant de {balance}. Le motif est indiqué ci-dessous."
+            action: Voir mon portefeuille
+        wallet_refunded:
+            subject: "{amount} remboursés sur votre portefeuille"
+            content: "{amount} vous ont été remboursés pour « {event} ». Votre solde est maintenant de {balance}."
+            action: Voir mon portefeuille
+        wallet_sale:
+            subject: "{amount} reçus pour {event}"
+            content: "« {event} » est terminé : {amount} de réservations viennent d’être versés sur votre portefeuille. Votre solde est maintenant de {balance}."
+            action: Voir mon portefeuille
         provider_review_request:
             subject: "Comment s’est passée la prestation de {provider} ?"
             content: "{provider} est intervenu pour « {event} ». Votre avis aide les autres organisateurs à choisir."
@@ -1303,6 +1362,7 @@ layout:
         profile: Profil
         events: Mes évènements
         tickets: Mes tickets
+        wallet: Mon portefeuille
         memories: Mes souvenirs
         settings: Paramètres
         favorites: Mes favoris
@@ -2169,3 +2229,43 @@ pager:
     next: Page suivante
     size: Lignes par page
     apply: Afficher
+
+wallet:
+    index:
+        title: Mon portefeuille
+        lead: Le Tiko (Ŧ) est la monnaie du site. Retrouvez ici votre solde et toutes vos opérations.
+        balance: Solde disponible
+        received: Total reçu
+        spent: Total sorti
+    history:
+        title: Historique
+        operation: Opération
+        date: Date
+        amount: Montant
+        balance: Solde après
+        empty: Aucune opération pour le moment
+        empty_text: Vos opérations en Tikos s’afficheront ici.
+    rules:
+        title: Bon à savoir
+        value: "{amount} vaut toujours {value}. Les montants dans votre devise sont indicatifs et suivent le taux de change."
+        personal: Vos Tikos sont personnels, ils ne peuvent pas être envoyés à un autre membre.
+        history: Chaque opération est gardée dans l’historique et ne peut pas être modifiée.
+        site: "Le Tiko existe uniquement sur {site}."
+    shop:
+        title: Boutique de Tikos
+        open: Acheter des Tikos
+        lead: Choisissez un pack pour remplir votre portefeuille et réserver vos sorties en ligne.
+        closed_title: La boutique est fermée
+        closed_text: Revenez un peu plus tard. Votre solde reste utilisable pour vos réservations.
+        payment_soon: Le paiement par carte n’est pas encore ouvert. Vous pouvez déjà découvrir les packs.
+        featured: Conseillé
+        discount_percent: "−{value, number} %"
+        discount_amount: "−{amount}"
+        instead_of: Au lieu de
+        after: "Solde après achat : {amount}"
+        soon: Bientôt disponible
+        empty: Aucun pack pour le moment
+        empty_text: Les packs de Tikos s’afficheront ici.
+        rules:
+            value: "{amount} vaut toujours {value}. Les prix dans une autre devise sont indicatifs."
+            use: Les Tikos servent à payer les évènements qui acceptent le paiement en ligne.

@@ -9,10 +9,13 @@ use App\Entity\EventReservation;
 use App\Entity\EventReservationParticipant;
 use App\Entity\User;
 use App\Entity\UserVote;
+use App\Entity\WalletTransaction;
 use App\Repository\EventRepository;
 use App\Repository\EventReservationRepository;
 use App\Repository\NewsletterSubscriberRepository;
 use App\Repository\UserVoteRepository;
+use App\Repository\WalletTransactionRepository;
+use App\Wallet\WalletManager;
 use DateTimeInterface;
 use NeoPHP\Component\Http\Response\Response;
 
@@ -25,6 +28,8 @@ class AccountExport
         private EventReservationRepository $reservations,
         private UserVoteRepository $votes,
         private NewsletterSubscriberRepository $subscribers,
+        private WalletManager $wallets,
+        private WalletTransactionRepository $transactions,
     ) {
     }
 
@@ -60,6 +65,10 @@ class AccountExport
             ],
             'events' => array_map($this->event(...), $this->events->findByOrganizer($user)),
             'reservations' => array_map($this->reservation(...), $this->reservations->findByUser($user)),
+            'wallet' => [
+                'balance' => $this->wallets->balance($user),
+                'transactions' => array_map($this->transaction(...), $this->transactions->createHistoryQuery($user)->getResult()),
+            ],
             'reviewsWritten' => array_map(
                 fn (UserVote $vote): array => $this->vote($vote, $vote->getTarget()),
                 $this->votes->findBy(['author' => $user]),
@@ -94,6 +103,8 @@ class AccountExport
             'status' => $reservation->getStatus()->value,
             'total' => $reservation->getTotal(),
             'currency' => $reservation->getCurrency(),
+            'payment' => $reservation->getPayment()->value,
+            'tikoTotal' => $reservation->getTikoTotal(),
             'message' => $reservation->getMessage(),
             'createdAt' => $this->date($reservation->getCreatedAt()),
             'participants' => array_map(fn (EventReservationParticipant $participant): array => [
@@ -104,6 +115,18 @@ class AccountExport
                 'ticket' => $participant->getTicketName(),
                 'checkedInAt' => $this->date($participant->getCheckedInAt()),
             ], iterator_to_array($reservation->getParticipants(), false)),
+        ];
+    }
+
+    private function transaction(WalletTransaction $transaction): array
+    {
+        return [
+            'reference' => $transaction->getReference(),
+            'type' => $transaction->getType()->value,
+            'amount' => $transaction->getAmount(),
+            'balanceAfter' => $transaction->getBalanceAfter(),
+            'reason' => $transaction->getReason(),
+            'createdAt' => $this->date($transaction->getCreatedAt()),
         ];
     }
 

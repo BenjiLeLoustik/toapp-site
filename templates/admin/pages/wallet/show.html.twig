@@ -1,0 +1,97 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'site/components/macros/_avatar.html.twig' as avatar %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_tiko.html.twig' as tiko %}
+
+{% set name = user.fullName ?: user.email %}
+{% set heading = 'wallet.show.title'|trans({name: name}, 'admin_messages') %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {% set view = form.view %}
+
+    <div class="admin-container admin-stack">
+        {{ ui.back(path('admin_wallet_index'), 'wallet.index.title'|trans({}, 'admin_messages')) }}
+
+        <header class="admin-head">
+            <div class="admin-title">
+                <span class="admin-avatar" aria-hidden="true">{{ avatar.content(user) }}</span>
+                <h1>{{ heading }}</h1>
+                {% if user.blocked %}{{ ui.badge('user.state.blocked'|trans({}, 'admin_messages'), 'cancelled') }}{% endif %}
+            </div>
+
+            {% if is_granted('admin.users') %}
+                <div class="admin-head__actions">
+                    <a class="btn btn--secondary" href="{{ path('admin_user_show', {id: user.id}) }}">
+                        <i data-lucide="user"></i>
+                        {{ 'wallet.show.member'|trans({}, 'admin_messages') }}
+                    </a>
+                </div>
+            {% endif %}
+        </header>
+
+        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        <dl class="admin-wallet-stats admin-wallet-stats--three">
+            {{ ui.stat('wallet', 'columns.balance'|trans({}, 'admin_messages'), balance|tiko, null) }}
+            {{ ui.stat('arrow-down', 'wallet.show.received'|trans({}, 'admin_messages'), totals.received|tiko, null) }}
+            {{ ui.stat('arrow-up', 'wallet.show.spent'|trans({}, 'admin_messages'), totals.spent|tiko, null) }}
+        </dl>
+
+        <div class="admin-event-layout">
+            <section class="admin-stack" aria-labelledby="wallet-history-title">
+                <h2 id="wallet-history-title" class="admin-card__title">{{ 'wallet.show.history'|trans({}, 'admin_messages') }}</h2>
+
+                {% if page.total %}
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    {% for column in ['reason', 'date', 'amount', 'balance'] %}<th scope="col">{{ ('columns.' ~ column)|trans({}, 'admin_messages') }}</th>{% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for transaction in page.items %}
+                                    {% set author = transaction.author %}
+                                    <tr>
+                                        <td>
+                                            <span class="my-event__body">
+                                                <strong class="wrap-anywhere">{{ transaction.reason ?: transaction.type.translationKey|trans({}, 'enum') }}</strong>
+                                                <span class="my-event__meta">{{ [transaction.type.translationKey|trans({}, 'enum'), transaction.reference, author ? (author.fullName ?: author.email) : null]|filter(part => part)|join(' · ') }}</span>
+                                            </span>
+                                        </td>
+                                        <td data-label="{{ 'columns.date'|trans({}, 'admin_messages') }}">{{ transaction.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+                                        <td data-label="{{ 'columns.amount'|trans({}, 'admin_messages') }}">{{ tiko.amount(transaction.amount) }}</td>
+                                        <td data-label="{{ 'columns.balance'|trans({}, 'admin_messages') }}"><bdi>{{ transaction.balanceAfter|tiko }}</bdi></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {{ ui.pagination('admin_wallet_show', page, {id: user.id}) }}
+                {% else %}
+                    <p class="search-empty">{{ 'wallet.show.empty'|trans({}, 'admin_messages') }}</p>
+                {% endif %}
+            </section>
+
+            <section class="admin-card" aria-labelledby="wallet-operation-title">
+                <h2 id="wallet-operation-title" class="admin-card__title">{{ 'wallet.operation.title'|trans({}, 'admin_messages') }}</h2>
+
+                {{ form_start(view, {attr: {class: 'admin-stack', novalidate: true}}) }}
+                    {{ form_errors(view) }}
+                    {{ form_widget(view.reference) }}
+                    {{ field.rows(view) }}
+                    <p class="admin-note"><i data-lucide="info"></i>{{ 'wallet.operation.note'|trans({}, 'admin_messages') }}</p>
+                    <button type="submit" class="btn btn--primary">{{ 'wallet.operation.submit'|trans({}, 'admin_messages') }}</button>
+                {{ form_end(view) }}
+            </section>
+        </div>
+    </div>
+{% endblock %}

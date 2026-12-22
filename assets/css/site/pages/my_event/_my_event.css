@@ -78,6 +78,10 @@
         @apply grid gap-3 sm:grid-cols-3;
     }
 
+    .my-event-stats--4 {
+        @apply sm:grid-cols-2 lg:grid-cols-4;
+    }
+
     .my-event-stat {
         @apply flex flex-col gap-1 rounded-3xl border border-border bg-surface p-5;
 

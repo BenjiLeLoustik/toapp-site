@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Form\Event;
 
+use App\Event\Enum\EventPayment;
 use App\Website\Currencies;
 use App\Website\WebsiteContext;
 use NeoPHP\Component\Form\Contract\AbstractForm;
@@ -33,6 +34,21 @@ class EventTicketsForm extends AbstractForm
 
     public function buildForm(FormBuilder $builder, array $options): void
     {
+        $payments = [];
+
+        foreach (EventPayment::cases() as $payment) {
+            $payments['event.create.payment.' . $payment->value . '.label'] = $payment->value;
+        }
+
+        $builder->add('payment', ChoiceType::class, [
+            'label' => 'event.create.fields.payment',
+            'choices' => $payments,
+            'expanded' => true,
+            'constraints' => [
+                new NotBlank('event_create.payment.blank'),
+            ],
+        ]);
+
         $this->addCurrency($builder);
 
         $builder

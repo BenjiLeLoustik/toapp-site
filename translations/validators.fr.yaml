@@ -45,6 +45,8 @@ reservation:
         range: Cette quantité n’est pas disponible pour cette option.
     message:
         too_long: 1 000 caractères maximum.
+    payment:
+        blank: Merci de choisir comment vous réglez la réservation.
 
 event_create:
     title:
@@ -112,6 +114,9 @@ event_create:
     currency:
         blank: Merci de choisir une devise.
         reserved: Des places sont déjà réservées, la devise ne peut plus changer.
+    payment:
+        blank: Merci de choisir un mode de paiement.
+        unavailable: Le paiement en Tikos n’est pas disponible avec cette devise.
 
 event_report:
     reason: Merci de choisir une raison.
@@ -151,6 +156,10 @@ admin:
     icon: Le nom d’une icône contient des minuscules, des chiffres et des tirets.
     social_icon: Écrivez le nom d’une icône ou collez un code SVG complet, de <svg> à </svg>.
     radius: Indiquez un rayon entre 1 et 500.
+    wallet_amount: Indiquez un montant entre 0,01 et 10 000.
+    tiko_pack_amount: Indiquez un montant entre 1 et 1 000.
+    tiko_pack_discount: Indiquez une remise entre 0,01 et 1 000.
+    tiko_pack_price: La remise est trop élevée, le prix de vente doit rester d’au moins 1 euro.
     url: Cette adresse n’est pas valide, elle doit commencer par https://.
     task:
         time: Indiquez des heures entre 0 et 99 et des minutes entre 0 et 59.

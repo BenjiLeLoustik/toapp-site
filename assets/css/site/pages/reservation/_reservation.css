@@ -15,6 +15,10 @@
         @apply flex flex-col gap-5;
     }
 
+    .booking-payment {
+        @apply grid gap-3 sm:grid-cols-2;
+    }
+
     .booking-section__head {
         @apply flex flex-wrap items-end justify-between gap-4;
     }

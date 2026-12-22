@@ -1,0 +1,41 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'wallet' %}
+{% set columns = ['user', 'balance', 'status'] %}
+{% set searching = query or filter %}
+
+{% block filters %}
+    <dl class="admin-wallet-stats">
+        {{ ui.stat('coins', 'wallet.index.circulation'|trans({}, 'admin_messages'), summary.balance|tiko, null) }}
+        {{ ui.stat('wallet', 'wallet.index.funded'|trans({}, 'admin_messages'), summary.wallets, null) }}
+    </dl>
+
+    {{ ui.search(query, 'user.index.search'|trans({}, 'admin_messages'), {}, {
+        name: 'filter',
+        value: filter,
+        label: 'list.filter'|trans({}, 'admin_messages'),
+        choices: [
+            {value: '', label: 'wallet.filters.all'|trans({}, 'admin_messages')},
+            {value: 'funded', label: 'wallet.filters.funded'|trans({}, 'admin_messages')},
+        ],
+    }) }}
+{% endblock %}
+
+{% block rows %}
+    {% for user in rows %}
+        <tr>
+            <td>{{ ui.thumb(user.avatarPath, 'user', user.fullName ?: user.email, user.email, path('admin_wallet_show', {id: user.id})) }}</td>
+            <td data-label="{{ 'columns.balance'|trans({}, 'admin_messages') }}"><bdi class="tiko-amount">{{ (balances[user.id] ?? 0)|tiko }}</bdi></td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ user.blocked ? ui.badge('user.state.blocked'|trans({}, 'admin_messages'), 'cancelled') : ui.badge('user.state.active'|trans({}, 'admin_messages'), 'published') }}</td>
+            <td>
+                <div class="data-table__actions">
+                    <a class="btn btn--secondary btn--sm" href="{{ path('admin_wallet_show', {id: user.id}) }}">{{ 'list.manage'|trans({}, 'admin_messages') }}</a>
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_wallet_index', page, {q: query, filter: filter}) }}{% endblock %}

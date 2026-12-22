@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Entity\AdminRole;
 use App\Entity\User;
+use App\Entity\Wallet;
 use App\Helper\StringHelper;
 use App\Repository\Trait\DailyCountTrait;
 use DateTimeImmutable;
@@ -42,6 +43,20 @@ class UserRepository extends AbstractRepository
                 ->setParameter('role', (int) substr($filter, strlen(self::FILTER_ROLE)));
         } elseif ($filter === self::FILTER_BLOCKED) {
             $queryBuilder->andWhere('u.blockedAt IS NOT NULL');
+        }
+
+        return $queryBuilder;
+    }
+
+    public function createWalletQuery(string $query, bool $funded): QueryBuilder
+    {
+        $queryBuilder = $this->createSearchQuery($query, '')
+            ->leftJoin(Wallet::class, 'w', 'w.user = u.id')
+            ->orderBy('w.balance', 'DESC')
+            ->addOrderBy('u.id', 'DESC');
+
+        if ($funded) {
+            $queryBuilder->andWhere('w.balance > 0');
         }
 
         return $queryBuilder;

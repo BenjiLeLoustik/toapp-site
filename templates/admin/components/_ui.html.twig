@@ -133,7 +133,7 @@
 {% endmacro %}
 
 {% macro tabs(entity, locales, settings, translation, current, first = {icon: 'sliders-horizontal', label: 'content.settings'}) %}
-    {% set single = settings in ['admin_config_edit', 'admin_inbox_edit'] %}
+    {% set single = settings in ['admin_config_edit', 'admin_inbox_edit', 'admin_shop_edit'] %}
 
     <nav class="admin-tabs" aria-label="{{ 'content.tabs'|trans({}, 'admin_messages') }}">
         {% if settings %}

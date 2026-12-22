@@ -84,7 +84,7 @@
         <dl class="admin-cards">
             {{ ui.stat('users', 'columns.places'|trans({}, 'admin_messages'), summary.held, event.capacity ? 'event.show.capacity'|trans({count: event.capacity}, 'admin_messages') : 'event.show.unlimited'|trans({}, 'admin_messages')) }}
             {{ ui.stat('ticket', 'event.show.reservations_title'|trans({}, 'admin_messages'), reservations|length, summary.pending ? 'event.show.pending'|trans({count: summary.pending}, 'admin_messages') : null) }}
-            {{ ui.stat('wallet', 'event.show.amount'|trans({}, 'admin_messages'), summary.amount|money(event.currency), null) }}
+            {{ ui.stat('wallet', 'event.show.amount'|trans({}, 'admin_messages'), summary.amount|money(event.currency), summary.tikos ? 'event.show.tikos'|trans({amount: summary.tikos|tiko}, 'admin_messages') : null) }}
             {{ ui.stat('scan-line', 'event.show.entries'|trans({}, 'admin_messages'), summary.checkedIn, summary.expected ? 'event.show.expected'|trans({count: summary.expected}, 'admin_messages') : null) }}
         </dl>
 
@@ -105,7 +105,7 @@
                                         <span>{% if is_granted('admin.reservations') %}<a href="{{ path('admin_reservation_show', {id: reservation.id}) }}">{{ reservation.reference }}</a>{% else %}{{ reservation.reference }}{% endif %} · {{ reservation.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</span>
                                     </div>
                                     <div class="admin-event-bookings__side">
-                                        <strong>{{ reservation.total|money(reservation.currency, free: true) }}</strong>
+                                        <strong>{{ reservation|reservation_price }}</strong>
                                         <span>{{ 'user.show.places'|trans({count: reservation.participants|length}, 'admin_messages') }}</span>
                                     </div>
                                     <div class="admin-event-bookings__status">{{ ui.badge(reservation.status.translationKey|trans({}, 'enum'), reservation.status.value) }}</div>
@@ -167,10 +167,11 @@
                                         <strong>{{ ticket.name }}</strong>
                                         <span>{{ 'user.show.places'|trans({count: summary.tickets[ticket.id] ?? 0}, 'admin_messages') }}</span>
                                     </div>
-                                    <strong>{{ ticket.price|money(event.currency, free: true) }}</strong>
+                                    <strong>{{ ticket.price|event_price(event) }}</strong>
                                 </li>
                             {% endfor %}
                         </ul>
+                        {% if event.hasPaidPrice %}<p class="field__hint">{{ event.payment.translationKey|trans({}, 'enum') }}</p>{% endif %}
                     </section>
                 {% endif %}
             </aside>

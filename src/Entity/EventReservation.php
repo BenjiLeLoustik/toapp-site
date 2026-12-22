@@ -7,6 +7,7 @@ namespace App\Entity;
 use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\TimestampableTrait;
 use App\Repository\EventReservationRepository;
+use App\Event\Enum\EventPayment;
 use App\Event\Enum\EventReservationStatus;
 use DateTimeImmutable;
 use NeoPHP\Package\Orm\Collection\ArrayCollection;
@@ -43,6 +44,18 @@ class EventReservation
 
     #[ORM\Column(length: 3)]
     private string $currency = Event::DEFAULT_CURRENCY;
+
+    #[ORM\Column(length: 20)]
+    private EventPayment $payment = EventPayment::OnSite;
+
+    #[ORM\Column]
+    private int $tikoTotal = 0;
+
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $refundedAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $paidOutAt = null;
 
     #[ORM\Column(nullable: true)]
     private ?DateTimeImmutable $confirmedAt = null;
@@ -186,6 +199,62 @@ class EventReservation
     public function getCurrency(): string
     {
         return $this->currency;
+    }
+
+    public function getPayment(): EventPayment
+    {
+        return $this->payment;
+    }
+
+    public function setPayment(EventPayment $payment): static
+    {
+        $this->payment = $payment;
+
+        return $this;
+    }
+
+    public function getTikoTotal(): int
+    {
+        return $this->tikoTotal;
+    }
+
+    public function setTikoTotal(int $tikoTotal): static
+    {
+        $this->tikoTotal = $tikoTotal;
+
+        return $this;
+    }
+
+    public function isPaidInTikos(): bool
+    {
+        return $this->payment === EventPayment::Tiko && $this->tikoTotal > 0;
+    }
+
+    public function getTikoShare(int $amount): int
+    {
+        return $this->total === 0 ? 0 : (int) round($this->tikoTotal * $amount / $this->total);
+    }
+
+    public function getRefundedAt(): ?DateTimeImmutable
+    {
+        return $this->refundedAt;
+    }
+
+    public function isRefunded(): bool
+    {
+        return $this->refundedAt !== null;
+    }
+
+    public function markRefunded(): static
+    {
+        $this->refundedAt = new DateTimeImmutable();
+
+        return $this;
+    }
+
+    public function getPaidOutAt(): ?DateTimeImmutable
+    {
+        return $this->paidOutAt;
     }
 
     public function getConfirmedAt(): ?DateTimeImmutable

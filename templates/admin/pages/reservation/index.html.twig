@@ -28,7 +28,7 @@
             <td>{{ ui.thumb(reservation.event.coverPath, 'calendar-days', reservation.event.title, reservation.reference ~ ' · ' ~ reservation.event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short'), url) }}</td>
             <td data-label="{{ 'columns.user'|trans({}, 'admin_messages') }}">{{ reservation.user.fullName ?: reservation.user.email }}</td>
             <td data-label="{{ 'columns.participants'|trans({}, 'admin_messages') }}">{{ reservation.participants|length }}</td>
-            <td data-label="{{ 'columns.total'|trans({}, 'admin_messages') }}">{{ reservation.total|money(reservation.currency, free: true) }}</td>
+            <td data-label="{{ 'columns.total'|trans({}, 'admin_messages') }}">{{ reservation|reservation_price }}</td>
             <td data-label="{{ 'columns.created'|trans({}, 'admin_messages') }}">{{ reservation.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
             <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.badge(reservation.status|trans_enum, reservation.status.value) }}</td>
             <td><div class="data-table__actions"><a class="btn btn--secondary btn--sm" href="{{ url }}">{{ 'list.manage'|trans({}, 'admin_messages') }}</a></div></td>

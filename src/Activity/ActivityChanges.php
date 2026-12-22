@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Activity;
 
+use App\Entity\TikoPack;
 use App\Entity\User;
+use App\Helper\MoneyHelper;
 use App\Shared\Enum\TranslatableEnumInterface;
+use App\Wallet\TikoFormatter;
 use BackedEnum;
 use DateTimeInterface;
 
@@ -24,6 +27,8 @@ class ActivityChanges
         'coverPath', 'imagePath', 'avatarPath', 'bannerPath', 'logoPath', 'faviconPath', 'proofPath',
     ];
 
+    private const PACK_AMOUNTS = ['tikos', 'price', 'discount'];
+
     private const USER_FIELDS = ['adminRole', 'blockedAt'];
 
     public function __construct(
@@ -38,6 +43,11 @@ class ActivityChanges
         foreach ($changeSet as $field => [$old, $new]) {
             if (in_array($field, self::IGNORED_FIELDS, true)) {
                 continue;
+            }
+
+            if ($entity instanceof TikoPack && in_array($field, self::PACK_AMOUNTS, true)) {
+                $old = $old === null ? null : MoneyHelper::fromMinor((int) $old, TikoFormatter::DECIMALS);
+                $new = $new === null ? null : MoneyHelper::fromMinor((int) $new, TikoFormatter::DECIMALS);
             }
 
             $changes[] = $this->hasVisibleValue($entity, $field)

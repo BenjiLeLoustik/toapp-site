@@ -11,6 +11,7 @@ use App\Repository\NewsletterSubscriberRepository;
 use App\Repository\UserRepository;
 use App\Service\FormatContext;
 use App\Shared\Translation\EnumTranslator;
+use App\Wallet\TikoFormatter;
 use App\Website\WebsiteContext;
 use DateTimeImmutable;
 use NeoPHP\Component\Http\Response\Response;
@@ -70,12 +71,14 @@ class AdminExport
                 count($reservation->getParticipants()),
                 $this->amount($reservation->getTotal(), $reservation->getCurrency()),
                 $reservation->getCurrency(),
+                $this->enums->translate($reservation->getPayment()),
+                $reservation->isPaidInTikos() ? MoneyHelper::fromMinor($reservation->getTikoTotal(), TikoFormatter::DECIMALS) : null,
                 $this->enums->translate($reservation->getStatus()),
                 $this->date($reservation->getCreatedAt()),
             ];
         }
 
-        return $this->csv->response('reservations', $this->headers('reference', 'event', 'event_date', 'member', 'email', 'participants', 'total', 'currency', 'status', 'booked'), $rows);
+        return $this->csv->response('reservations', $this->headers('reference', 'event', 'event_date', 'member', 'email', 'participants', 'total', 'currency', 'payment', 'tikos', 'status', 'booked'), $rows);
     }
 
     public function subscribers(string $query, string $filter): Response

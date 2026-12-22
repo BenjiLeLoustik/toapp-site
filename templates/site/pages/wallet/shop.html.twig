@@ -1,0 +1,102 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'shared/components/macros/_tiko.html.twig' as tiko %}
+
+{% block page_class %}site-page page-wallet-shop{% endblock %}
+
+{% block page_title %}{{ texts.title }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'wallet.index.title'|trans, url: path('wallet_index')},
+            {label: texts.title},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ texts.title }}</h1>
+                <p class="site-page__lead">{{ texts.lead }}</p>
+            </div>
+
+            <a class="shop-balance" href="{{ path('wallet_index') }}">
+                {{ tiko.coin() }}
+                <span class="shop-balance__body">
+                    <span>{{ 'wallet.index.balance'|trans }}</span>
+                    <strong><bdi>{{ balance|tiko }}</bdi></strong>
+                </span>
+            </a>
+        </header>
+
+        {% if texts.notice and open %}
+            <div class="alert shop-notice">
+                <i data-lucide="megaphone"></i>
+                <p>{{ texts.notice|nl2br }}</p>
+            </div>
+        {% endif %}
+
+        {% if not open %}
+            <div class="service-empty">
+                <span class="service-empty__icon" aria-hidden="true"><i data-lucide="store"></i></span>
+                <p class="service-empty__title">{{ 'wallet.shop.closed_title'|trans }}</p>
+                <p>{{ texts.closed|nl2br }}</p>
+            </div>
+        {% elseif packs is not empty %}
+            <div class="alert shop-notice" role="status">
+                <i data-lucide="clock"></i>
+                <p>{{ 'wallet.shop.payment_soon'|trans }}</p>
+            </div>
+
+            <ul class="shop-packs">
+                {% for pack in packs %}
+                    {% set converted = pack.price|converted_money(currency) %}
+
+                    <li class="shop-pack{% if pack.featured %} shop-pack--featured{% endif %}">
+                        <div class="shop-pack__head">
+                            {{ tiko.coin() }}
+                            {% if pack.discountType %}
+                                <span class="shop-pack__tag">{{ tiko.discount(pack, currency) }}</span>
+                            {% elseif pack.featured %}
+                                <span class="shop-pack__tag">{{ 'wallet.shop.featured'|trans }}</span>
+                            {% endif %}
+                        </div>
+
+                        <h2 class="shop-pack__amount"><bdi>{{ pack.tikos|tiko(trim: true) }}</bdi></h2>
+
+                        <p class="shop-pack__price">
+                            <strong><bdi>{{ pack.price|money(currency) }}</bdi></strong>
+                            {% if pack.price < pack.tikos %}<s><span class="sr-only">{{ 'wallet.shop.instead_of'|trans }} </span><bdi>{{ pack.tikos|money(currency) }}</bdi></s>{% endif %}
+                            {% if converted %}<span><bdi>{{ converted }}</bdi></span>{% endif %}
+                        </p>
+
+                        <p class="shop-pack__after">{{ 'wallet.shop.after'|trans({amount: (balance + pack.tikos)|tiko}) }}</p>
+
+                        <button type="button" class="btn {{ pack.featured ? 'btn--primary' : 'btn--secondary' }} shop-pack__submit" disabled>{{ 'wallet.shop.soon'|trans }}</button>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="service-empty">
+                <span class="service-empty__icon" aria-hidden="true"><i data-lucide="store"></i></span>
+                <p class="service-empty__title">{{ 'wallet.shop.empty'|trans }}</p>
+                <p>{{ 'wallet.shop.empty_text'|trans }}</p>
+            </div>
+        {% endif %}
+
+        <section class="wallet-rules" aria-labelledby="shop-rules-title">
+            <h2 id="shop-rules-title" class="wallet-rules__title">{{ 'wallet.rules.title'|trans }}</h2>
+            <ul>
+                <li><i data-lucide="coins"></i>{{ 'wallet.shop.rules.value'|trans({amount: unit|tiko(trim: true), value: unit|money(currency, trim: true)}) }}</li>
+                <li><i data-lucide="ticket"></i>{{ 'wallet.shop.rules.use'|trans }}</li>
+                <li><i data-lucide="lock"></i>{{ 'wallet.rules.personal'|trans }}</li>
+            </ul>
+        </section>
+    </div>
+{% endblock %}

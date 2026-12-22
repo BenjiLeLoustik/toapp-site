@@ -22,6 +22,7 @@ use App\Reservation\ReservationManager;
 use App\Service\ImageStorage;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\RuntimeException;
+use App\Wallet\WalletManager;
 use NeoPHP\Package\Security\Hasher\UserPasswordHasher;
 use NeoPHP\Package\Security\SecurityManagerInterface;
 use NeoPHP\Package\Translation\TranslationManagerInterface;
@@ -46,6 +47,7 @@ class AccountEraser
         private EventCanceller $canceller,
         private ReservationManager $reservationManager,
         private ServiceRequestManager $serviceRequests,
+        private WalletManager $wallets,
         private UserPasswordHasher $hasher,
         private SecurityManagerInterface $security,
         private ImageStorage $images,
@@ -75,10 +77,13 @@ class AccountEraser
         $this->closeEvents($user);
         $this->closeReservations($user, $name);
         $this->serviceRequests->accountClosed($user);
+        $this->wallets->close($user);
         $this->forget($user, $email);
         $this->security->revokeAllRememberMeTokens($user, self::FIREWALL);
 
-        $kept = $this->events->count(['organizer' => $user]) > 0 || $this->reservations->count(['user' => $user]) > 0;
+        $kept = $this->events->count(['organizer' => $user]) > 0
+            || $this->reservations->count(['user' => $user]) > 0
+            || $this->wallets->hasHistory($user);
 
         if ($kept) {
             $this->users->save($user->anonymize(

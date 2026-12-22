@@ -13,7 +13,7 @@ use NeoPHP\Package\Translation\TranslationManagerInterface;
 
 class ParticipantExport
 {
-    private const COLUMNS = ['reference', 'last_name', 'first_name', 'email', 'birth_date', 'ticket', 'options', 'status', 'booked_at', 'checked_in_at'];
+    private const COLUMNS = ['reference', 'last_name', 'first_name', 'email', 'birth_date', 'ticket', 'options', 'payment', 'status', 'booked_at', 'checked_in_at'];
 
     private const DATE_FORMAT = 'Y-m-d H:i';
 
@@ -57,6 +57,7 @@ class ParticipantExport
                     $participant->getBirthDate()?->format('Y-m-d'),
                     $participant->getTicketName(),
                     implode(', ', $options),
+                    $reservation->getTotal() > 0 ? $this->enums->translate($reservation->getPayment()) : null,
                     $this->enums->translate($reservation->getStatus()),
                     $this->format->toDisplay($reservation->getCreatedAt())?->format(self::DATE_FORMAT),
                     $this->format->toDisplay($participant->getCheckedInAt())?->format(self::DATE_FORMAT),

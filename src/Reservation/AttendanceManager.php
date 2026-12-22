@@ -34,6 +34,7 @@ class AttendanceManager
         private FormatContext $format,
         private NotificationManager $notifications,
         private WaitlistManager $waitlist,
+        private ReservationPayments $payments,
     ) {
     }
 
@@ -83,10 +84,7 @@ class AttendanceManager
             throw new BadRequestException('reservation.already_decided');
         }
 
-        $this->reservations->save(
-            $reservation->setStatus($accepted ? EventReservationStatus::Confirmed : EventReservationStatus::Refused),
-            true
-        );
+        $this->payments->transition($reservation, $accepted ? EventReservationStatus::Confirmed : EventReservationStatus::Refused);
 
         if ($accepted) {
             return $this->manager->sendTickets($reservation);
@@ -120,7 +118,7 @@ class AttendanceManager
     {
         return array_map(fn (EventReservationParticipant $participant): array => [
             'name' => $participant->getFullName(),
-            'ticket' => $participant->getTicketName(),
+            'ticket' => $this->ticketLabel($participant),
             'time' => $this->time($participant->getCheckedInAt(), 'none'),
         ], $this->participants->findLastCheckedIn($event, self::RECENT_ENTRIES));
     }
@@ -180,7 +178,7 @@ class AttendanceManager
     {
         $parameters = [
             'name' => $participant?->getFullName() ?? '',
-            'ticket' => $participant?->getTicketName() ?? '',
+            'ticket' => $participant === null ? '' : $this->ticketLabel($participant),
             'time' => $checkedInAt === null ? '' : $this->time($checkedInAt),
         ];
 
@@ -194,6 +192,17 @@ class AttendanceManager
             'time' => $checkedInAt === null ? '' : $this->time($checkedInAt, 'none'),
             ...$this->progress($event),
         ];
+    }
+
+    private function ticketLabel(EventReservationParticipant $participant): string
+    {
+        $reservation = $participant->getReservation();
+
+        if ($reservation->getTotal() === 0) {
+            return $participant->getTicketName();
+        }
+
+        return $participant->getTicketName() . ' · ' . $this->translator->translate('my_event.manage.payment.' . ($reservation->isPaidInTikos() ? 'tiko' : 'on_site'));
     }
 
     private function time(DateTimeInterface $date, string $dateStyle = 'short'): string

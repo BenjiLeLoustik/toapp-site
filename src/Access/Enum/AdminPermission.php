@@ -13,6 +13,9 @@ enum AdminPermission: string
     case Reviews = 'admin.reviews';
     case Users = 'admin.users';
     case MemberReports = 'admin.member_reports';
+    case Wallets = 'admin.wallets';
+    case TikoPacks = 'admin.tiko_packs';
+    case ShopSettings = 'admin.shop_settings';
     case Establishments = 'admin.establishments';
     case EstablishmentTypes = 'admin.establishment_types';
     case EstablishmentReviews = 'admin.establishment_reviews';
@@ -41,7 +44,7 @@ enum AdminPermission: string
     case Maintenances = 'admin.maintenances';
     case Config = 'admin.config';
 
-    public const GROUPS = ['events', 'users', 'professionals', 'providers', 'content', 'newsletters', 'contact', 'places', 'languages', 'administration', 'website'];
+    public const GROUPS = ['events', 'users', 'shop', 'professionals', 'providers', 'content', 'newsletters', 'contact', 'places', 'languages', 'administration', 'website'];
 
     public static function grantable(): array
     {
@@ -78,7 +81,8 @@ enum AdminPermission: string
     {
         return match ($this) {
             self::Events, self::Categories, self::Reservations, self::Reports, self::Reviews => 'events',
-            self::Users, self::MemberReports => 'users',
+            self::Users, self::MemberReports, self::Wallets => 'users',
+            self::TikoPacks, self::ShopSettings => 'shop',
             self::Establishments, self::EstablishmentTypes, self::EstablishmentReviews => 'professionals',
             self::Providers, self::ProviderCategories, self::ServiceRequests, self::ProviderReviews => 'providers',
             self::Articles, self::BlogCategories, self::Pages => 'content',
@@ -99,6 +103,9 @@ enum AdminPermission: string
             self::Reservations => 'ticket',
             self::Reports => 'siren',
             self::MemberReports => 'user-x',
+            self::Wallets => 'wallet',
+            self::TikoPacks => 'shopping-bag',
+            self::ShopSettings => 'settings-2',
             self::Reviews => 'star',
             self::Currencies => 'coins',
             self::Contacts => 'inbox',
@@ -145,6 +152,9 @@ enum AdminPermission: string
             self::Reservations => 'admin_reservation_index',
             self::Reports => 'admin_report_index',
             self::MemberReports => 'admin_member_report_index',
+            self::Wallets => 'admin_wallet_index',
+            self::TikoPacks => 'admin_tiko_pack_index',
+            self::ShopSettings => 'admin_shop_edit',
             self::Reviews => 'admin_review_index',
             self::Currencies => 'admin_currency_index',
             self::Contacts => 'admin_contact_index',

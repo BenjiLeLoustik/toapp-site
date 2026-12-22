@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Wallet\Enum;
+
+use App\Shared\Enum\TranslatableEnumInterface;
+use App\Shared\Enum\TranslatableEnumTrait;
+
+enum WalletTransactionType: string implements TranslatableEnumInterface
+{
+    use TranslatableEnumTrait;
+
+    case Credit = 'credit';
+    case Debit = 'debit';
+    case Purchase = 'purchase';
+    case Refund = 'refund';
+    case Sale = 'sale';
+    case Closure = 'closure';
+
+    public static function manual(): array
+    {
+        return [self::Credit, self::Debit];
+    }
+
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Credit => 'plus',
+            self::Debit => 'minus',
+            self::Purchase => 'ticket',
+            self::Refund => 'undo-2',
+            self::Sale => 'hand-coins',
+            self::Closure => 'lock',
+        };
+    }
+}

@@ -65,6 +65,10 @@ class NotificationInbox
         'service_request_event_changed' => 'calendar-clock',
         'service_request_reopened' => 'rotate-ccw',
         'service_request_account_closed' => 'user-x',
+        'wallet_credited' => 'wallet',
+        'wallet_debited' => 'wallet',
+        'wallet_refunded' => 'undo-2',
+        'wallet_sale' => 'hand-coins',
     ];
 
     private array $unread = [];

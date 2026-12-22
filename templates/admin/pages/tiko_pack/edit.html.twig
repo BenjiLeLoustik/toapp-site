@@ -1,0 +1,3 @@
+{% extends 'admin/pages/tiko_pack/_form.html.twig' %}
+
+{% set heading = 'tiko_pack.edit.title'|trans({amount: pack.tikos|tiko(trim: true)}, 'admin_messages') %}

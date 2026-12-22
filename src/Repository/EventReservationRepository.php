@@ -8,6 +8,7 @@ use App\Entity\Event;
 use App\Entity\EventReservation;
 use App\Entity\EventReservationParticipant;
 use App\Entity\User;
+use App\Event\Enum\EventPayment;
 use App\Event\Enum\EventReservationStatus;
 use App\Event\Enum\EventStatus;
 use App\Helper\StringHelper;
@@ -96,6 +97,87 @@ class EventReservationRepository extends AbstractRepository
         $ids = array_map('intval', array_column($rows, 'id'));
 
         return $ids === [] ? [] : $this->findBy(['id' => $ids]);
+    }
+
+    public function lockPayment(EventReservation $reservation): ?array
+    {
+        return $this->orm->getConnection()->fetchAssociative(
+            'SELECT `status`, `tiko_total`, `refunded_at`, `paid_out_at` FROM `event_reservation` WHERE `id` = :id FOR UPDATE',
+            ['id' => $reservation->getId()],
+        );
+    }
+
+    public function findPaidInTikos(Event $event): array
+    {
+        return $this->createUnsettledQueryBuilder()
+            ->andWhere('r.event = :event')
+            ->andWhere('r.status IN (:statuses)')
+            ->setParameter('event', $event)
+            ->setParameter('statuses', [EventReservationStatus::Pending->value, EventReservationStatus::Confirmed->value])
+            ->orderBy('r.id')
+            ->getResult();
+    }
+
+    public function findToRefund(DateTimeImmutable $now, int $limit): array
+    {
+        return $this->createUnsettledQueryBuilder()
+            ->join('r.event', 'e')
+            ->andWhere('r.status IN (:statuses)')
+            ->andWhere('(e.status = :cancelled OR (r.status = :pending AND e.endsAt < :now))')
+            ->setParameter('statuses', [EventReservationStatus::Pending->value, EventReservationStatus::Confirmed->value])
+            ->setParameter('cancelled', EventStatus::Cancelled->value)
+            ->setParameter('pending', EventReservationStatus::Pending->value)
+            ->setParameter('now', $now)
+            ->orderBy('r.id')
+            ->setMaxResults($limit)
+            ->getResult();
+    }
+
+    public function findEventsToPayOut(DateTimeImmutable $now, int $limit): array
+    {
+        $rows = $this->createUnsettledQueryBuilder()
+            ->select('e.id AS id')
+            ->join('r.event', 'e')
+            ->andWhere('r.status = :confirmed')
+            ->andWhere('e.status = :published')
+            ->andWhere('e.endsAt < :now')
+            ->setParameter('confirmed', EventReservationStatus::Confirmed->value)
+            ->setParameter('published', EventStatus::Published->value)
+            ->setParameter('now', $now)
+            ->groupBy('e.id')
+            ->setMaxResults($limit)
+            ->getScalarResult();
+
+        return array_map('intval', array_column($rows, 'id'));
+    }
+
+    public function markPaidOut(Event $event): int
+    {
+        $connection = $this->orm->getConnection();
+        $condition = '`event_id` = :event AND `status` = :status AND `payment` = :payment AND `tiko_total` > 0 AND `refunded_at` IS NULL AND `paid_out_at` IS NULL';
+        $parameters = [
+            'event' => $event->getId(),
+            'status' => EventReservationStatus::Confirmed->value,
+            'payment' => EventPayment::Tiko->value,
+        ];
+        $amounts = $connection->fetchFirstColumn('SELECT `tiko_total` FROM `event_reservation` WHERE ' . $condition . ' FOR UPDATE', $parameters);
+        $connection->executeStatement(
+            'UPDATE `event_reservation` SET `paid_out_at` = :date WHERE ' . $condition,
+            ['date' => (new DateTimeImmutable())->format('Y-m-d H:i:s')] + $parameters,
+        );
+
+        return array_sum(array_map('intval', $amounts));
+    }
+
+    public function tikoSummary(Event $event): array
+    {
+        $row = $this->orm->getConnection()->fetchAssociative(
+            'SELECT SUM(CASE WHEN `paid_out_at` IS NULL THEN `tiko_total` ELSE 0 END) AS held, SUM(CASE WHEN `paid_out_at` IS NULL THEN 0 ELSE `tiko_total` END) AS paid'
+            . ' FROM `event_reservation` WHERE `event_id` = :event AND `status` = :status AND `refunded_at` IS NULL',
+            ['event' => $event->getId(), 'status' => EventReservationStatus::Confirmed->value],
+        );
+
+        return ['held' => (int) ($row['held'] ?? 0), 'paid' => (int) ($row['paid'] ?? 0)];
     }
 
     public function findHeldByUser(Event $event, User $user): ?EventReservation
@@ -258,6 +340,16 @@ class EventReservationRepository extends AbstractRepository
             ->addOrderBy('c.name')
             ->setMaxResults($limit)
             ->getScalarResult();
+    }
+
+    private function createUnsettledQueryBuilder(): QueryBuilder
+    {
+        return $this->createQueryBuilder('r')
+            ->where('r.payment = :payment')
+            ->andWhere('r.tikoTotal > 0')
+            ->andWhere('r.refundedAt IS NULL')
+            ->andWhere('r.paidOutAt IS NULL')
+            ->setParameter('payment', EventPayment::Tiko->value);
     }
 
     private function createPlacesQueryBuilder(): QueryBuilder

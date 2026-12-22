@@ -13,6 +13,7 @@ use App\Event\EventManager;
 use App\Export\ParticipantExport;
 use App\Repository\ServiceRequestRepository;
 use App\Reservation\AttendanceManager;
+use App\Reservation\ReservationPayments;
 use App\Review\TrustScore;
 use App\Shared\Exception\AppException;
 use App\Shared\Exception\RuntimeException;
@@ -49,6 +50,7 @@ class EventAttendanceController extends BaseController
             'event' => $event,
             'csrfId' => self::CSRF_ID,
             'duplicateCsrfId' => MyEventController::CSRF_ID,
+            'tikos' => $this->get(ReservationPayments::class)->summary($event),
             'serviceRequests' => $this->get(ServiceRequestRepository::class)->countOpen($event),
             ...$overview,
         ]);

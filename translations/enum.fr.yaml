@@ -16,6 +16,11 @@ event_access:
     invitation: Sur invitation
     validation: Sur validation
 
+event_payment:
+    on_site: Sur place
+    tiko: En Tikos
+    both: En Tikos ou sur place
+
 event_status:
     draft: Brouillon
     published: Publié
@@ -26,3 +31,15 @@ event_reservation_status:
     confirmed: Confirmée
     refused: Refusée
     cancelled: Annulée
+
+pack_discount:
+    percent: En pourcentage
+    amount: En euros
+
+wallet_transaction_type:
+    credit: Tikos ajoutés
+    debit: Tikos retirés
+    purchase: Réservation payée
+    refund: Remboursement
+    sale: Vente de billets
+    closure: Compte fermé

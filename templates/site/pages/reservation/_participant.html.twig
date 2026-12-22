@@ -44,7 +44,7 @@
                                    {% if choice.value in extras.vars.value %}checked{% endif %}>
                             <i data-lucide="check" class="booking-chip__check"></i>
                             <span>{{ choice.label }}</span>
-                            <span class="booking-chip__price">+ {{ prices['option-' ~ choice.value]|money(event.currency, free: true) }}</span>
+                            <span class="booking-chip__price">+ {{ prices['option-' ~ choice.value]|event_price(event) }}</span>
                         </label>
                     {% endfor %}
                 </div>

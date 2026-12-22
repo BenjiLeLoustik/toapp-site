@@ -47,5 +47,7 @@
 
     <p style="margin:24px 0 0;">{{ 'email.reservation.instructions'|trans }}</p>
 
-    <p style="margin:16px 0 0;font-size:13px;color:#737373;">{{ 'email.reservation.payment'|trans }}</p>
+    {% if reservation.total > 0 %}
+        <p style="margin:16px 0 0;font-size:13px;color:#737373;">{{ (reservation.paidInTikos ? 'email.reservation.payment_tiko' : 'email.reservation.payment')|trans }}</p>
+    {% endif %}
 {% endblock %}

@@ -47,6 +47,7 @@ export default class Reservation {
             decrease: line.querySelector(`${Reservation.STEP_SELECTOR}[data-step="-1"]`),
             increase: line.querySelector(`${Reservation.STEP_SELECTOR}[data-step="1"]`),
             price: Reservation.number(line.dataset.price, 0),
+            tikos: Reservation.number(line.dataset.tikos, 0),
             max: Reservation.number(line.dataset.max, Infinity),
             perPerson: line.hasAttribute('data-per-person'),
             ticket: this.tickets?.contains(line) ?? false,
@@ -99,6 +100,7 @@ export default class Reservation {
 
     update() {
         let total = 0;
+        let tikos = 0;
 
         this.items.forEach((item) => {
             if (item.perPerson) {
@@ -112,6 +114,7 @@ export default class Reservation {
             const amount = quantity * item.price;
 
             total += amount;
+            tikos += quantity * item.tikos;
 
             if (item.decrease) {
                 item.decrease.disabled = quantity <= min;
@@ -124,21 +127,17 @@ export default class Reservation {
             if (item.summary) {
                 item.summary.hidden = quantity === 0;
                 item.summary.querySelector(Reservation.SUMMARY_QUANTITY_SELECTOR).textContent = String(quantity);
-                item.summary.querySelector(Reservation.SUMMARY_AMOUNT_SELECTOR).textContent = this.format(amount);
+                item.summary.querySelector(Reservation.SUMMARY_AMOUNT_SELECTOR).textContent = Money.price(amount, quantity * item.tikos, this.money);
             }
         });
 
         if (this.total) {
-            this.total.textContent = this.format(total);
+            this.total.textContent = Money.price(total, tikos, this.money);
         }
 
         if (this.converted) {
-            this.converted.textContent = Money.convert(total, this.money);
+            this.converted.textContent = Money.original(total, this.money);
         }
-    }
-
-    format(amount) {
-        return Money.format(amount, this.money);
     }
 
     static number(value, fallback) {

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Shared\Translation;
 
 use App\Entity\ContactSettings;
+use App\Entity\ShopSettings;
 use App\Repository\AdminRoleRepository;
 use App\Repository\ArticleCategoryRepository;
 use App\Repository\ArticleRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\ContactDetailRepository;
 use App\Repository\ContactSubjectRepository;
+use App\Repository\ShopSettingsRepository;
 use App\Repository\WebsitePageRepository;
 use App\Website\WebsiteContext;
 use NeoPHP\Package\Orm\Contract\TranslatableInterface;
@@ -28,6 +30,7 @@ class TranslationProgress
         private ContactSubjectRepository $subjects,
         private ContactDetailRepository $details,
         private AdminRoleRepository $roles,
+        private ShopSettingsRepository $shopSettings,
     ) {
     }
 
@@ -91,6 +94,7 @@ class TranslationProgress
             'subject' => $this->subjects->findAllForAdmin(),
             'detail' => $this->details->findAllForAdmin(),
             'inbox' => array_filter([$this->website->contact()], fn (?ContactSettings $settings): bool => $settings?->getTranslation($this->locales->source()) !== null),
+            'shop' => array_filter([$this->shopSettings->current()], fn (?ShopSettings $settings): bool => $settings?->getTranslation($this->locales->source()) !== null),
             'role' => $this->roles->findAllOrdered(),
             'config' => array_filter([$this->website->config()]),
         ];

@@ -138,6 +138,8 @@ reservation:
     too_many_messages: Vous avez envoyé trop de messages. Réessayez plus tard.
     message_not_sent: Votre message n’a pas pu être envoyé. Réessayez plus tard.
     cancellation_not_sent: La réservation est annulée, mais l’e-mail n’a pas pu être envoyé au membre.
+    price_changed: Le prix en Tikos a changé depuis l’ouverture de la page. Vérifiez le nouveau total, puis confirmez.
+    tikos_unavailable: Le paiement en Tikos n’est pas disponible pour cet évènement.
 
 profile:
     not_found: Ce profil est introuvable.
@@ -350,3 +352,11 @@ establishment_review:
     forbidden: Vous ne pouvez pas noter cet établissement.
     reply_forbidden: Seul le responsable de la page peut répondre aux avis.
     reply_too_long: La réponse ne doit pas dépasser 1 000 caractères.
+
+tiko_pack:
+    not_found: Ce pack n’existe pas ou a été supprimé.
+
+wallet:
+    invalid: Cette opération n’est pas valide.
+    insufficient: "Le solde est insuffisant : {balance} disponibles."
+    already_recorded: Une autre opération a déjà été enregistrée depuis ce formulaire. Rechargez la page avant de recommencer.

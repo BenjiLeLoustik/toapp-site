@@ -1,0 +1,13 @@
+@layer components {
+    .tiko-coin {
+        @apply size-6 shrink-0;
+    }
+
+    .tiko-amount {
+        @apply font-semibold whitespace-nowrap tabular-nums text-foreground;
+    }
+
+    .tiko-amount--in {
+        @apply text-success;
+    }
+}

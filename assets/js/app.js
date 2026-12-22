@@ -33,6 +33,7 @@ import RoleForm from '@core/admin/RoleForm';
 import PhoneInput from '@core/admin/PhoneInput';
 import EmailInput from '@core/admin/EmailInput';
 import ColorField from '@core/admin/ColorField';
+import TikoPackForm from '@core/admin/TikoPackForm';
 import TaskBoard from '@core/admin/TaskBoard';
 import CookieConsent from '@core/website/CookieConsent';
 import EstablishmentGallery from '@core/website/EstablishmentGallery';
@@ -79,6 +80,7 @@ const COMPONENTS = [
     PhoneInput,
     EmailInput,
     ColorField,
+    TikoPackForm,
     TaskBoard,
     CookieConsent,
     EstablishmentGallery,

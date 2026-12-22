@@ -25,6 +25,7 @@ use App\Entity\Provider;
 use App\Entity\ProviderCategory;
 use App\Entity\ProviderReview;
 use App\Entity\ServiceRequest;
+use App\Entity\TikoPack;
 use App\Entity\User;
 use App\Entity\UserReport;
 use App\Entity\UserVote;
@@ -34,7 +35,9 @@ use App\Entity\WebsiteLocale;
 use App\Entity\WebsiteMaintenance;
 use App\Entity\WebsitePage;
 use App\Entity\WebsiteSocialLink;
+use App\Helper\MoneyHelper;
 use App\Shared\Translation\ContentLocales;
+use App\Wallet\TikoFormatter;
 use NeoPHP\Package\Orm\Contract\EntityManagerInterface;
 
 class ActivitySubject
@@ -74,7 +77,8 @@ class ActivitySubject
             AdminPermission::ProviderCategories => ProviderCategory::class,
             AdminPermission::ServiceRequests => ServiceRequest::class,
             AdminPermission::ProviderReviews => ProviderReview::class,
-            AdminPermission::Users => User::class,
+            AdminPermission::Users, AdminPermission::Wallets => User::class,
+            AdminPermission::TikoPacks => TikoPack::class,
             AdminPermission::Articles => Article::class,
             AdminPermission::BlogCategories => ArticleCategory::class,
             AdminPermission::Newsletters => Newsletter::class,
@@ -91,7 +95,7 @@ class ActivitySubject
     public function route(AdminPermission $section): ?string
     {
         return match ($section) {
-            AdminPermission::Events, AdminPermission::Establishments, AdminPermission::Reservations, AdminPermission::Reports, AdminPermission::MemberReports, AdminPermission::Contacts, AdminPermission::Users, AdminPermission::Newsletters, AdminPermission::Providers, AdminPermission::ServiceRequests => $section->section() . 'show',
+            AdminPermission::Events, AdminPermission::Establishments, AdminPermission::Reservations, AdminPermission::Reports, AdminPermission::MemberReports, AdminPermission::Contacts, AdminPermission::Users, AdminPermission::Newsletters, AdminPermission::Providers, AdminPermission::ServiceRequests, AdminPermission::Wallets => $section->section() . 'show',
             AdminPermission::Subscribers, AdminPermission::Reviews, AdminPermission::EstablishmentReviews, AdminPermission::ProviderReviews => null,
             default => $this->entityClass($section) === null ? null : $section->section() . 'edit',
         };
@@ -118,6 +122,7 @@ class ActivitySubject
             $entity instanceof WebsiteCountry => $entity->getName($this->locales->source()),
             $entity instanceof WebsiteLocale => $entity->getNativeName(),
             $entity instanceof WebsiteCurrency => $entity->getCode(),
+            $entity instanceof TikoPack => MoneyHelper::fromMinor($entity->getTikos(), TikoFormatter::DECIMALS) . ' ' . TikoFormatter::SYMBOL,
             default => null,
         };
 

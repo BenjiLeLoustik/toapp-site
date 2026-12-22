@@ -20,6 +20,13 @@ export default class Booking {
     static SUMMARY_AMOUNT_SELECTOR = '[data-booking-summary-amount]';
     static TOTAL_SELECTOR = '[data-booking-total]';
     static CONVERTED_SELECTOR = '[data-booking-converted]';
+    static PAYMENT_SELECTOR = '[data-booking-payment]';
+    static TIKO_TOTAL_SELECTOR = '[data-booking-tiko-total]';
+    static WALLET_SELECTOR = '[data-booking-wallet]';
+    static WALLET_AFTER_SELECTOR = '[data-booking-wallet-after]';
+    static WALLET_MISSING_SELECTOR = '[data-booking-wallet-missing]';
+    static WALLET_AMOUNT_SELECTOR = '[data-booking-wallet-amount]';
+    static SUBMIT_SELECTOR = '[data-booking-submit]';
     static FOCUS_SELECTOR = '[data-search-select-toggle], input:not([type="hidden"]), textarea';
 
     static instances = new WeakMap();
@@ -38,6 +45,10 @@ export default class Booking {
         this.total = form.querySelector(Booking.TOTAL_SELECTOR);
         this.converted = form.querySelector(Booking.CONVERTED_SELECTOR);
         this.summaries = [...form.querySelectorAll(Booking.SUMMARY_SELECTOR)];
+        this.tikoTotal = form.querySelector(Booking.TIKO_TOTAL_SELECTOR);
+        this.wallet = form.querySelector(Booking.WALLET_SELECTOR);
+        this.submit = form.querySelector(Booking.SUBMIT_SELECTOR);
+        this.balance = Booking.number(form.dataset.balance, 0);
         this.max = Booking.number(form.dataset.max, Infinity);
         this.money = Money.options(form);
         this.prototypeName = this.template?.dataset.prototypeName || '__name__';
@@ -144,10 +155,42 @@ export default class Booking {
         return counts;
     }
 
+    payment() {
+        return this.form.querySelector(`${Booking.PAYMENT_SELECTOR}:checked`)?.value ?? this.money.payment;
+    }
+
+    updateWallet(tikos, payment) {
+        const charged = payment === Money.TIKO && tikos > 0;
+        const missing = charged && tikos > this.balance;
+
+        if (this.tikoTotal) {
+            this.tikoTotal.value = payment === Money.TIKO ? String(tikos) : '';
+        }
+
+        if (this.submit) {
+            this.submit.disabled = missing;
+        }
+
+        if (!this.wallet) {
+            return;
+        }
+
+        this.wallet.hidden = !charged;
+
+        [[Booking.WALLET_AFTER_SELECTOR, !missing], [Booking.WALLET_MISSING_SELECTOR, missing]].forEach(([selector, visible]) => {
+            const line = this.wallet.querySelector(selector);
+
+            line.hidden = !visible;
+            line.querySelector(Booking.WALLET_AMOUNT_SELECTOR).textContent = Money.tiko(Math.abs(this.balance - tikos), this.money);
+        });
+    }
+
     update() {
         const participants = this.participants();
         const counts = this.counts();
+        const payment = this.payment();
         let total = 0;
+        let tikos = 0;
 
         participants.forEach((participant, index) => {
             participant.querySelectorAll(Booking.NUMBER_SELECTOR).forEach((number) => {
@@ -179,19 +222,24 @@ export default class Booking {
             const quantity = counts.get(summary.dataset.bookingSummary) ?? 0;
             const amount = quantity * Booking.number(summary.dataset.price, 0);
 
+            const amountTikos = quantity * Booking.number(summary.dataset.tikos, 0);
+
             total += amount;
+            tikos += amountTikos;
             summary.hidden = quantity === 0;
             summary.querySelector(Booking.SUMMARY_QUANTITY_SELECTOR).textContent = String(quantity);
-            summary.querySelector(Booking.SUMMARY_AMOUNT_SELECTOR).textContent = Money.format(amount, this.money);
+            summary.querySelector(Booking.SUMMARY_AMOUNT_SELECTOR).textContent = Money.price(amount, amountTikos, this.money, payment);
         });
 
         if (this.total) {
-            this.total.textContent = Money.format(total, this.money);
+            this.total.textContent = Money.price(total, tikos, this.money, payment);
         }
 
         if (this.converted) {
-            this.converted.textContent = Money.convert(total, this.money);
+            this.converted.textContent = Money.original(total, this.money, payment);
         }
+
+        this.updateWallet(tikos, payment);
     }
 
     static number(value, fallback) {

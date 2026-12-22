@@ -79,7 +79,9 @@
             </div>
         {% endif %}
 
-        <dl class="my-event-stats">
+        {% set sales = tikos.held + tikos.paid %}
+
+        <dl class="my-event-stats{% if sales > 0 %} my-event-stats--4{% endif %}">
             <div class="my-event-stat">
                 <dt>{{ 'my_event.manage.stats.held'|trans }}</dt>
                 <dd>{{ event.unlimited ? held|compact : held|compact ~ ' / ' ~ event.capacity|compact }}</dd>
@@ -92,6 +94,12 @@
                 <dt>{{ 'my_event.manage.stats.pending'|trans }}</dt>
                 <dd>{{ pending|length }}</dd>
             </div>
+            {% if sales > 0 %}
+                <div class="my-event-stat">
+                    <dt>{{ ('my_event.manage.stats.' ~ (tikos.held > 0 ? 'tikos_held' : 'tikos_paid'))|trans }}</dt>
+                    <dd>{{ sales|tiko(trim: true) }}</dd>
+                </div>
+            {% endif %}
         </dl>
 
         {% if pending is not empty and not event.cancelled %}
@@ -187,6 +195,7 @@
                                         <span class="my-event__body">
                                             <span>{{ participant.ticketName }}</span>
                                             {% if extras %}<span class="my-event__meta">{{ extras }}</span>{% endif %}
+                                            {% if participant.reservation.total > 0 %}<span class="my-event__meta">{{ ('my_event.manage.payment.' ~ (participant.reservation.paidInTikos ? 'tiko' : 'on_site'))|trans }}</span>{% endif %}
                                         </span>
                                     </td>
                                     <td data-label="{{ 'my_event.manage.participants.code'|trans }}"><code>{{ code }}</code></td>

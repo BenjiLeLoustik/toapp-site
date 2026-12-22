@@ -1,0 +1,9 @@
+{% extends 'admin/layouts/_translation_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'shop' %}
+{% set heading = 'shop.index.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_dashboard_index') %}
+
+{% block tabs %}{{ ui.tabs(settings, locales, 'admin_shop_edit', 'admin_shop_translation_edit', locale.code) }}{% endblock %}

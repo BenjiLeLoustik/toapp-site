@@ -1,0 +1,16 @@
+{% macro coin(class = '') %}
+    <svg class="tiko-coin{{ class ? ' ' ~ class }}" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <path fill="#fbbf24" d="M24 1a23 23 0 0 0 0 46z"/>
+        <path fill="#312e81" d="M24 1a23 23 0 0 1 0 46z"/>
+        <path fill="#312e81" d="M14 12h10v24h-3V26h-5v-4h5v-5h-7z"/>
+        <path fill="#fbbf24" d="M34 12H24v24h3V26h5v-4h-5v-5h7z"/>
+    </svg>
+{% endmacro %}
+
+{% macro amount(value) %}
+    <bdi class="tiko-amount{{ value > 0 ? ' tiko-amount--in' }}">{{ value|tiko(signed: true) }}</bdi>
+{% endmacro %}
+
+{% macro discount(pack, currency) %}
+    <bdi>{% if pack.discountType.value == 'percent' %}{{ 'wallet.shop.discount_percent'|trans({value: pack.discount / 100}) }}{% else %}{{ 'wallet.shop.discount_amount'|trans({amount: pack.discount|money(currency, trim: true)}) }}{% endif %}</bdi>
+{% endmacro %}
