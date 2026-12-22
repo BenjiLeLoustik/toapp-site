@@ -109,7 +109,7 @@
                     <dl class="admin-event-details">
                         {{ _self.detail('building', 'establishment.fields.legal_name'|trans, establishment.legalName) }}
                         {{ _self.detail('hash', 'establishment.fields.siret'|trans, establishment.siret, true) }}
-                        {{ _self.detail('receipt-euro', 'establishment.fields.vat'|trans, establishment.vatNumber ?: '—', true) }}
+                        {{ _self.detail('receipt-text', 'establishment.fields.vat'|trans, establishment.vatNumber ?: '—', true) }}
                         {{ _self.detail('user-round-check', 'establishment.fields.role'|trans, establishment.requesterRole.label|trans) }}
                     </dl>
                     <div class="admin-head__actions">

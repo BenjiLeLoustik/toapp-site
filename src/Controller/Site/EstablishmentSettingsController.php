@@ -169,7 +169,10 @@ class EstablishmentSettingsController extends BaseController
         $manager = $this->establishments();
 
         return match ($tab) {
-            'presentation' => $this->createForm(EstablishmentPresentationForm::class, $manager->presentation($establishment), ['type' => $establishment->getType()]),
+            'presentation' => $this->createForm(EstablishmentPresentationForm::class, $manager->presentation($establishment), [
+                'type' => $establishment->getType(),
+                'price_marker' => $this->website()->priceMarker($establishment->getCurrency()),
+            ]),
             'contact' => $this->createForm(EstablishmentContactForm::class, $manager->contact($establishment)),
             'hours' => $this->createForm(EstablishmentHoursForm::class, $manager->hours($establishment)),
             'prices' => $this->createForm(EstablishmentPricesForm::class, $manager->prices($establishment)),

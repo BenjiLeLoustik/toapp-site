@@ -229,7 +229,7 @@ fields:
     countryCode: Pays
     companyAddress: Adresse
     companyCapital: Capital social
-    companyCapital_help: "Exemple : 1 000 €"
+    companyCapital_help: "Exemple : {amount}"
     companyLegalForm: Forme juridique
     companyLegalForm_help: "Exemple : SAS, association loi 1901, entreprise individuelle"
     companyName: Raison sociale

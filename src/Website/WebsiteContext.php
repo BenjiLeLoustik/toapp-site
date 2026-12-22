@@ -12,6 +12,7 @@ use App\Entity\WebsiteCountry;
 use App\Entity\WebsiteCurrency;
 use App\Entity\WebsiteLocale;
 use App\Entity\WebsiteMaintenance;
+use App\Helper\MoneyHelper;
 use App\Repository\ContactSettingsRepository;
 use App\Repository\WebsiteConfigRepository;
 use App\Repository\WebsiteCountryRepository;
@@ -34,6 +35,8 @@ use ReflectionMethod;
 
 class WebsiteContext
 {
+    private const PRICE_MARKER = '●';
+
     private array $loaded = [];
 
     private ?PeriodContext $period = null;
@@ -193,6 +196,13 @@ class WebsiteContext
         $default = $this->config()?->getDefaultCurrency();
 
         return $default !== null && $default->isEnabled() ? $default : ($this->currencies()[0] ?? null);
+    }
+
+    public function priceMarker(string $code): string
+    {
+        $symbol = $this->findCurrency($code)?->getSymbol() ?: MoneyHelper::symbol($code, $this->translator->getLocale());
+
+        return preg_match('/\p{Sc}/u', $symbol, $matches) === 1 ? $matches[0] : self::PRICE_MARKER;
     }
 
     public function findCurrency(string $code): ?WebsiteCurrency

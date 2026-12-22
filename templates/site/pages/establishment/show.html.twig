@@ -74,7 +74,7 @@
                         <li><i data-lucide="{{ establishment.type.icon }}"></i>{{ establishment.type.name }}</li>
                         <li><i data-lucide="map-pin"></i>{{ establishment.cityName }}</li>
                         {% if reviews.summary.average %}<li><a class="place-hero__rating" href="#place-reviews"><i data-lucide="star"></i><strong>{{ reviews.summary.average|number_format(1, ',') }}</strong><span>{{ 'establishment.reviews.count'|trans({count: reviews.summary.total}) }}</span></a></li>{% endif %}
-                        {% if establishment.priceLevel %}<li class="place-hero__price" title="{{ ('establishment.price_levels.' ~ establishment.priceLevel)|trans }}">{% for level in 1..4 %}<span{% if level > establishment.priceLevel %} class="is-off"{% endif %}>€</span>{% endfor %}</li>{% endif %}
+                        {% if establishment.priceLevel %}<li class="place-hero__price" title="{{ ('establishment.price_levels.' ~ establishment.priceLevel)|trans }}">{% set marker = website().priceMarker(establishment.currency) %}{% for level in 1..4 %}<span{% if level > establishment.priceLevel %} class="is-off"{% endif %}>{{ marker }}</span>{% endfor %}</li>{% endif %}
                         {% if opening %}
                             <li class="place-open place-open--{{ opening.open ? 'open' : 'closed' }}">
                                 <span class="place-open__dot" aria-hidden="true"></span>

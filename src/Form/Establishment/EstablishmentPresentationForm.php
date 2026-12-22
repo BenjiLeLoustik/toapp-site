@@ -97,7 +97,8 @@ class EstablishmentPresentationForm extends AbstractForm
         $levels = [];
 
         foreach (self::PRICE_LEVELS as $level) {
-            $levels['establishment.price_levels.' . $level] = (string) $level;
+            $label = $this->translator->translate('establishment.price_levels.' . $level);
+            $levels[str_repeat($options['price_marker'], $level) . ' · ' . $label] = (string) $level;
         }
 
         foreach (['logo', 'cover'] as $image) {
@@ -181,6 +182,7 @@ class EstablishmentPresentationForm extends AbstractForm
         return [
             'csrf_token_id' => 'establishment_presentation',
             'type' => null,
+            'price_marker' => '',
         ];
     }
 }

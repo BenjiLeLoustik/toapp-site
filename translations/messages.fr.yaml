@@ -1861,10 +1861,10 @@ establishment:
         6: Samedi
         7: Dimanche
     price_levels:
-        1: "€ · Petits prix"
-        2: "€€ · Prix moyens"
-        3: "€€€ · Haut de gamme"
-        4: "€€€€ · Luxe"
+        1: Petits prix
+        2: Prix moyens
+        3: Haut de gamme
+        4: Luxe
     fields:
         name: Nom de l’établissement
         name_placeholder: Le Comptoir du Port

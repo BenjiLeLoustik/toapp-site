@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Form\Admin\Website;
 
+use App\Entity\Establishment;
 use App\Form\Admin\AbstractAdminForm;
+use App\Helper\MoneyHelper;
 use App\Shared\Enum\DistanceUnit;
 use App\Website\Currencies;
 use App\Website\WebsiteContext;
@@ -14,13 +16,17 @@ use NeoPHP\Component\Form\Type\IntegerType;
 use NeoPHP\Component\Form\Type\TimeType;
 use NeoPHP\Component\Validator\Constraint\NotBlank;
 use NeoPHP\Component\Validator\Constraint\Range;
+use NeoPHP\Package\Translation\TranslationManagerInterface;
 
 class ConfigEditForm extends AbstractAdminForm
 {
     private const RADIUS_MAX = 500;
 
+    private const CAPITAL_EXAMPLE = 1000;
+
     public function __construct(
         private WebsiteContext $website,
+        private TranslationManagerInterface $translator,
     ) {
     }
 
@@ -77,9 +83,12 @@ class ConfigEditForm extends AbstractAdminForm
 
     private function addCompanyFields(FormBuilder $builder): void
     {
+        $currency = $this->website->currency();
+        $capital = MoneyHelper::format(self::CAPITAL_EXAMPLE, $currency?->getCode() ?? Establishment::DEFAULT_CURRENCY, 0, $this->translator->getLocale(), $currency?->getSymbol());
+
         $this->text($builder, 'companyName', 150, false);
         $this->text($builder, 'companyLegalForm', 100, false, ['help' => 'fields.companyLegalForm_help']);
-        $this->text($builder, 'companyCapital', 50, false, ['help' => 'fields.companyCapital_help']);
+        $this->text($builder, 'companyCapital', 50, false, ['help' => $this->translator->translate('fields.companyCapital_help', ['amount' => $capital], 'admin_messages')]);
         $this->text($builder, 'companySiret', 20, false);
         $this->text($builder, 'companyRegister', 100, false, ['help' => 'fields.companyRegister_help']);
         $this->text($builder, 'companyVat', 20, false);
