@@ -88,7 +88,7 @@
                 {% if newsletter.translations|length > 1 %}
                     <nav class="admin-tabs" aria-label="{{ 'content.tabs'|trans({}, 'admin_messages') }}">
                         {% for item in locales %}
-                            {% if newsletter.translation(item.code) is not null %}
+                            {% if item.enabled and newsletter.translation(item.code) is not null %}
                                 <a class="admin-tab" href="{{ path('admin_newsletter_show', {id: newsletter.id, locale: item.code}) }}" {% if item.code == locale.code %}aria-current="page"{% endif %}>{{ item.nativeName }}</a>
                             {% endif %}
                         {% endfor %}

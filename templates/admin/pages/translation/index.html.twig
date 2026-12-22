@@ -13,6 +13,7 @@
             {% for code, language in languages %}
                 <a class="admin-tab" href="{{ path('admin_translation_index', {locale: code}) }}" {% if code == current %}aria-current="page"{% endif %}>
                     {{ language.name }}
+                    {% if not language.enabled %}<span class="admin-tab__off">{{ 'content.disabled'|trans({}, 'admin_messages') }}</span>{% endif %}
                     <span class="{{ language.percent < 100 ? 'admin-tab__todo' : 'admin-tab__done' }}">{{ language.percent }} %</span>
                 </a>
             {% endfor %}

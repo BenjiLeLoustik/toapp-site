@@ -9,7 +9,7 @@
 {% block tabs %}
     <nav class="admin-tabs" aria-label="{{ 'content.tabs'|trans({}, 'admin_messages') }}">
         {% for item in codes %}
-            <a class="admin-tab" href="{{ path('admin_translation_edit', {locale: item, domain: domain}) }}" {% if item == code %}aria-current="page"{% endif %}>{{ item|upper }}</a>
+            <a class="admin-tab" href="{{ path('admin_translation_edit', {locale: item, domain: domain}) }}" {% if item == code %}aria-current="page"{% endif %}>{{ item|upper }}{% if item in disabled %}<span class="admin-tab__off">{{ 'content.disabled'|trans({}, 'admin_messages') }}</span>{% endif %}</a>
         {% endfor %}
     </nav>
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shared\Translation;
 
+use App\Entity\WebsiteLocale;
+use App\Repository\WebsiteLocaleRepository;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\InvalidArgumentException;
 use App\Shared\Exception\RuntimeException;
@@ -17,8 +19,11 @@ class TranslationStorage
 {
     private const KEY_PATTERN = '/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/';
 
+    private ?array $locales = null;
+
     public function __construct(
         private TranslationManagerInterface $translator,
+        private WebsiteLocaleRepository $websiteLocales,
         #[Autowire('%kernel.root_path%/var/translations')]
         private string $directory,
     ) {
@@ -56,9 +61,16 @@ class TranslationStorage
 
     public function locales(): array
     {
-        $source = $this->sourceLocale();
+        return $this->locales ??= array_values(array_unique([
+            $this->sourceLocale(),
+            ...$this->translator->getLocales(),
+            ...array_map(static fn (WebsiteLocale $locale): string => $locale->getCode(), $this->websiteLocales->findAllOrdered()),
+        ]));
+    }
 
-        return [$source, ...array_values(array_diff($this->translator->getLocales(), [$source]))];
+    public function disabledLocales(): array
+    {
+        return array_values(array_diff($this->locales(), [$this->sourceLocale(), ...$this->translator->getLocales()]));
     }
 
     public function domains(): array

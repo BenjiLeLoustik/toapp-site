@@ -35,7 +35,7 @@ class TranslationController extends AdminBaseController
         $current = $request->query->getString('locale');
 
         if (!isset($languages[$current])) {
-            $incomplete = array_filter($languages, static fn (array $language): bool => $language['percent'] < 100);
+            $incomplete = array_filter($languages, static fn (array $language): bool => $language['enabled'] && $language['percent'] < 100);
             $current = (string) (array_key_first($incomplete) ?? $this->storage()->sourceLocale());
         }
 
@@ -143,6 +143,7 @@ class TranslationController extends AdminBaseController
             'originals' => $this->storage()->original($this->storage()->sourceLocale(), $domain),
             'code' => $locale,
             'codes' => $this->storage()->locales(),
+            'disabled' => $this->storage()->disabledLocales(),
             'source' => $this->storage()->sourceLocale(),
             'domain' => $domain,
             'query' => $query,

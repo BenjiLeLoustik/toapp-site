@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shared\Translation;
 
 use App\Entity\WebsiteLocale;
+use App\Repository\WebsiteLocaleRepository;
 use App\Shared\Exception\NotFoundException;
 use App\Website\WebsiteContext;
 use NeoPHP\Package\Orm\Contract\TranslatableInterface;
@@ -14,13 +15,14 @@ class ContentLocales
 {
     public function __construct(
         private WebsiteContext $website,
+        private WebsiteLocaleRepository $locales,
         private TranslationManagerInterface $translator,
     ) {
     }
 
     public function all(): array
     {
-        return $this->website->locales();
+        return $this->locales->findAllOrdered();
     }
 
     public function source(): string
@@ -30,7 +32,7 @@ class ContentLocales
 
     public function get(string $code): WebsiteLocale
     {
-        return $this->website->findLocale($code) ?? throw new NotFoundException('locale.not_found');
+        return $this->locales->findOneByCode($code) ?? throw new NotFoundException('locale.not_found');
     }
 
     public function missing(TranslatableInterface $entity): array

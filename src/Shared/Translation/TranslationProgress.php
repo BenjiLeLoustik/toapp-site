@@ -38,6 +38,7 @@ class TranslationProgress
         $undefined = count($storage->undefined());
         $totals = [];
         $names = [];
+        $disabled = $storage->disabledLocales();
         $languages = [];
 
         foreach ($storage->domains() as $domain) {
@@ -70,6 +71,7 @@ class TranslationProgress
 
             $languages[$code] = [
                 'name' => $names[$code] ?? strtoupper($code),
+                'enabled' => !in_array($code, $disabled, true),
                 'percent' => (int) floor(($total - array_sum($missing)) * 100 / max(1, $total)),
                 'domains' => $domains,
                 'todo' => array_filter(['undefined' => $undefined] + $missing),

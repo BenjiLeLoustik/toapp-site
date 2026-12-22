@@ -19,6 +19,11 @@ class WebsiteLocaleRepository extends AbstractRepository
         );
     }
 
+    public function findAllOrdered(): array
+    {
+        return $this->findBy([], ['position' => 'ASC', 'code' => 'ASC']);
+    }
+
     public function findOneByCode(string $code): ?WebsiteLocale
     {
         return $this->findOneBy(['code' => $code]);

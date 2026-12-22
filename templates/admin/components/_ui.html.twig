@@ -100,9 +100,11 @@
 {% endmacro %}
 
 {% macro languages(entity, locales, route) %}
-    {% set done = locales|filter(locale => entity.translation(locale.code) is not null) %}
-    {% set missing = locales|filter(locale => entity.translation(locale.code) is null) %}
-    {% set total = locales|length %}
+    {% set enabled = locales|filter(locale => locale.enabled) %}
+    {% set disabled = locales|filter(locale => not locale.enabled) %}
+    {% set done = enabled|filter(locale => entity.translation(locale.code) is not null) %}
+    {% set missing = enabled|filter(locale => entity.translation(locale.code) is null) %}
+    {% set total = enabled|length %}
     {% set id = 'languages-' ~ route ~ '-' ~ entity.id %}
     {% set label = 'content.progress'|trans({count: done|length, total: total}, 'admin_messages') %}
 
@@ -121,6 +123,9 @@
                 {% endfor %}
                 {% for locale in done %}
                     <li><a class="admin-languages__item" href="{{ path(route, {id: entity.id, locale: locale.code}) }}"><span>{{ locale.nativeName }}</span><i data-lucide="check"></i><span class="sr-only">{{ 'content.done'|trans({}, 'admin_messages') }}</span></a></li>
+                {% endfor %}
+                {% for locale in disabled %}
+                    <li><a class="admin-languages__item" href="{{ path(route, {id: entity.id, locale: locale.code}) }}"><span>{{ locale.nativeName }}</span><span class="admin-tab__off">{{ 'content.disabled'|trans({}, 'admin_messages') }}</span></a></li>
                 {% endfor %}
             </ul>
         </div>
@@ -141,7 +146,7 @@
             {% set done = entity.translation(locale.code) is not null %}
             <a class="admin-tab" href="{{ path(translation, single ? {locale: locale.code} : {id: entity.id, locale: locale.code}) }}" {% if current == locale.code %}aria-current="page"{% endif %}>
                 {{ locale.nativeName }}
-                {% if not done %}<span class="admin-tab__todo">{{ 'content.todo'|trans({}, 'admin_messages') }}</span>{% endif %}
+                {% if not locale.enabled %}<span class="admin-tab__off">{{ 'content.disabled'|trans({}, 'admin_messages') }}</span>{% elseif not done %}<span class="admin-tab__todo">{{ 'content.todo'|trans({}, 'admin_messages') }}</span>{% endif %}
             </a>
         {% endfor %}
     </nav>

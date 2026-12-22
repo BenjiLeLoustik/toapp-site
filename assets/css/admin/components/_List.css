@@ -19,6 +19,14 @@
         @apply text-xs font-semibold opacity-70;
     }
 
+    .admin-tab__off {
+        @apply rounded-full bg-surface-muted px-2 py-1 text-xs leading-none font-semibold text-muted;
+
+        [aria-current="page"] > & {
+            @apply bg-background/20 text-background;
+        }
+    }
+
     .admin-tab__todo {
         @apply rounded-full bg-danger/10 px-2 py-1 text-xs leading-none font-semibold text-danger;
 

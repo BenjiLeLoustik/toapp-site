@@ -97,7 +97,7 @@ class DashboardData
 
     private function translations(): array
     {
-        $languages = $this->translations->languages();
+        $languages = array_filter($this->translations->languages(), static fn (array $language): bool => $language['enabled']);
 
         uasort($languages, static fn (array $a, array $b): int => $a['percent'] <=> $b['percent']);
 

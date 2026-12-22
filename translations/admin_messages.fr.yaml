@@ -191,6 +191,7 @@ content:
     todo: À traduire
     source: "Vous écrivez la version en {locale}. Les autres langues se traduisent ensuite, chacune sur sa page."
     done: Traduit
+    disabled: Désactivée
     progress: "{count, plural, one {# langue traduite} other {# langues traduites}} sur {total}"
     saved: Les textes de cette langue sont enregistrés.
     removed: La traduction est supprimée.
