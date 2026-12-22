@@ -7,6 +7,7 @@ namespace App\Form\Admin\Provider;
 use App\Entity\Provider;
 use App\Form\Admin\AbstractAdminForm;
 use App\Provider\ProviderManager;
+use App\Service\FormatContext;
 use NeoPHP\Component\Form\Model\FormBuilder;
 use NeoPHP\Component\Form\Type\ChoiceType;
 use NeoPHP\Component\Form\Type\EmailType;
@@ -22,6 +23,7 @@ class ProviderCreateForm extends AbstractAdminForm
 {
     public function __construct(
         private TranslationManagerInterface $translator,
+        private FormatContext $format,
     ) {
     }
 
@@ -59,10 +61,16 @@ class ProviderCreateForm extends AbstractAdminForm
         $this->text($builder, 'postalCode', 12);
         $this->text($builder, 'address', 150);
 
-        foreach (['radius' => [Provider::MAX_RADIUS, 'provider.radius.range'], 'capacity' => [Provider::MAX_CAPACITY, 'provider.capacity.range']] as $name => [$max, $message]) {
+        $unit = $this->format->distanceUnit();
+        $limits = [
+            'radius' => [(int) round($unit->fromKilometers((float) Provider::MAX_RADIUS)), 'provider.radius.range', 'radius_help_' . $unit->value],
+            'capacity' => [Provider::MAX_CAPACITY, 'provider.capacity.range', 'capacity_help'],
+        ];
+
+        foreach ($limits as $name => [$max, $message, $help]) {
             $builder->add($name, IntegerType::class, [
                 'label' => 'fields.provider_' . $name,
-                'help' => 'provider.create.' . $name . '_help',
+                'help' => 'provider.create.' . $help,
                 'attr' => ['min' => 1, 'max' => $max],
                 'constraints' => [
                     new NotBlank('admin.blank'),

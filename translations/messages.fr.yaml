@@ -1655,7 +1655,7 @@ provider:
     renamed: Votre fiche est enregistrée. Le nouveau nom doit être vérifié par notre équipe avant d’être de nouveau en ligne.
     resubmitted: Votre demande est renvoyée à notre équipe.
     legal_saved: Vos informations légales sont enregistrées.
-    zone_summary: "{city} · jusqu’à {radius} km"
+    zone_summary: "{city} · jusqu’à {radius}"
     internal: Service {site}
     internal_help: Cette prestation est assurée directement par l’équipe {site}.
     verified_help: Notre équipe a vérifié les informations professionnelles de ce prestataire.
@@ -1736,10 +1736,8 @@ provider:
         tagline_placeholder: "Exemple : Nettoyage avant et après vos soirées, 7 j/7"
         description_placeholder: Décrivez vos prestations, votre équipe et votre matériel.
         radius: Distance maximale
-        radius_help: En kilomètres autour de votre base.
+        radius_help: Autour de votre base.
         radius_presets: Distances fréquentes
-        radius_value: "{radius} km"
-        km: km
         capacity: Prestations simultanées
         capacity_help: Le nombre d’évènements que vous pouvez assurer en même temps.
         capacity_unit: évènement(s)
@@ -1768,11 +1766,11 @@ provider:
         zone: Zone d’intervention
         base: Basé à
         radius_label: Se déplace
-        radius: "Jusqu’à {radius} km autour de {city}"
-        radius_short: "Jusqu’à {radius} km"
+        radius: "Jusqu’à {radius} autour de {city}"
+        radius_short: "Jusqu’à {radius}"
         capacity_label: Disponibilité
         capacity: "{count, plural, one {Un évènement à la fois} other {Jusqu’à # évènements en même temps}}"
-        map_label: "Zone d’intervention de {radius} km autour de {city}"
+        map_label: "Zone d’intervention de {radius} autour de {city}"
         contact: Contact
 
 establishment:

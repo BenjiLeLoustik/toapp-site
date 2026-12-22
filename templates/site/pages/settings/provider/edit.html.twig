@@ -21,7 +21,7 @@
                 </div>
                 <ul class="pro-head__facts">
                     <li><i data-lucide="{{ provider.icon }}"></i><span>{{ provider.categoryList|map(category => category.name)|join(' · ') }}</span></li>
-                    <li><i data-lucide="radar"></i><span>{{ 'provider.zone_summary'|trans({city: provider.cityName, radius: provider.radius}) }}</span></li>
+                    <li><i data-lucide="radar"></i><span>{{ 'provider.zone_summary'|trans({city: provider.cityName, radius: provider.radius|distance(rounded: true)}) }}</span></li>
                 </ul>
             </div>
         </div>
@@ -175,7 +175,7 @@
                             <p class="settings-row__help">{{ 'provider.sections.radius_help'|trans }}</p>
                         </div>
                         <div class="settings-row__control settings-row__fields">
-                            {{ pro.radius(view.radius, radiusPresets) }}
+                            {{ pro.radius(view.radius) }}
                         </div>
                     </div>
 

@@ -22,7 +22,8 @@ class DistanceViewHelper implements ViewFilterInterface
     public function __invoke(
         int|float|null $kilometers,
         DistanceUnit|string|null $unit = null,
-        ?string $locale = null
+        ?string $locale = null,
+        bool $rounded = false
     ): string {
         if ($kilometers === null) {
             return '';
@@ -34,6 +35,7 @@ class DistanceViewHelper implements ViewFilterInterface
             (float) $kilometers,
             $unit ?? $this->context->distanceUnit(),
             $locale ?? $this->context->locale(),
+            $rounded,
         );
     }
 }

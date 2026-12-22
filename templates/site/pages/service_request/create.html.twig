@@ -43,7 +43,7 @@
                             <div class="service-recipient__body">
                                 <strong>{{ provider.name }}</strong>
                                 <span>{{ provider.categoryList|map(category => category.name)|join(' · ') }}</span>
-                                <span>{{ 'provider.zone_summary'|trans({city: provider.cityName, radius: provider.radius}) }}</span>
+                                <span>{{ 'provider.zone_summary'|trans({city: provider.cityName, radius: provider.radius|distance(rounded: true)}) }}</span>
                             </div>
                         </div>
 

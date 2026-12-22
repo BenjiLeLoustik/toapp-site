@@ -56,6 +56,7 @@ class ConfigEditForm extends AbstractAdminForm
         $this->choice($builder, 'distanceUnit', $units);
         $builder->add('searchRadius', IntegerType::class, [
             'label' => 'fields.searchRadius',
+            'help' => 'fields.searchRadius_help',
             'constraints' => [
                 new NotBlank('admin.blank'),
                 new Range(min: 1, max: self::RADIUS_MAX, notInRangeMessage: 'admin.radius'),

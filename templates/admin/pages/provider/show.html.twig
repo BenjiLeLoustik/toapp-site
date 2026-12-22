@@ -64,7 +64,7 @@
                 <ul class="admin-meta">
                     {% for category in provider.categoryList %}<li><i data-lucide="{{ category.icon }}"></i>{{ category.name }}</li>{% endfor %}
                     <li><i data-lucide="map-pin"></i>{{ provider.fullAddress }}</li>
-                    <li><i data-lucide="radar"></i>{{ 'provider.show.radius'|trans({radius: provider.radius}, 'admin_messages') }}</li>
+                    <li><i data-lucide="radar"></i>{{ 'provider.show.radius'|trans({radius: provider.radius|distance(rounded: true)}, 'admin_messages') }}</li>
                     <li><i data-lucide="layers"></i>{{ 'provider.show.capacity'|trans({count: provider.capacity}, 'admin_messages') }}</li>
                     <li><i data-lucide="send"></i>{{ (provider.createdBy ? 'provider.show.created' : 'establishment.show.submitted')|trans({date: provider.submittedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short'), name: provider.createdBy ? (provider.createdBy.fullName ?: provider.createdBy.email) : ''}, 'admin_messages') }}</li>
                 </ul>

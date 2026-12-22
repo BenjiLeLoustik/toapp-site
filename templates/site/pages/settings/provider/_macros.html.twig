@@ -67,17 +67,18 @@
     {% do field.setRendered %}
 {% endmacro %}
 
-{% macro radius(field, presets) %}
+{% macro radius(field) %}
+    {% set unit = field.vars.attr['data-unit'] %}
     <div class="field provider-radius" data-component="radius-field">
         {{ form_label(field) }}
         <div class="provider-radius__control">
             <div class="provider-radius__input">
                 {{ form_widget(field, {attr: {class: 'input', 'data-radius-input': ''}}) }}
-                <span class="provider-radius__unit" aria-hidden="true">{{ 'provider.fields.km'|trans }}</span>
+                <span class="provider-radius__unit" aria-hidden="true">{{ unit }}</span>
             </div>
             <div class="provider-radius__presets" role="group" aria-label="{{ 'provider.fields.radius_presets'|trans }}">
-                {% for preset in presets %}
-                    <button type="button" class="provider-radius__preset" data-radius-preset="{{ preset }}" aria-pressed="false">{{ 'provider.fields.radius_value'|trans({radius: preset}) }}</button>
+                {% for preset in constant('App\\Form\\Provider\\ProviderZoneForm::RADIUS_PRESETS')[unit] %}
+                    <button type="button" class="provider-radius__preset" data-radius-preset="{{ preset }}" aria-pressed="false">{{ preset ~ ' ' ~ unit }}</button>
                 {% endfor %}
             </div>
         </div>

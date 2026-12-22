@@ -69,7 +69,7 @@
                     {% if provider %}
                         <ul class="report-facts">
                             <li>{{ provider.owner.fullName ?: provider.owner.email }} · {{ provider.owner.email }}</li>
-                            <li>{{ 'provider.index.zone'|trans({city: provider.cityName, radius: provider.radius}, 'admin_messages') }}</li>
+                            <li>{{ 'provider.index.zone'|trans({city: provider.cityName, radius: provider.radius|distance(rounded: true)}, 'admin_messages') }}</li>
                             <li>{{ 'provider.show.capacity'|trans({count: provider.capacity}, 'admin_messages') }}</li>
                         </ul>
                     {% else %}

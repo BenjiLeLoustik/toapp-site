@@ -128,7 +128,6 @@ class ProviderSettingsController extends BaseController
             'maxPhotos' => ProviderManager::MAX_PHOTOS,
             'csrfId' => self::CSRF_ID,
             'categoryIcons' => $manager->categoryIcons(),
-            'radiusPresets' => ProviderZoneForm::RADIUS_PRESETS,
         ]);
     }
 

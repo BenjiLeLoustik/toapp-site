@@ -224,7 +224,7 @@ fields:
     internal: Prestataire interne
     invite: Envoyer l’invitation par e-mail
     provider_categories: Métiers
-    provider_radius: Distance maximale (km)
+    provider_radius: Distance maximale
     provider_capacity: Prestations en même temps
     countryCode: Pays
     companyAddress: Adresse
@@ -339,6 +339,7 @@ fields:
     removeCover: Retirer l’image
     removeImage: Retirer l’image
     searchRadius: Rayon de recherche par défaut
+    searchRadius_help: Toujours en kilomètres. Il est converti pour les visiteurs qui utilisent les miles.
     slogan: Slogan
     slogan_help: 180 caractères maximum.
     startsAt: Début
@@ -1839,7 +1840,7 @@ provider:
         empty: Aucun prestataire pour le moment.
         all_categories: Tous les métiers
         all_kinds: Internes et externes
-        zone: "{city} · {radius} km"
+        zone: "{city} · {radius}"
     create:
         title: Nouveau prestataire
         submit: Créer le prestataire
@@ -1852,13 +1853,14 @@ provider:
         account_lead: Un compte prestataire est créé avec cette adresse. Il ne peut ni créer d’évènement ni réserver, seulement gérer sa fiche et répondre aux demandes.
         zone: Base et zone d’intervention
         zone_lead: Les organisateurs verront ce prestataire si leur évènement est dans sa zone.
-        radius_help: Distance maximale autour de la base, en kilomètres.
+        radius_help_km: Distance maximale autour de la base, en kilomètres.
+        radius_help_mi: Distance maximale autour de la base, en miles.
         capacity_help: Nombre d’évènements qu’il peut assurer sur le même créneau.
         invitation: Invitation
         invite_help: Le prestataire reçoit un lien pour choisir son mot de passe, valable 7 jours.
     show:
         created: "Créé le {date} par {name}"
-        radius: "Jusqu’à {radius} km"
+        radius: "Jusqu’à {radius}"
         capacity: "{count, plural, one {# prestation à la fois} other {# prestations en même temps}}"
         account: Compte prestataire
         content: Contenu de la fiche

@@ -79,7 +79,7 @@
                         {% if reviews.summary.average %}<li><a class="place-hero__rating" href="#place-reviews"><i data-lucide="star"></i><strong>{{ reviews.summary.average|number_format(1, ',') }}</strong><span>{{ 'establishment.reviews.count'|trans({count: reviews.summary.total}) }}</span></a></li>{% endif %}
                         {% if categories is not empty %}<li><i data-lucide="{{ provider.icon }}"></i>{{ categories|map(category => category.name)|join(' · ') }}</li>{% endif %}
                         <li><i data-lucide="map-pin"></i>{{ provider.cityName }}</li>
-                        <li><i data-lucide="radar"></i>{{ 'provider.show.radius_short'|trans({radius: radius}) }}</li>
+                        <li><i data-lucide="radar"></i>{{ 'provider.show.radius_short'|trans({radius: radius|distance(rounded: true)}) }}</li>
                     </ul>
                 </div>
 
@@ -292,7 +292,7 @@
                              data-zoom-in="{{ 'event.location.zoom_in'|trans }}"
                              data-zoom-out="{{ 'event.location.zoom_out'|trans }}"
                              data-consent="external">
-                            <div class="event-location__canvas" data-map-canvas role="img" aria-label="{{ 'provider.show.map_label'|trans({city: provider.cityName, radius: radius}) }}"></div>
+                            <div class="event-location__canvas" data-map-canvas role="img" aria-label="{{ 'provider.show.map_label'|trans({city: provider.cityName, radius: radius|distance(rounded: true)}) }}"></div>
                             <div class="event-location__consent" data-map-consent {% if allowed %}hidden{% endif %}>
                                 <span class="event-location__consent-icon" aria-hidden="true"><i data-lucide="map"></i></span>
                                 <p class="event-location__consent-title">{{ 'event.location.consent.title'|trans }}</p>
@@ -319,7 +319,7 @@
                                 <span class="place-contact__icon" aria-hidden="true"><i data-lucide="radar"></i></span>
                                 <span class="place-contact__text">
                                     <span class="place-contact__label">{{ 'provider.show.radius_label'|trans }}</span>
-                                    <span class="place-contact__value">{{ 'provider.show.radius'|trans({radius: radius, city: provider.cityName}) }}</span>
+                                    <span class="place-contact__value">{{ 'provider.show.radius'|trans({radius: radius|distance(rounded: true), city: provider.cityName}) }}</span>
                                 </span>
                             </div>
                         </li>

@@ -55,7 +55,7 @@ class ProviderController extends AdminBaseController
     {
         $manager = $this->providers();
         $form = $this->createForm(ProviderCreateForm::class, [
-            'radius' => Provider::DEFAULT_RADIUS,
+            'radius' => $manager->displayedRadius(Provider::DEFAULT_RADIUS),
             'capacity' => Provider::DEFAULT_CAPACITY,
             'invite' => true,
         ], ['categories' => $manager->categoryChoices()]);

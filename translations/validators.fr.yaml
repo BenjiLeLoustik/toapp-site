@@ -174,7 +174,7 @@ provider:
         too_many: "Choisissez au plus {{ limit }} métiers."
     radius:
         blank: Indiquez une distance maximale.
-        range: "Indiquez une distance entre {{ min }} et {{ max }} km."
+        range: "Indiquez une distance entre {{ min }} et {{ max }}."
     capacity:
         blank: Indiquez le nombre de prestations simultanées.
         range: "Indiquez un nombre entre {{ min }} et {{ max }}."

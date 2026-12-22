@@ -32,7 +32,7 @@
             <td data-label="{{ 'columns.provider_categories'|trans({}, 'admin_messages') }}">
                 {{ list|slice(0, 2)|map(item => item.name)|join(', ') }}{% if list|length > 2 %} +{{ list|length - 2 }}{% endif %}
             </td>
-            <td data-label="{{ 'columns.provider_zone'|trans({}, 'admin_messages') }}">{{ 'provider.index.zone'|trans({city: provider.cityName, radius: provider.radius}, 'admin_messages') }}</td>
+            <td data-label="{{ 'columns.provider_zone'|trans({}, 'admin_messages') }}">{{ 'provider.index.zone'|trans({city: provider.cityName, radius: provider.radius|distance(rounded: true)}, 'admin_messages') }}</td>
             <td data-label="{{ 'columns.submitted'|trans({}, 'admin_messages') }}">{{ provider.submittedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
             <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.badge(('provider.status.' ~ provider.status.value)|trans({}, 'admin_messages'), provider.status.tone) }}</td>
             <td>

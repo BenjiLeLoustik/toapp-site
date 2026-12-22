@@ -22,6 +22,7 @@ use App\Repository\LocalityRepository;
 use App\Repository\ProviderCategoryRepository;
 use App\Repository\ProviderRepository;
 use App\Repository\UserRepository;
+use App\Service\FormatContext;
 use App\Service\ImageStorage;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\NotFoundException;
@@ -79,6 +80,7 @@ class ProviderManager
         private NotificationManager $notifications,
         private RoutingManagerInterface $routing,
         private WebsiteContext $website,
+        private FormatContext $format,
         private UserPasswordHasher $hasher,
         private UserTokenSigner $signer,
     ) {
@@ -306,13 +308,18 @@ class ProviderManager
         return $renamed;
     }
 
+    public function displayedRadius(int $kilometers): int
+    {
+        return max(1, (int) round($this->format->distanceUnit()->fromKilometers((float) $kilometers)));
+    }
+
     public function zone(Provider $provider): array
     {
         return [
             'locality' => $this->currentLocality($provider)?->getId(),
             'postalCode' => $provider->getPostalCode(),
             'address' => $provider->getAddress(),
-            'radius' => $provider->getRadius(),
+            'radius' => $this->displayedRadius($provider->getRadius()),
             'capacity' => $provider->getCapacity(),
         ];
     }
@@ -569,8 +576,17 @@ class ProviderManager
             ->setCity($this->cities->findOrCreate($locality))
             ->setRegion($locality->getArea())
             ->setCoordinates($position->getLatitude(), $position->getLongitude())
-            ->setRadius((int) ($data['radius'] ?? Provider::DEFAULT_RADIUS))
+            ->setRadius($this->storedRadius($provider, $data['radius'] ?? null))
             ->setCapacity((int) ($data['capacity'] ?? $provider->getCapacity()));
+    }
+
+    private function storedRadius(Provider $provider, mixed $radius): int
+    {
+        if ($radius === null || (int) $radius === $this->displayedRadius($provider->getRadius())) {
+            return $provider->getRadius();
+        }
+
+        return (int) round($this->format->distanceUnit()->toKilometers((float) $radius));
     }
 
     private function applyLegal(Provider $provider, array $data, UploadedFile $proof): void

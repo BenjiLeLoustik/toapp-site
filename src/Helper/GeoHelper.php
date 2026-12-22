@@ -47,7 +47,8 @@ class GeoHelper
     public static function formatDistance(
         float $kilometers,
         DistanceUnit $unit = DistanceUnit::Kilometer,
-        ?string $locale = null
+        ?string $locale = null,
+        bool $rounded = false
     ): string {
         $formatter = new NumberFormatter($locale ?? Locale::getDefault(), NumberFormatter::DECIMAL);
 
@@ -58,7 +59,7 @@ class GeoHelper
         }
 
         $distance = $unit->fromKilometers($kilometers);
-        $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $distance < 10 ? 1 : 0);
+        $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $distance < 10 && !$rounded ? 1 : 0);
 
         return $formatter->format($distance) . "\u{00A0}" . $unit->value;
     }
