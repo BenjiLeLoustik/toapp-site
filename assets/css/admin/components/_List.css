@@ -50,7 +50,7 @@
             }
 
             & .search-select {
-                @apply sm:ml-auto sm:w-64;
+                @apply sm:ms-auto sm:w-64;
             }
         }
 
@@ -62,7 +62,7 @@
             }
 
             & .search-select {
-                @apply sm:ml-0 sm:w-52;
+                @apply sm:ms-0 sm:w-52;
             }
         }
     }
@@ -82,7 +82,7 @@
     }
 
     .admin-languages__toggle {
-        @apply inline-flex h-9 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-surface pr-3 pl-3.5 text-sm font-medium whitespace-nowrap text-foreground transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+        @apply inline-flex h-9 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-surface pe-3 ps-3.5 text-sm font-medium whitespace-nowrap text-foreground transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
 
         & .lucide {
             @apply size-4 shrink-0 text-muted transition-transform;
@@ -110,7 +110,7 @@
     }
 
     .admin-languages__panel {
-        @apply fixed inset-auto m-0 w-72 max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl border border-border bg-surface p-0 text-left text-foreground shadow-xl;
+        @apply fixed inset-auto m-0 w-72 max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl border border-border bg-surface p-0 text-start text-foreground shadow-xl;
     }
 
     .admin-languages__title {

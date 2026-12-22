@@ -36,6 +36,10 @@ export default class Carousel {
         this.update();
     }
 
+    get sign() {
+        return getComputedStyle(this.track).direction === 'rtl' ? -1 : 1;
+    }
+
     step() {
         const item = this.track.firstElementChild;
 
@@ -52,7 +56,7 @@ export default class Carousel {
     move(direction) {
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        this.track.scrollBy({ left: direction * this.step(), behavior: reduce ? 'auto' : 'smooth' });
+        this.track.scrollBy({ left: this.sign * direction * this.step(), behavior: reduce ? 'auto' : 'smooth' });
     }
 
     schedule() {
@@ -68,16 +72,17 @@ export default class Carousel {
 
     update() {
         const max = this.track.scrollWidth - this.track.clientWidth;
+        const position = Math.abs(this.track.scrollLeft);
         const scrollable = max > Carousel.EDGE;
 
         this.element.classList.toggle(Carousel.SCROLLABLE_CLASS, scrollable);
 
         if (this.previous) {
-            this.previous.disabled = !scrollable || this.track.scrollLeft <= Carousel.EDGE;
+            this.previous.disabled = !scrollable || position <= Carousel.EDGE;
         }
 
         if (this.next) {
-            this.next.disabled = !scrollable || this.track.scrollLeft >= max - Carousel.EDGE;
+            this.next.disabled = !scrollable || position >= max - Carousel.EDGE;
         }
     }
 
@@ -88,7 +93,7 @@ export default class Carousel {
 
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
             event.preventDefault();
-            this.move(event.key === 'ArrowLeft' ? -1 : 1);
+            this.move(this.sign * (event.key === 'ArrowLeft' ? -1 : 1));
         }
     }
 }

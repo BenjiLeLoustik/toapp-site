@@ -28,10 +28,10 @@
     }
 
     .carousel__arrow--previous {
-        @apply -left-5;
+        @apply -start-5;
     }
 
     .carousel__arrow--next {
-        @apply -right-5;
+        @apply -end-5;
     }
 }

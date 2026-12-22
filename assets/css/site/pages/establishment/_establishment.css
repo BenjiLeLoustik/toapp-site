@@ -65,7 +65,7 @@
     }
 
     .event-card__verified {
-        @apply absolute -right-1.5 -bottom-1.5 flex size-4.5 items-center justify-center rounded-full bg-surface text-primary;
+        @apply absolute -end-1.5 -bottom-1.5 flex size-4.5 items-center justify-center rounded-full bg-surface text-primary;
 
         & .lucide {
             @apply size-3.5;
@@ -362,15 +362,15 @@
     }
 
     .place-viewer__close {
-        @apply top-4 right-4;
+        @apply top-4 end-4;
     }
 
     .place-viewer__nav--previous {
-        @apply left-4;
+        @apply start-4;
     }
 
     .place-viewer__nav--next {
-        @apply right-4;
+        @apply end-4;
     }
 
     .place-viewer__counter {
@@ -473,7 +473,7 @@
         }
 
         & .place-menu__price {
-            @apply text-right leading-6;
+            @apply text-end leading-6;
         }
     }
 
@@ -621,7 +621,7 @@
         @apply size-4 shrink-0 text-muted transition-transform motion-reduce:transition-none;
 
         .place-contact__row:hover & {
-            @apply translate-x-0.5 text-primary;
+            @apply translate-x-0.5 text-primary rtl:-translate-x-0.5;
         }
     }
 
@@ -697,7 +697,7 @@
     }
 
     .place-rating__count {
-        @apply text-right text-muted tabular-nums;
+        @apply text-end text-muted tabular-nums;
     }
 
     .place-review-form {
@@ -837,7 +837,7 @@
     }
 
     .place-review__report {
-        @apply ml-auto text-xs text-muted;
+        @apply ms-auto text-xs text-muted;
 
         & .lucide {
             @apply size-3.5;

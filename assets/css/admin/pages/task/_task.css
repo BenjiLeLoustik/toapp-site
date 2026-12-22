@@ -129,7 +129,7 @@
         }
 
         .task-row--mine &::after {
-            @apply ml-2 inline-block size-2 rounded-full bg-primary align-middle content-[''];
+            @apply ms-2 inline-block size-2 rounded-full bg-primary align-middle content-[''];
         }
     }
 
@@ -334,7 +334,7 @@
     }
 
     .task-thread {
-        @apply flex min-h-0 flex-col border-t border-border bg-surface-muted/40 lg:border-t-0 lg:border-l;
+        @apply flex min-h-0 flex-col border-t border-border bg-surface-muted/40 lg:border-t-0 lg:border-s;
 
         & > .task-block__title {
             @apply px-5 pt-5 pb-3;
@@ -349,7 +349,7 @@
         @apply flex items-start gap-2.5 text-xs/relaxed text-muted;
 
         & time {
-            @apply ml-1 whitespace-nowrap opacity-70;
+            @apply ms-1 whitespace-nowrap opacity-70;
         }
     }
 
@@ -384,7 +384,7 @@
     }
 
     .task-message__body {
-        @apply min-w-0 flex-1 rounded-2xl rounded-tl-md border border-border bg-surface px-3.5 py-2.5;
+        @apply min-w-0 flex-1 rounded-2xl rounded-ss-md border border-border bg-surface px-3.5 py-2.5;
 
         .task-message--mine & {
             @apply border-primary/20 bg-primary/5;
@@ -392,7 +392,7 @@
     }
 
     .task-message__head {
-        @apply flex items-baseline justify-between gap-2 pr-6 text-xs;
+        @apply flex items-baseline justify-between gap-2 pe-6 text-xs;
 
         & strong {
             @apply truncate font-semibold text-foreground;
@@ -416,7 +416,7 @@
     }
 
     .task-message__remove {
-        @apply absolute top-1 right-1 opacity-0 transition-opacity;
+        @apply absolute top-1 end-1 opacity-0 transition-opacity;
 
         .task-message:hover &,
         &:focus-within {

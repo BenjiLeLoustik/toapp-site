@@ -17,7 +17,7 @@
 {% endblock %}
 
 {% block form %}
-    <div class="admin-card" lang="{{ locale.code|replace({'_': '-'}) }}">{{ block('fields') }}</div>
+    <div class="admin-card" lang="{{ locale.code|replace({'_': '-'}) }}" data-text-direction="{{ locale.direction.value }}">{{ block('fields') }}</div>
 {% endblock %}
 
 {% block fields %}{{ field.rows(view) }}{% endblock %}

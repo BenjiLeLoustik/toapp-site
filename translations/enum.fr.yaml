@@ -2,6 +2,10 @@ distance_unit:
     km: Kilomètres
     mi: Miles
 
+text_direction:
+    ltr: De gauche à droite
+    rtl: De droite à gauche
+
 period:
     day: Jour
     night: Nuit

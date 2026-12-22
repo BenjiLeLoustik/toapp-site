@@ -54,11 +54,12 @@ export default class Popover {
         const anchor = this.button.getBoundingClientRect();
         const {offsetWidth: width, offsetHeight: height} = this.panel;
         const right = document.documentElement.clientWidth - width - Popover.GAP;
+        const start = getComputedStyle(this.button).direction === 'rtl' ? anchor.right - width : anchor.left;
         const below = anchor.bottom + Popover.GAP;
         const above = anchor.top - Popover.GAP - height;
         const top = below + height > window.innerHeight && above >= 0 ? above : below;
 
-        this.panel.style.left = `${Math.max(Popover.GAP, Math.min(anchor.left, right))}px`;
+        this.panel.style.left = `${Math.max(Popover.GAP, Math.min(start, right))}px`;
         this.panel.style.top = `${Math.max(Popover.GAP, Math.min(top, window.innerHeight - height - Popover.GAP))}px`;
     }
 }

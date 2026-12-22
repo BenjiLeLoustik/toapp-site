@@ -165,9 +165,10 @@ export default class IconPicker extends SearchSelect {
     }
 
     onListKeydown(event) {
+        const sign = getComputedStyle(this.list).direction === 'rtl' ? -1 : 1;
         const steps = {
-            ArrowLeft: -1,
-            ArrowRight: 1,
+            ArrowLeft: -sign,
+            ArrowRight: sign,
             ArrowUp: -this.columns(),
             ArrowDown: this.columns(),
         };

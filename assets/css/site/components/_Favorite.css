@@ -22,7 +22,7 @@
     }
 
     .event-card__favorite {
-        @apply absolute right-3 bottom-3 z-10;
+        @apply absolute end-3 bottom-3 z-10;
     }
 
     .favorite-button--full {
@@ -34,7 +34,7 @@
     }
 
     .event-hero__favorite {
-        @apply absolute right-4 bottom-4 z-10 flex sm:right-6 sm:bottom-6;
+        @apply absolute end-4 bottom-4 z-10 flex sm:end-6 sm:bottom-6;
     }
 
     .favorite-past {

@@ -84,7 +84,7 @@
     }
 
     .status-card__return {
-        @apply mt-8 flex w-full items-center gap-4 rounded-2xl border border-border bg-surface-muted/60 px-4 py-3 text-left;
+        @apply mt-8 flex w-full items-center gap-4 rounded-2xl border border-border bg-surface-muted/60 px-4 py-3 text-start;
     }
 
     .status-card__return-icon {

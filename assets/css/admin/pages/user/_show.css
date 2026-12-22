@@ -4,7 +4,7 @@
     }
 
     .user-card__banner {
-        @apply h-28 bg-linear-to-r from-primary/25 to-primary/5 sm:h-36;
+        @apply h-28 bg-linear-to-r from-primary/25 to-primary/5 sm:h-36 rtl:bg-linear-to-l;
 
         & img {
             @apply size-full object-cover;

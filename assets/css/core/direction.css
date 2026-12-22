@@ -1,0 +1,27 @@
+@layer base {
+    [data-text-direction="rtl"] :is(input[type="text"], textarea, [data-markdown-preview]),
+    textarea[data-text-direction="rtl"] {
+        direction: rtl;
+    }
+
+    [data-text-direction="ltr"] :is(input[type="text"], textarea, [data-markdown-preview]),
+    textarea[data-text-direction="ltr"] {
+        direction: ltr;
+    }
+
+    [dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"]) {
+        direction: ltr;
+        text-align: right;
+    }
+
+    [dir="rtl"] :is(code, pre) {
+        direction: ltr;
+        unicode-bidi: isolate;
+    }
+}
+
+@layer components {
+    [dir="rtl"] :is(.lucide-arrow-left, .lucide-arrow-right, .lucide-chevron-left, .lucide-chevron-right, .lucide-send, .lucide-send-horizontal, .lucide-reply, .lucide-log-in, .lucide-log-out, .lucide-external-link, .lucide-align-left, .lucide-list-checks, .lucide-list-todo) {
+        scale: -1 1;
+    }
+}

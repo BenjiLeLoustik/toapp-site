@@ -4,7 +4,7 @@
     }
 
     .search-select__toggle {
-        @apply flex cursor-pointer items-center justify-between gap-3 pr-4 text-left;
+        @apply flex cursor-pointer items-center justify-between gap-3 pe-4 text-start;
 
         & .lucide {
             @apply size-4 shrink-0 text-muted transition-transform;
@@ -93,7 +93,7 @@
         @apply flex shrink-0;
 
         .search-select__value & {
-            @apply mr-3 inline-flex align-middle;
+            @apply me-3 inline-flex align-middle;
         }
 
         .search-select__option & .lucide,

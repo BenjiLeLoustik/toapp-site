@@ -20,7 +20,7 @@
     }
 
     .trust-badge__level {
-        @apply border-l border-current/30 pl-1.5 font-medium;
+        @apply border-s border-current/30 ps-1.5 font-medium;
     }
 
     .rating {

@@ -12,7 +12,8 @@
     }
 
     .phone-input {
-        @apply flex flex-wrap gap-2;
+        @apply flex flex-wrap gap-2 rtl:justify-end;
+        direction: ltr;
 
         & .input {
             @apply px-2 text-center tabular-nums;

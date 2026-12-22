@@ -28,7 +28,7 @@
         </div>
     {% endif %}
 
-    <div class="admin-card" lang="{{ locale.code|replace({'_': '-'}) }}">
+    <div class="admin-card" lang="{{ locale.code|replace({'_': '-'}) }}" data-text-direction="{{ locale.direction.value }}">
         {{ field.row(view.title) }}
         {{ field.row(view.description) }}
         {{ markdown.editor(view.content, 'fields.page_content_help', path('admin_page_preview')) }}

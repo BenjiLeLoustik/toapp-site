@@ -68,7 +68,7 @@
     }
 
     .dashboard-meta {
-        @apply shrink-0 text-right text-sm text-muted;
+        @apply shrink-0 text-end text-sm text-muted;
     }
 
     .dashboard-grid .admin-list > li > a {
@@ -140,7 +140,7 @@
     }
 
     .chart__scale {
-        @apply -my-2 flex h-52 shrink-0 flex-col justify-between text-right text-xs leading-4 text-muted tabular-nums;
+        @apply -my-2 flex h-52 shrink-0 flex-col justify-between text-end text-xs leading-4 text-muted tabular-nums;
     }
 
     .chart__plot {
@@ -175,11 +175,11 @@
         }
 
         .chart__slot--start & {
-            @apply left-0 translate-x-0;
+            @apply start-0 translate-x-0;
         }
 
         .chart__slot--end & {
-            @apply right-0 left-auto translate-x-0;
+            @apply end-0 start-auto translate-x-0;
         }
     }
 
@@ -260,7 +260,7 @@
     }
 
     .task--mine .task__title::after {
-        @apply ml-2 inline-block size-2 rounded-full bg-primary align-middle;
+        @apply ms-2 inline-block size-2 rounded-full bg-primary align-middle;
         content: "";
     }
 
@@ -281,7 +281,7 @@
     }
 
     .task__body {
-        @apply flex min-w-0 flex-1 cursor-pointer flex-col gap-1.5 text-left;
+        @apply flex min-w-0 flex-1 cursor-pointer flex-col gap-1.5 text-start;
     }
 
     .task__title {
@@ -381,7 +381,7 @@
     }
 
     .task-form__delete {
-        @apply mr-auto text-danger hover:bg-danger/10 hover:text-danger;
+        @apply me-auto text-danger hover:bg-danger/10 hover:text-danger;
     }
 
     .admin-search__field {

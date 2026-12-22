@@ -53,7 +53,7 @@
         }
 
         &:has([data-image-preview-image]:not([hidden])) .image-input__body {
-            @apply absolute right-3 bottom-3 rounded-full bg-surface/90 px-3 py-2 backdrop-blur;
+            @apply absolute end-3 bottom-3 rounded-full bg-surface/90 px-3 py-2 backdrop-blur;
 
             & .image-input__title {
                 @apply text-xs leading-none;

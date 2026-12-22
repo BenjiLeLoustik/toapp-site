@@ -124,15 +124,15 @@
         }
 
         & ul {
-            @apply list-disc pl-6;
+            @apply list-disc ps-6;
         }
 
         & ol {
-            @apply list-decimal pl-6;
+            @apply list-decimal ps-6;
         }
 
         & li {
-            @apply pl-1 marker:text-primary;
+            @apply ps-1 marker:text-primary;
 
             & + li {
                 @apply mt-2;
@@ -160,7 +160,7 @@
         }
 
         & table {
-            @apply block w-full overflow-x-auto border-collapse text-left text-base;
+            @apply block w-full overflow-x-auto border-collapse text-start text-base;
         }
 
         & :is(th, td) {

@@ -12,11 +12,11 @@
     }
 
     .auth__bubble--one {
-        @apply -top-24 -left-24 size-112 bg-primary/30;
+        @apply -top-24 -start-24 size-112 bg-primary/30;
     }
 
     .auth__bubble--two {
-        @apply -right-32 -bottom-32 size-128 bg-indigo-300/40 [animation-delay:-10s] dark:bg-indigo-900/60;
+        @apply -end-32 -bottom-32 size-128 bg-indigo-300/40 [animation-delay:-10s] dark:bg-indigo-900/60;
     }
 
     .auth {

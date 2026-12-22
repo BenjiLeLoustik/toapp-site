@@ -88,7 +88,7 @@
     }
 
     .log-export__option {
-        @apply relative flex h-9 cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-surface pr-3 pl-4 text-sm font-medium text-foreground transition-colors select-none hover:border-foreground has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+        @apply relative flex h-9 cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-surface pe-3 ps-4 text-sm font-medium text-foreground transition-colors select-none hover:border-foreground has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
 
         & input {
             @apply sr-only;

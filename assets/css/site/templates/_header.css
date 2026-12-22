@@ -19,7 +19,7 @@
         @apply flex items-baseline font-heading text-3xl font-bold tracking-tight;
 
         & [data-error] {
-            @apply left-0;
+            @apply start-0;
         }
     }
 
@@ -56,7 +56,7 @@
     }
 
     .site-header__account {
-        @apply flex items-center gap-1.5 rounded-full p-0.5 pr-2 text-muted transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-expanded:bg-surface-muted aria-expanded:text-foreground;
+        @apply flex items-center gap-1.5 rounded-full p-0.5 pe-2 text-muted transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-expanded:bg-surface-muted aria-expanded:text-foreground;
 
         & .lucide {
             @apply size-4 transition-transform;

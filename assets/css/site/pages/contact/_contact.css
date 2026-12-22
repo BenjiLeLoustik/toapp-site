@@ -12,11 +12,11 @@
         }
 
         &::before {
-            @apply -top-32 -left-24 size-80 bg-white/15;
+            @apply -top-32 -start-24 size-80 bg-white/15;
         }
 
         &::after {
-            @apply -right-24 -bottom-32 size-112 bg-indigo-950/50;
+            @apply -end-24 -bottom-32 size-112 bg-indigo-950/50;
         }
     }
 

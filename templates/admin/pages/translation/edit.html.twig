@@ -43,7 +43,7 @@
                         {% endif %}
                     </div>
                     <div class="field">
-                        {{ form_widget(input, {attr: {class: 'input--textarea', lang: code|replace({'_': '-'}), 'aria-label': key}}) }}
+                        {{ form_widget(input, {attr: {class: 'input--textarea', lang: code|replace({'_': '-'}), 'aria-label': key, 'data-text-direction': direction}}) }}
                         {{ form_errors(input) }}
                     </div>
                 </li>

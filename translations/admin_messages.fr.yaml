@@ -103,6 +103,7 @@ state:
     no: "Non"
 
 columns:
+    direction: Sens d’écriture
     access: Accès
     establishment: Établissement
     establishment_type: Type
@@ -298,6 +299,9 @@ fields:
     dayStart: Début de ToDay
     defaultLocale: Langue principale
     description: Description
+    textDirection: Sens d’écriture
+    textDirection_automatic: Automatique, selon la langue
+    textDirection_help: "L’arabe ou l’hébreu, par exemple, s’écrivent de droite à gauche. Le site entier s’inverse alors pour les visiteurs."
     distanceUnit: Unité de distance
     domain: Partie du site
     email: E-mail
@@ -949,6 +953,7 @@ activity:
         description: Description
         digestSentAt: Dernier récapitulatif le
         distanceUnit: Unité de distance
+        textDirection: Sens d’écriture
         email: E-mail
         emailAsSender: E-mail comme expéditeur
         emailVisible: E-mail affiché

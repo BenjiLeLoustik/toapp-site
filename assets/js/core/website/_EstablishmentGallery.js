@@ -76,12 +76,11 @@ export default class EstablishmentGallery {
         });
 
         dialog.addEventListener('keydown', (event) => {
-            if (event.key === 'ArrowLeft') {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                const sign = getComputedStyle(dialog).direction === 'rtl' ? -1 : 1;
+
                 event.preventDefault();
-                this.show(this.index - 1);
-            } else if (event.key === 'ArrowRight') {
-                event.preventDefault();
-                this.show(this.index + 1);
+                this.show(this.index + sign * (event.key === 'ArrowRight' ? 1 : -1));
             }
         });
 

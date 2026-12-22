@@ -236,7 +236,7 @@
     }
 
     .booking-message {
-        @apply m-0 rounded-3xl border-l-4 border-primary bg-surface-muted px-5 py-4 text-base/relaxed text-foreground;
+        @apply m-0 rounded-3xl border-s-4 border-primary bg-surface-muted px-5 py-4 text-base/relaxed text-foreground;
     }
 
     .booking-qr {

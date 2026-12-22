@@ -66,6 +66,7 @@
             {{ _self.control(field.vars.id, translated ? field.vars.label : field.vars.label|trans({}, domain), choices, search_label, field.vars.errors is not empty) }}
         </div>
 
+        {% if field.vars.help and not translated %}<p class="field__hint">{{ field.vars.help|trans({}, domain) }}</p>{% endif %}
         {{ form_errors(field) }}
     </div>
 

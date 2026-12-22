@@ -20,7 +20,7 @@
     }
 
     .article-card__category {
-        @apply absolute top-3 left-3 max-w-[80%] truncate rounded-full bg-surface/90 px-3 py-1.5 text-xs leading-none font-semibold text-foreground backdrop-blur;
+        @apply absolute top-3 start-3 max-w-[80%] truncate rounded-full bg-surface/90 px-3 py-1.5 text-xs leading-none font-semibold text-foreground backdrop-blur;
     }
 
     .article-card__body {

@@ -24,7 +24,7 @@
     }
 
     .pro-intro__benefits {
-        @apply mt-2 grid w-full max-w-2xl gap-3 text-left sm:grid-cols-2;
+        @apply mt-2 grid w-full max-w-2xl gap-3 text-start sm:grid-cols-2;
 
         & li {
             @apply flex items-start gap-3 rounded-2xl bg-surface-muted p-4 text-sm text-muted;
@@ -65,7 +65,7 @@
     }
 
     .pro-step {
-        @apply mr-2 inline-flex size-6 align-middle;
+        @apply me-2 inline-flex size-6 align-middle;
     }
 
     .pro-notice {
@@ -385,7 +385,7 @@
     }
 
     .pro-pending__remove {
-        @apply absolute top-1.5 right-1.5 size-7;
+        @apply absolute top-1.5 end-1.5 size-7;
     }
 
     .pro-pending__bar {
@@ -441,11 +441,11 @@
     }
 
     .pro-photo__badge {
-        @apply absolute top-2 left-2 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground;
+        @apply absolute top-2 start-2 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground;
     }
 
     .pro-photo__actions {
-        @apply absolute right-2 bottom-2 flex gap-1;
+        @apply absolute end-2 bottom-2 flex gap-1;
     }
 
     .pro-photo__button {

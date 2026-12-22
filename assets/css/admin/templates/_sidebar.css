@@ -10,11 +10,11 @@
 
 @layer components {
     .admin-sidebar {
-        @apply fixed inset-y-0 left-0 z-40 flex w-18 flex-col border-r border-border bg-surface transition-[width] duration-200 lg:sticky lg:top-0 lg:h-dvh lg:shrink-0 sidebar-pinned:w-64 sidebar-open:w-64 sidebar-open:shadow-xl;
+        @apply fixed inset-y-0 start-0 z-40 flex w-18 flex-col border-e border-border bg-surface transition-[width] duration-200 lg:sticky lg:top-0 lg:h-dvh lg:shrink-0 sidebar-pinned:w-64 sidebar-open:w-64 sidebar-open:shadow-xl;
     }
 
     .admin-sidebar__top {
-        @apply flex h-16 shrink-0 items-center justify-center gap-2 border-b border-border px-3 sidebar-pinned:justify-between sidebar-pinned:pl-5 sidebar-open:justify-between sidebar-open:pl-5;
+        @apply flex h-16 shrink-0 items-center justify-center gap-2 border-b border-border px-3 sidebar-pinned:justify-between sidebar-pinned:ps-5 sidebar-open:justify-between sidebar-open:ps-5;
     }
 
     .admin-sidebar__brand {
@@ -60,7 +60,7 @@
     }
 
     .admin-sidebar__count {
-        @apply absolute top-1 right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-[0.6875rem] leading-none font-semibold text-white sidebar-pinned:static sidebar-pinned:ml-auto sidebar-pinned:h-5.5 sidebar-pinned:min-w-5.5 sidebar-pinned:text-xs sidebar-open:static sidebar-open:ml-auto sidebar-open:h-5.5 sidebar-open:min-w-5.5 sidebar-open:text-xs;
+        @apply absolute top-1 end-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-[0.6875rem] leading-none font-semibold text-white sidebar-pinned:static sidebar-pinned:ms-auto sidebar-pinned:h-5.5 sidebar-pinned:min-w-5.5 sidebar-pinned:text-xs sidebar-open:static sidebar-open:ms-auto sidebar-open:h-5.5 sidebar-open:min-w-5.5 sidebar-open:text-xs;
     }
 
     .admin-sidebar__search {

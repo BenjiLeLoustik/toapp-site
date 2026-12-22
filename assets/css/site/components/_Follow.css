@@ -50,7 +50,7 @@
     }
 
     .followed-card {
-        @apply flex items-center gap-3 rounded-3xl border border-border bg-surface p-3 pr-4 transition-shadow hover:shadow-md;
+        @apply flex items-center gap-3 rounded-3xl border border-border bg-surface p-3 pe-4 transition-shadow hover:shadow-md;
     }
 
     .followed-card__link {

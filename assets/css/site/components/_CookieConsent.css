@@ -1,6 +1,6 @@
 @layer components {
     .cookie-banner {
-        @apply fixed inset-x-3 bottom-3 z-40 flex flex-col gap-3 rounded-3xl border border-border bg-surface p-5 text-foreground shadow-2xl sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[26rem];
+        @apply fixed inset-x-3 bottom-3 z-40 flex flex-col gap-3 rounded-3xl border border-border bg-surface p-5 text-foreground shadow-2xl sm:inset-x-auto sm:bottom-5 sm:start-5 sm:w-[26rem];
 
         &[hidden] {
             @apply hidden;
@@ -91,7 +91,7 @@
         @apply mt-4 flex items-center gap-3 rounded-2xl border border-border p-4 text-foreground no-underline transition-colors hover:border-primary hover:bg-surface-muted hover:no-underline;
 
         &:hover .cookie-policy__arrow {
-            @apply translate-x-0.5 -translate-y-0.5 text-primary;
+            @apply translate-x-0.5 -translate-y-0.5 text-primary rtl:-translate-x-0.5;
         }
     }
 
@@ -132,7 +132,7 @@
     }
 
     .site-footer__cookies {
-        @apply inline-flex cursor-pointer items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground sm:mr-auto;
+        @apply inline-flex cursor-pointer items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground sm:me-auto;
 
         & .lucide {
             @apply size-4;

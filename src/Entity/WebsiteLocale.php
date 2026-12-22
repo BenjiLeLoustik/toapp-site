@@ -10,6 +10,7 @@ use App\Entity\Trait\PositionTrait;
 use App\Entity\Trait\TimestampableTrait;
 use App\Helper\StringHelper;
 use App\Repository\WebsiteLocaleRepository;
+use App\Shared\Enum\TextDirection;
 use Locale;
 use NeoPHP\Package\Orm\Mapping as ORM;
 
@@ -24,6 +25,9 @@ class WebsiteLocale
     #[ORM\Column(length: 10, unique: true)]
     private string $code = '';
 
+    #[ORM\Column(length: 3, nullable: true)]
+    private ?TextDirection $textDirection = null;
+
     public function getCode(): string
     {
         return $this->code;
@@ -34,6 +38,23 @@ class WebsiteLocale
         $this->code = Locale::canonicalize(trim($code)) ?? trim($code);
 
         return $this;
+    }
+
+    public function getTextDirection(): ?TextDirection
+    {
+        return $this->textDirection;
+    }
+
+    public function setTextDirection(?TextDirection $textDirection): static
+    {
+        $this->textDirection = $textDirection;
+
+        return $this;
+    }
+
+    public function getDirection(): TextDirection
+    {
+        return $this->textDirection ?? TextDirection::fromLocale($this->code);
     }
 
     public function getNativeName(): string

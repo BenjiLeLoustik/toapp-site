@@ -204,7 +204,7 @@
         @apply flex items-baseline justify-between gap-4 rounded-2xl bg-surface-muted px-4 py-3 text-sm text-muted;
 
         & strong {
-            @apply text-right font-heading text-xl font-bold text-foreground tabular-nums;
+            @apply text-end font-heading text-xl font-bold text-foreground tabular-nums;
         }
     }
 
@@ -301,10 +301,10 @@
     }
 
     .service-message__body {
-        @apply flex min-w-0 flex-col gap-1.5 rounded-3xl rounded-bl-md bg-surface-muted px-4 py-3 text-foreground;
+        @apply flex min-w-0 flex-col gap-1.5 rounded-3xl rounded-es-md bg-surface-muted px-4 py-3 text-foreground;
 
         .service-message--mine & {
-            @apply rounded-br-md rounded-bl-3xl bg-primary text-primary-foreground;
+            @apply rounded-ee-md rounded-es-3xl bg-primary text-primary-foreground;
         }
     }
 

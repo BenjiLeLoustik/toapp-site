@@ -23,7 +23,7 @@
         @apply relative max-w-48;
 
         & .input {
-            @apply appearance-none pr-14 tabular-nums [-moz-appearance:textfield];
+            @apply appearance-none pe-14 tabular-nums [-moz-appearance:textfield];
 
             &::-webkit-inner-spin-button,
             &::-webkit-outer-spin-button {
@@ -36,12 +36,12 @@
         @apply max-w-56;
 
         & .input {
-            @apply pr-32;
+            @apply pe-32;
         }
     }
 
     .provider-radius__unit {
-        @apply pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-semibold text-muted;
+        @apply pointer-events-none absolute inset-y-0 end-3 flex items-center text-sm font-semibold text-muted;
     }
 
     .provider-radius__presets {

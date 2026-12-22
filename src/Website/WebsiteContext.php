@@ -21,6 +21,7 @@ use App\Repository\WebsiteMaintenanceRepository;
 use App\Repository\WebsitePageRepository;
 use App\Repository\WebsiteSocialLinkRepository;
 use App\Shared\Enum\DistanceUnit;
+use App\Shared\Enum\TextDirection;
 use App\Website\Period\PeriodContext;
 use BackedEnum;
 use DateTimeImmutable;
@@ -154,6 +155,11 @@ class WebsiteContext
         $default = $this->config()?->getDefaultLocale();
 
         return $default !== null && $default->isEnabled() ? $default : ($this->locales()[0] ?? null);
+    }
+
+    public function direction(): string
+    {
+        return ($this->locale()?->getDirection() ?? TextDirection::fromLocale($this->translator->getLocale()))->value;
     }
 
     public function hasManyLocales(): bool

@@ -10,6 +10,8 @@ use App\Activity\ActivityTracker;
 use App\Controller\AdminBaseController;
 use App\Form\Admin\Translation\TranslationCreateForm;
 use App\Form\Admin\Translation\TranslationMessagesForm;
+use App\Repository\WebsiteLocaleRepository;
+use App\Shared\Enum\TextDirection;
 use App\Shared\Pagination\Page;
 use App\Shared\Translation\TranslationProgress;
 use App\Shared\Translation\TranslationStorage;
@@ -142,6 +144,7 @@ class TranslationController extends AdminBaseController
             'messages' => $messages,
             'originals' => $this->storage()->original($this->storage()->sourceLocale(), $domain),
             'code' => $locale,
+            'direction' => ($this->get(WebsiteLocaleRepository::class)->findOneByCode($locale)?->getDirection() ?? TextDirection::fromLocale($locale))->value,
             'codes' => $this->storage()->locales(),
             'disabled' => $this->storage()->disabledLocales(),
             'source' => $this->storage()->sourceLocale(),

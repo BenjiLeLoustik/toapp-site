@@ -180,7 +180,7 @@
     }
 
     .memory-composer__remove {
-        @apply absolute top-1.5 right-1.5 z-10 flex size-7 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80;
+        @apply absolute top-1.5 end-1.5 z-10 flex size-7 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80;
 
         & .lucide {
             @apply size-4;
@@ -224,7 +224,7 @@
     }
 
     .memory-composer__submit {
-        @apply ml-auto;
+        @apply ms-auto;
 
         &[aria-busy='true'] {
             @apply pointer-events-none opacity-60;
@@ -422,7 +422,7 @@
         @apply flex;
 
         & span {
-            @apply -ml-1 flex size-5 items-center justify-center rounded-full bg-surface text-xs ring-2 ring-surface first:ml-0;
+            @apply -ms-1 flex size-5 items-center justify-center rounded-full bg-surface text-xs ring-2 ring-surface first:ms-0;
         }
     }
 
@@ -458,7 +458,7 @@
     }
 
     .memory-react__picker {
-        @apply invisible absolute bottom-[calc(100%+0.25rem)] left-0 z-30 flex translate-y-1 gap-0.5 rounded-full border border-border bg-surface p-1.5 opacity-0 shadow-xl transition-all delay-150 duration-150;
+        @apply invisible absolute bottom-[calc(100%+0.25rem)] start-0 z-30 flex translate-y-1 gap-0.5 rounded-full border border-border bg-surface p-1.5 opacity-0 shadow-xl transition-all delay-150 duration-150;
 
         .memory-react:hover &,
         .memory-react:focus-within &,
@@ -577,7 +577,7 @@
     }
 
     .memory-post__head .memory-menu {
-        @apply ml-auto;
+        @apply ms-auto;
     }
 
     .memory-mention {
@@ -593,7 +593,7 @@
     }
 
     .memory-comment-form__field {
-        @apply relative flex min-w-0 flex-1 items-end rounded-2xl bg-surface-muted pr-1 focus-within:ring-2 focus-within:ring-primary/30;
+        @apply relative flex min-w-0 flex-1 items-end rounded-2xl bg-surface-muted pe-1 focus-within:ring-2 focus-within:ring-primary/30;
     }
 
     .memory-comment-form__input {
@@ -609,7 +609,7 @@
     }
 
     .memory-mention-list {
-        @apply absolute top-[calc(100%+0.25rem)] left-0 z-40 flex max-h-64 w-full max-w-xs flex-col overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-1 shadow-xl;
+        @apply absolute top-[calc(100%+0.25rem)] start-0 z-40 flex max-h-64 w-full max-w-xs flex-col overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-1 shadow-xl;
 
         &[hidden] {
             @apply hidden;
@@ -621,7 +621,7 @@
     }
 
     .memory-mention-list__item {
-        @apply flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm text-foreground;
+        @apply flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-start text-sm text-foreground;
 
         &.is-active,
         &:hover {
@@ -706,15 +706,15 @@
     }
 
     .memory-viewer__nav--previous {
-        @apply left-3;
+        @apply start-3;
     }
 
     .memory-viewer__nav--next {
-        @apply right-3;
+        @apply end-3;
     }
 
     .memory-viewer__position {
-        @apply absolute top-4 left-4 rounded-full bg-black/50 px-3 py-1 text-xs font-semibold text-white tabular-nums backdrop-blur;
+        @apply absolute top-4 start-4 rounded-full bg-black/50 px-3 py-1 text-xs font-semibold text-white tabular-nums backdrop-blur;
 
         &:empty {
             @apply hidden;
@@ -738,7 +738,7 @@
     }
 
     .memory-viewer__close {
-        @apply absolute top-3 right-3 z-20 max-lg:fixed max-lg:bg-black/50 max-lg:text-white max-lg:hover:bg-black/70;
+        @apply absolute top-3 end-3 z-20 max-lg:fixed max-lg:bg-black/50 max-lg:text-white max-lg:hover:bg-black/70;
     }
 
     .memory-viewer__thread {
@@ -754,7 +754,7 @@
     }
 
     .memory-thread__head {
-        @apply flex items-center border-b border-border p-4 pr-14;
+        @apply flex items-center border-b border-border p-4 pe-14;
     }
 
     .memory-thread__body {
@@ -814,7 +814,7 @@
     }
 
     .memory-sheet__close {
-        @apply absolute top-3 right-3 z-20;
+        @apply absolute top-3 end-3 z-20;
     }
 
     .memory-sheet__body {
@@ -869,7 +869,7 @@
         }
 
         .memory-banner:hover & .lucide {
-            @apply translate-x-1;
+            @apply translate-x-1 rtl:-translate-x-1;
         }
     }
 

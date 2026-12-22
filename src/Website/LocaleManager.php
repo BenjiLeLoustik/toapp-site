@@ -8,6 +8,7 @@ use App\Entity\WebsiteLocale;
 use App\Helper\StringHelper;
 use App\Repository\WebsiteLocaleRepository;
 use App\Service\FormatContext;
+use App\Shared\Enum\TextDirection;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\NotFoundException;
 use App\Shared\Ordering\PositionSorter;
@@ -68,6 +69,7 @@ class LocaleManager
     public function data(WebsiteLocale $locale): array
     {
         return [
+            'textDirection' => $locale->getTextDirection()?->value,
             'enabled' => $locale->isEnabled(),
         ];
     }
@@ -96,6 +98,7 @@ class LocaleManager
     {
         $this->locales->save(
             $locale
+                ->setTextDirection(TextDirection::tryFrom((string) ($data['textDirection'] ?? '')))
                 ->setEnabled((bool) $data['enabled']),
             true,
         );

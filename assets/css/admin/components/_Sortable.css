@@ -4,7 +4,7 @@
     }
 
     .sortable-handle {
-        @apply -ml-2 flex size-10 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary active:cursor-grabbing;
+        @apply -ms-2 flex size-10 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary active:cursor-grabbing;
 
         & .lucide {
             @apply size-5;

@@ -191,7 +191,7 @@
         @apply flex scroll-mt-24 flex-col gap-4;
 
         &.is-reported {
-            @apply border-danger/40 shadow-[inset_4px_0_0_var(--color-danger)];
+            @apply border-danger/40 shadow-[inset_4px_0_0_var(--color-danger)] rtl:shadow-[inset_-4px_0_0_var(--color-danger)];
         }
     }
 
@@ -204,7 +204,7 @@
     }
 
     .memory-moderation__flag {
-        @apply mr-1 inline-flex items-center gap-1.5 rounded-full bg-danger/10 px-2.5 py-1 text-xs font-bold text-danger no-underline hover:bg-danger/15 hover:no-underline;
+        @apply me-1 inline-flex items-center gap-1.5 rounded-full bg-danger/10 px-2.5 py-1 text-xs font-bold text-danger no-underline hover:bg-danger/15 hover:no-underline;
 
         & .lucide {
             @apply size-3.5;

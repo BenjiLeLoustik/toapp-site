@@ -24,10 +24,10 @@
     }
 
     .event-card__organizer {
-        @apply absolute top-3 left-3 flex size-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground no-underline ring-2 ring-surface transition hover:no-underline hover:ring-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+        @apply absolute top-3 start-3 flex size-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground no-underline ring-2 ring-surface transition hover:no-underline hover:ring-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
 
         & .role-icon {
-            @apply absolute -right-1.5 -bottom-1.5 ring-2 ring-surface;
+            @apply absolute -end-1.5 -bottom-1.5 ring-2 ring-surface;
         }
     }
 
@@ -44,7 +44,7 @@
     }
 
     .event-card__category {
-        @apply absolute top-3 right-3 max-w-[60%] truncate rounded-full bg-surface/90 px-3 py-1.5 text-xs leading-none font-semibold text-foreground backdrop-blur;
+        @apply absolute top-3 end-3 max-w-[60%] truncate rounded-full bg-surface/90 px-3 py-1.5 text-xs leading-none font-semibold text-foreground backdrop-blur;
     }
 
     .event-card__body {
@@ -80,7 +80,7 @@
     }
 
     .event-card__distance {
-        @apply ml-auto shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary;
+        @apply ms-auto shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary;
     }
 
     .event-card__footer {

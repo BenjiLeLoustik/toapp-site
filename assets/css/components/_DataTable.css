@@ -3,7 +3,7 @@
         @apply overflow-hidden rounded-3xl border border-border bg-surface;
 
         & table {
-            @apply w-full border-collapse text-left text-sm text-foreground max-lg:block;
+            @apply w-full border-collapse text-start text-sm text-foreground max-lg:block;
         }
 
         & thead {
@@ -39,7 +39,7 @@
         @apply flex items-center gap-1 max-lg:w-full lg:justify-end;
 
         & > .btn:first-child {
-            @apply mr-1 max-lg:mr-auto;
+            @apply me-1 max-lg:me-auto;
         }
     }
 }

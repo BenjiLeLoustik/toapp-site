@@ -18,15 +18,15 @@
     }
 
     .home-hero__bubble--one {
-        @apply -top-32 -left-24 size-112 bg-primary/40;
+        @apply -top-32 -start-24 size-112 bg-primary/40;
     }
 
     .home-hero__bubble--two {
-        @apply top-1/4 -right-32 size-128 bg-indigo-300/50 [animation-delay:-7s] dark:bg-indigo-800/60;
+        @apply top-1/4 -end-32 size-128 bg-indigo-300/50 [animation-delay:-7s] dark:bg-indigo-800/60;
     }
 
     .home-hero__bubble--three {
-        @apply -bottom-40 left-1/3 size-96 bg-indigo-200/60 [animation-delay:-14s] dark:bg-indigo-950/80;
+        @apply -bottom-40 start-1/3 size-96 bg-indigo-200/60 [animation-delay:-14s] dark:bg-indigo-950/80;
     }
 
     .home-hero__inner {
@@ -74,7 +74,7 @@
     }
 
     .home-hero__shortcuts-label {
-        @apply mr-1 text-sm font-medium text-muted;
+        @apply me-1 text-sm font-medium text-muted;
     }
 
     .home-hero__shortcut {
@@ -186,10 +186,10 @@
     }
 
     .home-category__arrow {
-        @apply size-4 shrink-0 -translate-x-1 text-muted opacity-0 transition;
+        @apply size-4 shrink-0 -translate-x-1 text-muted opacity-0 rtl:translate-x-1 transition;
 
         .home-category:hover & {
-            @apply translate-x-0 text-primary opacity-100;
+            @apply translate-x-0 text-primary opacity-100 rtl:translate-x-0;
         }
     }
 
@@ -214,7 +214,7 @@
     }
 
     .home-step__number {
-        @apply absolute top-5 right-6 font-heading text-5xl leading-none font-bold text-border;
+        @apply absolute top-5 end-6 font-heading text-5xl leading-none font-bold text-border;
     }
 
     .home-step__title {
@@ -229,7 +229,7 @@
         @apply relative isolate flex flex-col overflow-hidden rounded-3xl bg-neutral-900 p-6 text-white sm:p-8 dark:bg-surface-muted;
 
         &::after {
-            @apply absolute -top-24 -right-24 -z-10 size-72 rounded-full bg-primary/40 blur-3xl content-[''];
+            @apply absolute -top-24 -end-24 -z-10 size-72 rounded-full bg-primary/40 blur-3xl content-[''];
         }
     }
 
@@ -295,11 +295,11 @@
         }
 
         &::before {
-            @apply -top-32 -left-24 size-96 bg-white/20;
+            @apply -top-32 -start-24 size-96 bg-white/20;
         }
 
         &::after {
-            @apply -right-24 -bottom-40 size-112 bg-indigo-950/40;
+            @apply -end-24 -bottom-40 size-112 bg-indigo-950/40;
         }
     }
 
@@ -344,7 +344,7 @@
     }
 
     .home-newsletter__field {
-        @apply flex flex-col gap-1.5 rounded-2xl bg-white p-1.5 shadow-lg sm:flex-row sm:items-center sm:gap-2 sm:rounded-full sm:pl-5;
+        @apply flex flex-col gap-1.5 rounded-2xl bg-white p-1.5 shadow-lg sm:flex-row sm:items-center sm:gap-2 sm:rounded-full sm:ps-5;
 
         & > .lucide {
             @apply hidden size-5 shrink-0 text-neutral-500 sm:block;

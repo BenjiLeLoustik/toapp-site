@@ -55,7 +55,7 @@
     }
 
     .role-colors__custom {
-        @apply relative ml-1 inline-flex h-9 items-center gap-2 rounded-full border border-border pr-4 pl-1.5 text-sm font-medium text-foreground transition-colors hover:border-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+        @apply relative ms-1 inline-flex h-9 items-center gap-2 rounded-full border border-border pe-4 ps-1.5 text-sm font-medium text-foreground transition-colors hover:border-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
 
         & input {
             @apply size-6 cursor-pointer appearance-none overflow-hidden rounded-full border-0 bg-transparent p-0 outline-none before:absolute before:inset-0 before:content-[''];

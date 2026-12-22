@@ -693,7 +693,7 @@ export default class Memory {
 
         if (this.viewer?.open && !(textarea instanceof HTMLTextAreaElement) && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
             event.preventDefault();
-            this.go(this.index + (event.key === 'ArrowRight' ? 1 : -1));
+            this.go(this.index + this.sign * (event.key === 'ArrowRight' ? 1 : -1));
         }
     }
 
@@ -727,6 +727,10 @@ export default class Memory {
                 return;
             }
         }
+    }
+
+    get sign() {
+        return getComputedStyle(this.track).direction === 'rtl' ? -1 : 1;
     }
 
     openViewer(slides, index) {
@@ -768,7 +772,7 @@ export default class Memory {
             this.viewer.showModal();
         }
 
-        this.track.scrollTo({ left: this.track.clientWidth * index, behavior: 'instant' });
+        this.track.scrollTo({ left: this.sign * this.track.clientWidth * index, behavior: 'instant' });
         this.select(index);
     }
 
@@ -779,7 +783,7 @@ export default class Memory {
 
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        this.track.scrollTo({ left: this.track.clientWidth * index, behavior: reduce ? 'instant' : 'smooth' });
+        this.track.scrollTo({ left: this.sign * this.track.clientWidth * index, behavior: reduce ? 'instant' : 'smooth' });
         this.select(index);
     }
 
@@ -788,7 +792,7 @@ export default class Memory {
             return;
         }
 
-        this.select(Math.round(this.track.scrollLeft / this.track.clientWidth));
+        this.select(Math.round(Math.abs(this.track.scrollLeft) / this.track.clientWidth));
     }
 
     select(index) {

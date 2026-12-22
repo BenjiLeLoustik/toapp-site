@@ -5,7 +5,7 @@
 {% set resource = 'locale' %}
 {% set create = 'admin_locale_create' %}
 {% set reorder = 'admin_locale_reorder' %}
-{% set columns = ['locale', 'status'] %}
+{% set columns = ['locale', 'direction', 'status'] %}
 
 {% block rows %}
     {% for locale in rows %}
@@ -16,6 +16,7 @@
                     {{ ui.thumb(null, 'languages', locale.nativeName, locale.code == source ? 'locale.index.source'|trans({}, 'admin_messages') : locale.code, path('admin_locale_edit', {id: locale.id})) }}
                 </div>
             </td>
+            <td data-label="{{ 'columns.direction'|trans({}, 'admin_messages') }}">{{ locale.direction|trans_enum }}</td>
             <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.enabled(locale.enabled) }}</td>
             <td>
                 <div class="data-table__actions">
