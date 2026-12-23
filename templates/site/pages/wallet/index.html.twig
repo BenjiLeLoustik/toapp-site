@@ -63,6 +63,14 @@
                     <dt>{{ 'wallet.index.spent'|trans }}</dt>
                     <dd><bdi>{{ totals.spent|tiko }}</bdi></dd>
                 </div>
+                {% if withdrawable is not null %}
+                    <div class="wallet-total wallet-total--action">
+                        <span class="wallet-total__icon" aria-hidden="true"><i data-lucide="landmark"></i></span>
+                        <dt>{{ 'wallet.withdraw.available'|trans }}</dt>
+                        <dd><bdi>{{ withdrawable|tiko }}</bdi></dd>
+                        <dd class="wallet-total__action"><a class="btn btn--secondary btn--sm" href="{{ path('wallet_withdraw') }}">{{ 'wallet.withdraw.open'|trans }}</a></dd>
+                    </div>
+                {% endif %}
             </dl>
         </div>
 

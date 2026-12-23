@@ -54,7 +54,7 @@
                     {% set short = 'menu.short.' ~ permission.key %}
                     {% set label = short|trans({}, 'admin_messages') %}
                     {% if label == short %}{% set label = ('menu.' ~ permission.key)|trans({}, 'admin_messages') %}{% endif %}
-                    {% set count = permission.key == 'reports' ? pending_reports() : (permission.key == 'contacts' ? pending_contacts() : (permission.key == 'member_reports' ? pending_member_reports() : (permission.key == 'establishments' ? pending_establishments() : (permission.key == 'providers' ? pending_providers() : 0)))) %}
+                    {% set count = permission.key == 'reports' ? pending_reports() : (permission.key == 'contacts' ? pending_contacts() : (permission.key == 'member_reports' ? pending_member_reports() : (permission.key == 'establishments' ? pending_establishments() : (permission.key == 'providers' ? pending_providers() : (permission.key == 'tiko_withdrawals' ? pending_withdrawals() : 0))))) %}
                     <li>
                         <a class="admin-sidebar__link" href="{{ path(permission.route) }}" title="{{ label }}" {% if app.current_route starts with permission.section %}aria-current="page"{% endif %}>
                             <i data-lucide="{{ permission.icon }}"></i>

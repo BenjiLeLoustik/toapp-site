@@ -1,0 +1,126 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+
+{% set user = withdrawal.user %}
+{% set name = user.fullName ?: user.email %}
+{% set heading = 'tiko_withdrawal.show.title'|trans({reference: withdrawal.reference}, 'admin_messages') %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack">
+        {{ ui.back(path('admin_tiko_withdrawal_index'), 'tiko_withdrawal.index.title'|trans({}, 'admin_messages')) }}
+
+        <header class="admin-head">
+            <div class="admin-title">
+                <h1>{{ heading }}</h1>
+                {{ ui.badge(withdrawal.status|trans_enum, withdrawal.status.tone) }}
+                {% if not withdrawal.live %}{{ ui.badge('tiko_purchase.index.test'|trans({}, 'admin_messages')) }}{% endif %}
+            </div>
+        </header>
+
+        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        <dl class="admin-wallet-stats admin-wallet-stats--three">
+            {{ ui.stat('coins', 'tiko_withdrawal.show.tikos'|trans({}, 'admin_messages'), withdrawal.tikos|tiko, null) }}
+            {{ ui.stat('percent', 'tiko_withdrawal.show.fee'|trans({}, 'admin_messages'), withdrawal.fee|money(withdrawal.currency), null) }}
+            {{ ui.stat('landmark', 'tiko_withdrawal.show.amount'|trans({}, 'admin_messages'), withdrawal.amount|money(withdrawal.currency), null) }}
+        </dl>
+
+        <div class="admin-event-layout">
+            <section class="admin-card" aria-labelledby="withdrawal-decision-title">
+                <h2 id="withdrawal-decision-title" class="admin-card__title">{{ 'tiko_withdrawal.show.decision'|trans({}, 'admin_messages') }}</h2>
+
+                {% if withdrawal.pending %}
+                    <p class="report-text">{{ 'tiko_withdrawal.show.asked'|trans({date: withdrawal.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}, 'admin_messages') }}</p>
+                    <p class="admin-note"><i data-lucide="info"></i>{{ 'tiko_withdrawal.show.note'|trans({}, 'admin_messages') }}</p>
+
+                    {% if not funds %}
+                        <p class="admin-note"><i data-lucide="info"></i>{{ 'tiko_withdrawal.funds.unknown'|trans({}, 'admin_messages') }}</p>
+                    {% elseif funds.available < withdrawal.amount %}
+                        <p class="alert alert--danger mb-0" role="status"><i data-lucide="circle-alert"></i>{{ 'tiko_withdrawal.funds.insufficient'|trans({available: funds.available|money(withdrawal.currency), pending: funds.pending|money(withdrawal.currency)}, 'admin_messages') }}</p>
+                    {% else %}
+                        <p class="admin-note"><i data-lucide="circle-check"></i>{{ 'tiko_withdrawal.funds.enough'|trans({available: funds.available|money(withdrawal.currency)}, 'admin_messages') }}</p>
+                    {% endif %}
+
+                    <div class="admin-head__actions">
+                        {{ ui.confirm('withdrawal-approve', {
+                            label: 'tiko_withdrawal.approve.label'|trans({}, 'admin_messages'),
+                            title: 'tiko_withdrawal.approve.title'|trans({}, 'admin_messages'),
+                            text: 'tiko_withdrawal.approve.text'|trans({amount: withdrawal.amount|money(withdrawal.currency), name: name}, 'admin_messages'),
+                            url: path('admin_tiko_withdrawal_approve', {id: withdrawal.id}),
+                            icon: 'send',
+                            primary: true,
+                        }) }}
+                        <button type="button" class="btn btn--secondary my-event__remove" data-modal-open="withdrawal-reject" aria-haspopup="dialog">
+                            <i data-lucide="x"></i>
+                            {{ 'tiko_withdrawal.reject.label'|trans({}, 'admin_messages') }}
+                        </button>
+                    </div>
+                {% else %}
+                    <p class="report-text">{{ ('tiko_withdrawal.show.' ~ withdrawal.status.value)|trans({
+                        date: withdrawal.decidedAt|format_datetime(dateStyle: 'long', timeStyle: 'short'),
+                        name: withdrawal.decidedBy ? (withdrawal.decidedBy.fullName ?: withdrawal.decidedBy.email) : 'report.show.team'|trans({}, 'admin_messages'),
+                    }, 'admin_messages') }}</p>
+                    {% if withdrawal.note %}<blockquote class="report-quote">{{ withdrawal.note|nl2br }}</blockquote>{% endif %}
+                    {% if transferUrl %}
+                        <div class="admin-head__actions">
+                            <a class="btn btn--secondary btn--sm" href="{{ transferUrl }}" target="_blank" rel="noopener noreferrer">
+                                <i data-lucide="external-link"></i>
+                                {{ 'tiko_withdrawal.show.transfer'|trans({}, 'admin_messages') }}
+                            </a>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </section>
+
+            <aside class="admin-stack">
+                <section class="admin-card" aria-labelledby="withdrawal-member-title">
+                    <h2 id="withdrawal-member-title" class="admin-card__title">{{ 'columns.user'|trans({}, 'admin_messages') }}</h2>
+                    {{ ui.thumb(user.avatarPath, 'user', name, user.email, is_granted('admin.users') and not user.deleted ? path('admin_user_show', {id: user.id}) : null) }}
+                    <ul class="report-facts">
+                        <li>{{ 'tiko_withdrawal.show.sales'|trans({amount: sales|tiko}, 'admin_messages') }}</li>
+                        <li>{{ 'tiko_withdrawal.show.balance'|trans({amount: balance|tiko}, 'admin_messages') }}</li>
+                    </ul>
+                    <div class="admin-head__actions">
+                        {% if is_granted('admin.wallets') %}
+                            <a class="btn btn--secondary btn--sm" href="{{ path('admin_wallet_show', {id: user.id}) }}">
+                                <i data-lucide="wallet"></i>
+                                {{ 'wallet.show.open'|trans({}, 'admin_messages') }}
+                            </a>
+                        {% endif %}
+                        <a class="btn btn--secondary btn--sm" href="{{ accountUrl }}" target="_blank" rel="noopener noreferrer">
+                            <i data-lucide="external-link"></i>
+                            {{ 'tiko_withdrawal.show.account'|trans({}, 'admin_messages') }}
+                        </a>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    {% if withdrawal.pending %}
+        {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'withdrawal-reject', withdrawal: withdrawal} only %}
+            {% block title %}{{ 'tiko_withdrawal.reject.title'|trans({}, 'admin_messages') }}{% endblock %}
+            {% block content %}
+                <form id="withdrawal-reject-form" class="admin-stack" method="post" action="{{ path('admin_tiko_withdrawal_reject', {id: withdrawal.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                    <p class="my-event-remove">{{ 'tiko_withdrawal.reject.text'|trans({amount: withdrawal.tikos|tiko}, 'admin_messages') }}</p>
+                    <div class="field">
+                        <label class="field__label" for="withdrawal-reject-note">{{ 'establishment.decision.note'|trans({}, 'admin_messages') }}</label>
+                        <textarea id="withdrawal-reject-note" class="input input--textarea" name="note" rows="4" maxlength="1000" required></textarea>
+                        <p class="field__hint">{{ 'tiko_withdrawal.reject.note_help'|trans({}, 'admin_messages') }}</p>
+                    </div>
+                </form>
+            {% endblock %}
+            {% block actions %}
+                <button type="button" class="btn btn--secondary" data-modal-close>{{ 'form.cancel'|trans({}, 'admin_messages') }}</button>
+                <button type="submit" class="btn btn--danger" form="withdrawal-reject-form">{{ 'tiko_withdrawal.reject.submit'|trans({}, 'admin_messages') }}</button>
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
+{% endblock %}

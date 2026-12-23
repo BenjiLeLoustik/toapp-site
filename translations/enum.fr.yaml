@@ -41,6 +41,11 @@ purchase_status:
     paid: Payé
     expired: Non payé
 
+withdrawal_status:
+    pending: En attente
+    sent: Envoyé
+    refused: Refusé
+
 pack_discount:
     percent: En pourcentage
     amount: En euros
@@ -52,4 +57,6 @@ wallet_transaction_type:
     purchase: Réservation payée
     refund: Remboursement
     sale: Vente de billets
+    withdrawal: Virement bancaire
+    withdrawal_return: Virement refusé
     closure: Compte fermé

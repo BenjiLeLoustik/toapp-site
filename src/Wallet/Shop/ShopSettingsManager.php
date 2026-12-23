@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Wallet\Shop;
 
 use App\Entity\ShopSettings;
+use App\Helper\MoneyHelper;
 use App\Payment\Enum\PaymentMode;
 use App\Repository\ShopSettingsRepository;
+use App\Wallet\TikoFormatter;
 use NeoPHP\Package\Translation\TranslationManagerInterface;
 
 class ShopSettingsManager
 {
+    private const RATE_DECIMALS = 2;
+
     public function __construct(
         private ShopSettingsRepository $settings,
         private TranslationManagerInterface $translator,
@@ -32,6 +36,9 @@ class ShopSettingsManager
         return [
             'shopOpen' => $settings->isShopOpen(),
             'paymentMode' => $settings->getPaymentMode()->value,
+            'withdrawalsOpen' => $settings->isWithdrawalsOpen(),
+            'withdrawalMinimum' => MoneyHelper::fromMinor($settings->getWithdrawalMinimum(), TikoFormatter::DECIMALS),
+            'withdrawalFee' => MoneyHelper::fromMinor($settings->getWithdrawalFee(), self::RATE_DECIMALS),
         ];
     }
 
@@ -40,7 +47,10 @@ class ShopSettingsManager
         $this->settings->save(
             $settings
                 ->setShopOpen((bool) $data['shopOpen'])
-                ->setPaymentMode(PaymentMode::from((string) $data['paymentMode'])),
+                ->setPaymentMode(PaymentMode::from((string) $data['paymentMode']))
+                ->setWithdrawalsOpen((bool) $data['withdrawalsOpen'])
+                ->setWithdrawalMinimum(MoneyHelper::toMinor($data['withdrawalMinimum'], TikoFormatter::DECIMALS))
+                ->setWithdrawalFee(MoneyHelper::toMinor($data['withdrawalFee'], self::RATE_DECIMALS)),
             true,
         );
     }

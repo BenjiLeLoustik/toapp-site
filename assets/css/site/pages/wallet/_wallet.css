@@ -47,6 +47,14 @@
         }
     }
 
+    .wallet-total--action {
+        @apply grid-cols-[auto_minmax(0,1fr)_auto] sm:col-span-2 lg:col-span-1;
+    }
+
+    .wallet-total__action {
+        @apply col-start-3 row-span-2 row-start-1;
+    }
+
     .wallet-total__icon {
         @apply row-span-2 flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary;
 

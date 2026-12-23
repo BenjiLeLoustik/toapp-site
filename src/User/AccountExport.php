@@ -8,6 +8,7 @@ use App\Entity\Event;
 use App\Entity\EventReservation;
 use App\Entity\EventReservationParticipant;
 use App\Entity\TikoPurchase;
+use App\Entity\TikoWithdrawal;
 use App\Entity\User;
 use App\Entity\UserVote;
 use App\Entity\WalletTransaction;
@@ -15,6 +16,7 @@ use App\Repository\EventRepository;
 use App\Repository\EventReservationRepository;
 use App\Repository\NewsletterSubscriberRepository;
 use App\Repository\TikoPurchaseRepository;
+use App\Repository\TikoWithdrawalRepository;
 use App\Repository\UserVoteRepository;
 use App\Repository\WalletTransactionRepository;
 use App\Wallet\WalletManager;
@@ -33,6 +35,7 @@ class AccountExport
         private WalletManager $wallets,
         private WalletTransactionRepository $transactions,
         private TikoPurchaseRepository $purchases,
+        private TikoWithdrawalRepository $withdrawals,
     ) {
     }
 
@@ -72,6 +75,7 @@ class AccountExport
                 'balance' => $this->wallets->balance($user),
                 'transactions' => array_map($this->transaction(...), $this->transactions->createHistoryQuery($user)->getResult()),
                 'purchases' => array_map($this->purchase(...), $this->purchases->findBy(['user' => $user], ['id' => 'DESC'])),
+                'withdrawals' => array_map($this->withdrawal(...), $this->withdrawals->findBy(['user' => $user], ['id' => 'DESC'])),
             ],
             'reviewsWritten' => array_map(
                 fn (UserVote $vote): array => $this->vote($vote, $vote->getTarget()),
@@ -144,6 +148,21 @@ class AccountExport
             'status' => $purchase->getStatus()->value,
             'createdAt' => $this->date($purchase->getCreatedAt()),
             'paidAt' => $this->date($purchase->getPaidAt()),
+        ];
+    }
+
+    private function withdrawal(TikoWithdrawal $withdrawal): array
+    {
+        return [
+            'reference' => $withdrawal->getReference(),
+            'tikos' => $withdrawal->getTikos(),
+            'fee' => $withdrawal->getFee(),
+            'amount' => $withdrawal->getAmount(),
+            'currency' => $withdrawal->getCurrency(),
+            'status' => $withdrawal->getStatus()->value,
+            'note' => $withdrawal->getNote(),
+            'createdAt' => $this->date($withdrawal->getCreatedAt()),
+            'decidedAt' => $this->date($withdrawal->getDecidedAt()),
         ];
     }
 

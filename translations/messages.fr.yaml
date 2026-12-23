@@ -978,7 +978,7 @@ settings:
         effects:
             events: Vos évènements à venir sont annulés et les participants sont prévenus par e-mail.
             reservations: Vos réservations à venir sont annulées et vos places sont libérées.
-            wallet: Votre portefeuille est fermé et les Tikos restants sont perdus.
+            wallet: Votre portefeuille est fermé et les Tikos restants sont perdus. Pensez à retirer vos gains avant. Une demande de virement déjà faite reste traitée.
             profile: Votre nom, votre adresse e-mail, vos photos et votre présentation sont effacés.
             final: La suppression est définitive, votre compte ne pourra pas être récupéré.
 
@@ -1169,6 +1169,14 @@ email:
             subject: "{amount} reçus pour {event}"
             content: "« {event} » est terminé : {amount} de réservations viennent d’être versés sur votre portefeuille. Votre solde est maintenant de {balance}."
             action: Voir mon portefeuille
+        withdrawal_sent:
+            subject: "{amount} en route vers votre compte bancaire"
+            content: "Votre demande de virement est validée : {amount} viennent d’être envoyés à votre compte Stripe, qui les verse ensuite à votre banque. Comptez quelques jours ouvrés."
+            action: Voir mes virements
+        withdrawal_refused:
+            subject: Votre demande de virement est refusée
+            content: "Votre demande de virement de {amount} est refusée. Les {tikos} sont de retour sur votre portefeuille. Le motif est indiqué ci-dessous."
+            action: Voir mes virements
         provider_review_request:
             subject: "Comment s’est passée la prestation de {provider} ?"
             content: "{provider} est intervenu pour « {event} ». Votre avis aide les autres organisateurs à choisir."
@@ -2255,6 +2263,55 @@ wallet:
         personal: Vos Tikos sont personnels, ils ne peuvent pas être envoyés à un autre membre.
         history: Chaque opération est gardée dans l’historique et ne peut pas être modifiée.
         site: "Le Tiko existe uniquement sur {site}."
+    withdraw:
+        title: Virement bancaire
+        open: Retirer
+        lead: Transformez les Tikos gagnés avec vos évènements en euros sur votre compte bancaire.
+        available: Gains retirables
+        closed_title: Les virements sont fermés
+        closed_text: Revenez un peu plus tard. Vos gains restent sur votre portefeuille.
+        test: "Mode DEV : aucun argent réel n’est envoyé, mais les Tikos sont bien retirés du portefeuille."
+        account: Votre compte bancaire
+        states:
+            none: À ajouter
+            incomplete: À compléter
+            checking: En vérification
+            ready: Vérifié
+        account_text:
+            none: Stripe vérifie votre identité et garde votre IBAN. Le site ne voit jamais vos coordonnées bancaires.
+            incomplete: Stripe a encore besoin d’informations. Vous pouvez reprendre là où vous en étiez.
+            checking: Stripe vérifie vos informations. Rechargez cette page un peu plus tard pour voir le résultat.
+            ready: Votre compte est prêt à recevoir vos virements. Vous pouvez changer d’IBAN ou suivre vos versements chez Stripe.
+        country: "Pays du compte : {country}. Il ne pourra plus être changé ensuite."
+        country_change: Modifier mon pays
+        account_create: Ajouter mon compte
+        account_continue: Continuer sur Stripe
+        account_manage: Gérer sur Stripe
+        account_ready: Votre compte bancaire est vérifié, vous pouvez demander un virement.
+        account_checking: Vos informations sont envoyées. Stripe les vérifie, le statut se met à jour sur cette page.
+        account_waiting: Votre compte n’est pas encore validé par Stripe. Complétez les informations manquantes ou revenez un peu plus tard.
+        request: Demander un virement
+        amount: Montant en Tikos (Ŧ)
+        limits: "Minimum {minimum}, maximum {available}."
+        value: "{amount} = {value}."
+        fee_note: "Une commission de {rate, number} % est déduite du virement."
+        fee_paid: "Commission : {amount}"
+        submit: Envoyer la demande
+        requested: Votre demande est envoyée. Les Tikos sont mis de côté pendant que l’équipe la vérifie.
+        waiting: Une demande est en cours de vérification. Vous serez prévenu dès qu’elle est traitée.
+        needs_account: Ajoutez d’abord votre compte bancaire, le formulaire s’affichera ici.
+        too_low: "Vous pourrez demander un virement à partir de {amount} de gains."
+        history: Mes virements
+        columns:
+            reference: Virement
+            date: Date
+            received: Montant reçu
+            status: Statut
+        rules:
+            earnings: Seuls les Tikos gagnés avec vos évènements sont retirables. Ceux que vous achetez, recevez en cadeau ou en remboursement servent à réserver sur le site.
+            check: Chaque demande est vérifiée par l’équipe avant l’envoi.
+            bank: Une fois la demande validée, l’argent arrive sur votre compte en quelques jours ouvrés.
+            tax: Vos gains peuvent être à déclarer aux impôts, selon votre situation.
     receipt:
         title: Reçu de paiement
         file: "recu-{reference}"

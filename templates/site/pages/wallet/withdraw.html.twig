@@ -1,0 +1,160 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
+{% import 'shared/components/macros/_tiko.html.twig' as tiko %}
+
+{% macro stripe(route, label, icon, class) %}
+    <form method="post" action="{{ path(route) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('wallet_payout') }}">
+        <button type="submit" class="btn {{ class }}">
+            <i data-lucide="{{ icon }}"></i>
+            {{ label }}
+        </button>
+    </form>
+{% endmacro %}
+
+{% block page_class %}site-page page-wallet-withdraw{% endblock %}
+
+{% block page_title %}{{ 'wallet.withdraw.title'|trans }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block content %}
+    {% set view = form.view %}
+    {% set ready = account and account.ready %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'wallet.index.title'|trans, url: path('wallet_index')},
+            {label: 'wallet.withdraw.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'wallet.withdraw.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'wallet.withdraw.lead'|trans }}</p>
+            </div>
+
+            <div class="shop-balance">
+                {{ tiko.coin() }}
+                <span class="shop-balance__body">
+                    <span>{{ 'wallet.withdraw.available'|trans }}</span>
+                    <strong><bdi>{{ available|tiko }}</bdi></strong>
+                </span>
+            </div>
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {% if not open %}
+            <div class="service-empty">
+                <span class="service-empty__icon" aria-hidden="true"><i data-lucide="landmark"></i></span>
+                <p class="service-empty__title">{{ 'wallet.withdraw.closed_title'|trans }}</p>
+                <p>{{ 'wallet.withdraw.closed_text'|trans }}</p>
+            </div>
+        {% else %}
+            {% if not live %}
+                <div class="alert shop-notice" role="status">
+                    <i data-lucide="flask-conical"></i>
+                    <p>{{ 'wallet.withdraw.test'|trans }}</p>
+                </div>
+            {% endif %}
+
+            <div class="withdraw-steps">
+                <section class="withdraw-card" aria-labelledby="withdraw-account-title">
+                    <div class="withdraw-card__head">
+                        <h2 id="withdraw-account-title">{{ 'wallet.withdraw.account'|trans }}</h2>
+                        {{ ui.badge(('wallet.withdraw.states.' ~ (ready ? 'ready' : (account ? (account.submitted ? 'checking' : 'incomplete') : 'none')))|trans, ready ? 'confirmed' : (account ? 'pending' : null)) }}
+                    </div>
+
+                    <p>{{ ('wallet.withdraw.account_text.' ~ (ready ? 'ready' : (account ? (account.submitted ? 'checking' : 'incomplete') : 'none')))|trans }}</p>
+                    {% if not account %}<p class="field__hint">{{ 'wallet.withdraw.country'|trans({country: country|country_name}) }} <a href="{{ path('settings_index') }}">{{ 'wallet.withdraw.country_change'|trans }}</a></p>{% endif %}
+
+                    <div class="withdraw-card__actions">
+                        {% if not ready %}{{ _self.stripe('wallet_payout_start', ('wallet.withdraw.' ~ (account ? 'account_continue' : 'account_create'))|trans, 'landmark', 'btn--primary') }}{% endif %}
+                        {% if account and account.submitted %}{{ _self.stripe('wallet_payout_dashboard', 'wallet.withdraw.account_manage'|trans, 'external-link', 'btn--secondary') }}{% endif %}
+                    </div>
+                </section>
+
+                <section class="withdraw-card" aria-labelledby="withdraw-form-title">
+                    <div class="withdraw-card__head">
+                        <h2 id="withdraw-form-title">{{ 'wallet.withdraw.request'|trans }}</h2>
+                    </div>
+
+                    {% if pending %}
+                        <p>{{ 'wallet.withdraw.waiting'|trans }}</p>
+                    {% elseif not ready %}
+                        <p>{{ (account and account.submitted ? 'wallet.withdraw.account_text.checking' : 'wallet.withdraw.needs_account')|trans }}</p>
+                    {% elseif available < minimum %}
+                        <p>{{ 'wallet.withdraw.too_low'|trans({amount: minimum|tiko(trim: true)}) }}</p>
+                    {% else %}
+                        {{ form_start(view, {attr: {class: 'withdraw-form', novalidate: true}}) }}
+                            {{ form_errors(view) }}
+                            {{ form_row(view.amount) }}
+                            <p class="field__hint">
+                                {{ 'wallet.withdraw.limits'|trans({minimum: minimum|tiko(trim: true), available: available|tiko}) }}
+                                {% if rate %}{{ 'wallet.withdraw.fee_note'|trans({rate: rate / 100}) }}{% else %}{{ 'wallet.withdraw.value'|trans({amount: unit|tiko(trim: true), value: unit|money(currency, trim: true)}) }}{% endif %}
+                            </p>
+                            <button type="submit" class="btn btn--primary"><i data-lucide="send"></i>{{ 'wallet.withdraw.submit'|trans }}</button>
+                        {{ form_end(view) }}
+                    {% endif %}
+                </section>
+            </div>
+        {% endif %}
+
+        {% if page.total %}
+            <section class="wallet-history" aria-labelledby="withdraw-history-title">
+                <h2 id="withdraw-history-title" class="wallet-history__title">{{ 'wallet.withdraw.history'|trans }}</h2>
+
+                <div class="data-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                {% for column in ['reference', 'date', 'received', 'status'] %}<th scope="col">{{ ('wallet.withdraw.columns.' ~ column)|trans }}</th>{% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for withdrawal in page.items %}
+                                <tr>
+                                    <td>
+                                        <div class="wallet-operation">
+                                            <span class="wallet-operation__icon" aria-hidden="true"><i data-lucide="landmark"></i></span>
+                                            <div class="wallet-operation__body">
+                                                <strong><bdi>{{ withdrawal.tikos|tiko }}</bdi></strong>
+                                                <span>{{ withdrawal.reference }}{% if withdrawal.note %} · {{ withdrawal.note }}{% endif %}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td data-label="{{ 'wallet.withdraw.columns.date'|trans }}">{{ withdrawal.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+                                    <td data-label="{{ 'wallet.withdraw.columns.received'|trans }}">
+                                        <bdi>{{ withdrawal.amount|money(withdrawal.currency) }}</bdi>
+                                        {% if withdrawal.fee %}<br><small>{{ 'wallet.withdraw.fee_paid'|trans({amount: withdrawal.fee|money(withdrawal.currency)}) }}</small>{% endif %}
+                                    </td>
+                                    <td data-label="{{ 'wallet.withdraw.columns.status'|trans }}">{{ ui.badge(withdrawal.status|trans_enum, withdrawal.status.tone) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {{ pager.server('wallet_withdraw', page) }}
+            </section>
+        {% endif %}
+
+        <section class="wallet-rules" aria-labelledby="withdraw-rules-title">
+            <h2 id="withdraw-rules-title" class="wallet-rules__title">{{ 'wallet.rules.title'|trans }}</h2>
+            <ul>
+                {% for key, icon in {earnings: 'hand-coins', check: 'shield-check', bank: 'landmark', tax: 'file-text'} %}
+                    <li><i data-lucide="{{ icon }}"></i>{{ ('wallet.withdraw.rules.' ~ key)|trans }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+{% endblock %}

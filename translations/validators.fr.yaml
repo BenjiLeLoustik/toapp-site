@@ -22,6 +22,9 @@ register:
         length: Le code contient 6 caractères.
     terms: Merci d’accepter les conditions pour créer votre compte.
 
+withdrawal:
+    amount: Indiquez un montant valide.
+
 reservation:
     participants:
         min: Ajoutez au moins un participant.
@@ -157,6 +160,8 @@ admin:
     social_icon: Écrivez le nom d’une icône ou collez un code SVG complet, de <svg> à </svg>.
     radius: Indiquez un rayon entre 1 et 500.
     wallet_amount: Indiquez un montant entre 0,01 et 10 000.
+    withdrawal_minimum: Indiquez un montant entre 1 et 1 000.
+    withdrawal_fee: Indiquez une commission entre 0 et 50 %.
     tiko_pack_amount: Indiquez un montant entre 1 et 1 000.
     tiko_pack_discount: Indiquez une remise entre 0,01 et 1 000.
     tiko_pack_price: La remise est trop élevée, le prix de vente doit rester d’au moins 1 euro.

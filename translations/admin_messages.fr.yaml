@@ -59,6 +59,7 @@ menu:
         contact_details: Informations
         contact_settings: Réglages
         tiko_purchases: Achats
+        tiko_withdrawals: Virements
         shop_settings: Réglages
         establishment_reviews: Avis
         provider_categories: Métiers
@@ -69,6 +70,7 @@ menu:
     member_reports: Signalements de membres
     wallets: Portefeuilles
     tiko_purchases: Achats de Tikos
+    tiko_withdrawals: Virements bancaires
     tiko_packs: Packs de Tikos
     shop_settings: Réglages de la boutique
     reviews: Avis
@@ -195,6 +197,7 @@ columns:
     balance: Solde
     amount: Montant
     tiko_pack: Pack
+    withdrawal: Virement
     price: Prix
     discount: Remise
 
@@ -236,6 +239,12 @@ fields:
     wallet_amount: Montant en Tikos (Ŧ)
     wallet_reason: Motif
     paymentMode: Mode de paiement
+    withdrawalsOpen: Virements ouverts
+    withdrawalsOpen_help: Les membres peuvent demander le virement de leurs gains. Fermés, les demandes déjà faites restent à traiter.
+    withdrawalMinimum: Montant minimum (Ŧ)
+    withdrawalMinimum_help: En dessous, la demande n’est pas possible.
+    withdrawalFee: Commission (%)
+    withdrawalFee_help: Déduite de chaque virement et gardée par le site. 0 pour ne rien prendre.
     shopOpen: Boutique ouverte
     shopOpen_help: Fermée, la boutique n’affiche plus les packs et les liens vers elle sont masqués. Les membres gardent leur solde.
     shopTitle: Titre de la page
@@ -927,6 +936,14 @@ activity:
         paidOutAt: Versée à l’organisateur le
         walletBalance: Solde en Tikos
         shopOpen: Boutique ouverte
+        withdrawalsOpen: Virements ouverts
+        withdrawalMinimum: Montant minimum d’un virement
+        withdrawalFee: Commission sur les virements (%)
+        fee: Commission
+        note: Motif du refus
+        accountId: Compte Stripe
+        transferId: Transfert Stripe
+        live: Paiement réel
         paymentMode: Mode de paiement
         discountType: Type de remise
         discount: Remise
@@ -1331,6 +1348,7 @@ role:
         member_reports: Traiter les signalements de profils et d’avis, et bloquer un compte signalé.
         wallets: Voir les soldes en Tikos des membres, et ajouter ou retirer des Tikos.
         tiko_purchases: Voir les achats de Tikos et leurs paiements.
+        tiko_withdrawals: Valider ou refuser les virements bancaires demandés par les membres. Cette permission envoie de l’argent réel.
         tiko_packs: Gérer les packs de Tikos vendus dans la boutique et leurs prix.
         shop_settings: Ouvrir ou fermer la boutique et modifier ses textes.
         reviews: Voir et supprimer les avis des membres.
@@ -2248,6 +2266,53 @@ shop:
                 key: STRIPE_TEST_SECRET_KEY, commence par sk_test_ ou rk_test_
                 webhook: STRIPE_TEST_WEBHOOK_SECRET, commence par whsec_
         help: Les clés se changent dans le fichier .env.local du serveur. Les Tikos achetés en DEV s’ajoutent vraiment au portefeuille, pensez à les retirer après vos essais. Dans Stripe, le webhook doit envoyer checkout.session.completed et checkout.session.expired.
+    withdrawals:
+        title: Virements bancaires
+        help: Activez d’abord Connect dans Stripe. L’argent part du solde disponible de votre compte Stripe, gardez-y de quoi payer les demandes. Une clé restreinte (rk_) doit avoir les droits d’écriture sur Connect et les transferts.
+
+tiko_withdrawal:
+    approved: Le virement est envoyé et le membre est prévenu.
+    rejected: La demande est refusée, les Tikos sont rendus et le membre est prévenu.
+    index:
+        title: Virements bancaires
+        lead: Les gains que les membres demandent à recevoir sur leur compte bancaire.
+        search: Référence, transfert ou membre
+        empty: Aucune demande de virement pour le moment.
+        waiting: À traiter
+        sent: Total envoyé
+        fees: Commissions gardées
+    funds:
+        title: "Solde Stripe ({mode})"
+        available: Disponible pour les virements
+        pending: En attente
+        help: L’argent en attente vient des derniers paiements par carte. Il devient disponible après quelques jours.
+        unknown: Le solde Stripe n’a pas pu être lu. Si vous utilisez une clé restreinte, donnez-lui le droit de lecture sur le solde.
+        insufficient: "Le solde Stripe ne suffit pas : {available} disponibles et {pending} en attente. L’envoi sera refusé pour le moment."
+        enough: "Le solde Stripe suffit : {available} disponibles."
+    show:
+        title: "Virement {reference}"
+        tikos: Tikos retirés
+        fee: Commission
+        amount: Montant du virement
+        decision: Décision
+        asked: "Demandé le {date}. Les Tikos sont déjà retirés du portefeuille."
+        note: Vérifiez que les ventes du membre correspondent à de vrais évènements. Une fois envoyé, l’argent ne peut pas être récupéré depuis cette page.
+        sent: "Envoyé le {date} par {name}."
+        refused: "Refusé le {date} par {name}."
+        transfer: Voir le transfert sur Stripe
+        account: Compte Stripe
+        sales: "Ventes depuis le début : {amount}"
+        balance: "Solde actuel : {amount}"
+    approve:
+        label: Valider et envoyer
+        title: Envoyer l’argent
+        text: "{amount} seront envoyés à {name} depuis votre compte Stripe."
+    reject:
+        label: Refuser
+        title: Refuser la demande
+        text: "{amount} seront rendus au membre."
+        note_help: Le membre reçoit ce message par e-mail.
+        submit: Refuser la demande
 
 tiko_purchase:
     index:

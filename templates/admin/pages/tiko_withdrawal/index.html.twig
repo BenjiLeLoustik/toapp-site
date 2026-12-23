@@ -1,0 +1,59 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'tiko_withdrawal' %}
+{% set columns = ['withdrawal', 'user', 'amount', 'created', 'status'] %}
+{% set searching = query or status %}
+
+{% block filters %}
+    <dl class="admin-wallet-stats admin-wallet-stats--three">
+        {{ ui.stat('hourglass', 'tiko_withdrawal.index.waiting'|trans({}, 'admin_messages'), summary.pending|money(currency), null) }}
+        {{ ui.stat('landmark', 'tiko_withdrawal.index.sent'|trans({}, 'admin_messages'), summary.sent|money(currency), null) }}
+        {{ ui.stat('percent', 'tiko_withdrawal.index.fees'|trans({}, 'admin_messages'), summary.fees|money(currency), null) }}
+    </dl>
+
+    <section class="admin-card" aria-labelledby="stripe-funds-title">
+        <h2 id="stripe-funds-title" class="admin-card__title">{{ 'tiko_withdrawal.funds.title'|trans({mode: ('payment_mode.' ~ (live ? 'live' : 'test'))|trans({}, 'enum')}, 'admin_messages') }}</h2>
+        {% if funds %}
+            <dl class="admin-wallet-stats">
+                {{ ui.stat('circle-check', 'tiko_withdrawal.funds.available'|trans({}, 'admin_messages'), funds.available|money(currency), null) }}
+                {{ ui.stat('clock', 'tiko_withdrawal.funds.pending'|trans({}, 'admin_messages'), funds.pending|money(currency), null) }}
+            </dl>
+            <p class="admin-note"><i data-lucide="info"></i>{{ 'tiko_withdrawal.funds.help'|trans({}, 'admin_messages') }}</p>
+        {% else %}
+            <p class="admin-note"><i data-lucide="info"></i>{{ 'tiko_withdrawal.funds.unknown'|trans({}, 'admin_messages') }}</p>
+        {% endif %}
+    </section>
+
+    {% set choices = [{value: '', label: 'list.all_statuses'|trans({}, 'admin_messages')}] %}
+    {% for item in statuses %}{% set choices = choices|merge([{value: item.value, label: item|trans_enum}]) %}{% endfor %}
+
+    {{ ui.search(query, 'tiko_withdrawal.index.search'|trans({}, 'admin_messages'), {}, {
+        name: 'status',
+        value: status,
+        label: 'columns.status'|trans({}, 'admin_messages'),
+        choices: choices,
+    }) }}
+{% endblock %}
+
+{% block rows %}
+    {% for withdrawal in rows %}
+        {% set meta = withdrawal.reference ~ (withdrawal.live ? '' : ' · ' ~ 'tiko_purchase.index.test'|trans({}, 'admin_messages')) %}
+
+        <tr>
+            <td>{{ ui.thumb(null, 'landmark', withdrawal.tikos|tiko, meta, path('admin_tiko_withdrawal_show', {id: withdrawal.id})) }}</td>
+            <td data-label="{{ 'columns.user'|trans({}, 'admin_messages') }}">{{ withdrawal.user.fullName ?: withdrawal.user.email }}</td>
+            <td data-label="{{ 'columns.amount'|trans({}, 'admin_messages') }}">{{ withdrawal.amount|money(withdrawal.currency) }}</td>
+            <td data-label="{{ 'columns.created'|trans({}, 'admin_messages') }}">{{ withdrawal.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.badge(withdrawal.status|trans_enum, withdrawal.status.tone) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    <a class="btn btn--secondary btn--sm" href="{{ path('admin_tiko_withdrawal_show', {id: withdrawal.id}) }}">{{ 'list.manage'|trans({}, 'admin_messages') }}</a>
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_tiko_withdrawal_index', page, {q: query, status: status}) }}{% endblock %}

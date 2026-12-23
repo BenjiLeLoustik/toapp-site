@@ -16,6 +16,7 @@ use App\Entity\EventWaitlist;
 use App\Entity\Provider;
 use App\Entity\ProviderReview;
 use App\Entity\ServiceRequest;
+use App\Entity\TikoWithdrawal;
 use App\Entity\User;
 use App\Entity\UserReport;
 use App\Entity\WalletTransaction;
@@ -528,6 +529,26 @@ class NotificationManager
             $this->routing->generate('wallet_index', [], true),
             null,
             $transaction->getReason() === null || !in_array($transaction->getType(), WalletTransactionType::manual(), true) ? [] : [['quote' => $transaction->getReason()]],
+        );
+    }
+
+    public function withdrawalDecided(TikoWithdrawal $withdrawal): bool
+    {
+        $user = $withdrawal->getUser();
+        $refused = $withdrawal->getNote() !== null;
+
+        return $this->send(
+            (string) $user->getEmail(),
+            $user->getFirstName(),
+            $user,
+            $refused ? 'withdrawal_refused' : 'withdrawal_sent',
+            fn (): array => [
+                'tikos' => $this->tikos->format($withdrawal->getTikos()),
+                'amount' => MoneyHelper::format($withdrawal->getAmount(), $withdrawal->getCurrency(), TikoFormatter::DECIMALS, $this->format->locale()),
+            ],
+            $this->routing->generate('wallet_withdraw', [], true),
+            null,
+            $refused ? [['quote' => $withdrawal->getNote()]] : [],
         );
     }
 

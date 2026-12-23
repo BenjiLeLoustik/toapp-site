@@ -6,12 +6,23 @@ namespace App\Form\Admin\Shop;
 
 use App\Form\Admin\AbstractAdminForm;
 use App\Payment\Enum\PaymentMode;
+use App\Wallet\TikoFormatter;
 use NeoPHP\Component\Form\Model\FormBuilder;
 use NeoPHP\Component\Form\Type\ChoiceType;
+use NeoPHP\Component\Form\Type\NumberType;
 use NeoPHP\Component\Validator\Constraint\NotBlank;
+use NeoPHP\Component\Validator\Constraint\Range;
 
 class ShopSettingsForm extends AbstractAdminForm
 {
+    private const MINIMUM_MIN = 1;
+
+    private const MINIMUM_MAX = 1000;
+
+    private const FEE_MAX = 50;
+
+    private const STEP = 0.01;
+
     public function buildForm(FormBuilder $builder, array $options): void
     {
         $modes = [];
@@ -26,6 +37,24 @@ class ShopSettingsForm extends AbstractAdminForm
             'choices' => $modes,
             'expanded' => true,
             'constraints' => [new NotBlank('admin.blank')],
+        ]);
+        $this->checkbox($builder, 'withdrawalsOpen', 'fields.withdrawalsOpen_help');
+        $this->number($builder, 'withdrawalMinimum', self::MINIMUM_MIN, self::MINIMUM_MAX, 'admin.withdrawal_minimum');
+        $this->number($builder, 'withdrawalFee', 0, self::FEE_MAX, 'admin.withdrawal_fee');
+    }
+
+    private function number(FormBuilder $builder, string $name, int $min, int $max, string $message): void
+    {
+        $builder->add($name, NumberType::class, [
+            'label' => 'fields.' . $name,
+            'help' => 'fields.' . $name . '_help',
+            'scale' => TikoFormatter::DECIMALS,
+            'html5' => true,
+            'attr' => ['min' => $min, 'max' => $max, 'step' => self::STEP],
+            'constraints' => [
+                new NotBlank('admin.blank'),
+                new Range(min: $min, max: $max, notInRangeMessage: $message),
+            ],
         ]);
     }
 }

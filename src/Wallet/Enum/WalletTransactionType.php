@@ -17,6 +17,8 @@ enum WalletTransactionType: string implements TranslatableEnumInterface
     case Purchase = 'purchase';
     case Refund = 'refund';
     case Sale = 'sale';
+    case Withdrawal = 'withdrawal';
+    case WithdrawalReturn = 'withdrawal_return';
     case Closure = 'closure';
 
     public static function manual(): array
@@ -33,7 +35,14 @@ enum WalletTransactionType: string implements TranslatableEnumInterface
             self::Purchase => 'ticket',
             self::Refund => 'undo-2',
             self::Sale => 'hand-coins',
+            self::Withdrawal => 'landmark',
+            self::WithdrawalReturn => 'undo-2',
             self::Closure => 'lock',
         };
+    }
+
+    public function isEarning(): bool
+    {
+        return in_array($this, [self::Sale, self::Withdrawal, self::WithdrawalReturn], true);
     }
 }

@@ -6,6 +6,7 @@ namespace App\Controller\Site;
 
 use App\Controller\BaseController;
 use App\Repository\TikoPackRepository;
+use App\Repository\TikoWithdrawalRepository;
 use App\Repository\WalletTransactionRepository;
 use App\Shared\Exception\AppException;
 use App\Shared\Pagination\Paginator;
@@ -16,6 +17,8 @@ use App\Wallet\Shop\ShopPayment;
 use App\Wallet\Shop\ShopSettingsManager;
 use App\Wallet\TikoFormatter;
 use App\Wallet\WalletManager;
+use App\Wallet\Withdrawal\EarningsCalculator;
+use App\Wallet\Withdrawal\TikoWithdrawalManager;
 use NeoPHP\Component\Http\Request\Request;
 use NeoPHP\Component\Http\Response\RedirectResponse;
 use NeoPHP\Component\Http\Response\Response;
@@ -33,6 +36,7 @@ class WalletController extends BaseController
     {
         $user = $this->getUser();
         $transactions = $this->get(WalletTransactionRepository::class);
+        $withdrawable = $this->get(TikoWithdrawalManager::class)->isOpen() || $this->get(TikoWithdrawalRepository::class)->count(['user' => $user]) > 0;
 
         return $this->renderPage('wallet/index.html.twig', [
             'balance' => $this->get(WalletManager::class)->balance($user),
@@ -45,6 +49,7 @@ class WalletController extends BaseController
             'unit' => TikoFormatter::VALUE,
             'currency' => TikoFormatter::VALUE_CURRENCY,
             'shopOpen' => $this->get(ShopSettingsManager::class)->isOpen(),
+            'withdrawable' => $withdrawable ? $this->get(EarningsCalculator::class)->withdrawable($user) : null,
         ]);
     }
 

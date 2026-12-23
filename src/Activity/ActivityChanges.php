@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Activity;
 
+use App\Entity\ShopSettings;
 use App\Entity\TikoPack;
 use App\Entity\User;
 use App\Helper\MoneyHelper;
@@ -27,7 +28,10 @@ class ActivityChanges
         'coverPath', 'imagePath', 'avatarPath', 'bannerPath', 'logoPath', 'faviconPath', 'proofPath',
     ];
 
-    private const PACK_AMOUNTS = ['tikos', 'price', 'discount'];
+    private const AMOUNTS = [
+        TikoPack::class => ['tikos', 'price', 'discount'],
+        ShopSettings::class => ['withdrawalMinimum', 'withdrawalFee'],
+    ];
 
     private const USER_FIELDS = ['adminRole', 'blockedAt'];
 
@@ -45,7 +49,7 @@ class ActivityChanges
                 continue;
             }
 
-            if ($entity instanceof TikoPack && in_array($field, self::PACK_AMOUNTS, true)) {
+            if (in_array($field, self::AMOUNTS[$entity::class] ?? [], true)) {
                 $old = $old === null ? null : MoneyHelper::fromMinor((int) $old, TikoFormatter::DECIMALS);
                 $new = $new === null ? null : MoneyHelper::fromMinor((int) $new, TikoFormatter::DECIMALS);
             }

@@ -26,6 +26,7 @@ use App\Entity\ProviderCategory;
 use App\Entity\ProviderReview;
 use App\Entity\ServiceRequest;
 use App\Entity\TikoPack;
+use App\Entity\TikoWithdrawal;
 use App\Entity\User;
 use App\Entity\UserReport;
 use App\Entity\UserVote;
@@ -79,6 +80,7 @@ class ActivitySubject
             AdminPermission::ProviderReviews => ProviderReview::class,
             AdminPermission::Users, AdminPermission::Wallets => User::class,
             AdminPermission::TikoPacks => TikoPack::class,
+            AdminPermission::TikoWithdrawals => TikoWithdrawal::class,
             AdminPermission::Articles => Article::class,
             AdminPermission::BlogCategories => ArticleCategory::class,
             AdminPermission::Newsletters => Newsletter::class,
@@ -95,7 +97,7 @@ class ActivitySubject
     public function route(AdminPermission $section): ?string
     {
         return match ($section) {
-            AdminPermission::Events, AdminPermission::Establishments, AdminPermission::Reservations, AdminPermission::Reports, AdminPermission::MemberReports, AdminPermission::Contacts, AdminPermission::Users, AdminPermission::Newsletters, AdminPermission::Providers, AdminPermission::ServiceRequests, AdminPermission::Wallets => $section->section() . 'show',
+            AdminPermission::Events, AdminPermission::Establishments, AdminPermission::Reservations, AdminPermission::Reports, AdminPermission::MemberReports, AdminPermission::Contacts, AdminPermission::Users, AdminPermission::Newsletters, AdminPermission::Providers, AdminPermission::ServiceRequests, AdminPermission::Wallets, AdminPermission::TikoWithdrawals => $section->section() . 'show',
             AdminPermission::Subscribers, AdminPermission::Reviews, AdminPermission::EstablishmentReviews, AdminPermission::ProviderReviews => null,
             default => $this->entityClass($section) === null ? null : $section->section() . 'edit',
         };
@@ -106,7 +108,7 @@ class ActivitySubject
         $name = match (true) {
             $entity instanceof Event => $entity->getTitle(),
             $entity instanceof EventReport => $entity->getEventTitle(),
-            $entity instanceof EventReservation => $entity->getReference(),
+            $entity instanceof EventReservation, $entity instanceof TikoWithdrawal => $entity->getReference(),
             $entity instanceof ProviderReview => $entity->getProvider()?->getName(),
             $entity instanceof ServiceRequest => $entity->getProviderName() . ' · ' . $entity->getEventTitle(),
             $entity instanceof UserReport => $entity->getTargetName(),

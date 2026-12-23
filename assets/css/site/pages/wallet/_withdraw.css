@@ -1,0 +1,29 @@
+@layer components {
+    .withdraw-steps {
+        @apply grid gap-4 lg:grid-cols-2;
+    }
+
+    .withdraw-card {
+        @apply flex flex-col gap-5 rounded-3xl border border-border bg-surface p-6 text-muted sm:p-8;
+    }
+
+    .withdraw-card__head {
+        @apply flex flex-wrap items-center justify-between gap-3;
+
+        & h2 {
+            @apply font-heading text-xl font-bold text-foreground;
+        }
+    }
+
+    .withdraw-card__actions {
+        @apply mt-auto flex flex-wrap gap-3;
+    }
+
+    .withdraw-form {
+        @apply flex flex-col gap-4;
+
+        & .btn {
+            @apply self-start;
+        }
+    }
+}

@@ -363,6 +363,21 @@ shop:
     purchase_not_found: Cet achat n’existe pas.
     receipt_unavailable: Le reçu est disponible une fois le paiement accepté.
 
+withdrawal:
+    stripe: Stripe n’a pas accepté la demande. Réessayez plus tard, rien n’a été envoyé.
+    balance: Le solde disponible du compte Stripe du site est insuffisant. Approvisionnez-le ou attendez les prochains encaissements, puis recommencez.
+    closed_service: Les virements sont fermés pour le moment.
+    account_missing: Ajoutez d’abord votre compte bancaire.
+    account_incomplete: Stripe n’a pas encore validé votre compte bancaire. Vérifiez s’il reste des informations à compléter.
+    minimum: "Le montant minimum est de {amount}."
+    insufficient: "Vous pouvez retirer {amount} au maximum."
+    pending: Une demande est déjà en attente. Vous pourrez en faire une autre une fois celle-ci traitée.
+    fee_changed: La commission vient de changer. Rechargez la page pour voir le nouveau montant.
+    not_found: Cette demande de virement n’existe pas.
+    closed: Cette demande est déjà traitée.
+    already_sent: L’argent a déjà été envoyé par Stripe, la demande ne peut plus être refusée. Validez-la pour la mettre à jour.
+    note_missing: Expliquez au membre pourquoi sa demande est refusée.
+
 wallet:
     invalid: Cette opération n’est pas valide.
     insufficient: "Le solde est insuffisant : {balance} disponibles."

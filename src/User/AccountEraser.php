@@ -24,6 +24,7 @@ use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\RuntimeException;
 use App\Wallet\Purchase\TikoPurchaseManager;
 use App\Wallet\WalletManager;
+use App\Wallet\Withdrawal\PayoutAccountManager;
 use NeoPHP\Package\Security\Hasher\UserPasswordHasher;
 use NeoPHP\Package\Security\SecurityManagerInterface;
 use NeoPHP\Package\Translation\TranslationManagerInterface;
@@ -50,6 +51,7 @@ class AccountEraser
         private ServiceRequestManager $serviceRequests,
         private WalletManager $wallets,
         private TikoPurchaseManager $purchases,
+        private PayoutAccountManager $payoutAccounts,
         private UserPasswordHasher $hasher,
         private SecurityManagerInterface $security,
         private ImageStorage $images,
@@ -81,6 +83,7 @@ class AccountEraser
         $this->serviceRequests->accountClosed($user);
         $this->purchases->close($user);
         $this->wallets->close($user);
+        $this->payoutAccounts->forget($user);
         $this->forget($user, $email);
         $this->security->revokeAllRememberMeTokens($user, self::FIREWALL);
 

@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Entity\User;
 use App\Entity\WalletTransaction;
+use App\Wallet\Enum\WalletTransactionType;
 use NeoPHP\Package\Orm\Contract\AbstractRepository;
 use NeoPHP\Package\Orm\Query\QueryBuilder;
 
@@ -27,10 +28,27 @@ class WalletTransactionRepository extends AbstractRepository
             ->orderBy('t.id', 'DESC');
     }
 
+    public function movements(User $user): array
+    {
+        return $this->orm->getConnection()->fetchAllAssociative(
+            'SELECT t.`type` AS `type`, t.`amount` AS `amount`, t.`balance_after` AS `balance` FROM `wallet_transaction` t INNER JOIN `wallet` w ON w.`id` = t.`wallet_id` WHERE w.`user_id` = :user ORDER BY t.`id`',
+            ['user' => $user->getId()],
+        );
+    }
+
     public function countForUser(User $user): int
     {
         return (int) $this->createHistoryQuery($user)
             ->select('COUNT(t.id)')
+            ->getSingleScalarResult();
+    }
+
+    public function totalSales(User $user): int
+    {
+        return (int) $this->createHistoryQuery($user)
+            ->select('SUM(t.amount)')
+            ->andWhere('t.type = :sale')
+            ->setParameter('sale', WalletTransactionType::Sale->value)
             ->getSingleScalarResult();
     }
 

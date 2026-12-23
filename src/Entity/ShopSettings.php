@@ -25,6 +25,15 @@ class ShopSettings implements TranslatableInterface
     #[ORM\Column(length: 10)]
     private PaymentMode $paymentMode = PaymentMode::Live;
 
+    #[ORM\Column]
+    private bool $withdrawalsOpen = false;
+
+    #[ORM\Column]
+    private int $withdrawalMinimum = 1000;
+
+    #[ORM\Column]
+    private int $withdrawalFee = 0;
+
     public function isShopOpen(): bool
     {
         return $this->shopOpen;
@@ -45,6 +54,42 @@ class ShopSettings implements TranslatableInterface
     public function setPaymentMode(PaymentMode $paymentMode): static
     {
         $this->paymentMode = $paymentMode;
+
+        return $this;
+    }
+
+    public function isWithdrawalsOpen(): bool
+    {
+        return $this->withdrawalsOpen;
+    }
+
+    public function setWithdrawalsOpen(bool $withdrawalsOpen): static
+    {
+        $this->withdrawalsOpen = $withdrawalsOpen;
+
+        return $this;
+    }
+
+    public function getWithdrawalMinimum(): int
+    {
+        return $this->withdrawalMinimum;
+    }
+
+    public function setWithdrawalMinimum(int $withdrawalMinimum): static
+    {
+        $this->withdrawalMinimum = $withdrawalMinimum;
+
+        return $this;
+    }
+
+    public function getWithdrawalFee(): int
+    {
+        return $this->withdrawalFee;
+    }
+
+    public function setWithdrawalFee(int $withdrawalFee): static
+    {
+        $this->withdrawalFee = $withdrawalFee;
 
         return $this;
     }

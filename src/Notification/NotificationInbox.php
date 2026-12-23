@@ -70,6 +70,8 @@ class NotificationInbox
         'wallet_topup' => 'credit-card',
         'wallet_refunded' => 'undo-2',
         'wallet_sale' => 'hand-coins',
+        'withdrawal_sent' => 'landmark',
+        'withdrawal_refused' => 'circle-x',
     ];
 
     private array $unread = [];

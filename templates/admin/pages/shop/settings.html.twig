@@ -66,4 +66,14 @@
 
         <p class="admin-note"><i data-lucide="info"></i>{{ 'shop.payment.help'|trans({}, 'admin_messages') }}</p>
     </section>
+
+    <section class="admin-card" aria-labelledby="shop-withdrawals-title">
+        <h2 id="shop-withdrawals-title" class="admin-card__title">{{ 'shop.withdrawals.title'|trans({}, 'admin_messages') }}</h2>
+        {{ field.row(view.withdrawalsOpen) }}
+        <div class="pack-form">
+            {{ field.row(view.withdrawalMinimum) }}
+            {{ field.row(view.withdrawalFee) }}
+        </div>
+        <p class="admin-note"><i data-lucide="info"></i>{{ 'shop.withdrawals.help'|trans({}, 'admin_messages') }}</p>
+    </section>
 {% endblock %}
