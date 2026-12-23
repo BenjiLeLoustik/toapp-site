@@ -7,7 +7,6 @@ namespace App\Entity;
 use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\SlugTrait;
 use App\Entity\Trait\TimestampableTrait;
-use App\Establishment\Enum\EstablishmentAmenity;
 use App\Establishment\Enum\EstablishmentRole;
 use App\Establishment\Enum\EstablishmentStatus;
 use App\Repository\EstablishmentRepository;
@@ -109,8 +108,8 @@ class Establishment
     #[ORM\Column(type: 'smallint', nullable: true)]
     private ?int $priceLevel = null;
 
-    #[ORM\Column(type: 'json')]
-    private array $amenities = [];
+    #[ORM\ManyToMany(EstablishmentAmenity::class, joinTable: 'establishment_amenity_link', joinColumn: 'establishment_id', inverseJoinColumn: 'amenity_id')]
+    private CollectionInterface $amenities;
 
     #[ORM\Column(nullable: true)]
     private ?string $hoursNote = null;
@@ -141,6 +140,7 @@ class Establishment
 
     public function __construct()
     {
+        $this->amenities = new ArrayCollection();
         $this->hours = new ArrayCollection();
         $this->prices = new ArrayCollection();
         $this->photos = new ArrayCollection();
@@ -461,7 +461,7 @@ class Establishment
         return $this;
     }
 
-    public function getAmenities(): array
+    public function getAmenities(): CollectionInterface
     {
         return $this->amenities;
     }
@@ -547,27 +547,19 @@ class Establishment
         return $this;
     }
 
-    public function getAmenityCases(): array
-    {
-        return array_values(array_filter(array_map(
-            static fn (mixed $value): ?EstablishmentAmenity => is_string($value) ? EstablishmentAmenity::tryFrom($value) : null,
-            $this->amenities,
-        )));
-    }
-
     public function setAmenities(array $amenities): static
     {
-        $values = [];
-
-        foreach ($amenities as $amenity) {
-            $amenity = $amenity instanceof EstablishmentAmenity ? $amenity : EstablishmentAmenity::tryFrom((string) $amenity);
-
-            if ($amenity !== null) {
-                $values[] = $amenity->value;
+        foreach (iterator_to_array($this->amenities, false) as $amenity) {
+            if (!in_array($amenity, $amenities, true)) {
+                $this->amenities->removeElement($amenity);
             }
         }
 
-        $this->amenities = array_values(array_unique($values));
+        foreach ($amenities as $amenity) {
+            if (!$this->amenities->contains($amenity)) {
+                $this->amenities->add($amenity);
+            }
+        }
 
         return $this;
     }

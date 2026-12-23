@@ -1,0 +1,35 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+
+{% set resource = 'establishment_amenity' %}
+{% set create = 'admin_place_amenity_create' %}
+{% set reorder = 'admin_place_amenity_reorder' %}
+{% set columns = ['establishment_amenity', 'establishments', 'languages', 'status'] %}
+
+{% block filters %}{{ search.field('admin-search', 'admin-list', 'establishment_amenity.index.search'|trans({}, 'admin_messages')) }}{% endblock %}
+
+{% block rows %}
+    {% for amenity in rows %}
+        {% set name = amenity.name %}
+
+        <tr data-sortable-item="{{ amenity.id }}" data-name="{{ name }}" data-list-item data-search="{% for item in amenity.translations %}{{ item.name }} {% endfor %}">
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(name, rows|length) }}
+                    {{ ui.thumb(null, amenity.icon, name, null, path('admin_place_amenity_edit', {id: amenity.id})) }}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.establishments'|trans({}, 'admin_messages') }}">{{ (establishmentCounts[amenity.id] ?? 0)|compact }}</td>
+            <td data-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">{{ ui.languages(amenity, locales, 'admin_place_amenity_translation_edit') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.enabled(amenity.enabled) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_place_amenity_edit', {id: amenity.id})) }}
+                    {{ ui.remove('delete-' ~ amenity.id, path('admin_place_amenity_delete', {id: amenity.id}), 'establishment_amenity.delete.title'|trans({}, 'admin_messages'), 'establishment_amenity.delete.text'|trans({name: name}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

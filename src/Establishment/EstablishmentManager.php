@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Establishment;
 
 use App\Entity\Establishment;
+use App\Entity\EstablishmentAmenity;
 use App\Entity\EstablishmentHour;
 use App\Entity\EstablishmentPhoto;
 use App\Entity\EstablishmentPrice;
@@ -16,6 +17,7 @@ use App\Establishment\Enum\EstablishmentStatus;
 use App\Helper\MoneyHelper;
 use App\Notification\NotificationManager;
 use App\Repository\CityRepository;
+use App\Repository\EstablishmentAmenityRepository;
 use App\Repository\EstablishmentRepository;
 use App\Repository\EstablishmentTypeRepository;
 use App\Repository\LocalityRepository;
@@ -63,6 +65,7 @@ class EstablishmentManager
     public function __construct(
         private EstablishmentRepository $establishments,
         private EstablishmentTypeRepository $types,
+        private EstablishmentAmenityRepository $amenities,
         private CityRepository $cities,
         private LocalityRepository $localities,
         private EstablishmentProofStorage $proofs,
@@ -190,6 +193,41 @@ class EstablishmentManager
         $this->establishments->save($establishment, true);
     }
 
+    public function selectedAmenities(Establishment $establishment): array
+    {
+        return $this->amenities->findSelected($establishment);
+    }
+
+    public function amenityChoices(Establishment $establishment): array
+    {
+        $amenities = $this->amenities->findEnabled();
+
+        foreach ($this->selectedAmenities($establishment) as $current) {
+            if (!in_array($current, $amenities, true)) {
+                $amenities[] = $current;
+            }
+        }
+
+        $choices = [];
+
+        foreach ($amenities as $amenity) {
+            $choices[$amenity->getName()] = (string) $amenity->getId();
+        }
+
+        return $choices;
+    }
+
+    public function amenityIcons(): array
+    {
+        $icons = [];
+
+        foreach ($this->amenities->findAllForAdmin() as $amenity) {
+            $icons[(string) $amenity->getId()] = $amenity->getIcon();
+        }
+
+        return $icons;
+    }
+
     public function presentation(Establishment $establishment): array
     {
         return [
@@ -197,7 +235,7 @@ class EstablishmentManager
             'type' => (string) $establishment->getType()?->getId(),
             'tagline' => $establishment->getTagline(),
             'description' => $establishment->getDescription(),
-            'amenities' => array_map(static fn ($amenity): string => $amenity->value, $establishment->getAmenityCases()),
+            'amenities' => array_map(static fn (EstablishmentAmenity $amenity): string => (string) $amenity->getId(), $this->selectedAmenities($establishment)),
             'capacity' => $establishment->getCapacity(),
             'priceLevel' => $establishment->getPriceLevel() === null ? null : (string) $establishment->getPriceLevel(),
         ];
@@ -214,7 +252,7 @@ class EstablishmentManager
             ->setType($this->type($data['type']))
             ->setTagline($this->text($data['tagline'] ?? null))
             ->setDescription($this->text($data['description'] ?? null))
-            ->setAmenities((array) ($data['amenities'] ?? []))
+            ->setAmenities($this->resolveAmenities($data['amenities'] ?? []))
             ->setCapacity(($data['capacity'] ?? null) === null ? null : (int) $data['capacity'])
             ->setPriceLevel(in_array((int) ($data['priceLevel'] ?? 0), [1, 2, 3, 4], true) ? (int) $data['priceLevel'] : null);
 
@@ -586,6 +624,21 @@ class EstablishmentManager
     private function decimals(Establishment $establishment): int
     {
         return $this->website->findCurrency($establishment->getCurrency())?->getDecimals() ?? self::DEFAULT_DECIMALS;
+    }
+
+    private function resolveAmenities(mixed $ids): array
+    {
+        $amenities = [];
+
+        foreach (array_unique(array_map('intval', (array) $ids)) as $id) {
+            $amenity = $this->amenities->find($id);
+
+            if ($amenity !== null) {
+                $amenities[] = $amenity;
+            }
+        }
+
+        return $amenities;
     }
 
     private function type(mixed $id): EstablishmentType

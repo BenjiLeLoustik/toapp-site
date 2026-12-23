@@ -32,7 +32,7 @@ class ProviderCategoryTranslationController extends AdminBaseController
         }
 
         return $this->renderPage('provider_category/translation.html.twig', [
-            'type' => $category,
+            'category' => $category,
             'form' => $form,
             'locale' => $language,
             'locales' => $this->locales()->all(),

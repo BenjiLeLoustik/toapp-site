@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Establishment;
+use App\Entity\EstablishmentAmenity;
 use App\Entity\User;
 use App\Establishment\Enum\EstablishmentStatus;
 use App\Helper\StringHelper;
@@ -77,6 +78,27 @@ class EstablishmentRepository extends AbstractRepository
             ->getScalarResult();
 
         return array_map('intval', array_column($rows, 'total', 'owner'));
+    }
+
+    public function countByAmenity(): array
+    {
+        $rows = $this->createQueryBuilder('e')
+            ->join('e.amenities', 'a')
+            ->select('a.id AS amenity', 'COUNT(e.id) AS total')
+            ->groupBy('a.id')
+            ->getScalarResult();
+
+        return array_map('intval', array_column($rows, 'total', 'amenity'));
+    }
+
+    public function countForAmenity(EstablishmentAmenity $amenity): int
+    {
+        return (int) $this->createQueryBuilder('e')
+            ->join('e.amenities', 'a')
+            ->select('COUNT(e.id) AS total')
+            ->where('a.id = :amenity')
+            ->setParameter('amenity', $amenity->getId())
+            ->getSingleScalarResult();
     }
 
     public function countPending(): int

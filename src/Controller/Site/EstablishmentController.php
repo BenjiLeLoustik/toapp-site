@@ -35,6 +35,7 @@ class EstablishmentController extends BaseController
 
         return $this->renderPage('establishment/show.html.twig', [
             'establishment' => $establishment,
+            'amenities' => $this->get(EstablishmentManager::class)->selectedAmenities($establishment),
             'own' => $establishment->isOwnedBy($user),
             'week' => $schedule->week($establishment),
             'opening' => $schedule->status($establishment),

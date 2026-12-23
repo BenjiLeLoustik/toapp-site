@@ -115,16 +115,16 @@
 
         <div class="place-layout">
             <div class="place-main">
-                {% if establishment.description or establishment.amenityCases is not empty %}
+                {% if establishment.description or amenities is not empty %}
                     <section class="place-section" aria-labelledby="place-about-title">
                         <h2 id="place-about-title" class="place-section__title">{{ 'establishment.show.about'|trans }}</h2>
                         {% if establishment.description %}
                             <div class="place-about">{{ establishment.description|nl2br }}</div>
                         {% endif %}
-                        {% if establishment.amenityCases is not empty %}
+                        {% if amenities is not empty %}
                             <ul class="place-amenities" aria-label="{{ 'establishment.fields.amenities'|trans }}">
-                                {% for amenity in establishment.amenityCases %}
-                                    <li><i data-lucide="{{ amenity.icon }}"></i>{{ amenity.label|trans }}</li>
+                                {% for amenity in amenities %}
+                                    <li><i data-lucide="{{ amenity.icon }}"></i>{{ amenity.name }}</li>
                                 {% endfor %}
                             </ul>
                         {% endif %}

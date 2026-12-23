@@ -8,6 +8,7 @@ menu:
     events: Évènements
     establishments: Établissements
     establishment_types: Types d’établissements
+    establishment_amenities: Équipements et services
     establishment_reviews: Avis d’établissements
     providers: Prestataires
     provider_categories: Métiers des prestataires
@@ -116,6 +117,7 @@ columns:
     access: Accès
     establishment: Établissement
     establishment_type: Type
+    establishment_amenity: Équipement ou service
     establishments: Établissements
     provider: Prestataire
     providers: Prestataires
@@ -467,6 +469,23 @@ establishment_type:
         submit: Créer le type
     delete:
         title: Supprimer le type
+        text: "« {name} » et ses traductions seront supprimés définitivement."
+
+establishment_amenity:
+    created: L’équipement est créé. Vous pouvez maintenant le traduire.
+    saved: L’équipement est enregistré.
+    deleted: L’équipement est supprimé.
+    index:
+        title: Équipements et services
+        lead: Les établissements les cochent pour leur page. Un équipement désactivé n’est plus proposé, mais reste affiché sur les pages qui l’ont déjà choisi.
+        create: Ajouter un équipement
+        search: Rechercher un équipement
+        empty: Aucun équipement pour le moment.
+    create:
+        title: Nouvel équipement ou service
+        submit: Créer l’équipement
+    delete:
+        title: Supprimer l’équipement
         text: "« {name} » et ses traductions seront supprimés définitivement."
 
 blog_category:
@@ -1317,6 +1336,7 @@ role:
         events: Voir, modifier, annuler et supprimer les évènements.
         establishments: Vérifier les demandes de pages professionnelles, les valider, les refuser ou les suspendre.
         establishment_types: Gérer les types d’établissements proposés aux professionnels.
+        establishment_amenities: Gérer les équipements et services que les établissements peuvent cocher sur leur page.
         establishment_reviews: Voir et supprimer les avis laissés sur les pages professionnelles.
         providers: Créer des prestataires, vérifier leurs demandes, les valider, les refuser ou les suspendre.
         provider_categories: Gérer les métiers proposés aux prestataires (nettoyage, sécurité, traiteur…).

@@ -1907,23 +1907,6 @@ establishment:
         owner: Propriétaire ou gérant
         manager: Responsable
         employee: Salarié mandaté
-    amenities:
-        terrace: Terrasse
-        wifi: Wi-Fi gratuit
-        accessible: Accès PMR
-        card_payment: Carte bancaire
-        live_music: Musique live
-        dance_floor: Piste de danse
-        happy_hour: Happy hour
-        food: Restauration
-        vegetarian: Options végétariennes
-        sports_screen: Retransmissions sportives
-        private_room: Salle privatisable
-        smoking_area: Espace fumeur
-        air_conditioning: Climatisation
-        parking: Parking
-        public_transport: Transports à proximité
-        pets_allowed: Animaux acceptés
     days:
         1: Lundi
         2: Mardi

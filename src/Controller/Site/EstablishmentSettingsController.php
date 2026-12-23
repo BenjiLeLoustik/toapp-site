@@ -8,7 +8,6 @@ use App\Controller\BaseController;
 use App\Entity\Establishment;
 use App\Establishment\EstablishmentManager;
 use App\Establishment\EstablishmentSchedule;
-use App\Establishment\Enum\EstablishmentAmenity;
 use App\Form\Establishment\EstablishmentContactForm;
 use App\Form\Establishment\EstablishmentHoursForm;
 use App\Form\Establishment\EstablishmentLegalForm;
@@ -128,10 +127,7 @@ class EstablishmentSettingsController extends BaseController
             'maxPhotos' => EstablishmentManager::MAX_PHOTOS,
             'days' => EstablishmentSchedule::DAYS,
             'csrfId' => self::CSRF_ID,
-            'amenityIcons' => array_combine(
-                array_map(static fn (EstablishmentAmenity $amenity): string => $amenity->value, EstablishmentAmenity::cases()),
-                array_map(static fn (EstablishmentAmenity $amenity): string => $amenity->icon(), EstablishmentAmenity::cases()),
-            ),
+            'amenityIcons' => $tab === 'presentation' ? $manager->amenityIcons() : [],
         ]);
     }
 
@@ -171,6 +167,7 @@ class EstablishmentSettingsController extends BaseController
         return match ($tab) {
             'presentation' => $this->createForm(EstablishmentPresentationForm::class, $manager->presentation($establishment), [
                 'type' => $establishment->getType(),
+                'amenities' => $manager->amenityChoices($establishment),
                 'price_marker' => $this->website()->priceMarker($establishment->getCurrency()),
             ]),
             'contact' => $this->createForm(EstablishmentContactForm::class, $manager->contact($establishment)),

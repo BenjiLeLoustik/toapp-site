@@ -14,6 +14,7 @@ use App\Entity\ContactDetail;
 use App\Entity\ContactMessage;
 use App\Entity\ContactSubject;
 use App\Entity\Establishment;
+use App\Entity\EstablishmentAmenity;
 use App\Entity\EstablishmentReview;
 use App\Entity\EstablishmentType;
 use App\Entity\Event;
@@ -73,6 +74,7 @@ class ActivitySubject
             AdminPermission::SocialLinks => WebsiteSocialLink::class,
             AdminPermission::Categories => Category::class,
             AdminPermission::EstablishmentTypes => EstablishmentType::class,
+            AdminPermission::EstablishmentAmenities => EstablishmentAmenity::class,
             AdminPermission::EstablishmentReviews => EstablishmentReview::class,
             AdminPermission::Providers => Provider::class,
             AdminPermission::ProviderCategories => ProviderCategory::class,
@@ -117,7 +119,7 @@ class ActivitySubject
             $entity instanceof EstablishmentReview => $entity->getEstablishment()?->getName(),
             $entity instanceof User => $entity->getFullName() ?: $entity->getEmail(),
             $entity instanceof Article, $entity instanceof WebsiteMaintenance, $entity instanceof WebsitePage => $entity->translate()?->getTitle(),
-            $entity instanceof Category, $entity instanceof EstablishmentType, $entity instanceof ProviderCategory, $entity instanceof ArticleCategory, $entity instanceof ContactSubject, $entity instanceof ContactDetail, $entity instanceof AdminRole => $entity->translate()?->getName(),
+            $entity instanceof Category, $entity instanceof EstablishmentType, $entity instanceof EstablishmentAmenity, $entity instanceof ProviderCategory, $entity instanceof ArticleCategory, $entity instanceof ContactSubject, $entity instanceof ContactDetail, $entity instanceof AdminRole => $entity->translate()?->getName(),
             $entity instanceof Newsletter => $entity->translate()?->getSubject(),
             $entity instanceof NewsletterSubscriber => $this->mask($entity->getEmail()),
             $entity instanceof City, $entity instanceof WebsiteSocialLink => $entity->getName(),

@@ -316,6 +316,10 @@ provider_category:
     not_found: Ce métier est introuvable.
     in_use: Des prestataires exercent ce métier. Désactivez-le plutôt.
 
+establishment_amenity:
+    not_found: Cet équipement est introuvable.
+    in_use: Des établissements proposent cet équipement. Désactivez-le plutôt.
+
 establishment_type:
     not_found: Ce type d’établissement est introuvable.
     in_use: Des établissements utilisent ce type. Désactivez-le plutôt.

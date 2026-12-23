@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Form\Establishment;
 
 use App\Entity\EstablishmentType;
-use App\Establishment\Enum\EstablishmentAmenity;
 use App\Repository\EstablishmentTypeRepository;
 use NeoPHP\Component\Form\Contract\AbstractForm;
 use NeoPHP\Component\Form\Model\FormBuilder;
@@ -88,12 +87,6 @@ class EstablishmentPresentationForm extends AbstractForm
     {
         self::addIdentityFields($builder, $this->translator, self::typeChoices($this->types, $options['type']));
 
-        $amenities = [];
-
-        foreach (EstablishmentAmenity::cases() as $amenity) {
-            $amenities[$amenity->label()] = $amenity->value;
-        }
-
         $levels = [];
 
         foreach (self::PRICE_LEVELS as $level) {
@@ -152,7 +145,7 @@ class EstablishmentPresentationForm extends AbstractForm
             ])
             ->add('amenities', ChoiceType::class, [
                 'label' => 'establishment.fields.amenities',
-                'choices' => $amenities,
+                'choices' => $options['amenities'],
                 'multiple' => true,
                 'expanded' => true,
                 'required' => false,
@@ -182,6 +175,7 @@ class EstablishmentPresentationForm extends AbstractForm
         return [
             'csrf_token_id' => 'establishment_presentation',
             'type' => null,
+            'amenities' => [],
             'price_marker' => '',
         ];
     }

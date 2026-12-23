@@ -72,7 +72,7 @@ class ProviderCategoryController extends AdminBaseController
         }
 
         return $this->renderPage('provider_category/edit.html.twig', [
-            'type' => $category,
+            'category' => $category,
             'form' => $form,
             'locales' => $this->locales()->all(),
         ]);
