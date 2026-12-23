@@ -1,4 +1,52 @@
 @layer components {
+    .shop-mode {
+        @apply inline-flex w-fit gap-1 rounded-full border border-border bg-background p-1;
+    }
+
+    .shop-mode__option {
+        @apply inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold text-muted transition-colors hover:text-foreground;
+
+        & .lucide {
+            @apply size-4;
+        }
+
+        &:has(:focus-visible) {
+            @apply outline-2 outline-offset-2 outline-primary;
+        }
+
+        &:has(:checked) {
+            @apply bg-primary text-primary-foreground;
+        }
+    }
+
+    .shop-keys {
+        @apply grid gap-4 sm:grid-cols-2;
+    }
+
+    .shop-key {
+        @apply flex flex-col gap-1 rounded-2xl border border-border p-5 text-sm text-muted;
+    }
+
+    .shop-key__title {
+        @apply font-heading text-base font-bold text-foreground;
+    }
+
+    .shop-key__expected {
+        @apply block text-xs font-normal text-muted wrap-anywhere;
+    }
+
+    .shop-key__list {
+        @apply mt-auto grid gap-3 pt-4;
+
+        & > div {
+            @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-1;
+        }
+
+        & dt {
+            @apply font-semibold text-foreground;
+        }
+    }
+
     .pack-form {
         @apply grid gap-6 sm:grid-cols-2;
 

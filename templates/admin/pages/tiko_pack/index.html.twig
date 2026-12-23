@@ -19,7 +19,7 @@
 {% endblock %}
 
 {% block filters %}
-    <p class="admin-note"><i data-lucide="info"></i>{{ 'tiko_pack.index.payment_note'|trans({}, 'admin_messages') }}</p>
+    {% if not payment.configured or not payment.live %}<p class="admin-note"><i data-lucide="info"></i>{{ (payment.configured ? 'tiko_pack.index.test_note' : 'tiko_pack.index.payment_note')|trans({}, 'admin_messages') }}</p>{% endif %}
 {% endblock %}
 
 {% block rows %}

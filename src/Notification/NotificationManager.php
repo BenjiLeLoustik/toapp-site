@@ -515,6 +515,7 @@ class NotificationManager
             $user->getFirstName(),
             $user,
             match ($transaction->getType()) {
+                WalletTransactionType::Topup => 'wallet_topup',
                 WalletTransactionType::Refund => 'wallet_refunded',
                 WalletTransactionType::Sale => 'wallet_sale',
                 default => $transaction->getAmount() > 0 ? 'wallet_credited' : 'wallet_debited',

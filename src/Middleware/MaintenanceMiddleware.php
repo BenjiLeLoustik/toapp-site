@@ -22,7 +22,7 @@ class MaintenanceMiddleware implements MiddlewareInterface
 
     private const HOME_ROUTE = 'home_index';
 
-    private const EXCLUDED_DIRECTORIES = ['/admin', '/ajax', '/builds', '/login', '/logout'];
+    private const EXCLUDED_DIRECTORIES = ['/admin', '/ajax', '/builds', '/login', '/logout', '/webhooks'];
 
     private const EXCLUDED_FILES = ['/favicon.ico', '/robots.txt'];
 

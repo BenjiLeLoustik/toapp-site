@@ -58,6 +58,10 @@
 
     .field {
         @apply flex flex-col gap-2;
+
+        & > legend {
+            @apply mb-3 p-0;
+        }
     }
 
     .field__head {

@@ -13,9 +13,10 @@
         "ext-iconv": "*",
         "ext-intl": "*",
         "ext-mbstring": "*",
+        "ext-zip": "*",
+        "dompdf/dompdf": "^3.1",
         "neophp/framework": "^2.0",
-        "twig/twig": "^3.31",
-        "ext-zip": "*"
+        "twig/twig": "^3.31"
     },
     "autoload": {
         "psr-4": {

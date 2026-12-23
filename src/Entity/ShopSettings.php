@@ -6,6 +6,7 @@ namespace App\Entity;
 
 use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\TimestampableTrait;
+use App\Payment\Enum\PaymentMode;
 use App\Repository\ShopSettingsRepository;
 use NeoPHP\Package\Orm\Contract\TranslatableInterface;
 use NeoPHP\Package\Orm\Mapping as ORM;
@@ -21,6 +22,9 @@ class ShopSettings implements TranslatableInterface
     #[ORM\Column]
     private bool $shopOpen = true;
 
+    #[ORM\Column(length: 10)]
+    private PaymentMode $paymentMode = PaymentMode::Live;
+
     public function isShopOpen(): bool
     {
         return $this->shopOpen;
@@ -29,6 +33,18 @@ class ShopSettings implements TranslatableInterface
     public function setShopOpen(bool $shopOpen): static
     {
         $this->shopOpen = $shopOpen;
+
+        return $this;
+    }
+
+    public function getPaymentMode(): PaymentMode
+    {
+        return $this->paymentMode;
+    }
+
+    public function setPaymentMode(PaymentMode $paymentMode): static
+    {
+        $this->paymentMode = $paymentMode;
 
         return $this;
     }

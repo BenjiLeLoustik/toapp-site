@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Middleware;
 
+use App\Controller\Site\StripeWebhookController;
 use App\Entity\User;
 use NeoPHP\Component\Api\RateLimiter\RateLimiterFactory;
 use NeoPHP\Component\Http\Exception\TooManyRequestsHttpException;
@@ -35,6 +36,7 @@ class FormThrottleMiddleware implements MiddlewareInterface
         'service_request_create' => ['service_request', false],
         'service_request_message' => ['service_request_message', false],
         'service_request_offer' => ['service_request_message', false],
+        'wallet_buy' => ['shop', false],
         'event_waitlist_join' => ['waitlist', false],
         'profile_like' => ['favorite', false],
     ];
@@ -49,7 +51,7 @@ class FormThrottleMiddleware implements MiddlewareInterface
     {
         $route = (string) $request->attributes->get('_route', '');
 
-        if ($request->getMethod() !== 'POST' || $route === '' || str_starts_with($route, self::ADMIN_PREFIX)) {
+        if ($request->getMethod() !== 'POST' || $route === '' || $route === StripeWebhookController::ROUTE || str_starts_with($route, self::ADMIN_PREFIX)) {
             return $handler->handle($request);
         }
 

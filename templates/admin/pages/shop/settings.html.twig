@@ -1,5 +1,6 @@
 {% extends 'admin/layouts/_form_layout.html.twig' %}
 
+{% import 'admin/components/_field.html.twig' as field %}
 {% import 'admin/components/_ui.html.twig' as ui %}
 
 {% set resource = 'shop' %}
@@ -16,3 +17,53 @@
 {% endblock %}
 
 {% block tabs %}{{ ui.tabs(settings, locales, 'admin_shop_edit', 'admin_shop_translation_edit', null) }}{% endblock %}
+
+{% block form %}
+    <section class="admin-card">{{ field.row(view.shopOpen) }}</section>
+
+    <section class="admin-card" aria-labelledby="shop-payment-title">
+        <h2 id="shop-payment-title" class="admin-card__title">{{ 'shop.payment.title'|trans({}, 'admin_messages') }}</h2>
+
+        <fieldset class="field">
+            <legend class="field__label">{{ 'fields.paymentMode'|trans({}, 'admin_messages') }}</legend>
+            <div class="shop-mode">
+                {% for status in statuses %}
+                    <label class="shop-mode__option shop-mode__option--{{ status.mode.value }}">
+                        <input class="sr-only" type="radio" name="{{ view.paymentMode.vars.full_name }}" value="{{ status.mode.value }}" {% if view.paymentMode.vars.value == status.mode.value %}checked{% endif %}>
+                        <i data-lucide="{{ status.mode.live ? 'credit-card' : 'flask-conical' }}"></i>
+                        {{ status.mode|trans_enum }}
+                    </label>
+                {% endfor %}
+            </div>
+            {{ form_errors(view.paymentMode) }}
+        </fieldset>
+        {% do view.paymentMode.setRendered %}
+
+        <div class="shop-keys">
+            {% for status in statuses %}
+                <div class="shop-key">
+                    <h3 class="shop-key__title">{{ status.mode|trans_enum }}</h3>
+                    <p class="shop-key__text">{{ ('shop.payment.modes.' ~ status.mode.value)|trans({}, 'admin_messages') }}</p>
+                    <dl class="shop-key__list">
+                        {% for name in ['key', 'webhook'] %}
+                            <div>
+                                <dt>
+                                    {{ ('shop.payment.' ~ name)|trans({}, 'admin_messages') }}
+                                    <span class="shop-key__expected">{{ ('shop.payment.expected.' ~ status.mode.value ~ '.' ~ name)|trans({}, 'admin_messages') }}</span>
+                                </dt>
+                                <dd>{{ ui.badge(('shop.payment.' ~ status[name])|trans({}, 'admin_messages'), status[name] == 'filled' ? 'confirmed' : 'cancelled') }}</dd>
+                            </div>
+                        {% endfor %}
+                    </dl>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="field">
+            <span class="field__label">{{ 'shop.payment.url'|trans({}, 'admin_messages') }}</span>
+            <code class="wrap-anywhere">{{ url('webhook_stripe') }}</code>
+        </div>
+
+        <p class="admin-note"><i data-lucide="info"></i>{{ 'shop.payment.help'|trans({}, 'admin_messages') }}</p>
+    </section>
+{% endblock %}

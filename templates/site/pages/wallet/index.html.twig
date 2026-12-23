@@ -69,12 +69,15 @@
         <section class="wallet-history" aria-labelledby="wallet-history-title">
             <h2 id="wallet-history-title" class="wallet-history__title">{{ 'wallet.history.title'|trans }}</h2>
 
+            {% set receipts = page.items|filter(item => item.type.value == 'topup') is not empty %}
+
             {% if page.total %}
                 <div class="data-table">
                     <table>
                         <thead>
                             <tr>
                                 {% for column in ['operation', 'date', 'amount', 'balance'] %}<th scope="col">{{ ('wallet.history.' ~ column)|trans }}</th>{% endfor %}
+                                {% if receipts %}<th scope="col"><span class="sr-only">{{ 'wallet.receipt.title'|trans }}</span></th>{% endif %}
                             </tr>
                         </thead>
                         <tbody>
@@ -92,6 +95,18 @@
                                     <td data-label="{{ 'wallet.history.date'|trans }}">{{ transaction.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
                                     <td data-label="{{ 'wallet.history.amount'|trans }}">{{ tiko.amount(transaction.amount) }}</td>
                                     <td data-label="{{ 'wallet.history.balance'|trans }}"><bdi>{{ transaction.balanceAfter|tiko }}</bdi></td>
+                                    {% if receipts %}
+                                        <td>
+                                            {% if transaction.type.value == 'topup' %}
+                                                <div class="data-table__actions">
+                                                    <a class="btn btn--secondary btn--sm" href="{{ path('wallet_purchase_receipt', {reference: transaction.reference}) }}" download>
+                                                        <i data-lucide="file-down"></i>
+                                                        {{ 'wallet.receipt.download'|trans }}<span class="sr-only"> {{ transaction.reference }}</span>
+                                                    </a>
+                                                </div>
+                                            {% endif %}
+                                        </td>
+                                    {% endif %}
                                 </tr>
                             {% endfor %}
                         </tbody>

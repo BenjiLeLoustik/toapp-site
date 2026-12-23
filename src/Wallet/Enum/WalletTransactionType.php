@@ -13,6 +13,7 @@ enum WalletTransactionType: string implements TranslatableEnumInterface
 
     case Credit = 'credit';
     case Debit = 'debit';
+    case Topup = 'topup';
     case Purchase = 'purchase';
     case Refund = 'refund';
     case Sale = 'sale';
@@ -28,6 +29,7 @@ enum WalletTransactionType: string implements TranslatableEnumInterface
         return match ($this) {
             self::Credit => 'plus',
             self::Debit => 'minus',
+            self::Topup => 'credit-card',
             self::Purchase => 'ticket',
             self::Refund => 'undo-2',
             self::Sale => 'hand-coins',

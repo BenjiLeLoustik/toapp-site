@@ -9,6 +9,7 @@ use App\Controller\AdminBaseController;
 use App\Controller\AjaxController;
 use App\Form\Admin\TikoPack\TikoPackForm;
 use App\Repository\TikoPackRepository;
+use App\Wallet\Shop\ShopPayment;
 use App\Wallet\Shop\TikoPackManager;
 use App\Wallet\TikoFormatter;
 use NeoPHP\Component\Csrf\Attribute\Csrf;
@@ -26,6 +27,7 @@ class TikoPackController extends AdminBaseController
     {
         return $this->renderPage('tiko_pack/index.html.twig', [
             'rows' => $this->get(TikoPackRepository::class)->findAllForAdmin(),
+            'payment' => $this->get(ShopPayment::class),
             'currency' => TikoFormatter::VALUE_CURRENCY,
         ]);
     }

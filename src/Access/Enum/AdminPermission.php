@@ -14,6 +14,7 @@ enum AdminPermission: string
     case Users = 'admin.users';
     case MemberReports = 'admin.member_reports';
     case Wallets = 'admin.wallets';
+    case TikoPurchases = 'admin.tiko_purchases';
     case TikoPacks = 'admin.tiko_packs';
     case ShopSettings = 'admin.shop_settings';
     case Establishments = 'admin.establishments';
@@ -82,7 +83,7 @@ enum AdminPermission: string
         return match ($this) {
             self::Events, self::Categories, self::Reservations, self::Reports, self::Reviews => 'events',
             self::Users, self::MemberReports, self::Wallets => 'users',
-            self::TikoPacks, self::ShopSettings => 'shop',
+            self::TikoPurchases, self::TikoPacks, self::ShopSettings => 'shop',
             self::Establishments, self::EstablishmentTypes, self::EstablishmentReviews => 'professionals',
             self::Providers, self::ProviderCategories, self::ServiceRequests, self::ProviderReviews => 'providers',
             self::Articles, self::BlogCategories, self::Pages => 'content',
@@ -104,6 +105,7 @@ enum AdminPermission: string
             self::Reports => 'siren',
             self::MemberReports => 'user-x',
             self::Wallets => 'wallet',
+            self::TikoPurchases => 'receipt',
             self::TikoPacks => 'shopping-bag',
             self::ShopSettings => 'settings-2',
             self::Reviews => 'star',
@@ -153,6 +155,7 @@ enum AdminPermission: string
             self::Reports => 'admin_report_index',
             self::MemberReports => 'admin_member_report_index',
             self::Wallets => 'admin_wallet_index',
+            self::TikoPurchases => 'admin_tiko_purchase_index',
             self::TikoPacks => 'admin_tiko_pack_index',
             self::ShopSettings => 'admin_shop_edit',
             self::Reviews => 'admin_review_index',

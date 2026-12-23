@@ -58,6 +58,7 @@ menu:
         contact_subjects: Sujets
         contact_details: Informations
         contact_settings: Réglages
+        tiko_purchases: Achats
         shop_settings: Réglages
         establishment_reviews: Avis
         provider_categories: Métiers
@@ -67,6 +68,7 @@ menu:
     reservations: Réservations
     member_reports: Signalements de membres
     wallets: Portefeuilles
+    tiko_purchases: Achats de Tikos
     tiko_packs: Packs de Tikos
     shop_settings: Réglages de la boutique
     reviews: Avis
@@ -233,6 +235,7 @@ fields:
     operation: Opération
     wallet_amount: Montant en Tikos (Ŧ)
     wallet_reason: Motif
+    paymentMode: Mode de paiement
     shopOpen: Boutique ouverte
     shopOpen_help: Fermée, la boutique n’affiche plus les packs et les liens vers elle sont masqués. Les membres gardent leur solde.
     shopTitle: Titre de la page
@@ -924,6 +927,7 @@ activity:
         paidOutAt: Versée à l’organisateur le
         walletBalance: Solde en Tikos
         shopOpen: Boutique ouverte
+        paymentMode: Mode de paiement
         discountType: Type de remise
         discount: Remise
         shopTitle: Titre de la boutique
@@ -1326,6 +1330,7 @@ role:
         reservations: Voir, annuler et exporter les réservations.
         member_reports: Traiter les signalements de profils et d’avis, et bloquer un compte signalé.
         wallets: Voir les soldes en Tikos des membres, et ajouter ou retirer des Tikos.
+        tiko_purchases: Voir les achats de Tikos et leurs paiements.
         tiko_packs: Gérer les packs de Tikos vendus dans la boutique et leurs prix.
         shop_settings: Ouvrir ou fermer la boutique et modifier ses textes.
         reviews: Voir et supprimer les avis des membres.
@@ -2224,6 +2229,38 @@ shop:
     index:
         title: Réglages de la boutique
         packs: Packs de Tikos
+    payment:
+        title: Paiement Stripe
+        key: Clé secrète
+        webhook: Secret du webhook
+        url: Adresse du webhook, à créer dans Stripe pour chaque mode
+        modes:
+            live: Les vraies cartes sont débitées et tous les membres peuvent acheter.
+            test: Aucune carte n’est débitée. Seuls les membres de l’équipe qui gèrent les portefeuilles peuvent acheter.
+        missing: À renseigner
+        invalid: Valeur incorrecte
+        filled: En place
+        expected:
+            live:
+                key: STRIPE_SECRET_KEY, commence par sk_live_ ou rk_live_
+                webhook: STRIPE_WEBHOOK_SECRET, commence par whsec_
+            test:
+                key: STRIPE_TEST_SECRET_KEY, commence par sk_test_ ou rk_test_
+                webhook: STRIPE_TEST_WEBHOOK_SECRET, commence par whsec_
+        help: Les clés se changent dans le fichier .env.local du serveur. Les Tikos achetés en DEV s’ajoutent vraiment au portefeuille, pensez à les retirer après vos essais. Dans Stripe, le webhook doit envoyer checkout.session.completed et checkout.session.expired.
+
+tiko_purchase:
+    index:
+        title: Achats de Tikos
+        lead: Les packs achetés par les membres et l’état de leur paiement.
+        search: Référence, paiement ou membre
+        empty: Aucun achat pour le moment.
+        revenue: Total encaissé
+        sold: Tikos vendus
+        count: Achats payés
+        test: Test
+        open: Voir sur Stripe
+        receipt: Télécharger le reçu
 
 tiko_pack:
     created: Le pack est ajouté.
@@ -2235,7 +2272,8 @@ tiko_pack:
         create: Ajouter un pack
         empty: Aucun pack pour le moment.
         featured: Mis en avant
-        payment_note: Le paiement par carte n’est pas encore connecté. Les membres voient les packs, mais ne peuvent pas encore les acheter.
+        payment_note: La clé Stripe du mode choisi n’est pas renseignée. Les membres voient les packs, mais ne peuvent pas les acheter.
+        test_note: La boutique est en mode DEV. Seuls les membres de l’équipe qui gèrent les portefeuilles peuvent acheter, avec une carte de test.
     form:
         tikos: Tikos crédités (Ŧ)
         tikos_help: Le montant ajouté au portefeuille du membre.

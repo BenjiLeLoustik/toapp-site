@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Wallet\Shop;
 
 use App\Entity\ShopSettings;
+use App\Payment\Enum\PaymentMode;
 use App\Repository\ShopSettingsRepository;
 use NeoPHP\Package\Translation\TranslationManagerInterface;
 
@@ -28,12 +29,20 @@ class ShopSettingsManager
 
     public function data(ShopSettings $settings): array
     {
-        return ['shopOpen' => $settings->isShopOpen()];
+        return [
+            'shopOpen' => $settings->isShopOpen(),
+            'paymentMode' => $settings->getPaymentMode()->value,
+        ];
     }
 
     public function update(ShopSettings $settings, array $data): void
     {
-        $this->settings->save($settings->setShopOpen((bool) $data['shopOpen']), true);
+        $this->settings->save(
+            $settings
+                ->setShopOpen((bool) $data['shopOpen'])
+                ->setPaymentMode(PaymentMode::from((string) $data['paymentMode'])),
+            true,
+        );
     }
 
     public function translation(ShopSettings $settings, string $locale): array

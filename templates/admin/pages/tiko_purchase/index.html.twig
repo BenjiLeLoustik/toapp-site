@@ -1,0 +1,57 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'tiko_purchase' %}
+{% set columns = ['tiko_pack', 'user', 'price', 'created', 'status'] %}
+{% set searching = query or status %}
+
+{% block filters %}
+    <dl class="admin-wallet-stats admin-wallet-stats--three">
+        {{ ui.stat('banknote', 'tiko_purchase.index.revenue'|trans({}, 'admin_messages'), summary.price|money(currency), null) }}
+        {{ ui.stat('coins', 'tiko_purchase.index.sold'|trans({}, 'admin_messages'), summary.tikos|tiko, null) }}
+        {{ ui.stat('receipt', 'tiko_purchase.index.count'|trans({}, 'admin_messages'), summary.purchases, null) }}
+    </dl>
+
+    {% set choices = [{value: '', label: 'list.all_statuses'|trans({}, 'admin_messages')}] %}
+    {% for item in statuses %}{% set choices = choices|merge([{value: item.value, label: item|trans_enum}]) %}{% endfor %}
+
+    {{ ui.search(query, 'tiko_purchase.index.search'|trans({}, 'admin_messages'), {}, {
+        name: 'status',
+        value: status,
+        label: 'columns.status'|trans({}, 'admin_messages'),
+        choices: choices,
+    }) }}
+{% endblock %}
+
+{% block rows %}
+    {% for purchase in rows %}
+        {% set meta = purchase.reference ~ (purchase.live ? '' : ' · ' ~ 'tiko_purchase.index.test'|trans({}, 'admin_messages')) %}
+
+        <tr>
+            <td>{{ ui.thumb(null, 'coins', purchase.tikos|tiko(trim: true), meta, null) }}</td>
+            <td data-label="{{ 'columns.user'|trans({}, 'admin_messages') }}">{{ purchase.user.fullName ?: purchase.user.email }}</td>
+            <td data-label="{{ 'columns.price'|trans({}, 'admin_messages') }}">{{ purchase.price|money(purchase.currency) }}</td>
+            <td data-label="{{ 'columns.created'|trans({}, 'admin_messages') }}">{{ purchase.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.badge(purchase.status|trans_enum, purchase.status.tone) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {% if links[purchase.id] is defined %}
+                        <a class="btn btn--secondary btn--sm" href="{{ links[purchase.id] }}" target="_blank" rel="noopener noreferrer">
+                            <i data-lucide="external-link"></i>
+                            {{ 'tiko_purchase.index.open'|trans({}, 'admin_messages') }}
+                        </a>
+                    {% endif %}
+                    {% if purchase.paid %}
+                        <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('admin_tiko_purchase_receipt', {reference: purchase.reference}) }}" aria-label="{{ 'tiko_purchase.index.receipt'|trans({}, 'admin_messages') }}" title="{{ 'tiko_purchase.index.receipt'|trans({}, 'admin_messages') }}" download>
+                            <i data-lucide="file-down"></i>
+                        </a>
+                    {% endif %}
+                    {% if is_granted('admin.wallets') %}{{ ui.icon_link(path('admin_wallet_show', {id: purchase.user.id}), 'wallet', 'wallet.show.open'|trans({}, 'admin_messages')) }}{% endif %}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_tiko_purchase_index', page, {q: query, status: status}) }}{% endblock %}

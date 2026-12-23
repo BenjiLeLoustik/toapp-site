@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker exec -u www-data to-app-site-app-1 php bin/neo migration:migrate -n)"
+    ]
+  }
+}

@@ -7,12 +7,14 @@ namespace App\User;
 use App\Entity\Event;
 use App\Entity\EventReservation;
 use App\Entity\EventReservationParticipant;
+use App\Entity\TikoPurchase;
 use App\Entity\User;
 use App\Entity\UserVote;
 use App\Entity\WalletTransaction;
 use App\Repository\EventRepository;
 use App\Repository\EventReservationRepository;
 use App\Repository\NewsletterSubscriberRepository;
+use App\Repository\TikoPurchaseRepository;
 use App\Repository\UserVoteRepository;
 use App\Repository\WalletTransactionRepository;
 use App\Wallet\WalletManager;
@@ -30,6 +32,7 @@ class AccountExport
         private NewsletterSubscriberRepository $subscribers,
         private WalletManager $wallets,
         private WalletTransactionRepository $transactions,
+        private TikoPurchaseRepository $purchases,
     ) {
     }
 
@@ -68,6 +71,7 @@ class AccountExport
             'wallet' => [
                 'balance' => $this->wallets->balance($user),
                 'transactions' => array_map($this->transaction(...), $this->transactions->createHistoryQuery($user)->getResult()),
+                'purchases' => array_map($this->purchase(...), $this->purchases->findBy(['user' => $user], ['id' => 'DESC'])),
             ],
             'reviewsWritten' => array_map(
                 fn (UserVote $vote): array => $this->vote($vote, $vote->getTarget()),
@@ -127,6 +131,19 @@ class AccountExport
             'balanceAfter' => $transaction->getBalanceAfter(),
             'reason' => $transaction->getReason(),
             'createdAt' => $this->date($transaction->getCreatedAt()),
+        ];
+    }
+
+    private function purchase(TikoPurchase $purchase): array
+    {
+        return [
+            'reference' => $purchase->getReference(),
+            'tikos' => $purchase->getTikos(),
+            'price' => $purchase->getPrice(),
+            'currency' => $purchase->getCurrency(),
+            'status' => $purchase->getStatus()->value,
+            'createdAt' => $this->date($purchase->getCreatedAt()),
+            'paidAt' => $this->date($purchase->getPaidAt()),
         ];
     }
 

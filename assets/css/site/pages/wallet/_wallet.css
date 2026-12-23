@@ -75,7 +75,8 @@
         }
     }
 
-    .wallet-operation__icon--credit {
+    .wallet-operation__icon--credit,
+    .wallet-operation__icon--topup {
         @apply bg-success/10 text-success;
     }
 

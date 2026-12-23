@@ -1153,6 +1153,10 @@ email:
             subject: "{amount} ajoutés à votre portefeuille"
             content: "Votre portefeuille vient d’être crédité de {amount}. Votre solde est maintenant de {balance}. Le motif est indiqué ci-dessous."
             action: Voir mon portefeuille
+        wallet_topup:
+            subject: "{amount} ajoutés à votre portefeuille"
+            content: "Votre achat est confirmé : {amount} viennent d’être ajoutés à votre portefeuille. Votre solde est maintenant de {balance}."
+            action: Voir mon portefeuille
         wallet_debited:
             subject: "{amount} retirés de votre portefeuille"
             content: "{amount} viennent d’être retirés de votre portefeuille. Votre solde est maintenant de {balance}. Le motif est indiqué ci-dessous."
@@ -2251,13 +2255,39 @@ wallet:
         personal: Vos Tikos sont personnels, ils ne peuvent pas être envoyés à un autre membre.
         history: Chaque opération est gardée dans l’historique et ne peut pas être modifiée.
         site: "Le Tiko existe uniquement sur {site}."
+    receipt:
+        title: Reçu de paiement
+        file: "recu-{reference}"
+        download: Reçu
+        test: Achat de test. Aucune carte n’a été débitée, ce reçu n’a pas de valeur.
+        seller: Vendeur
+        buyer: Acheteur
+        siret: "SIRET : {number}"
+        vat: "N° de TVA : {number}"
+        item: Achat
+        price: Prix
+        pack: "Pack de {amount}"
+        pack_text: "Monnaie virtuelle utilisable uniquement sur {site}."
+        total: Total payé
+        paid_at: Payé le
+        method: Moyen de paiement
+        card: Carte bancaire, via Stripe
+        payment: Numéro du paiement
+        note: "Ce reçu confirme votre paiement sur {site}. Il ne remplace pas une facture."
+        contact: "Une question ? Écrivez à {email}"
     shop:
         title: Boutique de Tikos
         open: Acheter des Tikos
         lead: Choisissez un pack pour remplir votre portefeuille et réserver vos sorties en ligne.
         closed_title: La boutique est fermée
         closed_text: Revenez un peu plus tard. Votre solde reste utilisable pour vos réservations.
-        payment_soon: Le paiement par carte n’est pas encore ouvert. Vous pouvez déjà découvrir les packs.
+        payment_soon: Le paiement par carte n’est pas disponible pour le moment. Vous pouvez déjà découvrir les packs.
+        payment_test: "Mode DEV : aucune carte n’est réellement débitée. Seule l’équipe peut acheter, avec une carte de test Stripe."
+        payment_cancelled: Le paiement est annulé, rien n’a été débité.
+        paid: Votre paiement est accepté, vos Tikos sont sur votre portefeuille.
+        confirming: Votre paiement est en cours de confirmation. Vos Tikos seront ajoutés dans quelques minutes.
+        product: "{amount} pour {site}"
+        buy: Acheter
         featured: Conseillé
         discount_percent: "−{value, number} %"
         discount_amount: "−{amount}"
@@ -2269,3 +2299,4 @@ wallet:
         rules:
             value: "{amount} vaut toujours {value}. Les prix dans une autre devise sont indicatifs."
             use: Les Tikos servent à payer les évènements qui acceptent le paiement en ligne.
+            payment: Le paiement se fait sur la page sécurisée de Stripe. Le site ne voit jamais votre numéro de carte.

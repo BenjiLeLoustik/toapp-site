@@ -67,6 +67,7 @@ class NotificationInbox
         'service_request_account_closed' => 'user-x',
         'wallet_credited' => 'wallet',
         'wallet_debited' => 'wallet',
+        'wallet_topup' => 'credit-card',
         'wallet_refunded' => 'undo-2',
         'wallet_sale' => 'hand-coins',
     ];

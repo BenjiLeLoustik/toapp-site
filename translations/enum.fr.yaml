@@ -32,6 +32,15 @@ event_reservation_status:
     refused: Refusée
     cancelled: Annulée
 
+payment_mode:
+    live: PROD
+    test: DEV
+
+purchase_status:
+    pending: En attente
+    paid: Payé
+    expired: Non payé
+
 pack_discount:
     percent: En pourcentage
     amount: En euros
@@ -39,6 +48,7 @@ pack_discount:
 wallet_transaction_type:
     credit: Tikos ajoutés
     debit: Tikos retirés
+    topup: Achat de Tikos
     purchase: Réservation payée
     refund: Remboursement
     sale: Vente de billets

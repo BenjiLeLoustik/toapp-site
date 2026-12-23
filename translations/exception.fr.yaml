@@ -355,6 +355,13 @@ establishment_review:
 
 tiko_pack:
     not_found: Ce pack n’existe pas ou a été supprimé.
+    unavailable: Ce pack n’est plus en vente.
+
+shop:
+    price_changed: Le prix de ce pack vient de changer. Vérifiez-le avant de recommencer.
+    payment_unavailable: Le paiement est indisponible pour le moment, réessayez plus tard. Rien n’a été débité.
+    purchase_not_found: Cet achat n’existe pas.
+    receipt_unavailable: Le reçu est disponible une fois le paiement accepté.
 
 wallet:
     invalid: Cette opération n’est pas valide.

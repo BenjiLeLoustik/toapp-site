@@ -1,0 +1,125 @@
+{% set site = website().name %}
+{% set company = website().config %}
+{% set coin %}<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><path fill="#fbbf24" d="M24 1a23 23 0 0 0 0 46z"/><path fill="#312e81" d="M24 1a23 23 0 0 1 0 46z"/><path fill="#312e81" d="M14 12h10v24h-3V26h-5v-4h5v-5h-7z"/><path fill="#fbbf24" d="M34 12H24v24h3V26h5v-4h-5v-5h7z"/></svg>{% endset %}
+<!DOCTYPE html>
+<html lang="{{ website('locale.code', 'fr') }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ 'wallet.receipt.title'|trans }} {{ purchase.reference }}</title>
+    <style>
+        @page { margin: 0; }
+        * { margin: 0; padding: 0; }
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 9.5pt; line-height: 1.45; color: #18181b; }
+        table { width: 100%; border-collapse: collapse; }
+        td, th { vertical-align: top; text-align: left; font-weight: normal; }
+        .end { text-align: right; }
+        .muted { color: #62626b; }
+        .head { background-color: #4f39f6; color: #ffffff; padding: 38pt 48pt 34pt; }
+        .head td { vertical-align: middle; }
+        .head__coin { width: 46pt; }
+        .head__coin img { width: 36pt; height: 36pt; }
+        .head__site { font-size: 19pt; font-weight: bold; }
+        .head__title { font-size: 12pt; font-weight: bold; }
+        .head__reference { font-size: 9.5pt; }
+        .body { padding: 32pt 48pt 0; }
+        .test { margin-bottom: 24pt; padding: 10pt 14pt; border: 1pt solid #d97706; border-radius: 8pt; background-color: #fffbeb; color: #92400e; }
+        .label { margin-bottom: 5pt; font-size: 8.5pt; color: #62626b; }
+        .parties td { width: 50%; padding-right: 20pt; }
+        .name { font-size: 11pt; font-weight: bold; }
+        .lines { margin-top: 32pt; }
+        .lines th { padding: 0 0 8pt; border-bottom: 1.5pt solid #18181b; font-size: 8.5pt; color: #62626b; }
+        .lines td { padding: 14pt 0; border-bottom: 0.75pt solid #e4e4e7; }
+        .lines th.end, .lines td.end { text-align: right; }
+        .total { margin-top: 20pt; background-color: #eef2ff; border-radius: 10pt; padding: 16pt 20pt; }
+        .total td { vertical-align: middle; }
+        .total__label { font-size: 11pt; font-weight: bold; }
+        .total__value { font-size: 19pt; font-weight: bold; color: #4f39f6; }
+        .details { margin-top: 30pt; }
+        .details td { padding: 7pt 0; border-bottom: 0.75pt solid #e4e4e7; }
+        .details .muted { width: 38%; }
+        .foot { position: fixed; bottom: 32pt; left: 48pt; right: 48pt; padding-top: 12pt; border-top: 0.75pt solid #e4e4e7; font-size: 8pt; color: #62626b; }
+    </style>
+</head>
+<body>
+    <div class="foot">
+        <p>{{ 'wallet.receipt.note'|trans({site: site}) }}</p>
+        {% if website().contactEmail and website().contact.emailVisible %}<p>{{ 'wallet.receipt.contact'|trans({email: website().contactEmail}) }}</p>{% endif %}
+    </div>
+
+    <div class="head">
+        <table>
+            <tr>
+                <td class="head__coin"><img src="data:image/svg+xml,{{ coin|url_encode }}" alt=""></td>
+                <td class="head__site">{{ site }}</td>
+                <td class="end">
+                    <p class="head__title">{{ 'wallet.receipt.title'|trans }}</p>
+                    <p class="head__reference">{{ purchase.reference }}</p>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="body">
+        {% if not purchase.live %}<p class="test">{{ 'wallet.receipt.test'|trans }}</p>{% endif %}
+
+        <table class="parties">
+            <tr>
+                <td>
+                    <p class="label">{{ 'wallet.receipt.seller'|trans }}</p>
+                    <p class="name">{{ company.companyName|default(site, true) }}</p>
+                    {% if company.companyLegalForm|default %}<p>{{ company.companyLegalForm }}</p>{% endif %}
+                    {% if company.companyAddress|default %}<p>{{ company.companyAddress|nl2br }}</p>{% endif %}
+                    {% if company.companySiret|default %}<p>{{ 'wallet.receipt.siret'|trans({number: company.companySiret}) }}</p>{% endif %}
+                    {% if company.companyRegister|default %}<p>{{ company.companyRegister }}</p>{% endif %}
+                    {% if company.companyVat|default %}<p>{{ 'wallet.receipt.vat'|trans({number: company.companyVat}) }}</p>{% endif %}
+                </td>
+                <td>
+                    <p class="label">{{ 'wallet.receipt.buyer'|trans }}</p>
+                    <p class="name">{{ purchase.user.fullName ?: purchase.user.email }}</p>
+                    {% if purchase.user.fullName %}<p>{{ purchase.user.email }}</p>{% endif %}
+                </td>
+            </tr>
+        </table>
+
+        <table class="lines">
+            <tr>
+                <th>{{ 'wallet.receipt.item'|trans }}</th>
+                <th class="end">{{ 'wallet.receipt.price'|trans }}</th>
+            </tr>
+            <tr>
+                <td>
+                    <p class="name">{{ 'wallet.receipt.pack'|trans({amount: purchase.tikos|tiko(trim: true)}) }}</p>
+                    <p class="muted">{{ 'wallet.receipt.pack_text'|trans({site: site}) }}</p>
+                </td>
+                <td class="end name">{{ purchase.price|money(purchase.currency) }}</td>
+            </tr>
+        </table>
+
+        <div class="total">
+            <table>
+                <tr>
+                    <td class="total__label">{{ 'wallet.receipt.total'|trans }}</td>
+                    <td class="end total__value">{{ purchase.price|money(purchase.currency) }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <table class="details">
+            <tr>
+                <td class="muted">{{ 'wallet.receipt.paid_at'|trans }}</td>
+                <td>{{ purchase.paidAt|format_datetime(dateStyle: 'long', timeStyle: 'short') }}</td>
+            </tr>
+            <tr>
+                <td class="muted">{{ 'wallet.receipt.method'|trans }}</td>
+                <td>{{ 'wallet.receipt.card'|trans }}</td>
+            </tr>
+            {% if purchase.paymentId %}
+                <tr>
+                    <td class="muted">{{ 'wallet.receipt.payment'|trans }}</td>
+                    <td>{{ purchase.paymentId }}</td>
+                </tr>
+            {% endif %}
+        </table>
+    </div>
+</body>
+</html>

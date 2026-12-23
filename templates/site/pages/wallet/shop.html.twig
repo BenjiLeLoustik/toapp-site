@@ -1,6 +1,7 @@
 {% extends 'site/layouts/_base_layout.html.twig' %}
 
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
 {% import 'shared/components/macros/_tiko.html.twig' as tiko %}
 
 {% block page_class %}site-page page-wallet-shop{% endblock %}
@@ -35,6 +36,8 @@
             </a>
         </header>
 
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
         {% if texts.notice and open %}
             <div class="alert shop-notice">
                 <i data-lucide="megaphone"></i>
@@ -49,10 +52,12 @@
                 <p>{{ texts.closed|nl2br }}</p>
             </div>
         {% elseif packs is not empty %}
-            <div class="alert shop-notice" role="status">
-                <i data-lucide="clock"></i>
-                <p>{{ 'wallet.shop.payment_soon'|trans }}</p>
-            </div>
+            {% if not payable or not live %}
+                <div class="alert shop-notice" role="status">
+                    <i data-lucide="{{ payable ? 'flask-conical' : 'clock' }}"></i>
+                    <p>{{ (payable ? 'wallet.shop.payment_test' : 'wallet.shop.payment_soon')|trans }}</p>
+                </div>
+            {% endif %}
 
             <ul class="shop-packs">
                 {% for pack in packs %}
@@ -78,7 +83,15 @@
 
                         <p class="shop-pack__after">{{ 'wallet.shop.after'|trans({amount: (balance + pack.tikos)|tiko}) }}</p>
 
-                        <button type="button" class="btn {{ pack.featured ? 'btn--primary' : 'btn--secondary' }} shop-pack__submit" disabled>{{ 'wallet.shop.soon'|trans }}</button>
+                        {% if payable %}
+                            <form class="shop-pack__submit" method="post" action="{{ path('wallet_buy', {id: pack.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('wallet_shop') }}">
+                                <input type="hidden" name="price" value="{{ pack.price }}">
+                                <button type="submit" class="btn {{ pack.featured ? 'btn--primary' : 'btn--secondary' }} w-full">{{ 'wallet.shop.buy'|trans }}<span class="sr-only"> {{ pack.tikos|tiko(trim: true) }}</span></button>
+                            </form>
+                        {% else %}
+                            <button type="button" class="btn {{ pack.featured ? 'btn--primary' : 'btn--secondary' }} shop-pack__submit" disabled>{{ 'wallet.shop.soon'|trans }}</button>
+                        {% endif %}
                     </li>
                 {% endfor %}
             </ul>
@@ -94,6 +107,7 @@
             <h2 id="shop-rules-title" class="wallet-rules__title">{{ 'wallet.rules.title'|trans }}</h2>
             <ul>
                 <li><i data-lucide="coins"></i>{{ 'wallet.shop.rules.value'|trans({amount: unit|tiko(trim: true), value: unit|money(currency, trim: true)}) }}</li>
+                {% if payable %}<li><i data-lucide="credit-card"></i>{{ 'wallet.shop.rules.payment'|trans }}</li>{% endif %}
                 <li><i data-lucide="ticket"></i>{{ 'wallet.shop.rules.use'|trans }}</li>
                 <li><i data-lucide="lock"></i>{{ 'wallet.rules.personal'|trans }}</li>
             </ul>

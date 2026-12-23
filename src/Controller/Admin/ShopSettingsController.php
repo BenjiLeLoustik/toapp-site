@@ -8,6 +8,7 @@ use App\Access\Enum\AdminPermission;
 use App\Controller\AdminBaseController;
 use App\Form\Admin\Shop\ShopSettingsForm;
 use App\Form\Admin\Shop\ShopSettingsTranslationForm;
+use App\Wallet\Shop\ShopPayment;
 use App\Wallet\Shop\ShopSettingsManager;
 use NeoPHP\Component\Http\Request\Request;
 use NeoPHP\Component\Http\Response\Response;
@@ -33,6 +34,7 @@ class ShopSettingsController extends AdminBaseController
         return $this->renderPage('shop/settings.html.twig', [
             'settings' => $settings,
             'form' => $form,
+            'statuses' => $this->get(ShopPayment::class)->statuses(),
             'locales' => $this->locales()->all(),
         ]);
     }

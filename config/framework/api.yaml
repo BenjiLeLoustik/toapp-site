@@ -98,6 +98,10 @@ rate_limiter:
             policy: sliding_window
             limit: 120
             interval: '1 hour'
+        shop:
+            policy: sliding_window
+            limit: 20
+            interval: '1 hour'
         waitlist:
             policy: sliding_window
             limit: 30

@@ -26,3 +26,14 @@ services:
     App\Mailer\AppMailer:
         arguments:
             $sender: '%env(MAILER_SENDER)%'
+
+    App\Export\PdfExporter:
+        arguments:
+            $cachePath: '%kernel.root_path%/var/cache/pdf'
+
+    App\Payment\StripeClient:
+        arguments:
+            $secretKey: '%env(STRIPE_SECRET_KEY)%'
+            $webhookSecret: '%env(STRIPE_WEBHOOK_SECRET)%'
+            $testSecretKey: '%env(STRIPE_TEST_SECRET_KEY)%'
+            $testWebhookSecret: '%env(STRIPE_TEST_WEBHOOK_SECRET)%'
