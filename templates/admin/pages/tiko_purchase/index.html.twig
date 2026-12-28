@@ -4,24 +4,26 @@
 
 {% set resource = 'tiko_purchase' %}
 {% set columns = ['tiko_pack', 'user', 'price', 'created', 'status'] %}
-{% set searching = query or status %}
+{% set searching = query or status or issue %}
 
 {% block filters %}
-    <dl class="admin-wallet-stats admin-wallet-stats--three">
+    <dl class="admin-wallet-stats admin-wallet-stats--four">
         {{ ui.stat('banknote', 'tiko_purchase.index.revenue'|trans({}, 'admin_messages'), summary.price|money(currency), null) }}
         {{ ui.stat('coins', 'tiko_purchase.index.sold'|trans({}, 'admin_messages'), summary.tikos|tiko, null) }}
         {{ ui.stat('receipt', 'tiko_purchase.index.count'|trans({}, 'admin_messages'), summary.purchases, null) }}
+        {{ ui.stat('rotate-ccw', 'tiko_purchase.index.reversed'|trans({}, 'admin_messages'), summary.reversed|tiko, null) }}
     </dl>
 
     {% set choices = [{value: '', label: 'list.all_statuses'|trans({}, 'admin_messages')}] %}
     {% for item in statuses %}{% set choices = choices|merge([{value: item.value, label: item|trans_enum}]) %}{% endfor %}
 
-    {{ ui.search(query, 'tiko_purchase.index.search'|trans({}, 'admin_messages'), {}, {
-        name: 'status',
-        value: status,
-        label: 'columns.status'|trans({}, 'admin_messages'),
-        choices: choices,
-    }) }}
+    {% set issue_choices = [{value: '', label: 'tiko_purchase.index.all_issues'|trans({}, 'admin_messages')}] %}
+    {% for item in issues %}{% set issue_choices = issue_choices|merge([{value: item.value, label: item|trans_enum}]) %}{% endfor %}
+
+    {{ ui.search(query, 'tiko_purchase.index.search'|trans({}, 'admin_messages'), {}, [
+        {name: 'status', value: status, label: 'columns.status'|trans({}, 'admin_messages'), choices: choices},
+        {name: 'issue', value: issue, label: 'tiko_purchase.index.issue'|trans({}, 'admin_messages'), choices: issue_choices},
+    ]) }}
 {% endblock %}
 
 {% block rows %}
@@ -33,7 +35,14 @@
             <td data-label="{{ 'columns.user'|trans({}, 'admin_messages') }}">{{ purchase.user.fullName ?: purchase.user.email }}</td>
             <td data-label="{{ 'columns.price'|trans({}, 'admin_messages') }}">{{ purchase.price|money(purchase.currency) }}</td>
             <td data-label="{{ 'columns.created'|trans({}, 'admin_messages') }}">{{ purchase.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
-            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.badge(purchase.status|trans_enum, purchase.status.tone) }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">
+                <div class="purchase-state">
+                    {{ ui.badge(purchase.status|trans_enum, purchase.status.tone) }}
+                    {% if purchase.refunded %}{{ ui.badge(('tiko_purchase.index.' ~ (purchase.fullyRefunded ? 'refunded' : 'partly_refunded'))|trans({}, 'admin_messages'), 'cancelled') }}{% endif %}
+                    {% if purchase.dispute %}{{ ui.badge(purchase.dispute|trans_enum, purchase.dispute.tone) }}{% endif %}
+                    {% if purchase.reversedTikos %}<small>{{ 'tiko_purchase.index.taken'|trans({amount: purchase.reversedTikos|tiko}, 'admin_messages') }}</small>{% endif %}
+                </div>
+            </td>
             <td>
                 <div class="data-table__actions">
                     {% if links[purchase.id] is defined %}
@@ -54,4 +63,4 @@
     {% endfor %}
 {% endblock %}
 
-{% block pagination %}{{ ui.pagination('admin_tiko_purchase_index', page, {q: query, status: status}) }}{% endblock %}
+{% block pagination %}{{ ui.pagination('admin_tiko_purchase_index', page, {q: query, status: status, issue: issue}) }}{% endblock %}

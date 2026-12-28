@@ -74,6 +74,62 @@
         @apply flex flex-wrap gap-2 lg:shrink-0;
     }
 
+    .my-event-tools {
+        @apply mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(var(--tools),minmax(0,1fr))];
+
+        & > :last-child:nth-child(odd) {
+            @apply sm:max-lg:col-span-2;
+        }
+    }
+
+    .my-event-tools--stacked .my-event-tool {
+        @apply lg:flex-col lg:items-start lg:p-5;
+    }
+
+    .my-event-tool {
+        @apply flex w-full cursor-pointer items-center gap-4 rounded-3xl border border-border bg-surface p-4 text-start text-foreground no-underline transition hover:border-primary hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    }
+
+    .my-event-tool__icon {
+        @apply flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors;
+
+        .my-event-tool:hover & {
+            @apply bg-primary text-primary-foreground;
+        }
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .my-event-tool__body {
+        @apply flex min-w-0 flex-col gap-0.5;
+    }
+
+    .my-event-tool__title {
+        @apply flex items-center gap-2 font-semibold;
+    }
+
+    .my-event-tool__count {
+        @apply flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground tabular-nums;
+    }
+
+    .my-event-tool__text {
+        @apply text-sm text-muted;
+    }
+
+    .boost-offer__icon {
+        @apply flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-6;
+        }
+    }
+
+    .boost-offer--disabled {
+        @apply opacity-60;
+    }
+
     .my-event-stats {
         @apply grid gap-3 sm:grid-cols-3;
     }
@@ -92,6 +148,132 @@
         & dd {
             @apply font-heading text-3xl font-bold text-foreground tabular-nums;
         }
+    }
+
+    .my-event-panel {
+        @apply flex flex-col items-start gap-5 p-5 sm:p-7;
+
+        & > * {
+            @apply w-full;
+        }
+
+        & > .btn {
+            @apply w-auto;
+        }
+    }
+
+    .date-planner {
+        @apply grid overflow-hidden lg:grid-cols-[minmax(0,1fr)_23rem];
+
+        & .choice {
+            @apply lg:flex-col;
+        }
+    }
+
+    .date-planner__form {
+        @apply flex min-w-0 flex-col gap-7 p-5 sm:p-7;
+    }
+
+    .date-planner__until {
+        @apply flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center;
+
+        & .input {
+            @apply sm:w-52;
+        }
+    }
+
+    .date-planner__presets {
+        @apply flex flex-wrap gap-2;
+    }
+
+    .date-planner__preset {
+        @apply h-9 cursor-pointer rounded-full border border-border bg-surface px-4 text-sm font-medium text-muted transition-colors hover:border-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+
+        &[aria-pressed='true'] {
+            @apply border-primary bg-primary/5 text-primary;
+        }
+    }
+
+    .date-planner__preview {
+        @apply flex min-w-0 flex-col gap-4 border-t border-border bg-surface-muted/50 p-5 sm:p-7 lg:border-s lg:border-t-0;
+
+        & > .btn {
+            @apply mt-auto w-full;
+        }
+    }
+
+    .date-planner__head {
+        @apply flex items-center justify-between gap-3;
+    }
+
+    .date-planner__title {
+        @apply font-heading text-lg font-bold;
+    }
+
+    .date-planner__count {
+        @apply flex h-8 min-w-8 items-center justify-center rounded-full bg-primary px-2.5 text-sm font-bold text-primary-foreground tabular-nums empty:hidden;
+    }
+
+    .date-planner__list {
+        @apply flex max-h-72 flex-col gap-2 overflow-y-auto rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-border) transparent;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .date-planner__date {
+        @apply flex shrink-0 items-center gap-3 rounded-2xl border border-border bg-surface p-2.5;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .date-planner__tile {
+        @apply flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/10 text-primary;
+
+        & strong {
+            @apply font-heading text-lg/none font-bold tabular-nums;
+        }
+
+        & span {
+            @apply mt-0.5 text-xs/none;
+        }
+    }
+
+    .date-planner__text {
+        @apply flex min-w-0 flex-col gap-0.5 text-sm;
+
+        & strong {
+            @apply font-semibold first-letter:uppercase;
+        }
+
+        & span {
+            @apply text-xs text-muted tabular-nums;
+        }
+    }
+
+    .date-planner__message {
+        @apply flex items-start gap-2 text-sm text-muted;
+
+        &[hidden] {
+            @apply hidden;
+        }
+
+        & .lucide {
+            @apply mt-0.5 size-4 shrink-0;
+        }
+    }
+
+    .date-planner__message--limit {
+        @apply text-danger;
+    }
+
+    .my-event-panel__actions {
+        @apply flex flex-wrap items-center gap-3;
     }
 
     .my-event-section {

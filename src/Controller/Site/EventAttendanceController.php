@@ -10,6 +10,8 @@ use App\Entity\EventReservation;
 use App\Entity\EventReservationParticipant;
 use App\Entity\User;
 use App\Event\EventManager;
+use App\Event\Team\Enum\TeamRole;
+use App\Event\Team\EventTeam;
 use App\Export\ParticipantExport;
 use App\Repository\ServiceRequestRepository;
 use App\Reservation\AttendanceManager;
@@ -36,6 +38,7 @@ class EventAttendanceController extends BaseController
     public function show(string $slug): Response
     {
         $event = $this->event($slug);
+        $role = $this->get(EventTeam::class)->role($event, $this->getUser());
         $overview = $this->attendance()->overview($event);
 
         $this->get(TrustScore::class)->preload(array_map(
@@ -48,6 +51,7 @@ class EventAttendanceController extends BaseController
 
         return $this->renderPage('my_event/show.html.twig', [
             'event' => $event,
+            'memberRole' => $role,
             'csrfId' => self::CSRF_ID,
             'duplicateCsrfId' => MyEventController::CSRF_ID,
             'tikos' => $this->get(ReservationPayments::class)->summary($event),
@@ -87,12 +91,13 @@ class EventAttendanceController extends BaseController
     #[Route('/scan', name: 'scan', methods: ['GET', 'POST'])]
     public function scan(Request $request, string $slug): Response
     {
-        $event = $this->event($slug);
+        $event = $this->event($slug, TeamRole::Scanner);
 
         if (!$request->isMethod('POST')) {
             return $this->renderPage('my_event/scan.html.twig', [
                 'event' => $event,
                 'csrfId' => self::CSRF_ID,
+                'role' => $this->get(EventTeam::class)->role($event, $this->getUser()),
                 'entries' => $this->attendance()->recentEntries($event),
                 ...$this->attendance()->progress($event),
             ]);
@@ -133,9 +138,9 @@ class EventAttendanceController extends BaseController
         return $this->redirectToRoute('event_attendance_show', ['slug' => $slug]);
     }
 
-    private function event(string $slug): Event
+    private function event(string $slug, TeamRole $role = TeamRole::Manager): Event
     {
-        return $this->get(EventManager::class)->find($slug, $this->getUser());
+        return $this->get(EventManager::class)->find($slug, $this->getUser(), $role);
     }
 
     private function errorMessage(?AppException $exception): string

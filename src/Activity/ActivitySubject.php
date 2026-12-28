@@ -8,6 +8,7 @@ use App\Access\Enum\AdminPermission;
 use App\Entity\AdminRole;
 use App\Entity\Article;
 use App\Entity\ArticleCategory;
+use App\Entity\BoostOffer;
 use App\Entity\Category;
 use App\Entity\City;
 use App\Entity\ContactDetail;
@@ -82,6 +83,7 @@ class ActivitySubject
             AdminPermission::ProviderReviews => ProviderReview::class,
             AdminPermission::Users, AdminPermission::Wallets => User::class,
             AdminPermission::TikoPacks => TikoPack::class,
+            AdminPermission::BoostOffers => BoostOffer::class,
             AdminPermission::TikoWithdrawals => TikoWithdrawal::class,
             AdminPermission::Articles => Article::class,
             AdminPermission::BlogCategories => ArticleCategory::class,
@@ -127,6 +129,7 @@ class ActivitySubject
             $entity instanceof WebsiteLocale => $entity->getNativeName(),
             $entity instanceof WebsiteCurrency => $entity->getCode(),
             $entity instanceof TikoPack => MoneyHelper::fromMinor($entity->getTikos(), TikoFormatter::DECIMALS) . ' ' . TikoFormatter::SYMBOL,
+            $entity instanceof BoostOffer => MoneyHelper::fromMinor($entity->getPrice(), TikoFormatter::DECIMALS) . ' ' . TikoFormatter::SYMBOL,
             default => null,
         };
 

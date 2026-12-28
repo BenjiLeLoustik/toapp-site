@@ -12,9 +12,10 @@ use NeoPHP\Component\Form\Contract\AbstractForm;
 use NeoPHP\Component\Form\Model\FormBuilder;
 use NeoPHP\Component\Form\Type\ChoiceType;
 use NeoPHP\Component\Form\Type\DateTimeType;
+use NeoPHP\Component\Form\Type\DateType;
 use NeoPHP\Component\Form\Type\FileType;
-use NeoPHP\Component\Form\Type\TextareaType;
 use NeoPHP\Component\Form\Type\TextType;
+use NeoPHP\Component\Form\Type\TextareaType;
 use NeoPHP\Component\Validator\Constraint\Image;
 use NeoPHP\Component\Validator\Constraint\Length;
 use NeoPHP\Component\Validator\Constraint\NotBlank;
@@ -128,6 +129,21 @@ class EventInfoForm extends AbstractForm
                 'placeholder' => 'event.create.fields.host_me',
                 'required' => false,
             ]);
+
+        if ($options['repeatable']) {
+            $builder
+                ->add('repeat', ChoiceType::class, [
+                    'label' => 'event.create.fields.repeat',
+                    'choices' => EventSeriesForm::frequencies(),
+                    'placeholder' => 'event.create.fields.repeat_never',
+                    'required' => false,
+                ])
+                ->add('repeatUntil', DateType::class, [
+                    'label' => 'event.create.fields.repeat_until',
+                    'help' => 'event.create.fields.repeat_until_help',
+                    'required' => false,
+                ]);
+        }
     }
 
     public function configureOptions(): array
@@ -135,6 +151,7 @@ class EventInfoForm extends AbstractForm
         return [
             'csrf_token_id' => 'event_create_info',
             'organizer' => null,
+            'repeatable' => false,
         ];
     }
 

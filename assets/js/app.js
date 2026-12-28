@@ -45,6 +45,9 @@ import ServiceThread from '@core/website/ServiceThread';
 import IconPicker from '@core/shared/IconPicker';
 import Carousel from '@core/shared/Carousel';
 import Memory from '@core/website/Memory';
+import DatePlanner from '@core/website/DatePlanner';
+import InstallApp from '@core/website/InstallApp';
+import PushDevice from '@core/website/PushDevice';
 
 const COMPONENTS = [
     Modal,
@@ -92,6 +95,9 @@ const COMPONENTS = [
     IconPicker,
     Carousel,
     Memory,
+    DatePlanner,
+    InstallApp,
+    PushDevice,
 ];
 
 const boot = () => {

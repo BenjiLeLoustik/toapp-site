@@ -6,7 +6,10 @@ namespace App\Event;
 
 use App\Entity\Event;
 use App\Entity\User;
+use App\Event\Boost\BoostManager;
 use App\Event\Enum\EventStatus;
+use App\Event\Team\Enum\TeamRole;
+use App\Event\Team\EventTeam;
 use App\Event\Waitlist\WaitlistManager;
 use App\Notification\NotificationManager;
 use App\Profile\FollowManager;
@@ -16,6 +19,7 @@ use App\Repository\EventReservationRepository;
 use App\Reservation\ReservationPayments;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\NotFoundException;
+use DateTimeImmutable;
 use NeoPHP\Component\Http\Request\UploadedFile;
 
 class EventManager
@@ -30,14 +34,16 @@ class EventManager
         private FollowManager $follows,
         private ServiceRequestManager $serviceRequests,
         private ReservationPayments $payments,
+        private EventTeam $team,
+        private BoostManager $boosts,
     ) {
     }
 
-    public function find(string $slug, User $user): Event
+    public function find(string $slug, User $user, TeamRole $required = TeamRole::Owner): Event
     {
         $event = $this->events->findOneBySlug($slug);
 
-        if ($event === null || $event->getOrganizer()?->getId() !== $user->getId()) {
+        if ($event === null || $this->team->role($event, $user)?->covers($required) !== true) {
             throw new NotFoundException('event.not_found');
         }
 
@@ -52,8 +58,16 @@ class EventManager
     public function overview(User $user): array
     {
         $counts = $this->reservations->countByOrganizer($user);
+        $events = $this->events->findByOrganizer($user);
+        $series = [];
 
-        return array_map(function (Event $event) use ($counts): array {
+        foreach ($events as $event) {
+            if ($event->getSeries() !== null && !$event->isCancelled() && $event->getStartsAt() > new DateTimeImmutable()) {
+                $series[$event->getSeries()->getId()][] = $event->getStartsAt();
+            }
+        }
+
+        return array_map(function (Event $event) use ($counts, $series): array {
             $held = $counts[$event->getId()]['held'] ?? 0;
 
             return [
@@ -61,11 +75,25 @@ class EventManager
                 'held' => $held,
                 'pending' => $counts[$event->getId()]['pending'] ?? 0,
                 'deletable' => $this->isDeletable($event, $held),
+                'following' => count(array_filter(
+                    $series[$event->getSeries()?->getId() ?? 0] ?? [],
+                    static fn (DateTimeImmutable $date): bool => $date > $event->getStartsAt(),
+                )),
             ];
-        }, $this->events->findByOrganizer($user));
+        }, $events);
     }
 
-    public function update(Event $event, int $step, array $data, ?UploadedFile $cover = null): array
+    public function shared(User $user): array
+    {
+        $rows = $this->team->shared($user);
+        $counts = $this->reservations->countByEvents(array_column($rows, 'event'));
+
+        usort($rows, static fn (array $a, array $b): int => $b['event']->getStartsAt() <=> $a['event']->getStartsAt());
+
+        return array_map(static fn (array $row): array => $row + ($counts[$row['event']->getId()] ?? ['held' => 0, 'pending' => 0]), $rows);
+    }
+
+    public function update(Event $event, int $step, array $data, ?UploadedFile $cover = null, bool $announce = true): array
     {
         $previousCover = $event->getCoverPath();
         $previousStart = $event->getStartsAt();
@@ -81,12 +109,12 @@ class EventManager
         $this->events->save($event, true);
         $this->waitlist->release($event);
 
-        if (!$announced && $event->getPublishedAt() !== null) {
+        if ($announce && !$announced && $event->getPublishedAt() !== null) {
             $this->follows->announce($event);
         }
 
         if ($event->getCoverPath() !== $previousCover) {
-            $this->editor->removeCover($previousCover);
+            $this->removeCover($previousCover);
         }
 
         $moved = $this->place($event) !== $previousPlace;
@@ -119,6 +147,7 @@ class EventManager
 
         $this->events->save($event->setStatus(EventStatus::Cancelled), true);
         $this->payments->refundEvent($event);
+        $this->boosts->stop($event);
         $this->serviceRequests->eventCancelled($event);
     }
 
@@ -129,6 +158,7 @@ class EventManager
         }
 
         $this->serviceRequests->eventCancelled($event);
+        $this->boosts->stop($event);
 
         if ($this->reservations->count(['event' => $event]) > 0) {
             $this->events->save($event->softDelete(), true);
@@ -138,7 +168,7 @@ class EventManager
 
         $cover = $event->getCoverPath();
         $this->events->delete($event, true);
-        $this->editor->removeCover($cover);
+        $this->removeCover($cover);
     }
 
     public function canDelete(Event $event): bool
@@ -149,6 +179,13 @@ class EventManager
     public function canCancel(Event $event): bool
     {
         return $event->isPublished() && !$event->isPast();
+    }
+
+    private function removeCover(?string $path): void
+    {
+        if ($path !== null && $this->events->count(['coverPath' => $path]) === 0) {
+            $this->editor->removeCover($path);
+        }
     }
 
     private function place(Event $event): string

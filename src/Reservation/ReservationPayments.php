@@ -248,7 +248,7 @@ class ReservationPayments
             $total += $this->tikos($option->getUnitPrice(), $currency) * $option->getQuantity();
         }
 
-        return $total;
+        return $total - $reservation->discountOn($total, $this->tikos($reservation->getDiscountAmount(), $currency));
     }
 
     private function tikos(int $amount, string $currency): int

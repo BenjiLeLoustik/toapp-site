@@ -9,6 +9,7 @@ use App\Entity\ContactMessage;
 use App\Entity\Establishment;
 use App\Entity\EstablishmentReview;
 use App\Entity\Event;
+use App\Entity\EventCollaborator;
 use App\Entity\EventInvitation;
 use App\Entity\EventReport;
 use App\Entity\EventReservation;
@@ -16,11 +17,13 @@ use App\Entity\EventWaitlist;
 use App\Entity\Provider;
 use App\Entity\ProviderReview;
 use App\Entity\ServiceRequest;
+use App\Entity\TikoPurchase;
 use App\Entity\TikoWithdrawal;
 use App\Entity\User;
 use App\Entity\UserReport;
 use App\Entity\WalletTransaction;
 use App\Event\Report\Enum\ReportParty;
+use App\Event\Team\EventTeam;
 use App\Helper\GeoHelper;
 use App\Helper\MoneyHelper;
 use App\Mailer\AppMailer;
@@ -33,6 +36,7 @@ use App\Wallet\Enum\WalletTransactionType;
 use App\Wallet\TikoFormatter;
 use App\Website\WebsiteContext;
 use Closure;
+use DateTimeImmutable;
 use NeoPHP\Component\Mailer\Exception\MailerException;
 use NeoPHP\Component\Mailer\Mime\Address;
 use NeoPHP\Component\Mailer\Mime\Email;
@@ -57,6 +61,7 @@ class NotificationManager
         private TrustScore $trust,
         private NotificationInbox $inbox,
         private TikoFormatter $tikos,
+        private EventTeam $team,
     ) {
     }
 
@@ -231,6 +236,25 @@ class NotificationManager
                 'city' => $event->getCityName(),
             ],
             $this->routing->generate('event_invitation_open', ['token' => $invitation->getToken()], true),
+        );
+    }
+
+    public function teamInvitation(EventCollaborator $collaborator, ?User $user): bool
+    {
+        $event = $collaborator->getEvent();
+
+        return $this->send(
+            $collaborator->getEmail(),
+            (string) $user?->getFirstName(),
+            $user,
+            'team_invitation',
+            fn (): array => [
+                'event' => $event->getTitle(),
+                'name' => $event->getOrganizer()?->getFullName() ?: $this->translator->translate('event.organizer_fallback'),
+                'date' => $this->format->format($event->getStartsAt(), 'full', 'short'),
+                'role' => $this->translator->translate('my_event.team.roles.' . $collaborator->getRole()->value . '.label'),
+            ],
+            $this->routing->generate('event_team_invitation', ['token' => $collaborator->getToken()], true),
         );
     }
 
@@ -517,6 +541,8 @@ class NotificationManager
             $user,
             match ($transaction->getType()) {
                 WalletTransactionType::Topup => 'wallet_topup',
+                WalletTransactionType::TopupReversal => 'wallet_reversed',
+                WalletTransactionType::TopupReturn => 'wallet_restored',
                 WalletTransactionType::Refund => 'wallet_refunded',
                 WalletTransactionType::Sale => 'wallet_sale',
                 default => $transaction->getAmount() > 0 ? 'wallet_credited' : 'wallet_debited',
@@ -530,6 +556,49 @@ class NotificationManager
             null,
             $transaction->getReason() === null || !in_array($transaction->getType(), WalletTransactionType::manual(), true) ? [] : [['quote' => $transaction->getReason()]],
         );
+    }
+
+    public function purchaseReversed(TikoPurchase $purchase, string $key, int $balance, ?DateTimeImmutable $deadline): bool
+    {
+        $contact = (string) $this->website->contactEmail();
+
+        if ($contact === '') {
+            return false;
+        }
+
+        return $this->deliver($this->format->forRecipient(null, function () use ($purchase, $key, $balance, $deadline, $contact): Email {
+            $user = $purchase->getUser();
+            $values = [
+                'reference' => $purchase->getReference(),
+                'name' => $user->getFullName() ?: (string) $user->getEmail(),
+                'price' => MoneyHelper::format($purchase->getPrice(), $purchase->getCurrency(), TikoFormatter::DECIMALS, $this->format->locale()),
+                'refunded' => MoneyHelper::format($purchase->getRefunded(), $purchase->getCurrency(), TikoFormatter::DECIMALS, $this->format->locale()),
+                'tikos' => $this->tikos->format($purchase->getReversedTikos()),
+            ];
+            $blocks = [];
+
+            if (!$purchase->isLive()) {
+                $blocks[] = ['text' => $this->translator->translate('email.purchase_reversed.test')];
+            }
+
+            if ($deadline !== null) {
+                $blocks[] = ['text' => $this->translator->translate('email.purchase_reversed.deadline', ['date' => $this->format->format($deadline, 'long', 'short')])];
+            }
+
+            if ($balance < 0) {
+                $blocks[] = ['text' => $this->translator->translate('email.purchase_reversed.debt', ['amount' => $this->tikos->format(abs($balance))])];
+            }
+
+            return $this->compose(
+                $contact,
+                '',
+                $this->translator->translate('email.purchase_reversed.' . $key . '.subject', $values),
+                $this->translator->translate('email.purchase_reversed.' . $key . '.content', $values),
+                $this->translator->translate('email.purchase_reversed.action'),
+                $this->routing->generate('admin_tiko_purchase_index', ['q' => $purchase->getReference()], true),
+                blocks: $blocks,
+            );
+        }));
     }
 
     public function withdrawalDecided(TikoWithdrawal $withdrawal): bool
@@ -802,18 +871,19 @@ class NotificationManager
     private function notifyOrganizer(EventReservation $reservation, NotificationType $type, string $key, array $parameters = []): void
     {
         $event = $reservation->getEvent();
-        $organizer = $event->getOrganizer();
         $user = $reservation->getUser();
 
-        if ($organizer === null || $organizer->getId() === $user->getId()) {
-            return;
-        }
+        foreach (array_filter([$event->getOrganizer(), ...$this->team->managers($event)]) as $recipient) {
+            if ($recipient->getId() === $user->getId()) {
+                continue;
+            }
 
-        $this->notify($organizer, $type, $key, $parameters + [
-            'event' => $event->getTitle(),
-            'name' => $user->getFullName(),
-            'count' => count($reservation->getParticipants()),
-        ], $this->routing->generate('event_attendance_show', ['slug' => $event->getSlug()], true));
+            $this->notify($recipient, $type, $key, $parameters + [
+                'event' => $event->getTitle(),
+                'name' => $user->getFullName(),
+                'count' => count($reservation->getParticipants()),
+            ], $this->routing->generate('event_attendance_show', ['slug' => $event->getSlug()], true));
+        }
     }
 
     private function notify(User $user, NotificationType $type, string $key, array $parameters, string $url): void
@@ -822,7 +892,7 @@ class NotificationManager
             $this->inbox->record($user, $key, $this->format->forRecipient($user, static fn (): array => array_map(
                 static fn (mixed $value): mixed => $value instanceof Closure ? $value() : $value,
                 $parameters,
-            )), $url);
+            )), $url, false);
         }
 
         if ($user->wantsNotification($type)) {

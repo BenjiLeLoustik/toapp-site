@@ -150,7 +150,7 @@
                             </ul>
                         {% endif %}
 
-                        <form class="dropdown__list" method="post" action="{{ logout_path() }}">
+                        <form class="dropdown__list" method="post" action="{{ logout_path() }}" data-push-logout>
                             <button type="submit" class="dropdown__item dropdown__item--danger">
                                 <i data-lucide="log-out"></i>
                                 {{ 'layout.nav.logout'|trans }}

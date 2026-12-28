@@ -8,6 +8,7 @@ use App\Controller\BaseController;
 use App\Entity\Event;
 use App\Event\EventManager;
 use App\Event\Invitation\InvitationManager;
+use App\Event\Team\Enum\TeamRole;
 use App\Form\Event\EventInvitationForm;
 use App\Shared\Exception\AppException;
 use App\Shared\Exception\BadRequestException;
@@ -109,7 +110,7 @@ class EventInvitationController extends BaseController
 
     private function event(string $slug): Event
     {
-        return $this->get(EventManager::class)->find($slug, $this->getUser());
+        return $this->get(EventManager::class)->find($slug, $this->getUser(), TeamRole::Manager);
     }
 
     private function errorMessage(?AppException $exception): string

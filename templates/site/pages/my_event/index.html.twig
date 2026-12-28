@@ -81,7 +81,7 @@
                                         </span>
                                         <span class="my-event__body">
                                             <a class="my-event__title" href="{{ manage_url }}">{{ event.title }}</a>
-                                            <span class="my-event__meta">{{ event.cityName }}</span>
+                                            <span class="my-event__meta">{{ event.cityName }}{% if event.series %} · {{ 'my_event.index.series'|trans }}{% endif %}</span>
                                         </span>
                                     </div>
                                 </td>
@@ -143,7 +143,7 @@
             {{ pager.client('my-event-list', rows|length) }}
 
             {% for row in rows %}
-                {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'my-event-remove-' ~ row.event.id, event: row.event, held: row.held, action: row.deletable ? 'delete' : 'cancel', csrfId: csrfId} only %}
+                {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'my-event-remove-' ~ row.event.id, event: row.event, held: row.held, following: row.following, action: row.deletable ? 'delete' : 'cancel', csrfId: csrfId} only %}
                     {% block title %}{{ ('my_event.' ~ action ~ '.title')|trans }}{% endblock %}
 
                     {% block content %}
@@ -152,12 +152,22 @@
                             {% if action == 'cancel' %}
                                 <p>{{ 'my_event.cancel.warning'|trans }}</p>
                             {% endif %}
+                            {% if following > 0 %}
+                                <label class="event-form__toggle">
+                                    <span class="event-form__toggle-icon" aria-hidden="true"><i data-lucide="calendar-x"></i></span>
+                                    <span class="event-form__toggle-body">
+                                        <span class="event-form__toggle-label">{{ 'my_event.dates.remove_following'|trans({count: following}) }}</span>
+                                        <span class="event-form__toggle-help">{{ 'my_event.dates.remove_following_help'|trans }}</span>
+                                    </span>
+                                    <input type="checkbox" class="switch" role="switch" name="following" value="1" form="my-event-remove-form-{{ event.id }}">
+                                </label>
+                            {% endif %}
                         </div>
                     {% endblock %}
 
                     {% block actions %}
                         <button type="button" class="btn btn--secondary" data-modal-close>{{ 'my_event.index.keep'|trans }}</button>
-                        <form method="post" action="{{ path('my_event_' ~ action, {slug: event.slug}) }}">
+                        <form id="my-event-remove-form-{{ event.id }}" method="post" action="{{ path('my_event_' ~ action, {slug: event.slug}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
                             <button type="submit" class="btn btn--danger">{{ ('my_event.' ~ action ~ '.submit')|trans }}</button>
                         </form>
@@ -166,6 +176,82 @@
             {% endfor %}
         {% else %}
             <p class="search-empty">{{ 'my_event.index.empty'|trans }}</p>
+        {% endif %}
+
+        {% if shared is not empty %}
+            <section class="my-event-section" aria-labelledby="shared-events-title">
+                <header class="event-section__head">
+                    <h2 id="shared-events-title" class="event-section__title">{{ 'my_event.team.shared.title'|trans }}</h2>
+                    <p class="event-section__lead">{{ 'my_event.team.shared.lead'|trans }}</p>
+                </header>
+
+                <div id="shared-event-list" class="data-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ 'my_event.index.columns.event'|trans }}</th>
+                                <th scope="col">{{ 'my_event.index.columns.date'|trans }}</th>
+                                <th scope="col">{{ 'my_event.index.columns.status'|trans }}</th>
+                                <th scope="col">{{ 'my_event.team.fields.role'|trans }}</th>
+                                <th scope="col"><span class="sr-only">{{ 'my_event.index.columns.actions'|trans }}</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in shared %}
+                                {% set event = row.event %}
+                                {% set url = path(row.role.canManage ? 'event_attendance_show' : 'event_attendance_scan', {slug: event.slug}) %}
+
+                                <tr data-list-item>
+                                    <td>
+                                        <span class="my-event__body">
+                                            <a class="my-event__title" href="{{ url }}">{{ event.title }}</a>
+                                            <span class="my-event__meta">{{ 'my_event.team.shared.by'|trans({name: event.organizer.fullName ?: 'event.organizer_fallback'|trans}) }}</span>
+                                        </span>
+                                    </td>
+                                    <td data-label="{{ 'my_event.index.columns.date'|trans }}">{{ event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+                                    <td data-label="{{ 'my_event.index.columns.status'|trans }}">{{ status.badge(event) }}</td>
+                                    <td data-label="{{ 'my_event.team.fields.role'|trans }}">
+                                        <span class="my-event__places">
+                                            <span>{{ ('my_event.team.roles.' ~ row.role.value ~ '.label')|trans }}</span>
+                                            {% if row.role.canManage and row.pending > 0 and not event.cancelled %}<a class="my-event__pending" href="{{ url }}">{{ 'my_event.index.pending'|trans({count: row.pending}) }}</a>{% endif %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="data-table__actions">
+                                            <a class="btn btn--secondary btn--sm" href="{{ url }}">
+                                                <i data-lucide="scan-qr-code"></i>
+                                                {{ (row.role.canManage ? 'my_event.index.manage' : 'my_event.manage.scan')|trans }}
+                                            </a>
+                                            {% set label = 'my_event.team.leave'|trans({title: event.title}) %}
+                                            <button type="button" class="btn btn--ghost btn--sm btn--icon my-event__remove" data-modal-open="my-event-leave-{{ event.id }}" aria-haspopup="dialog" aria-label="{{ label }}" title="{{ label }}"><i data-lucide="log-out"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {{ pager.client('shared-event-list', shared|length) }}
+            </section>
+
+            {% for row in shared %}
+                {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'my-event-leave-' ~ row.event.id, event: row.event, teamCsrfId: teamCsrfId} only %}
+                    {% block title %}{{ 'my_event.team.leave_title'|trans }}{% endblock %}
+
+                    {% block content %}
+                        <div class="my-event-remove"><p>{{ 'my_event.team.leave_text'|trans({title: event.title}) }}</p></div>
+                    {% endblock %}
+
+                    {% block actions %}
+                        <button type="button" class="btn btn--secondary" data-modal-close>{{ 'my_event.index.keep'|trans }}</button>
+                        <form method="post" action="{{ path('event_team_leave', {slug: event.slug}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token(teamCsrfId) }}">
+                            <button type="submit" class="btn btn--danger">{{ 'my_event.team.leave_submit'|trans }}</button>
+                        </form>
+                    {% endblock %}
+                {% endembed %}
+            {% endfor %}
         {% endif %}
     </div>
 {% endblock %}

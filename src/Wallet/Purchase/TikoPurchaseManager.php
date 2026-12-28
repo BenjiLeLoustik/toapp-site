@@ -42,7 +42,7 @@ class TikoPurchaseManager
 
     private const BATCH = 50;
 
-    private const COMPLETED_EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.expired'];
+    public const COMPLETED_EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.expired'];
 
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -129,6 +129,18 @@ class TikoPurchaseManager
         if ($purchase !== null) {
             $this->synchronize($purchase, $session);
         }
+    }
+
+    public function locate(PaymentMode $mode, string $payment): ?TikoPurchase
+    {
+        $session = $this->stripe->findSession($mode, $payment);
+        $purchase = $session === null ? null : $this->purchases->findOneByReference((string) ($session['client_reference_id'] ?? ''));
+
+        if ($purchase !== null && !$purchase->isPaid()) {
+            $this->synchronize($purchase, $session);
+        }
+
+        return $purchase;
     }
 
     public function checkPending(): void

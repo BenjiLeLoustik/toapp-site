@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Form\Reservation;
 
+use App\Entity\EventPromoCode;
 use App\Event\Enum\EventPayment;
 use NeoPHP\Component\Form\Contract\AbstractForm;
 use NeoPHP\Component\Form\Model\FormBuilder;
 use NeoPHP\Component\Form\Type\ChoiceType;
 use NeoPHP\Component\Form\Type\CollectionType;
 use NeoPHP\Component\Form\Type\HiddenType;
+use NeoPHP\Component\Form\Type\TextType;
 use NeoPHP\Component\Form\Type\TextareaType;
 use NeoPHP\Component\Validator\Constraint\Count;
 use NeoPHP\Component\Validator\Constraint\Length;
@@ -56,6 +58,23 @@ class ReservationForm extends AbstractForm
             $this->addPayment($builder, $event->getPayment());
         }
 
+        if ($options['promo']) {
+            $builder->add('promoCode', TextType::class, [
+                'label' => 'reservation.promo.label',
+                'required' => false,
+                'attr' => [
+                    'maxlength' => EventPromoCode::CODE_LENGTH,
+                    'autocomplete' => 'off',
+                    'autocapitalize' => 'characters',
+                    'spellcheck' => 'false',
+                    'data-booking-promo-input' => '',
+                ],
+                'constraints' => [
+                    new Length(max: EventPromoCode::CODE_LENGTH, maxMessage: 'promo_code.code_format'),
+                ],
+            ]);
+        }
+
         $builder->add('message', TextareaType::class, [
             'label' => 'reservation.form.message',
             'required' => false,
@@ -100,6 +119,7 @@ class ReservationForm extends AbstractForm
             'event' => null,
             'limit' => 1,
             'tikos' => false,
+            'promo' => false,
             'csrf_token_id' => 'reservation',
         ];
     }

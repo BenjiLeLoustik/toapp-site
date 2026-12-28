@@ -37,6 +37,13 @@
         {{ form_row(form.endsAt) }}
     </div>
 
+    {% if form.repeat is defined %}
+        <div class="event-form__grid">
+            {{ search_select.row(form.repeat) }}
+            <div data-condition="{{ form.repeat.vars.full_name }}" data-condition-value="filled">{{ form_row(form.repeatUntil) }}</div>
+        </div>
+    {% endif %}
+
     {{ create.choice_cards(form.access, {
         public: 'globe',
         private: 'link',

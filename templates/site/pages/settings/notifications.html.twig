@@ -8,6 +8,32 @@
 } %}
 
 {% block fields %}
+    {% if pushKey %}
+        <section class="settings-group" aria-labelledby="settings-push">
+            <h3 id="settings-push" class="settings-group__title">{{ 'settings.push.title'|trans }}</h3>
+
+            <div class="settings-card settings-device"
+                 data-component="push-device"
+                 data-url="{{ path('pwa_device', {action: 'status'}) }}"
+                 data-key="{{ pushKey }}"
+                 data-enable="{{ 'settings.push.enable'|trans }}"
+                 data-disable="{{ 'settings.push.disable'|trans }}"
+                 data-failed="{{ 'settings.push.failed'|trans }}">
+                <span class="settings-toggle__icon" aria-hidden="true"><i data-lucide="smartphone"></i></span>
+                <div class="settings-toggle__body" role="status">
+                    {% for state in ['on', 'off', 'denied', 'install', 'unsupported'] %}
+                        <p data-push-state="{{ state }}" hidden>
+                            <strong class="settings-toggle__label">{{ ('settings.push.states.' ~ state ~ '.label')|trans }}</strong><br>
+                            <span class="settings-toggle__help">{{ ('settings.push.states.' ~ state ~ '.help')|trans }}</span>
+                        </p>
+                    {% endfor %}
+                    <p class="settings-device__error" role="alert" data-push-error hidden></p>
+                </div>
+                <button type="button" class="btn btn--primary" data-push-button hidden></button>
+            </div>
+        </section>
+    {% endif %}
+
     {% for group, types in groups %}
         <fieldset class="settings-group">
             <legend class="settings-group__title">{{ ('settings.notifications.groups.' ~ group)|trans }}</legend>

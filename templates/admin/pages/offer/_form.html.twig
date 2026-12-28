@@ -1,0 +1,14 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+
+{% set resource = 'offer' %}
+{% set back = path('admin_offer_index') %}
+
+{% block fields %}
+    <div class="pack-form">
+        {{ field.row(view.days) }}
+        {{ field.row(view.price) }}
+    </div>
+    {{ field.row(view.enabled) }}
+{% endblock %}

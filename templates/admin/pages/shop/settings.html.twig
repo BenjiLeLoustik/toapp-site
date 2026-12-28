@@ -64,7 +64,20 @@
             <code class="wrap-anywhere">{{ url('webhook_stripe') }}</code>
         </div>
 
+        <div class="field">
+            <span class="field__label">{{ 'shop.payment.events'|trans({}, 'admin_messages') }}</span>
+            <code class="wrap-anywhere">{{ events|join(', ') }}</code>
+        </div>
+
         <p class="admin-note"><i data-lucide="info"></i>{{ 'shop.payment.help'|trans({}, 'admin_messages') }}</p>
+    </section>
+
+    <section class="admin-card" aria-labelledby="shop-boosts-title">
+        <h2 id="shop-boosts-title" class="admin-card__title">{{ 'shop.boosts.title'|trans({}, 'admin_messages') }}</h2>
+        {{ field.row(view.boostsOpen) }}
+        {% if is_granted('admin.boost_offers') %}
+            <p class="admin-note"><i data-lucide="info"></i><span>{{ 'shop.boosts.help'|trans({}, 'admin_messages') }} <a href="{{ path('admin_offer_index') }}">{{ 'offer.index.title'|trans({}, 'admin_messages') }}</a></span></p>
+        {% endif %}
     </section>
 
     <section class="admin-card" aria-labelledby="shop-withdrawals-title">
@@ -73,6 +86,7 @@
         <div class="pack-form">
             {{ field.row(view.withdrawalMinimum) }}
             {{ field.row(view.withdrawalFee) }}
+            {{ field.row(view.withdrawalDelay) }}
         </div>
         <p class="admin-note"><i data-lucide="info"></i>{{ 'shop.withdrawals.help'|trans({}, 'admin_messages') }}</p>
     </section>

@@ -106,6 +106,14 @@ rate_limiter:
             policy: sliding_window
             limit: 20
             interval: '1 hour'
+        push_device:
+            policy: sliding_window
+            limit: 60
+            interval: '1 hour'
+        promo_code:
+            policy: sliding_window
+            limit: 30
+            interval: '1 hour'
         waitlist:
             policy: sliding_window
             limit: 30

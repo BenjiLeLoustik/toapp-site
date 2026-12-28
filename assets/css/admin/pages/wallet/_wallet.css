@@ -3,6 +3,18 @@
         @apply grid gap-4 sm:grid-cols-2;
     }
 
+    .admin-wallet-stats--four {
+        @apply xl:grid-cols-4;
+    }
+
+    .purchase-state {
+        @apply flex flex-wrap items-center gap-1.5;
+
+        & small {
+            @apply basis-full text-xs text-muted;
+        }
+    }
+
     .admin-wallet-stats--three {
         @apply xl:grid-cols-3;
     }

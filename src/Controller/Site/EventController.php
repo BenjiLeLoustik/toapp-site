@@ -10,6 +10,9 @@ use App\Event\EventDraftManager;
 use App\Event\EventEditor;
 use App\Event\Invitation\InvitationManager;
 use App\Event\Report\Enum\ReportReason;
+use App\Event\Seo\EventStructuredData;
+use App\Event\Series\EventSeriesManager;
+use App\Event\Team\EventTeam;
 use App\Event\Waitlist\WaitlistManager;
 use App\Form\Event\EventReportForm;
 use App\Memory\MemoryAccess;
@@ -40,7 +43,7 @@ class EventController extends BaseController
             return $this->redirectToRoute('event_create', ['step' => $drafts->firstIncompleteStep()]);
         }
 
-        $form = $this->createForm(EventEditor::STEPS[$step], $drafts->data($step));
+        $form = $this->createForm(EventEditor::STEPS[$step], $drafts->data($step), $step === EventEditor::STEP_INFO ? ['repeatable' => true] : []);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -95,7 +98,7 @@ class EventController extends BaseController
     {
         $event = $this->get(EventRepository::class)->findOneBySlug($slug);
 
-        if ($event === null || !$event->isVisibleTo($this->getUser())) {
+        if ($event === null || (!$event->isVisibleTo($this->getUser()) && !$this->get(EventTeam::class)->isMember($event, $this->getUser()))) {
             throw new NotFoundException('event.not_found');
         }
 
@@ -104,14 +107,18 @@ class EventController extends BaseController
         $user = $this->getUser();
         $invited = $invitations->isAllowed($event, $user);
 
+        $remaining = $availability->remaining($event);
+
         return $this->renderPage('event/show.html.twig', [
             'event' => $event,
-            'remaining' => $availability->remaining($event),
+            'remaining' => $remaining,
+            'structuredData' => $this->get(EventStructuredData::class)->encode($event, $remaining),
             'participantLimit' => $availability->participantLimit($event),
             'bookable' => $invited && $availability->isBookable($event),
             'invited' => $invited,
             'addressVisible' => $invitations->canSeeAddress($event, $user),
             'waitlist' => $invited ? $this->get(WaitlistManager::class)->status($event, $user) : null,
+            'dates' => $this->get(EventSeriesManager::class)->otherDates($event),
             'reasons' => ReportReason::cases(),
             'memories' => $this->get(MemoryAccess::class)->canOpen($event, $user),
             'reportForm' => $user !== null && $event->getOrganizer()?->getId() === $user->getId()

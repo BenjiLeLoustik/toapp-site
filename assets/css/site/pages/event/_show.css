@@ -123,6 +123,22 @@
         @apply text-base text-muted;
     }
 
+    .event-dates {
+        @apply grid gap-2 sm:grid-cols-2;
+    }
+
+    .event-date {
+        @apply flex items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 text-sm font-medium text-foreground no-underline transition-colors hover:border-primary/40 hover:no-underline;
+
+        & .lucide {
+            @apply size-4 shrink-0 text-primary;
+        }
+    }
+
+    .event-date__time {
+        @apply ms-auto shrink-0 text-muted tabular-nums;
+    }
+
     .event-description {
         @apply flex max-w-prose flex-col gap-4 text-base/relaxed text-foreground;
     }

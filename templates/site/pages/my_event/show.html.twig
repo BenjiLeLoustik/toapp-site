@@ -28,34 +28,18 @@
             </div>
 
             <div class="my-event-actions">
-                <form method="post" action="{{ path('my_event_duplicate', {slug: event.slug}) }}">
-                    <input type="hidden" name="_token" value="{{ csrf_token(duplicateCsrfId) }}">
-                    <button type="submit" class="btn btn--secondary">
-                        <i data-lucide="copy"></i>
-                        {{ 'my_event.manage.duplicate'|trans }}
-                    </button>
-                </form>
-                {% if (not event.cancelled and not event.past) or serviceRequests > 0 %}
-                    <a class="btn btn--secondary" href="{{ path('my_event_providers', {slug: event.slug}) }}">
-                        <i data-lucide="handshake"></i>
-                        {{ 'service_request.suggest.title'|trans }}{% if serviceRequests > 0 %} ({{ serviceRequests }}){% endif %}
-                    </a>
-                {% endif %}
-                {% if event.access.value == 'invitation' %}
-                    <a class="btn btn--secondary" href="{{ path('event_invitation_index', {slug: event.slug}) }}">
-                        <i data-lucide="mail-plus"></i>
-                        {{ 'my_event.manage.invitations'|trans }}
-                    </a>
-                {% endif %}
                 <a class="btn btn--secondary" href="{{ path('event_show', {slug: event.slug}) }}">
                     <i data-lucide="eye"></i>
                     {{ 'my_event.manage.view'|trans }}
                 </a>
-                {% if event.past and event.published and checkedIn %}
-                    <a class="btn btn--secondary" href="{{ path('event_review_index', {slug: event.slug}) }}">
-                        <i data-lucide="star"></i>
-                        {{ 'my_event.manage.review'|trans }}
-                    </a>
+                {% if memberRole.owner %}
+                    <form method="post" action="{{ path('my_event_duplicate', {slug: event.slug}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token(duplicateCsrfId) }}">
+                        <button type="submit" class="btn btn--secondary" title="{{ 'my_event.manage.duplicate_help'|trans }}">
+                            <i data-lucide="copy"></i>
+                            {{ 'my_event.manage.duplicate'|trans }}
+                        </button>
+                    </form>
                 {% endif %}
                 {% if not event.cancelled %}
                     <a class="btn btn--secondary" href="{{ path('my_event_edit', {slug: event.slug, step: 1}) }}">
@@ -79,7 +63,42 @@
             </div>
         {% endif %}
 
-        {% set sales = tikos.held + tikos.paid %}
+        {% set tools = [] %}
+        {% if memberRole.owner %}
+            {% set tools = tools|merge([{key: 'dates', icon: 'calendar-plus', url: path('event_series_index', {slug: event.slug})}]) %}
+            {% if not event.cancelled and not event.past %}
+                {% set tools = tools|merge([
+                    {key: 'promo_codes', icon: 'ticket-percent', url: path('event_promo_code_index', {slug: event.slug})},
+                    {key: 'boost', icon: 'rocket', url: path('event_boost_index', {slug: event.slug})},
+                ]) %}
+            {% endif %}
+            {% set tools = tools|merge([{key: 'team', icon: 'users', url: path('event_team_index', {slug: event.slug})}]) %}
+            {% if (not event.cancelled and not event.past) or serviceRequests > 0 %}
+                {% set tools = tools|merge([{key: 'providers', icon: 'handshake', url: path('my_event_providers', {slug: event.slug}), count: serviceRequests}]) %}
+            {% endif %}
+        {% endif %}
+        {% if event.access.value == 'invitation' %}
+            {% set tools = tools|merge([{key: 'invitations', icon: 'mail-plus', url: path('event_invitation_index', {slug: event.slug})}]) %}
+        {% endif %}
+        {% if memberRole.owner and event.past and event.published and checkedIn %}
+            {% set tools = tools|merge([{key: 'review', icon: 'star', url: path('event_review_index', {slug: event.slug})}]) %}
+        {% endif %}
+
+        {% if tools is not empty %}
+            <nav class="my-event-tools{% if tools|length > 3 %} my-event-tools--stacked{% endif %}" style="--tools: {{ tools|length }}" aria-label="{{ 'my_event.manage.tools.label'|trans }}">
+                {% for tool in tools %}
+                    <a class="my-event-tool" href="{{ tool.url }}">
+                        <span class="my-event-tool__icon" aria-hidden="true"><i data-lucide="{{ tool.icon }}"></i></span>
+                        <span class="my-event-tool__body">
+                            <span class="my-event-tool__title">{{ ('my_event.manage.tools.' ~ tool.key ~ '.title')|trans }}{% if tool.count ?? 0 %} <span class="my-event-tool__count">{{ tool.count|compact }}</span>{% endif %}</span>
+                            <span class="my-event-tool__text">{{ ('my_event.manage.tools.' ~ tool.key ~ '.text')|trans }}</span>
+                        </span>
+                    </a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+
+        {% set sales = memberRole.owner ? tikos.held + tikos.paid : 0 %}
 
         <dl class="my-event-stats{% if sales > 0 %} my-event-stats--4{% endif %}">
             <div class="my-event-stat">

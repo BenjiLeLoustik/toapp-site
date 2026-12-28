@@ -83,6 +83,10 @@ event:
     not_cancellable: Seul un évènement publié et à venir peut être annulé.
     has_reservations: Des places sont réservées pour cet évènement. Annulez-le avant de le supprimer.
     update_not_sent: "Vos modifications sont enregistrées, mais l’e-mail n’a pas pu être envoyé à : {emails}."
+    series:
+        no_date: Aucune nouvelle date à créer avant ce jour. Choisissez un jour plus éloigné.
+        too_many: "{count} dates à venir maximum. Choisissez un jour plus proche."
+        skipped: "Ces dates n’ont pas pu être modifiées et gardent leurs anciennes informations : {dates}."
 
 activity:
     not_found: Cette action est introuvable.
@@ -121,6 +125,34 @@ report:
     no_organizer: L’organisateur n’a plus de compte.
     message_not_sent: Le message est gardé dans l’historique, mais l’e-mail n’a pas pu être envoyé.
     decision_not_sent: La décision est enregistrée, mais un e-mail au moins n’a pas pu être envoyé. Voyez l’historique.
+
+promo_code:
+    not_found: Ce code promo est introuvable.
+    invalid: Ce code promo n’est pas valable pour cet évènement.
+    expired: Ce code promo a expiré.
+    exhausted: Ce code promo a déjà été utilisé le nombre de fois prévu.
+    exists: Ce code existe déjà pour cet évènement.
+    rate: Un pourcentage est un nombre entier entre 1 et 100.
+
+team:
+    not_found: Cette invitation est introuvable ou n’est plus valable.
+    organizer: L’organisateur a déjà tous les droits sur son évènement.
+    too_many: "Une équipe compte {count} personnes au maximum."
+    already_invited: Cette personne est déjà invitée.
+    already_used: Cette invitation a déjà été acceptée depuis un autre compte.
+    not_sent: "L’invitation n’a pas pu être envoyée à {email}. Réessayez avec « Renvoyer »."
+
+boost:
+    closed: La mise en avant n’est pas disponible pour le moment.
+    not_eligible: Cet évènement ne peut pas être mis en avant.
+    offer_not_found: Cette offre n’est plus disponible.
+    price_changed: Le prix de cette offre vient de changer. Vérifiez-le avant de payer.
+    too_long: L’évènement se termine avant la fin de cette mise en avant.
+
+push:
+    unavailable: Les notifications ne sont pas disponibles pour le moment.
+    invalid: Cet appareil n’a pas pu être enregistré.
+    too_many: "Vous pouvez recevoir les notifications sur {count} appareils au maximum."
 
 reservation:
     not_found: Cette réservation est introuvable.
@@ -381,6 +413,7 @@ withdrawal:
     closed: Cette demande est déjà traitée.
     already_sent: L’argent a déjà été envoyé par Stripe, la demande ne peut plus être refusée. Validez-la pour la mettre à jour.
     note_missing: Expliquez au membre pourquoi sa demande est refusée.
+    debt: Le portefeuille de ce membre est négatif après un achat remboursé ou contesté. Refusez la demande, les Tikos rendus couvriront ce qu’il doit.
 
 wallet:
     invalid: Cette opération n’est pas valide.

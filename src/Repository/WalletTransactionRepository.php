@@ -31,7 +31,7 @@ class WalletTransactionRepository extends AbstractRepository
     public function movements(User $user): array
     {
         return $this->orm->getConnection()->fetchAllAssociative(
-            'SELECT t.`type` AS `type`, t.`amount` AS `amount`, t.`balance_after` AS `balance` FROM `wallet_transaction` t INNER JOIN `wallet` w ON w.`id` = t.`wallet_id` WHERE w.`user_id` = :user ORDER BY t.`id`',
+            'SELECT t.`type` AS `type`, t.`amount` AS `amount`, t.`balance_after` AS `balance`, t.`created_at` AS `date` FROM `wallet_transaction` t INNER JOIN `wallet` w ON w.`id` = t.`wallet_id` WHERE w.`user_id` = :user ORDER BY t.`id`',
             ['user' => $user->getId()],
         );
     }

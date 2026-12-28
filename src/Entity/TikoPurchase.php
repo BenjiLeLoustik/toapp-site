@@ -7,6 +7,7 @@ namespace App\Entity;
 use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\TimestampableTrait;
 use App\Repository\TikoPurchaseRepository;
+use App\Wallet\Purchase\Enum\DisputeStatus;
 use App\Wallet\Purchase\Enum\PurchaseStatus;
 use DateTimeImmutable;
 use NeoPHP\Package\Orm\Mapping as ORM;
@@ -14,6 +15,7 @@ use NeoPHP\Package\Orm\Mapping as ORM;
 #[ORM\Entity(repository: TikoPurchaseRepository::class)]
 #[ORM\Index(columns: ['reference'], unique: true)]
 #[ORM\Index(columns: ['status', 'createdAt'])]
+#[ORM\Index(columns: ['paymentId'])]
 class TikoPurchase
 {
     use IdTrait;
@@ -48,6 +50,21 @@ class TikoPurchase
 
     #[ORM\Column(nullable: true)]
     private ?DateTimeImmutable $paidAt = null;
+
+    #[ORM\Column]
+    private int $refunded = 0;
+
+    #[ORM\Column]
+    private int $disputed = 0;
+
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?DisputeStatus $dispute = null;
+
+    #[ORM\Column]
+    private int $reversedTikos = 0;
+
+    #[ORM\Column(type: 'smallint')]
+    private int $reversals = 0;
 
     public function __construct(string $reference, User $user, int $tikos, int $price, string $currency, bool $live)
     {
@@ -131,6 +148,74 @@ class TikoPurchase
         $this->status = PurchaseStatus::Paid;
         $this->paymentId = $paymentId;
         $this->paidAt = new DateTimeImmutable();
+
+        return $this;
+    }
+
+    public function getRefunded(): int
+    {
+        return $this->refunded;
+    }
+
+    public function isFullyRefunded(): bool
+    {
+        return $this->refunded >= $this->price;
+    }
+
+    public function getDisputed(): int
+    {
+        return $this->disputed;
+    }
+
+    public function getDispute(): ?DisputeStatus
+    {
+        return $this->dispute;
+    }
+
+    public function getReversedTikos(): int
+    {
+        return $this->reversedTikos;
+    }
+
+    public function getReversals(): int
+    {
+        return $this->reversals;
+    }
+
+    public function getTikosToReverse(): int
+    {
+        $returned = min($this->price, $this->refunded + $this->disputed);
+
+        return $returned === $this->price ? $this->tikos : intdiv($this->tikos * $returned, $this->price);
+    }
+
+    public function registerRefund(int $amount): bool
+    {
+        if ($amount <= $this->refunded) {
+            return false;
+        }
+
+        $this->refunded = $amount;
+
+        return true;
+    }
+
+    public function registerDispute(DisputeStatus $status, int $amount): bool
+    {
+        if ($this->dispute === $status || ($status === DisputeStatus::Open && $this->dispute !== null)) {
+            return false;
+        }
+
+        $this->dispute = $status;
+        $this->disputed = $status === DisputeStatus::Won ? 0 : $amount;
+
+        return true;
+    }
+
+    public function reverse(int $tikos): static
+    {
+        $this->reversedTikos += $tikos;
+        ++$this->reversals;
 
         return $this;
     }

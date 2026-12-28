@@ -1,0 +1,123 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
+{% import 'site/pages/event/_create.html.twig' as create %}
+
+{% block page_class %}site-page page-my-event-promo-codes{% endblock %}
+
+{% block page_title %}{{ 'my_event.promo_codes.title'|trans }} · {{ event.title }}{% endblock %}
+
+{% block content %}
+    {% set view = form.view %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'my_event.index.title'|trans, url: path('my_event_index')},
+            {label: event.title, url: path('event_attendance_show', {slug: event.slug})},
+            {label: 'my_event.promo_codes.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'my_event.promo_codes.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'my_event.promo_codes.lead'|trans({title: event.title}) }}</p>
+            </div>
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {% if not event.hasPaidPrice %}
+            <div class="alert alert--info"><i data-lucide="info"></i><p>{{ 'my_event.promo_codes.free'|trans }}</p></div>
+        {% endif %}
+
+        <section class="my-event-section">
+            {{ form_start(view, {attr: {class: 'settings-card my-event-panel', novalidate: true}}) }}
+                <header class="event-section__head">
+                    <h2 class="event-section__title">{{ (edited ? 'my_event.promo_codes.edit' : 'my_event.promo_codes.add')|trans({code: edited.code ?? ''}) }}</h2>
+                    <p class="event-section__lead">{{ 'my_event.promo_codes.add_lead'|trans }}</p>
+                </header>
+
+                {{ form_errors(view) }}
+                {{ create.choice_cards(view.type, {percent: 'percent', amount: 'banknote'}) }}
+                <div class="event-form__grid">
+                    {{ form_row(view.code, {attr: {class: 'input uppercase', placeholder: 'my_event.promo_codes.fields.code_placeholder'|trans}}) }}
+                    {{ form_row(view.value) }}
+                    {{ form_row(view.expiresAt) }}
+                    {{ form_row(view.maxUses) }}
+                </div>
+                {% if view.allDates is defined %}{{ form_row(view.allDates) }}{% endif %}
+
+                <div class="my-event-panel__actions">
+                    <button type="submit" class="btn btn--primary">
+                        <i data-lucide="check"></i>
+                        {{ (edited ? 'my_event.edit.submit' : 'my_event.promo_codes.submit')|trans }}
+                    </button>
+                    {% if edited %}<a class="btn btn--secondary" href="{{ path('event_promo_code_index', {slug: event.slug}) }}">{{ 'my_event.index.keep'|trans }}</a>{% endif %}
+                </div>
+            {{ form_end(view) }}
+        </section>
+
+        <section class="my-event-section" aria-labelledby="promo-code-title">
+            <header class="my-event-section__head">
+                <h2 id="promo-code-title" class="event-section__title">{{ 'my_event.promo_codes.list'|trans({count: rows|length}) }}</h2>
+            </header>
+
+            {% if rows is not empty %}
+                <div id="promo-code-list" class="data-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ 'my_event.promo_codes.fields.code'|trans }}</th>
+                                <th scope="col">{{ 'my_event.promo_codes.fields.value'|trans }}</th>
+                                <th scope="col">{{ 'my_event.promo_codes.uses'|trans }}</th>
+                                <th scope="col">{{ 'my_event.promo_codes.fields.expires_at'|trans }}</th>
+                                <th scope="col">{{ 'my_event.index.columns.status'|trans }}</th>
+                                <th scope="col"><span class="sr-only">{{ 'my_event.index.columns.actions'|trans }}</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                                {% set code = row.code %}
+
+                                <tr data-list-item>
+                                    <td>
+                                        <span class="my-event__body">
+                                            <code class="my-event__title">{{ code.code }}</code>
+                                            {% if code.forAllDates and event.series %}<span class="my-event__meta">{{ 'my_event.promo_codes.for_all'|trans }}</span>{% endif %}
+                                        </span>
+                                    </td>
+                                    <td data-label="{{ 'my_event.promo_codes.fields.value'|trans }}">− {{ code.percent ? 'my_event.promo_codes.rate'|trans({rate: code.value}) : (event.payment.value == 'tiko' ? code.value|tiko(trim: true) : code.value|money(code.currency, trim: true)) }}</td>
+                                    <td data-label="{{ 'my_event.promo_codes.uses'|trans }}">{{ code.maxUses is null ? row.uses : row.uses ~ ' / ' ~ code.maxUses }}</td>
+                                    <td data-label="{{ 'my_event.promo_codes.fields.expires_at'|trans }}">{{ code.expiresAt ? code.expiresAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') : 'my_event.promo_codes.no_end'|trans }}</td>
+                                    <td data-label="{{ 'my_event.index.columns.status'|trans }}"><span class="my-event-badge my-event-badge--{{ row.state.value == 'active' ? 'published' : 'past' }}">{{ ('my_event.promo_codes.states.' ~ row.state.value)|trans }}</span></td>
+                                    <td>
+                                        <div class="data-table__actions">
+                                            <form method="post" action="{{ path('event_promo_code_toggle', {slug: event.slug, id: code.id}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                                                <button type="submit" class="btn btn--secondary btn--sm">{{ (code.enabled ? 'my_event.promo_codes.disable' : 'my_event.promo_codes.enable')|trans }}</button>
+                                            </form>
+                                            {% set label = 'my_event.promo_codes.edit'|trans({code: code.code}) %}
+                                            <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('event_promo_code_edit', {slug: event.slug, id: code.id}) }}" aria-label="{{ label }}" title="{{ label }}"><i data-lucide="pencil"></i></a>
+                                            {% set label = 'my_event.promo_codes.delete'|trans({code: code.code}) %}
+                                            <form method="post" action="{{ path('event_promo_code_delete', {slug: event.slug, id: code.id}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                                                <button type="submit" class="btn btn--ghost btn--sm btn--icon my-event__remove" aria-label="{{ label }}" title="{{ label }}"><i data-lucide="trash-2"></i></button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {{ pager.client('promo-code-list', rows|length) }}
+            {% else %}
+                <p class="search-empty">{{ 'my_event.promo_codes.empty'|trans }}</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

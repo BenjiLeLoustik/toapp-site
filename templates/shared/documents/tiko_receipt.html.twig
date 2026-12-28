@@ -101,6 +101,12 @@
                     <td class="total__label">{{ 'wallet.receipt.total'|trans }}</td>
                     <td class="end total__value">{{ purchase.price|money(purchase.currency) }}</td>
                 </tr>
+                {% if purchase.refunded %}
+                    <tr>
+                        <td>{{ 'wallet.receipt.refunded'|trans }}</td>
+                        <td class="end">{{ (0 - purchase.refunded)|money(purchase.currency) }}</td>
+                    </tr>
+                {% endif %}
             </table>
         </div>
 

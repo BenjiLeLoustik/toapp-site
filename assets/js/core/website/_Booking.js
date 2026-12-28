@@ -1,5 +1,6 @@
 import Money from '@helper/Money';
 import SearchSelect from '@core/shared/SearchSelect';
+import Request from '@helper/Request';
 
 export default class Booking {
     static SELECTOR = '[data-component="booking"]';
@@ -26,6 +27,13 @@ export default class Booking {
     static WALLET_AFTER_SELECTOR = '[data-booking-wallet-after]';
     static WALLET_MISSING_SELECTOR = '[data-booking-wallet-missing]';
     static WALLET_AMOUNT_SELECTOR = '[data-booking-wallet-amount]';
+    static PROMO_SELECTOR = '[data-booking-promo]';
+    static PROMO_INPUT_SELECTOR = '[data-booking-promo-input]';
+    static PROMO_APPLY_SELECTOR = '[data-booking-promo-apply]';
+    static PROMO_ERROR_SELECTOR = '[data-booking-promo-error]';
+    static DISCOUNT_SELECTOR = '[data-booking-discount]';
+    static DISCOUNT_CODE_SELECTOR = '[data-booking-discount-code]';
+    static DISCOUNT_AMOUNT_SELECTOR = '[data-booking-discount-amount]';
     static SUBMIT_SELECTOR = '[data-booking-submit]';
     static FOCUS_SELECTOR = '[data-search-select-toggle], input:not([type="hidden"]), textarea';
 
@@ -48,6 +56,12 @@ export default class Booking {
         this.tikoTotal = form.querySelector(Booking.TIKO_TOTAL_SELECTOR);
         this.wallet = form.querySelector(Booking.WALLET_SELECTOR);
         this.submit = form.querySelector(Booking.SUBMIT_SELECTOR);
+        this.promo = form.querySelector(Booking.PROMO_SELECTOR);
+        this.promoInput = form.querySelector(Booking.PROMO_INPUT_SELECTOR);
+        this.promoError = form.querySelector(Booking.PROMO_ERROR_SELECTOR);
+        this.discount = form.querySelector(Booking.DISCOUNT_SELECTOR);
+        this.promoCode = null;
+        this.promoValue = '';
         this.balance = Booking.number(form.dataset.balance, 0);
         this.max = Booking.number(form.dataset.max, Infinity);
         this.money = Money.options(form);
@@ -64,7 +78,10 @@ export default class Booking {
 
         form.addEventListener('click', (event) => this.onClick(event));
         form.addEventListener('change', () => this.update());
+        this.promoInput?.addEventListener('change', () => this.applyPromo());
+        this.promoInput?.addEventListener('keydown', (event) => this.onPromoKey(event));
         this.update();
+        this.applyPromo();
     }
 
     participants() {
@@ -127,10 +144,83 @@ export default class Booking {
             return;
         }
 
+        if (event.target.closest(Booking.PROMO_APPLY_SELECTOR)) {
+            this.applyPromo();
+
+            return;
+        }
+
         const step = event.target.closest(Booking.STEP_SELECTOR);
 
         if (step) {
             this.step(step);
+        }
+    }
+
+    onPromoKey(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            this.applyPromo();
+        }
+    }
+
+    async applyPromo() {
+        const value = this.promoInput?.value.trim().toUpperCase() ?? '';
+
+        if (!this.promo || value === this.promoValue) {
+            return;
+        }
+
+        this.promoValue = value;
+        this.promoCode = null;
+        this.promoInput.value = value;
+        this.showPromoError('');
+        this.update();
+
+        if (value === '') {
+            return;
+        }
+
+        try {
+            const code = await Request.post(this.promo.dataset.url, new URLSearchParams({ code: value }));
+
+            if (value === this.promoValue) {
+                this.promoCode = code;
+            }
+        } catch (error) {
+            if (value === this.promoValue) {
+                this.promoValue = null;
+                this.showPromoError(error.message);
+            }
+        }
+
+        this.update();
+    }
+
+    showPromoError(message) {
+        this.promoError.textContent = message;
+        this.promoError.hidden = message === '';
+        this.promoInput.setAttribute('aria-invalid', String(message !== ''));
+    }
+
+    reduction(total, amount) {
+        if (!this.promoCode) {
+            return 0;
+        }
+
+        return this.promoCode.rate === null ? Math.min(total, amount) : Math.round(total * this.promoCode.rate / 100);
+    }
+
+    updateDiscount(amount, tikos, payment) {
+        if (!this.discount) {
+            return;
+        }
+
+        this.discount.hidden = !this.promoCode || amount === 0;
+
+        if (!this.discount.hidden) {
+            this.discount.querySelector(Booking.DISCOUNT_CODE_SELECTOR).textContent = this.promoCode.code;
+            this.discount.querySelector(Booking.DISCOUNT_AMOUNT_SELECTOR).textContent = `− ${Money.price(amount, tikos, this.money, payment)}`;
         }
     }
 
@@ -230,6 +320,13 @@ export default class Booking {
             summary.querySelector(Booking.SUMMARY_QUANTITY_SELECTOR).textContent = String(quantity);
             summary.querySelector(Booking.SUMMARY_AMOUNT_SELECTOR).textContent = Money.price(amount, amountTikos, this.money, payment);
         });
+
+        const discount = this.reduction(total, this.promoCode?.amount);
+        const discountTikos = this.reduction(tikos, this.promoCode?.tikos);
+
+        this.updateDiscount(discount, discountTikos, payment);
+        total -= discount;
+        tikos -= discountTikos;
 
         if (this.total) {
             this.total.textContent = Money.price(total, tikos, this.money, payment);

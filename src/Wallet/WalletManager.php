@@ -33,6 +33,13 @@ class WalletManager
         return $this->wallets->findOneByUser($user)?->getBalance() ?? 0;
     }
 
+    public function isIndebted(User $user): bool
+    {
+        $wallet = $this->wallets->findOneByUser($user);
+
+        return $wallet !== null && $this->wallets->lockedBalance($wallet) < 0;
+    }
+
     public function hasHistory(User $user): bool
     {
         return $this->transactions->countForUser($user) > 0;
@@ -104,7 +111,7 @@ class WalletManager
             $before = $wallet === null ? 0 : $this->wallets->lockedBalance($wallet);
             $balance = $before + $amount;
 
-            if ($balance < 0) {
+            if ($balance < 0 && $amount < 0 && !$type->allowsDebt()) {
                 throw new BadRequestException('wallet.insufficient', ['balance' => $this->formatter->format($before)]);
             }
 

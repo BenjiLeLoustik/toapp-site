@@ -28,6 +28,7 @@
 {% block content %}
     {% set view = form.view %}
     {% set ready = account and account.ready %}
+    {% set available = earnings.available %}
 
     <div class="site-container">
         {{ breadcrumb.render([
@@ -64,6 +65,13 @@
                 <div class="alert shop-notice" role="status">
                     <i data-lucide="flask-conical"></i>
                     <p>{{ 'wallet.withdraw.test'|trans }}</p>
+                </div>
+            {% endif %}
+
+            {% if earnings.held %}
+                <div class="alert shop-notice" role="status">
+                    <i data-lucide="hourglass"></i>
+                    <p>{{ 'wallet.withdraw.held'|trans({amount: earnings.held|tiko, date: earnings.releaseAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}) }}</p>
                 </div>
             {% endif %}
 
@@ -151,6 +159,7 @@
         <section class="wallet-rules" aria-labelledby="withdraw-rules-title">
             <h2 id="withdraw-rules-title" class="wallet-rules__title">{{ 'wallet.rules.title'|trans }}</h2>
             <ul>
+                {% if delay %}<li><i data-lucide="hourglass"></i>{{ 'wallet.withdraw.rules.delay'|trans({days: delay}) }}</li>{% endif %}
                 {% for key, icon in {earnings: 'hand-coins', check: 'shield-check', bank: 'landmark', tax: 'file-text'} %}
                     <li><i data-lucide="{{ icon }}"></i>{{ ('wallet.withdraw.rules.' ~ key)|trans }}</li>
                 {% endfor %}

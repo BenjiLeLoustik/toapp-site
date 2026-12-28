@@ -1,0 +1,104 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
+{% import 'site/pages/event/_create.html.twig' as create %}
+
+{% block page_class %}site-page page-my-event-team{% endblock %}
+
+{% block page_title %}{{ 'my_event.team.title'|trans }} · {{ event.title }}{% endblock %}
+
+{% block content %}
+    {% set view = form.view %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'my_event.index.title'|trans, url: path('my_event_index')},
+            {label: event.title, url: path('event_attendance_show', {slug: event.slug})},
+            {label: 'my_event.team.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'my_event.team.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'my_event.team.lead'|trans({title: event.title}) }}</p>
+            </div>
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        <section class="my-event-section">
+            {{ form_start(view, {attr: {class: 'settings-card my-event-panel', novalidate: true}}) }}
+                <header class="event-section__head">
+                    <h2 class="event-section__title">{{ 'my_event.team.add'|trans }}</h2>
+                    <p class="event-section__lead">{{ 'my_event.team.add_lead'|trans }}</p>
+                </header>
+
+                {{ form_errors(view) }}
+                {{ create.choice_cards(view.role, {manager: 'user-cog', scanner: 'scan-qr-code'}) }}
+                {{ form_row(view.email) }}
+                {% if view.allDates is defined %}{{ form_row(view.allDates) }}{% endif %}
+
+                <button type="submit" class="btn btn--primary">
+                    <i data-lucide="send"></i>
+                    {{ 'my_event.team.submit'|trans }}
+                </button>
+            {{ form_end(view) }}
+        </section>
+
+        <section class="my-event-section" aria-labelledby="team-list-title">
+            <h2 id="team-list-title" class="event-section__title">{{ 'my_event.team.list'|trans({count: rows|length}) }}</h2>
+
+            {% if rows is not empty %}
+                <div id="team-list" class="data-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ 'my_event.team.person'|trans }}</th>
+                                <th scope="col">{{ 'my_event.team.fields.role'|trans }}</th>
+                                <th scope="col">{{ 'my_event.index.columns.status'|trans }}</th>
+                                <th scope="col"><span class="sr-only">{{ 'my_event.index.columns.actions'|trans }}</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for member in rows %}
+                                <tr data-list-item>
+                                    <td>
+                                        <span class="my-event__body">
+                                            <span class="my-event__title">{{ member.user.fullName ?? member.email }}</span>
+                                            {% if member.user %}<span class="my-event__meta">{{ member.email }}</span>{% endif %}
+                                            {% if member.forAllDates and event.series %}<span class="my-event__meta">{{ 'my_event.team.for_all'|trans }}</span>{% endif %}
+                                        </span>
+                                    </td>
+                                    <td data-label="{{ 'my_event.team.fields.role'|trans }}">{{ ('my_event.team.roles.' ~ member.role.value ~ '.label')|trans }}</td>
+                                    <td data-label="{{ 'my_event.index.columns.status'|trans }}"><span class="my-event-badge my-event-badge--{{ member.accepted ? 'confirmed' : 'pending' }}">{{ ('my_event.team.states.' ~ (member.accepted ? 'accepted' : 'sent'))|trans }}</span></td>
+                                    <td>
+                                        <div class="data-table__actions">
+                                            {% for action in member.accepted ? ['role'] : ['resend', 'role'] %}
+                                                <form method="post" action="{{ path('event_team_update', {slug: event.slug, id: member.id, action: action}) }}">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                                                    <button type="submit" class="btn btn--secondary btn--sm">{{ (action == 'resend' ? 'my_event.team.resend' : 'my_event.team.switch.' ~ member.role.value)|trans }}</button>
+                                                </form>
+                                            {% endfor %}
+                                            {% set label = 'my_event.team.remove'|trans({name: member.user.fullName ?? member.email}) %}
+                                            <form method="post" action="{{ path('event_team_update', {slug: event.slug, id: member.id, action: 'remove'}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                                                <button type="submit" class="btn btn--ghost btn--sm btn--icon my-event__remove" aria-label="{{ label }}" title="{{ label }}"><i data-lucide="trash-2"></i></button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {{ pager.client('team-list', rows|length) }}
+            {% else %}
+                <p class="search-empty">{{ 'my_event.team.empty'|trans }}</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

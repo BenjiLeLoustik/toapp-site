@@ -25,6 +25,19 @@ register:
 withdrawal:
     amount: Indiquez un montant valide.
 
+promo_code:
+    code_blank: Merci de choisir un code.
+    code_format: Le code contient 3 à 20 lettres, chiffres ou tirets.
+    type_blank: Merci de choisir le type de remise.
+    value_blank: Merci d’indiquer la remise.
+    value_range: La remise doit être comprise entre 0,01 et 10 000.
+    uses_range: Le nombre d’utilisations doit être compris entre 1 et 100 000.
+
+team:
+    email_blank: Merci d’indiquer une adresse e-mail.
+    email_invalid: Cette adresse e-mail n’est pas valide.
+    role_blank: Merci de choisir un rôle.
+
 reservation:
     participants:
         min: Ajoutez au moins un participant.
@@ -70,6 +83,12 @@ event_create:
     ends_at:
         blank: Merci d’indiquer la date de fin.
         before_start: La date de fin doit être après la date de début.
+    repeat:
+        blank: Merci de choisir un rythme.
+    repeat_until:
+        blank: Indiquez jusqu’à quand répéter l’évènement.
+        no_date: Aucune date ne tombe avant ce jour. Choisissez un jour plus éloigné.
+        too_many: 52 dates maximum. Choisissez un jour plus proche.
     access:
         blank: Merci de choisir le type d’accès.
     capacity:
@@ -162,9 +181,12 @@ admin:
     wallet_amount: Indiquez un montant entre 0,01 et 10 000.
     withdrawal_minimum: Indiquez un montant entre 1 et 1 000.
     withdrawal_fee: Indiquez une commission entre 0 et 50 %.
+    withdrawal_delay: Indiquez un nombre de jours entre 0 et 180.
     tiko_pack_amount: Indiquez un montant entre 1 et 1 000.
     tiko_pack_discount: Indiquez une remise entre 0,01 et 1 000.
     tiko_pack_price: La remise est trop élevée, le prix de vente doit rester d’au moins 1 euro.
+    boost_days: Indiquez une durée entre 1 et 365 jours.
+    boost_price: Indiquez un prix entre 0,01 et 1 000.
     url: Cette adresse n’est pas valide, elle doit commencer par https://.
     task:
         time: Indiquez des heures entre 0 et 99 et des minutes entre 0 et 59.

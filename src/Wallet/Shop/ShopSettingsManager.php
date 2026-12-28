@@ -36,8 +36,10 @@ class ShopSettingsManager
         return [
             'shopOpen' => $settings->isShopOpen(),
             'paymentMode' => $settings->getPaymentMode()->value,
+            'boostsOpen' => $settings->isBoostsOpen(),
             'withdrawalsOpen' => $settings->isWithdrawalsOpen(),
             'withdrawalMinimum' => MoneyHelper::fromMinor($settings->getWithdrawalMinimum(), TikoFormatter::DECIMALS),
+            'withdrawalDelay' => $settings->getWithdrawalDelay(),
             'withdrawalFee' => MoneyHelper::fromMinor($settings->getWithdrawalFee(), self::RATE_DECIMALS),
         ];
     }
@@ -48,8 +50,10 @@ class ShopSettingsManager
             $settings
                 ->setShopOpen((bool) $data['shopOpen'])
                 ->setPaymentMode(PaymentMode::from((string) $data['paymentMode']))
+                ->setBoostsOpen((bool) $data['boostsOpen'])
                 ->setWithdrawalsOpen((bool) $data['withdrawalsOpen'])
                 ->setWithdrawalMinimum(MoneyHelper::toMinor($data['withdrawalMinimum'], TikoFormatter::DECIMALS))
+                ->setWithdrawalDelay((int) $data['withdrawalDelay'])
                 ->setWithdrawalFee(MoneyHelper::toMinor($data['withdrawalFee'], self::RATE_DECIMALS)),
             true,
         );

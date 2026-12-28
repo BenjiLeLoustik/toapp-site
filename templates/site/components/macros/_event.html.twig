@@ -29,6 +29,10 @@
                 </a>
             {% endif %}
 
+            {% if event.boosted %}
+                <span class="event-card__sponsored" title="{{ 'event.card.sponsored_help'|trans }}"><i data-lucide="rocket"></i>{{ 'event.card.sponsored'|trans }}</span>
+            {% endif %}
+
             <span class="event-card__category">{{ event.category.translate.name }}</span>
 
             <div class="event-card__favorite">{{ favorite.button(event) }}</div>
@@ -51,6 +55,13 @@
                     <span class="event-card__distance">{{ 'event.card.distance'|trans({distance: distance|distance}) }}</span>
                 {% endif %}
             </p>
+
+            {% if event.series %}
+                <p class="event-card__dates">
+                    <i data-lucide="repeat"></i>
+                    {{ 'event.card.series'|trans({date: event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'none')}) }}
+                </p>
+            {% endif %}
 
             <div class="event-card__footer">
                 <span class="event-card__price">{{ event.minPrice|event_price(event) }}</span>

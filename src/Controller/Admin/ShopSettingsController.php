@@ -8,6 +8,8 @@ use App\Access\Enum\AdminPermission;
 use App\Controller\AdminBaseController;
 use App\Form\Admin\Shop\ShopSettingsForm;
 use App\Form\Admin\Shop\ShopSettingsTranslationForm;
+use App\Wallet\Purchase\PurchaseReversals;
+use App\Wallet\Purchase\TikoPurchaseManager;
 use App\Wallet\Shop\ShopPayment;
 use App\Wallet\Shop\ShopSettingsManager;
 use NeoPHP\Component\Http\Request\Request;
@@ -35,6 +37,7 @@ class ShopSettingsController extends AdminBaseController
             'settings' => $settings,
             'form' => $form,
             'statuses' => $this->get(ShopPayment::class)->statuses(),
+            'events' => [...TikoPurchaseManager::COMPLETED_EVENTS, ...PurchaseReversals::EVENTS],
             'locales' => $this->locales()->all(),
         ]);
     }

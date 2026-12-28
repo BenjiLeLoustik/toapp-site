@@ -1,0 +1,41 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'offer' %}
+{% set create = 'admin_offer_create' %}
+{% set reorder = 'admin_offer_reorder' %}
+{% set columns = ['duration', 'price', 'status'] %}
+
+{% block actions %}
+    {% if is_granted('admin.shop_settings') %}
+        <a class="btn btn--secondary" href="{{ path('admin_shop_edit') }}">
+            <i data-lucide="settings-2"></i>
+            {{ 'shop.index.title'|trans({}, 'admin_messages') }}
+        </a>
+    {% endif %}
+    {{ parent() }}
+{% endblock %}
+
+{% block rows %}
+    {% for offer in rows %}
+        {% set name = 'offer.index.days'|trans({days: offer.days}, 'admin_messages') %}
+
+        <tr data-sortable-item="{{ offer.id }}" data-name="{{ name }}" data-list-item>
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(name, rows|length) }}
+                    {{ ui.thumb(null, 'rocket', name, null, path('admin_offer_edit', {id: offer.id})) }}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.price'|trans({}, 'admin_messages') }}">{{ offer.price|tiko(trim: true) }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.enabled(offer.enabled) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_offer_edit', {id: offer.id})) }}
+                    {{ ui.remove('delete-' ~ offer.id, path('admin_offer_delete', {id: offer.id}), 'offer.delete.title'|trans({}, 'admin_messages'), 'offer.delete.text'|trans({name: name}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

@@ -223,6 +223,24 @@
                         {% endfor %}
                     </ul>
 
+                    {% if form.promoCode is defined %}
+                        <div class="reservation-promo" data-booking-promo data-url="{{ path('event_promo_code_check', {slug: event.slug}) }}">
+                            <label class="reservation-promo__label" for="{{ form.promoCode.vars.id }}">{{ form.promoCode.vars.label|trans }}</label>
+                            <div class="reservation-promo__row">
+                                {{ form_widget(form.promoCode, {attr: {class: 'input'}}) }}
+                                <button type="button" class="btn btn--secondary" data-booking-promo-apply>{{ 'reservation.promo.apply'|trans }}</button>
+                            </div>
+                            <p class="reservation-promo__error" role="alert" data-booking-promo-error hidden></p>
+                            {{ form_errors(form.promoCode) }}
+                            {% do form.promoCode.setRendered %}
+                        </div>
+
+                        <p class="reservation__summary-line reservation__discount" data-booking-discount hidden>
+                            <span>{{ 'reservation.promo.discount'|trans }} <strong data-booking-discount-code></strong></span>
+                            <span data-booking-discount-amount></span>
+                        </p>
+                    {% endif %}
+
                     <div class="reservation__total">
                         <span>{{ 'event.reservation.total'|trans }}</span>
                         <strong data-booking-total aria-live="polite">{{ 0|money(free: true) }}</strong>

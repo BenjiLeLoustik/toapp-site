@@ -39,6 +39,10 @@
                     <p class="report-text">{{ 'tiko_withdrawal.show.asked'|trans({date: withdrawal.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}, 'admin_messages') }}</p>
                     <p class="admin-note"><i data-lucide="info"></i>{{ 'tiko_withdrawal.show.note'|trans({}, 'admin_messages') }}</p>
 
+                    {% if balance < 0 %}
+                        <p class="alert alert--danger mb-0" role="status"><i data-lucide="circle-alert"></i>{{ 'tiko_withdrawal.show.debt'|trans({amount: balance|abs|tiko}, 'admin_messages') }}</p>
+                    {% endif %}
+
                     {% if not funds %}
                         <p class="admin-note"><i data-lucide="info"></i>{{ 'tiko_withdrawal.funds.unknown'|trans({}, 'admin_messages') }}</p>
                     {% elseif funds.available < withdrawal.amount %}

@@ -11,6 +11,8 @@ use App\Event\EventCanceller;
 use App\Event\EventManager;
 use App\Helper\StringHelper;
 use App\Provider\Request\ServiceRequestManager;
+use App\Pwa\PushDevices;
+use App\Repository\EventCollaboratorRepository;
 use App\Repository\EventInvitationRepository;
 use App\Repository\EventRepository;
 use App\Repository\EventReservationRepository;
@@ -42,6 +44,7 @@ class AccountEraser
         private EventRepository $events,
         private EventReservationRepository $reservations,
         private EventInvitationRepository $invitations,
+        private EventCollaboratorRepository $collaborators,
         private UserVoteRepository $votes,
         private ProviderReviewRepository $providerReviews,
         private NewsletterSubscriberRepository $subscribers,
@@ -52,6 +55,7 @@ class AccountEraser
         private WalletManager $wallets,
         private TikoPurchaseManager $purchases,
         private PayoutAccountManager $payoutAccounts,
+        private PushDevices $devices,
         private UserPasswordHasher $hasher,
         private SecurityManagerInterface $security,
         private ImageStorage $images,
@@ -84,6 +88,7 @@ class AccountEraser
         $this->purchases->close($user);
         $this->wallets->close($user);
         $this->payoutAccounts->forget($user);
+        $this->devices->forgetAll($user);
         $this->forget($user, $email);
         $this->security->revokeAllRememberMeTokens($user, self::FIREWALL);
 
@@ -166,6 +171,8 @@ class AccountEraser
             [$this->providerReviews, $this->providerReviews->findBy(['author' => $user])],
             [$this->invitations, $this->invitations->findBy(['user' => $user])],
             [$this->invitations, $this->invitations->findBy(['email' => $email, 'user' => null])],
+            [$this->collaborators, $this->collaborators->findBy(['user' => $user])],
+            [$this->collaborators, $this->collaborators->findBy(['email' => $email, 'user' => null])],
             [$this->subscribers, $subscriber === null ? [] : [$subscriber]],
         ];
 

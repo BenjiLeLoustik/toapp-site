@@ -12,6 +12,7 @@ use App\Shared\Exception\BadRequestException;
 use App\Shared\Pagination\Paginator;
 use App\Shared\Translation\ExceptionTranslator;
 use App\Wallet\Shop\ShopPayment;
+use App\Wallet\Shop\ShopSettingsManager;
 use App\Wallet\TikoFormatter;
 use App\Wallet\Withdrawal\EarningsCalculator;
 use App\Wallet\Withdrawal\PayoutAccountManager;
@@ -40,6 +41,7 @@ class WithdrawalController extends BaseController
         EarningsCalculator $earnings,
     ): Response {
         $user = $this->getUser();
+        $delay = $this->get(ShopSettingsManager::class)->get()->getWithdrawalDelay();
         $form = $this->createForm(WithdrawalForm::class, ['rate' => (string) $withdrawals->rate()]);
         $form->handleRequest($request);
 
@@ -62,7 +64,8 @@ class WithdrawalController extends BaseController
             'live' => $this->get(ShopPayment::class)->isLive(),
             'account' => $accounts->current($user),
             'country' => $accounts->country($user),
-            'available' => $earnings->withdrawable($user),
+            'earnings' => $earnings->overview($user),
+            'delay' => $delay,
             'minimum' => $withdrawals->minimum(),
             'rate' => $withdrawals->rate(),
             'pending' => $repository->hasPending($user),

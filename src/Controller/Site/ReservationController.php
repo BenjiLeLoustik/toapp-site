@@ -8,6 +8,7 @@ use App\Controller\BaseController;
 use App\Entity\Event;
 use App\Event\EventAvailability;
 use App\Event\Invitation\InvitationManager;
+use App\Event\Promo\PromoCodeManager;
 use App\Form\Reservation\OrganizerMessageForm;
 use App\Form\Reservation\ParticipantForm;
 use App\Form\Reservation\ReservationForm;
@@ -73,6 +74,7 @@ class ReservationController extends BaseController
             'event' => $event,
             'limit' => $limit,
             'tikos' => $tikos,
+            'promo' => $this->get(PromoCodeManager::class)->isOffered($event),
         ]);
         $form->handleRequest($request);
 

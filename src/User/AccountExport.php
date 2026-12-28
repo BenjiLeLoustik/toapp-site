@@ -146,6 +146,9 @@ class AccountExport
             'price' => $purchase->getPrice(),
             'currency' => $purchase->getCurrency(),
             'status' => $purchase->getStatus()->value,
+            'refunded' => $purchase->getRefunded(),
+            'dispute' => $purchase->getDispute()?->value,
+            'reversedTikos' => $purchase->getReversedTikos(),
             'createdAt' => $this->date($purchase->getCreatedAt()),
             'paidAt' => $this->date($purchase->getPaidAt()),
         ];

@@ -8,6 +8,7 @@ use App\Entity\Event;
 use App\Entity\EventOption;
 use App\Entity\EventTicket;
 use App\Event\Enum\EventStatus;
+use App\Helper\StringHelper;
 use DateTimeImmutable;
 
 class EventDuplicator
@@ -23,12 +24,29 @@ class EventDuplicator
     {
         [$startsAt, $endsAt] = $this->nextDates($event);
 
+        return $this->replicate($event, $startsAt, $endsAt)
+            ->setCoverPath($this->editor->copyCover($event->getCoverPath()));
+    }
+
+    public function repeat(Event $event, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt, EventStatus $status): Event
+    {
+        $copy = $this->replicate($event, $startsAt, $endsAt)
+            ->setSeries($event->getSeries())
+            ->setCoverPath($event->getCoverPath())
+            ->setStatus($status);
+
+        return $copy->setSlug(sprintf('%s-%s', StringHelper::slug($event->getTitle()), $startsAt->format('Y-m-d')));
+    }
+
+    private function replicate(Event $event, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): Event
+    {
         $copy = (new Event())
             ->setOrganizer($event->getOrganizer())
             ->setCategory($event->getCategory())
             ->setTitle($event->getTitle())
             ->setDescription($event->getDescription())
-            ->setCoverPath($this->editor->copyCover($event->getCoverPath()))
+            ->setEstablishment($event->getHost())
+            ->setMemoriesEnabled($event->hasMemories())
             ->setStartsAt($startsAt)
             ->setEndsAt($endsAt)
             ->setAccess($event->getAccess())

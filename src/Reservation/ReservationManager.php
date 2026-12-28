@@ -14,6 +14,7 @@ use App\Event\Enum\EventPayment;
 use App\Event\Enum\EventReservationStatus;
 use App\Event\EventAvailability;
 use App\Event\Invitation\InvitationManager;
+use App\Event\Promo\PromoCodeManager;
 use App\Event\Waitlist\WaitlistManager;
 use App\Form\Event\EventOptionForm;
 use App\Form\Reservation\ReservationExtrasForm;
@@ -59,6 +60,7 @@ class ReservationManager
         private InvitationManager $invitations,
         private WaitlistManager $waitlist,
         private ReservationPayments $payments,
+        private PromoCodeManager $promoCodes,
     ) {
     }
 
@@ -117,6 +119,7 @@ class ReservationManager
     {
         $this->invitations->assertInvited($event, $user);
         $reservation = $this->build($event, $data, $user);
+        $this->promoCodes->apply($reservation, $data['promoCode'] ?? null);
         $this->payments->prepare($reservation, $data);
 
         $this->entityManager->transactional(function () use ($event, $reservation): void {
@@ -126,6 +129,7 @@ class ReservationManager
                 throw new BadRequestException('reservation.full');
             }
 
+            $this->promoCodes->reserve($reservation);
             $this->payments->charge($reservation);
             $this->entityManager->persist($reservation);
         });

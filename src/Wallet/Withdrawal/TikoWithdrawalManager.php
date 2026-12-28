@@ -115,8 +115,17 @@ class TikoWithdrawalManager
     {
         $this->entityManager->transactional(function () use ($withdrawal, $author): void {
             $this->lock($withdrawal);
+            $transfer = $this->transfer($withdrawal);
 
-            $transfer = $this->transfer($withdrawal) ?? $this->stripe->createTransfer($this->mode($withdrawal), [
+            if ($transfer === null) {
+                $this->wallets->lockUser($withdrawal->getUser());
+
+                if ($this->walletManager->isIndebted($withdrawal->getUser())) {
+                    throw new BadRequestException('withdrawal.debt');
+                }
+            }
+
+            $transfer ??= $this->stripe->createTransfer($this->mode($withdrawal), [
                 'amount' => $withdrawal->getAmount(),
                 'currency' => strtolower($withdrawal->getCurrency()),
                 'destination' => $withdrawal->getAccountId(),

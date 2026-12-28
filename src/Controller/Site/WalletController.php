@@ -49,7 +49,7 @@ class WalletController extends BaseController
             'unit' => TikoFormatter::VALUE,
             'currency' => TikoFormatter::VALUE_CURRENCY,
             'shopOpen' => $this->get(ShopSettingsManager::class)->isOpen(),
-            'withdrawable' => $withdrawable ? $this->get(EarningsCalculator::class)->withdrawable($user) : null,
+            'earnings' => $withdrawable ? $this->get(EarningsCalculator::class)->overview($user) : null,
         ]);
     }
 

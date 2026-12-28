@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace App\Controller\Site;
 
 use App\Controller\BaseController;
+use App\Entity\Event;
 use App\Event\EventCanceller;
 use App\Event\EventEditor;
 use App\Event\EventManager;
+use App\Event\Series\EventSeriesManager;
+use App\Event\Team\Enum\TeamRole;
 use App\Repository\ServiceRequestRepository;
+use App\Service\FormatContext;
 use App\Shared\Exception\AppException;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\RuntimeException;
@@ -33,6 +37,8 @@ class MyEventController extends BaseController
     {
         return $this->renderPage('my_event/index.html.twig', [
             'rows' => $this->events()->overview($this->getUser()),
+            'shared' => $this->events()->shared($this->getUser()),
+            'teamCsrfId' => EventTeamController::CSRF_ID,
             'csrfId' => self::CSRF_ID,
         ]);
     }
@@ -42,7 +48,9 @@ class MyEventController extends BaseController
     {
         $events = $this->events();
         $editor = $this->get(EventEditor::class);
-        $event = $events->find($slug, $this->getUser());
+        $series = $this->get(EventSeriesManager::class);
+        $event = $events->find($slug, $this->getUser(), TeamRole::Manager);
+        $owner = $event->isOrganizedBy($this->getUser());
 
         if ($event->isCancelled()) {
             $this->addFlash('danger', $this->errorMessage(new BadRequestException('event.cancelled')));
@@ -63,8 +71,24 @@ class MyEventController extends BaseController
 
             if ($errors === []) {
                 $accepted = $this->get(ServiceRequestRepository::class)->countAccepted($event);
-                $failed = $events->update($event, $step, $data, $form->has('cover') ? $form->get('cover')->getData() : null);
-                $this->addFlash('success', 'my_event.edit.success');
+                $result = $series->update(
+                    $event,
+                    $step,
+                    $data,
+                    $form->has('cover') ? $form->get('cover')->getData() : null,
+                    $owner && $request->request->has('following'),
+                );
+                $failed = $result->getFailed();
+                $this->addFlash('success', $result->updated > 0 ? 'my_event.edit.following_success' : 'my_event.edit.success');
+
+                if ($result->getSkipped() !== []) {
+                    $this->addFlash('danger', $this->errorMessage(new BadRequestException('event.series.skipped', [
+                        'dates' => implode(', ', array_map(
+                            fn (Event $date): string => $this->get(FormatContext::class)->format($date->getStartsAt(), 'medium', 'none'),
+                            $result->getSkipped(),
+                        )),
+                    ])));
+                }
 
                 if ($this->get(ServiceRequestRepository::class)->countAccepted($event) < $accepted) {
                     $this->addFlash('success', 'service_request.reopened');
@@ -86,6 +110,7 @@ class MyEventController extends BaseController
             'step' => $step,
             'steps' => array_keys(EventEditor::STEPS),
             'cover' => $event->getCoverPath(),
+            'following' => $owner ? $series->countFollowing($event) : 0,
             'locality' => $form->has('locality') ? $editor->locality($form->get('locality')->getData()) : null,
         ]);
     }
@@ -110,17 +135,41 @@ class MyEventController extends BaseController
     #[Route('/{slug}/cancel', name: 'cancel', methods: ['POST'], requirements: ['slug' => self::SLUG_PATTERN])]
     public function cancel(Request $request, string $slug): Response
     {
-        return $this->perform($request, 'my_event.cancel.success', function () use ($slug): void {
-            $this->get(EventCanceller::class)->cancel($this->events()->find($slug, $this->getUser()));
+        return $this->perform($request, 'my_event.cancel.success', function () use ($request, $slug): void {
+            $event = $this->events()->find($slug, $this->getUser());
+
+            try {
+                $this->get(EventCanceller::class)->cancel($event);
+            } catch (RuntimeException $exception) {
+                $this->removeFollowing($request, $event);
+
+                throw $exception;
+            }
+
+            $this->removeFollowing($request, $event);
         });
     }
 
     #[Route('/{slug}/delete', name: 'delete', methods: ['POST'], requirements: ['slug' => self::SLUG_PATTERN])]
     public function delete(Request $request, string $slug): Response
     {
-        return $this->perform($request, 'my_event.delete.success', function () use ($slug): void {
-            $this->events()->delete($this->events()->find($slug, $this->getUser()));
+        return $this->perform($request, 'my_event.delete.success', function () use ($request, $slug): void {
+            $event = $this->events()->find($slug, $this->getUser());
+
+            if (!$this->events()->canDelete($event)) {
+                throw new BadRequestException('event.has_reservations');
+            }
+
+            $this->removeFollowing($request, $event);
+            $this->events()->delete($event);
         });
+    }
+
+    private function removeFollowing(Request $request, Event $event): void
+    {
+        if ($request->request->has('following')) {
+            $this->get(EventSeriesManager::class)->removeFollowing($event);
+        }
     }
 
     private function perform(Request $request, string $success, Closure $action): Response

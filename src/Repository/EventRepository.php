@@ -9,7 +9,9 @@ use App\Entity\City;
 use App\Entity\Establishment;
 use App\Entity\Event;
 use App\Entity\EventReservation;
+use App\Entity\EventSeries;
 use App\Entity\User;
+use App\Event\Boost\BoostRanking;
 use App\Event\Enum\EventAccess;
 use App\Event\Enum\EventReservationStatus;
 use App\Event\Enum\EventStatus;
@@ -25,6 +27,10 @@ class EventRepository extends AbstractRepository
 {
     use DailyCountTrait;
     use PeriodSlotTrait;
+
+    private const SERIES_MARGIN = 10;
+
+    private const DISTINCT_EVENTS = 'COUNT(DISTINCT COALESCE(-e.series, e.id))';
 
     protected string $entityClass = Event::class;
 
@@ -42,14 +48,14 @@ class EventRepository extends AbstractRepository
 
     public function findUpcomingByCategory(Category $category, ?PeriodSlot $slot = null): array
     {
-        return $this->createListedQueryBuilder('e', $slot)
+        return $this->nextDates($this->createListedQueryBuilder('e', $slot)
             ->leftJoin('e.tickets', 't')
             ->addSelect('t')
             ->andWhere('e.category = :category')
             ->setParameter('category', $category)
             ->orderBy('e.startsAt')
             ->addOrderBy('t.position')
-            ->getResult();
+            ->getResult(), promoted: true);
     }
 
     public function findByOrganizer(User $user): array
@@ -64,6 +70,48 @@ class EventRepository extends AbstractRepository
             ->getResult();
     }
 
+    public function findBySeries(EventSeries $series): array
+    {
+        return $this->findBy(['series' => $series, 'deletedAt' => null], ['startsAt' => 'ASC']);
+    }
+
+    public function findFollowing(Event $event): array
+    {
+        return $this->createQueryBuilder('e')
+            ->where('e.series = :series')
+            ->andWhere('e.id <> :id')
+            ->andWhere('e.startsAt > :startsAt')
+            ->andWhere('e.startsAt > :now')
+            ->andWhere('e.status <> :cancelled')
+            ->andWhere('e.deletedAt IS NULL')
+            ->setParameter('series', $event->getSeries())
+            ->setParameter('id', $event->getId())
+            ->setParameter('startsAt', $event->getStartsAt())
+            ->setParameter('now', new DateTimeImmutable())
+            ->setParameter('cancelled', EventStatus::Cancelled->value)
+            ->orderBy('e.startsAt')
+            ->getResult();
+    }
+
+    public function findOtherDates(Event $event, int $limit): array
+    {
+        return $this->createQueryBuilder('e')
+            ->where('e.series = :series')
+            ->andWhere('e.id <> :id')
+            ->andWhere('e.endsAt >= :now')
+            ->andWhere('e.status = :status')
+            ->andWhere('e.access IN (:accesses)')
+            ->andWhere('e.deletedAt IS NULL')
+            ->setParameter('series', $event->getSeries())
+            ->setParameter('id', $event->getId())
+            ->setParameter('now', new DateTimeImmutable())
+            ->setParameter('status', EventStatus::Published->value)
+            ->setParameter('accesses', array_values(array_unique([EventAccess::Public->value, $event->getAccess()->value])))
+            ->orderBy('e.startsAt')
+            ->setMaxResults($limit)
+            ->getResult();
+    }
+
     public function findAllByOrganizer(User $user): array
     {
         return $this->findBy(['organizer' => $user], ['startsAt' => 'DESC']);
@@ -71,22 +119,22 @@ class EventRepository extends AbstractRepository
 
     public function findUpcomingByOrganizer(User $user, int $limit): array
     {
-        return $this->createListedQueryBuilder('e')
+        return $this->nextDates($this->createListedQueryBuilder('e')
             ->andWhere('e.organizer = :organizer')
             ->setParameter('organizer', $user)
             ->orderBy('e.startsAt')
-            ->setMaxResults($limit)
-            ->getResult();
+            ->setMaxResults($limit * self::SERIES_MARGIN)
+            ->getResult(), $limit);
     }
 
     public function findUpcomingByEstablishment(Establishment $establishment, int $limit): array
     {
-        return $this->createListedQueryBuilder('e')
+        return $this->nextDates($this->createListedQueryBuilder('e')
             ->andWhere('e.establishment = :establishment')
             ->setParameter('establishment', $establishment)
             ->orderBy('e.startsAt')
-            ->setMaxResults($limit)
-            ->getResult();
+            ->setMaxResults($limit * self::SERIES_MARGIN)
+            ->getResult(), $limit);
     }
 
     public function findHeldByEstablishment(Establishment $establishment, int $limit): array
@@ -118,7 +166,7 @@ class EventRepository extends AbstractRepository
         }
 
         $rows = $this->createListedQueryBuilder('e')
-            ->select('e.organizer AS organizer', 'COUNT(e.id) AS total')
+            ->select('e.organizer AS organizer', self::DISTINCT_EVENTS . ' AS total')
             ->andWhere('e.organizer IN (:organizers)')
             ->setParameter('organizers', $ids)
             ->groupBy('e.organizer')
@@ -200,22 +248,22 @@ class EventRepository extends AbstractRepository
 
     public function findUpcomingIds(int $limit, ?PeriodSlot $slot = null): array
     {
-        return $this->ids($this->createListedQueryBuilder('e', $slot)
-            ->select('e.id AS id')
-            ->orderBy('e.startsAt')
-            ->setMaxResults($limit));
+        $boosted = $this->nextIds($this->createListedQueryBuilder('e', $slot)
+            ->andWhere('e.boostedUntil > :now')
+            ->orderBy('e.startsAt'), $limit);
+        $events = $this->nextIds($this->createListedQueryBuilder('e', $slot)->orderBy('e.startsAt'), $limit);
+
+        return array_slice(array_values(BoostRanking::promote($boosted, $events)), 0, $limit);
     }
 
     public function findUpcomingIdsBetween(DateTimeImmutable $start, DateTimeImmutable $end, int $limit, ?PeriodSlot $slot = null): array
     {
-        return $this->ids($this->createListedQueryBuilder('e', $slot)
-            ->select('e.id AS id')
+        return array_values($this->nextIds($this->createListedQueryBuilder('e', $slot)
             ->andWhere('e.startsAt < :rangeEnd')
             ->andWhere('e.endsAt >= :rangeStart')
             ->setParameter('rangeStart', $start)
             ->setParameter('rangeEnd', $end)
-            ->orderBy('e.startsAt')
-            ->setMaxResults($limit));
+            ->orderBy('e.startsAt'), $limit));
     }
 
     public function findForCards(array $ids): array
@@ -306,9 +354,11 @@ class EventRepository extends AbstractRepository
             ->leftJoin('e.tickets', 't')
             ->select(
                 'e.id AS id',
+                'e.series AS series',
                 'e.latitude AS latitude',
                 'e.longitude AS longitude',
                 'e.currency AS currency',
+                'COALESCE(e.boostedUntil > :now, 0) AS boosted',
                 'COALESCE(MIN(t.price), 0) AS price',
             )
             ->groupBy('e.id')
@@ -365,7 +415,7 @@ class EventRepository extends AbstractRepository
     public function countUpcomingByCategory(?PeriodSlot $slot = null): array
     {
         $rows = $this->createListedQueryBuilder('e', $slot)
-            ->select('e.category AS category', 'COUNT(e.id) AS total')
+            ->select('e.category AS category', self::DISTINCT_EVENTS . ' AS total')
             ->groupBy('e.category')
             ->getScalarResult();
 
@@ -380,20 +430,20 @@ class EventRepository extends AbstractRepository
 
     public function findUpcomingByCity(City $city, ?PeriodSlot $slot = null): array
     {
-        return $this->createListedQueryBuilder('e', $slot)
+        return $this->nextDates($this->createListedQueryBuilder('e', $slot)
             ->leftJoin('e.tickets', 't')
             ->addSelect('t')
             ->andWhere('e.city = :city')
             ->setParameter('city', $city)
             ->orderBy('e.startsAt')
             ->addOrderBy('t.position')
-            ->getResult();
+            ->getResult(), promoted: true);
     }
 
     public function countUpcomingByCity(?PeriodSlot $slot = null): array
     {
         $rows = $this->createListedQueryBuilder('e', $slot)
-            ->select('e.city AS cityId', 'COUNT(e.id) AS total')
+            ->select('e.city AS cityId', self::DISTINCT_EVENTS . ' AS total')
             ->groupBy('e.city')
             ->getScalarResult();
 
@@ -406,9 +456,37 @@ class EventRepository extends AbstractRepository
         return $counts;
     }
 
-    private function ids(QueryBuilder $queryBuilder): array
+    private function nextIds(QueryBuilder $queryBuilder, int $limit): array
     {
-        return array_map('intval', array_column($queryBuilder->getScalarResult(), 'id'));
+        $rows = $queryBuilder
+            ->select('e.id AS id', 'e.series AS series')
+            ->setMaxResults($limit * self::SERIES_MARGIN)
+            ->getScalarResult();
+        $ids = [];
+
+        foreach ($rows as $row) {
+            $ids[$row['series'] === null ? 'e' . $row['id'] : 's' . $row['series']] ??= (int) $row['id'];
+        }
+
+        return array_slice($ids, 0, $limit, true);
+    }
+
+    private function nextDates(array $events, ?int $limit = null, bool $promoted = false): array
+    {
+        $dates = [];
+        $boosted = [];
+
+        foreach ($events as $event) {
+            $series = $event->getSeries()?->getId();
+            $key = $series === null ? 'e' . $event->getId() : 's' . $series;
+            $dates[$key] ??= $event;
+
+            if ($promoted && $event->isBoosted()) {
+                $boosted[$key] ??= $event;
+            }
+        }
+
+        return array_slice(array_values(BoostRanking::promote($boosted, $dates)), 0, $limit);
     }
 
     private function createListedQueryBuilder(string $alias, ?PeriodSlot $slot = null): QueryBuilder

@@ -6,6 +6,7 @@ namespace App\Notification;
 
 use App\Entity\User;
 use App\Entity\UserNotification;
+use App\Pwa\PushSender;
 use App\Repository\UserNotificationRepository;
 use App\Shared\Exception\NotFoundException;
 use Stringable;
@@ -30,6 +31,7 @@ class NotificationInbox
         'event_updated' => 'calendar-clock',
         'event_reminder' => 'alarm-clock',
         'invitation' => 'mail-open',
+        'team_invitation' => 'users',
         'organizer_message' => 'message-circle',
         'reservation_cancelled_by_team' => 'ticket-x',
         'review_request' => 'star',
@@ -68,6 +70,8 @@ class NotificationInbox
         'wallet_credited' => 'wallet',
         'wallet_debited' => 'wallet',
         'wallet_topup' => 'credit-card',
+        'wallet_reversed' => 'rotate-ccw',
+        'wallet_restored' => 'undo-2',
         'wallet_refunded' => 'undo-2',
         'wallet_sale' => 'hand-coins',
         'withdrawal_sent' => 'landmark',
@@ -78,24 +82,31 @@ class NotificationInbox
 
     public function __construct(
         private UserNotificationRepository $notifications,
+        private PushSender $push,
     ) {
     }
 
-    public function record(User $user, string $type, array $parameters, ?string $url): void
+    public function record(User $user, string $type, array $parameters, ?string $url, bool $push = true): void
     {
         if ($user->getId() === null || in_array($type, self::IGNORED, true)) {
             return;
         }
 
-        $this->notifications->save(new UserNotification($user, $type, $this->values($parameters), $this->path($url)), true);
+        $values = $this->values($parameters);
+        $path = $this->path($url);
+        $this->notifications->save(new UserNotification($user, $type, $values, $path), true);
         unset($this->unread[$user->getId()]);
+
+        if ($push) {
+            $this->push->queue([$user], $type, $values, $path);
+        }
     }
 
     public function recordMany(array $users, string $type, array $parameters, ?string $url): void
     {
         $values = $this->values($parameters);
         $path = $this->path($url);
-        $count = 0;
+        $recipients = [];
 
         foreach ($users as $user) {
             if (!$user instanceof User || $user->getId() === null) {
@@ -104,11 +115,12 @@ class NotificationInbox
 
             $this->notifications->save(new UserNotification($user, $type, $values, $path));
             unset($this->unread[$user->getId()]);
-            $count++;
+            $recipients[] = $user;
         }
 
-        if ($count > 0) {
+        if ($recipients !== []) {
             $this->notifications->getOrm()->flush();
+            $this->push->queue($recipients, $type, $values, $path);
         }
     }
 

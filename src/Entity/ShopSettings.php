@@ -34,6 +34,24 @@ class ShopSettings implements TranslatableInterface
     #[ORM\Column]
     private int $withdrawalFee = 0;
 
+    #[ORM\Column(type: 'smallint')]
+    private int $withdrawalDelay = 7;
+
+    #[ORM\Column]
+    private bool $boostsOpen = false;
+
+    public function isBoostsOpen(): bool
+    {
+        return $this->boostsOpen;
+    }
+
+    public function setBoostsOpen(bool $boostsOpen): static
+    {
+        $this->boostsOpen = $boostsOpen;
+
+        return $this;
+    }
+
     public function isShopOpen(): bool
     {
         return $this->shopOpen;
@@ -78,6 +96,18 @@ class ShopSettings implements TranslatableInterface
     public function setWithdrawalMinimum(int $withdrawalMinimum): static
     {
         $this->withdrawalMinimum = $withdrawalMinimum;
+
+        return $this;
+    }
+
+    public function getWithdrawalDelay(): int
+    {
+        return $this->withdrawalDelay;
+    }
+
+    public function setWithdrawalDelay(int $withdrawalDelay): static
+    {
+        $this->withdrawalDelay = $withdrawalDelay;
 
         return $this;
     }

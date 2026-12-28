@@ -213,6 +213,13 @@
                         {% endfor %}
                     </ul>
 
+                    {% if reservation.discount > 0 %}
+                        <p class="reservation__summary-line reservation__discount">
+                            <span>{{ 'reservation.promo.discount'|trans }} <strong>{{ reservation.promoLabel }}</strong></span>
+                            <span>− {{ reservation|reservation_price(reservation.discount) }}</span>
+                        </p>
+                    {% endif %}
+
                     <div class="reservation__total">
                         <span>{{ 'event.reservation.total'|trans }}</span>
                         <strong>{{ reservation|reservation_price }}</strong>

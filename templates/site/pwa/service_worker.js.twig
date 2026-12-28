@@ -1,0 +1,51 @@
+{% autoescape 'js' %}
+const CACHE = 'toapp-offline-1';
+const OFFLINE = '{{ path('pwa_offline') }}';
+const ICON = '{{ path('pwa_icon', {size: 192}) }}';
+
+self.addEventListener('install', (event) => {
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.add(new Request(OFFLINE, { cache: 'reload' }))));
+    self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(caches.keys()
+        .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+        .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', (event) => {
+    if (event.request.mode === 'navigate' && event.request.method === 'GET') {
+        event.respondWith(fetch(event.request).catch(async () => (await caches.match(OFFLINE)) ?? Response.error()));
+    }
+});
+
+self.addEventListener('push', (event) => {
+    let message = {};
+
+    try {
+        message = event.data?.json() ?? {};
+    } catch {
+        message = {};
+    }
+
+    event.waitUntil(self.registration.showNotification(message.subject || '{{ website().name }}', {
+        body: message.content || '',
+        icon: message.data?.icon || ICON,
+        data: { url: message.url || '/' },
+    }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+
+    const target = new URL(event.notification.data?.url || '/', self.location.origin);
+    const url = target.origin === self.location.origin ? target.href : self.location.origin;
+
+    event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+        const open = windows.find((client) => client.url === url);
+
+        return open ? open.focus() : self.clients.openWindow(url);
+    }));
+});
+{% endautoescape %}

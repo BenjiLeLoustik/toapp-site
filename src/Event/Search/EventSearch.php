@@ -6,6 +6,7 @@ namespace App\Event\Search;
 
 use App\Entity\Category;
 use App\Entity\Locality;
+use App\Event\Boost\BoostRanking;
 use App\Event\EventPeriod;
 use App\Helper\GeoHelper;
 use App\Helper\MoneyHelper;
@@ -81,8 +82,15 @@ class EventSearch
             $locality === null && isset($data['country']) ? strtoupper((string) $data['country']) : null,
         );
         $matches = [];
+        $boosted = [];
 
         foreach ($rows as $row) {
+            $key = $row['series'] === null ? 'e' . $row['id'] : 's' . $row['series'];
+
+            if (isset($matches[$key]) && ((int) $row['boosted'] === 0 || isset($boosted[$key]))) {
+                continue;
+            }
+
             $distance = $locality === null ? null : GeoHelper::distance(
                 $locality->getLatitude(),
                 $locality->getLongitude(),
@@ -94,10 +102,15 @@ class EventSearch
                 continue;
             }
 
-            $matches[] = ['id' => (int) $row['id'], 'distance' => $distance];
+            $match = ['id' => (int) $row['id'], 'distance' => $distance];
+            $matches[$key] ??= $match;
+
+            if ((int) $row['boosted'] === 1) {
+                $boosted[$key] = $match;
+            }
         }
 
-        return $matches;
+        return array_values(BoostRanking::promote($boosted, $matches));
     }
 
     private function load(array $matches): array

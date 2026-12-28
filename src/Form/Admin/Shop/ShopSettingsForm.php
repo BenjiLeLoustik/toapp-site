@@ -9,6 +9,7 @@ use App\Payment\Enum\PaymentMode;
 use App\Wallet\TikoFormatter;
 use NeoPHP\Component\Form\Model\FormBuilder;
 use NeoPHP\Component\Form\Type\ChoiceType;
+use NeoPHP\Component\Form\Type\IntegerType;
 use NeoPHP\Component\Form\Type\NumberType;
 use NeoPHP\Component\Validator\Constraint\NotBlank;
 use NeoPHP\Component\Validator\Constraint\Range;
@@ -20,6 +21,8 @@ class ShopSettingsForm extends AbstractAdminForm
     private const MINIMUM_MAX = 1000;
 
     private const FEE_MAX = 50;
+
+    private const DELAY_MAX = 180;
 
     private const STEP = 0.01;
 
@@ -38,9 +41,19 @@ class ShopSettingsForm extends AbstractAdminForm
             'expanded' => true,
             'constraints' => [new NotBlank('admin.blank')],
         ]);
+        $this->checkbox($builder, 'boostsOpen', 'fields.boostsOpen_help');
         $this->checkbox($builder, 'withdrawalsOpen', 'fields.withdrawalsOpen_help');
         $this->number($builder, 'withdrawalMinimum', self::MINIMUM_MIN, self::MINIMUM_MAX, 'admin.withdrawal_minimum');
         $this->number($builder, 'withdrawalFee', 0, self::FEE_MAX, 'admin.withdrawal_fee');
+        $builder->add('withdrawalDelay', IntegerType::class, [
+            'label' => 'fields.withdrawalDelay',
+            'help' => 'fields.withdrawalDelay_help',
+            'attr' => ['min' => 0, 'max' => self::DELAY_MAX, 'inputmode' => 'numeric'],
+            'constraints' => [
+                new NotBlank('admin.blank'),
+                new Range(min: 0, max: self::DELAY_MAX, notInRangeMessage: 'admin.withdrawal_delay'),
+            ],
+        ]);
     }
 
     private function number(FormBuilder $builder, string $name, int $min, int $max, string $message): void

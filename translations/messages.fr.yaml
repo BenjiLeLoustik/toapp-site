@@ -134,6 +134,9 @@ city:
 
 event:
     card:
+        series: "Plusieurs dates, la prochaine le {date}"
+        sponsored: Sponsorisé
+        sponsored_help: L’organisateur a payé pour mettre cet évènement en avant.
         distance: "à {distance}"
     location:
         title: Lieu
@@ -154,6 +157,7 @@ event:
     period:
         elsewhere: "Aucun évènement {current} à venir ici pour le moment, mais il y en a en {other}."
     show:
+        other_dates: Les autres dates
         organizer: Organisé par {name}
         starts: Début
         ends: Fin
@@ -219,6 +223,10 @@ event:
             cover_change: Changer l’image
             starts_at: Début
             ends_at: Fin
+            repeat: Répéter cet évènement
+            repeat_never: Ne pas répéter
+            repeat_until: Jusqu’au
+            repeat_until_help: Une page est créée pour chaque date, avec ses propres réservations. 52 dates maximum.
             access: Type d’accès
             unlimited: Places illimitées
             unlimited_help: Aucune limite au nombre de participants.
@@ -389,8 +397,183 @@ event:
         empty: Aucun évènement ne correspond à votre recherche. Essayez une autre date ou une distance plus grande.
         pages: Pages de résultats
 
+pwa:
+    install:
+        button: Installer l’application
+        ios: "Pour l’installer : Partager, puis « Sur l’écran d’accueil »."
+    offline:
+        title: Vous êtes hors connexion
+        text: Vérifiez votre connexion internet, puis réessayez.
+        retry: Réessayer
+
 my_event:
+    boost:
+        title: Mise en avant
+        lead: "Faites remonter « {title} » en tête des listes, payé en Tikos."
+        active: "Votre évènement est mis en avant jusqu’au {date}."
+        choose: Choisissez une durée
+        extend: Prolonger la mise en avant
+        days: "{days, plural, one {# jour} other {# jours}}"
+        until: "Jusqu’au {date}"
+        too_long: L’évènement se termine avant.
+        buy: Choisir
+        missing: Solde insuffisant
+        confirm: Confirmer la mise en avant
+        confirm_text: "« {title} » sera mis en avant jusqu’au {date}, pour {amount}."
+        after: "Votre solde sera ensuite de {amount}."
+        pay: "Payer {amount}"
+        success: Votre évènement est mis en avant.
+        closed: La mise en avant n’est pas disponible
+        closed_text: Elle n’est pas encore ouverte. Revenez un peu plus tard.
+        not_eligible: Cet évènement ne peut pas être mis en avant
+        not_eligible_text: Il doit être publié, ouvert à tous et ne pas être terminé.
+        history: Vos mises en avant
+        period: Période
+        price: Prix
+        returned: "{amount} rendus"
+        states:
+            active: En cours
+            planned: À venir
+            finished: Terminée
+            stopped: Arrêtée
+        rules:
+            title: Comment ça marche ?
+            place: Votre évènement passe en tête de l’accueil, de la recherche, et des pages de sa catégorie et de sa ville.
+            badge: La mention « Sponsorisé » est affichée sur sa carte, pour que tout le monde soit informé.
+            rotation: Jusqu’à 4 évènements remontent en même temps. S’il y en a plus, ils passent à tour de rôle.
+            cancelled: Si vous annulez l’évènement, les jours non utilisés vous sont rendus en Tikos.
+    team:
+        title: Équipe
+        lead: "Les personnes qui vous aident pour « {title} »."
+        add: Inviter une personne
+        add_lead: Elle reçoit un e-mail avec un lien pour accepter. Les paiements reviennent toujours à vous seul.
+        submit: Envoyer l’invitation
+        sent: L’invitation est envoyée.
+        list: "{count, plural, =0 {Votre équipe} one {# personne} other {# personnes}}"
+        empty: Vous êtes seul pour le moment.
+        person: Personne
+        for_all: Pour toutes les dates
+        resend: Renvoyer
+        remove: "Retirer {name}"
+        resend_success: L’invitation est renvoyée.
+        role_success: Le rôle est modifié.
+        remove_success: La personne est retirée de l’équipe.
+        accept_success: Vous faites maintenant partie de l’équipe.
+        decline_success: L’invitation est refusée.
+        leave: "Quitter l’équipe de {title}"
+        leave_title: Quitter l’équipe
+        leave_text: "Vous n’aurez plus accès à la gestion de « {title} »."
+        leave_submit: Quitter
+        left: Vous avez quitté l’équipe.
+        switch:
+            scanner: Donner la gestion
+            manager: Limiter au scan
+        states:
+            sent: Invitation envoyée
+            accepted: Dans l’équipe
+        roles:
+            scanner:
+                label: Scanner les billets
+                description: Accès au scan des billets à l’entrée, et rien d’autre.
+            manager:
+                label: Gérer l’évènement
+                description: Modifier l’évènement, gérer les réservations, les entrées et les invitations.
+            owner:
+                label: Organisateur
+        fields:
+            email: Adresse e-mail
+            email_help: Si la personne n’a pas de compte, elle en crée un avant d’accepter.
+            role: Rôle
+            all_dates: Pour toutes les dates
+            all_dates_help: Sinon, la personne n’a accès qu’à cette date.
+        invitation:
+            title: Rejoindre une équipe
+            heading: "Rejoindre l’équipe de « {title} »"
+            by: "{name} vous invite pour l’évènement du {date}."
+            accept: Accepter
+            decline: Refuser
+        shared:
+            title: Partagés avec vous
+            lead: Les évènements d’autres organisateurs que vous aidez à gérer.
+            by: "Organisé par {name}"
+    promo_codes:
+        title: Codes promo
+        lead: "Offrez une remise sur « {title} ». Elle est déduite de ce que vous recevez."
+        free: Tous vos tarifs sont gratuits, un code promo n’a donc aucun effet pour le moment.
+        add: Créer un code
+        add_lead: Vos participants saisissent le code au moment de réserver.
+        edit: Modifier {code}
+        submit: Créer le code
+        saved: Le code promo est enregistré.
+        deleted: Le code promo est supprimé. Les réservations déjà faites gardent leur remise.
+        list: "{count, plural, =0 {Vos codes} one {# code} other {# codes}}"
+        empty: Aucun code promo pour le moment.
+        uses: Utilisations
+        rate: "{rate} %"
+        no_end: Sans fin
+        for_all: Valable pour toutes les dates
+        enable: Activer
+        disable: Désactiver
+        delete: Supprimer {code}
+        types:
+            percent:
+                label: Pourcentage
+                description: "Ex. : 20 % sur le total de la réservation."
+            amount:
+                label: Montant
+                description: "Ex. : 5 de moins sur le total de la réservation."
+        fields:
+            code: Code
+            code_placeholder: "Ex. : NOEL20"
+            code_help: 3 à 20 lettres, chiffres ou tirets.
+            type: Type de remise
+            value: Remise
+            expires_at: Valable jusqu’au
+            expires_at_help: Facultatif, ce jour est inclus.
+            max_uses: Nombre d’utilisations
+            max_uses_help: Facultatif. Une réservation compte pour une utilisation.
+            all_dates: Valable pour toutes les dates
+            all_dates_help: Sinon, le code ne marche que pour cette date.
+        states:
+            active: Actif
+            disabled: Désactivé
+            expired: Expiré
+            exhausted: Épuisé
+            currency: Autre devise
+    dates:
+        title: Dates
+        lead: "Répétez « {title} » : chaque date a sa propre page et ses propres réservations."
+        add: Ajouter des dates
+        add_lead: "Les nouvelles dates sont calculées à partir du {date} et reprennent les mêmes informations."
+        frequency: À quel rythme ?
+        frequencies:
+            weekly:
+                label: Toutes les semaines
+                description: Le même jour, chaque semaine.
+            biweekly:
+                label: Toutes les deux semaines
+                description: Le même jour, une semaine sur deux.
+            monthly:
+                label: Tous les mois
+                description: Le même numéro de jour, chaque mois.
+        until: Jusqu’au
+        until_help: 52 dates à venir maximum.
+        preset: "{count, plural, =12 {1 an} other {# mois}}"
+        preview: Dates à créer
+        preview_empty: Aucune nouvelle date sur cette période. Choisissez une date de fin plus éloignée.
+        preview_limit: "{count, plural, =0 {Vous avez atteint le maximum de dates à venir.} one {Vous pouvez encore créer # date. Choisissez une date de fin plus proche.} other {Vous pouvez encore créer # dates. Choisissez une date de fin plus proche.}}"
+        submit: Créer les dates
+        success: Les nouvelles dates sont créées.
+        list: "{count, plural, one {# date} other {# dates}}"
+        current: La date que vous gérez
+        edit_following: "{count, plural, one {Modifier aussi la date suivante} other {Modifier aussi les # dates suivantes}}"
+        edit_following_help:
+            info: Le jour et l’heure sont décalés de la même façon sur chaque date. Les participants concernés sont prévenus.
+            other: Sinon, seule cette date change. Les participants sont prévenus si le lieu change.
+        remove_following: "{count, plural, one {Retirer aussi la date suivante} other {Retirer aussi les # dates suivantes}}"
+        remove_following_help: Les dates sans réservation sont supprimées. Les autres sont annulées, et les participants prévenus et remboursés de leurs Tikos.
     index:
+        series: Plusieurs dates
         providers: "Trouver un prestataire pour « {title} »"
         title: Mes évènements
         lead: Modifiez vos évènements, suivez les réservations et gérez les entrées.
@@ -427,8 +610,33 @@ my_event:
         title: Modifier l’évènement
         submit: Enregistrer
         success: Vos modifications sont enregistrées.
+        following_success: Vos modifications sont enregistrées sur cette date et les suivantes.
     manage:
         scan: Scanner les billets
+        tools:
+            label: Outils de l’évènement
+            dates:
+                title: Dates
+                text: Répéter l’évènement.
+            promo_codes:
+                title: Codes promo
+                text: Offrir une remise à vos participants.
+            boost:
+                title: Mise en avant
+                text: Faire remonter l’évènement dans les listes.
+            team:
+                title: Équipe
+                text: Donner accès à d’autres personnes.
+            providers:
+                title: Prestataires
+                text: Trouver un DJ, un traiteur, un photographe…
+            invitations:
+                title: Invitations
+                text: Choisir qui peut réserver.
+            review:
+                title: Avis
+                text: Noter les participants présents.
+        duplicate_help: Créer un nouvel évènement à partir de celui-ci.
         edit: Modifier
         view: Voir la page
         cancelled: Cet évènement est annulé, les réservations et les entrées ne peuvent plus être modifiées.
@@ -552,6 +760,10 @@ my_event:
         empty: Vous n’avez encore invité personne.
 
 reservation:
+    promo:
+        label: Code promo
+        apply: Appliquer
+        discount: Remise
     index:
         title: Mes tickets
         lead: Retrouvez vos billets, modifiez les participants ou annulez une réservation.
@@ -828,8 +1040,8 @@ settings:
             submit: Enregistrer
         notifications:
             title: Notifications
-            hint: E-mails reçus
-            lead: Choisissez les e-mails que vous voulez recevoir.
+            hint: E-mails et téléphone
+            lead: Choisissez ce que vous voulez recevoir par e-mail et sur vos appareils.
             submit: Enregistrer
         security:
             title: Sécurité
@@ -894,6 +1106,28 @@ settings:
             label: Devise
             help: Les prix sont convertis à titre indicatif. Le paiement se fait dans la devise de l’évènement.
             search: Rechercher une devise
+    push:
+        title: Sur cet appareil
+        enable: Activer
+        disable: Désactiver
+        failed: Les notifications n’ont pas pu être activées. Réessayez dans un instant.
+        welcome: Les notifications sont activées sur cet appareil.
+        states:
+            "on":
+                label: Notifications activées
+                help: Vous êtes prévenu ici, même quand le site est fermé.
+            "off":
+                label: Recevoir les notifications ici
+                help: Soyez prévenu sur votre téléphone ou votre ordinateur, même quand le site est fermé.
+            denied:
+                label: Notifications bloquées
+                help: Vous les avez refusées pour ce site. Autorisez-les dans les réglages de votre navigateur, puis rechargez la page.
+            install:
+                label: Installez d’abord le site
+                help: Sur iPhone et iPad, touchez Partager puis « Sur l’écran d’accueil ». Ouvrez ensuite le site depuis son icône.
+            unsupported:
+                label: Non disponible ici
+                help: Ce navigateur ne permet pas de recevoir de notifications.
     notifications:
         groups:
             organizer: Vos évènements
@@ -1054,6 +1288,10 @@ email:
             subject: "{name} vous invite à {event}"
             content: "{name} vous invite à « {event} », le {date} à {city}. Ouvrez l’invitation pour voir l’évènement et réserver votre place."
             action: Voir l’invitation
+        team_invitation:
+            subject: "{name} vous invite dans son équipe : {event}"
+            content: "{name} vous propose de l’aider pour « {event} », le {date}. Votre rôle : {role}."
+            action: Répondre à l’invitation
         organizer_message:
             subject: "Message d’un participant à {event}"
             content: "{name} (réservation {reference}) vous a écrit au sujet de « {event} » :"
@@ -1160,6 +1398,14 @@ email:
         wallet_debited:
             subject: "{amount} retirés de votre portefeuille"
             content: "{amount} viennent d’être retirés de votre portefeuille. Votre solde est maintenant de {balance}. Le motif est indiqué ci-dessous."
+            action: Voir mon portefeuille
+        wallet_reversed:
+            subject: "{amount} repris sur votre portefeuille"
+            content: "Le paiement d’un de vos achats de Tikos a été remboursé ou contesté auprès de votre banque. {amount} ont donc été retirés de votre portefeuille. Votre solde est maintenant de {balance}."
+            action: Voir mon portefeuille
+        wallet_restored:
+            subject: "{amount} rendus sur votre portefeuille"
+            content: "La contestation de votre paiement est terminée et le paiement est maintenu. {amount} sont de retour sur votre portefeuille. Votre solde est maintenant de {balance}."
             action: Voir mon portefeuille
         wallet_refunded:
             subject: "{amount} remboursés sur votre portefeuille"
@@ -1291,6 +1537,23 @@ email:
         intro: "Vous avez demandé à utiliser cette adresse pour votre compte {site}. Voici votre code :"
         expires: "Ce code est valable {minutes} minutes. Saisissez-le dans vos paramètres pour confirmer le changement."
         ignore: Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail. Rien ne sera modifié.
+    purchase_reversed:
+        action: Voir l’achat
+        test: "Ceci concerne un achat de test (mode DEV)."
+        deadline: "Répondez à la contestation dans Stripe avant le {date}, sinon elle sera perdue."
+        debt: "Le membre avait déjà dépensé une partie de ces Tikos : son solde est négatif de {amount}. Avant de valider des virements, vérifiez les organisateurs chez qui il a réservé."
+        refunded:
+            subject: "Achat {reference} remboursé"
+            content: "L’achat de {name} ({price}) a été remboursé sur Stripe, {refunded} au total. Tikos repris sur cet achat : {tikos}."
+        open:
+            subject: "Paiement contesté : achat {reference}"
+            content: "{name} conteste son paiement de {price} auprès de sa banque. Tikos repris sur cet achat : {tikos}."
+        won:
+            subject: "Contestation gagnée : achat {reference}"
+            content: "La contestation de {name} sur son paiement de {price} est rejetée, l’argent vous revient. Les Tikos repris à cause de la contestation lui ont été rendus."
+        lost:
+            subject: "Contestation perdue : achat {reference}"
+            content: "La contestation de {name} sur son paiement de {price} est acceptée, l’argent lui est rendu. Tikos repris sur cet achat : {tikos}."
     member_report:
         subject: "Nouveau signalement de membre : {name}"
         profile: "Le profil de {name} a été signalé. Motif : {reason}."
@@ -2232,6 +2495,7 @@ wallet:
         balance: Solde disponible
         received: Total reçu
         spent: Total sorti
+        debt: "Votre solde est négatif de {amount}, car un achat a été remboursé ou contesté après avoir été dépensé. Les prochains Tikos reçus couvriront ce montant."
     history:
         title: Historique
         operation: Opération
@@ -2251,6 +2515,8 @@ wallet:
         open: Retirer
         lead: Transformez les Tikos gagnés avec vos évènements en euros sur votre compte bancaire.
         available: Gains retirables
+        held: "{amount} de gains récents sont encore en attente. Une partie ou la totalité sera retirable à partir du {date}."
+        held_short: "{amount} en attente"
         closed_title: Les virements sont fermés
         closed_text: Revenez un peu plus tard. Vos gains restent sur votre portefeuille.
         test: "Mode DEV : aucun argent réel n’est envoyé, mais les Tikos sont bien retirés du portefeuille."
@@ -2292,6 +2558,7 @@ wallet:
             status: Statut
         rules:
             earnings: Seuls les Tikos gagnés avec vos évènements sont retirables. Ceux que vous achetez, recevez en cadeau ou en remboursement servent à réserver sur le site.
+            delay: "{days, plural, one {Les gains d’un évènement sont retirables # jour après leur versement.} other {Les gains d’un évènement sont retirables # jours après leur versement.}}"
             check: Chaque demande est vérifiée par l’équipe avant l’envoi.
             bank: Une fois la demande validée, l’argent arrive sur votre compte en quelques jours ouvrés.
             tax: Vos gains peuvent être à déclarer aux impôts, selon votre situation.
@@ -2309,6 +2576,7 @@ wallet:
         pack: "Pack de {amount}"
         pack_text: "Monnaie virtuelle utilisable uniquement sur {site}."
         total: Total payé
+        refunded: Remboursé
         paid_at: Payé le
         method: Moyen de paiement
         card: Carte bancaire, via Stripe

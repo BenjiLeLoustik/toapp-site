@@ -8,10 +8,10 @@ use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\SlugTrait;
 use App\Entity\Trait\SoftDeletableTrait;
 use App\Entity\Trait\TimestampableTrait;
-use App\Repository\EventRepository;
 use App\Event\Enum\EventAccess;
 use App\Event\Enum\EventPayment;
 use App\Event\Enum\EventStatus;
+use App\Repository\EventRepository;
 use DateTimeImmutable;
 use NeoPHP\Package\Orm\Collection\ArrayCollection;
 use NeoPHP\Package\Orm\Contract\CollectionInterface;
@@ -38,6 +38,12 @@ class Event
 
     #[ORM\ManyToOne(Category::class, nullable: false)]
     private ?Category $category = null;
+
+    #[ORM\ManyToOne(EventSeries::class, onDelete: 'SET NULL')]
+    private ?EventSeries $series = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $boostedUntil = null;
 
     #[ORM\Column(length: 150)]
     private string $title = '';
@@ -162,6 +168,18 @@ class Event
     public function setCategory(Category $category): static
     {
         $this->category = $category;
+
+        return $this;
+    }
+
+    public function getSeries(): ?EventSeries
+    {
+        return $this->series;
+    }
+
+    public function setSeries(?EventSeries $series): static
+    {
+        $this->series = $series;
 
         return $this;
     }
@@ -579,6 +597,23 @@ class Event
     public function isListed(): bool
     {
         return $this->status === EventStatus::Published && $this->access === EventAccess::Public && !$this->isDeleted();
+    }
+
+    public function getBoostedUntil(): ?DateTimeImmutable
+    {
+        return $this->boostedUntil;
+    }
+
+    public function setBoostedUntil(?DateTimeImmutable $boostedUntil): static
+    {
+        $this->boostedUntil = $boostedUntil;
+
+        return $this;
+    }
+
+    public function isBoosted(): bool
+    {
+        return $this->boostedUntil !== null && $this->boostedUntil > new DateTimeImmutable();
     }
 
     public function isOrganizedBy(?User $user): bool

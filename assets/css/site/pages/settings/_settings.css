@@ -366,6 +366,18 @@
         @apply text-sm/relaxed text-muted;
     }
 
+    .settings-device {
+        @apply flex flex-wrap items-center gap-4 p-5 sm:p-7;
+
+        & .btn {
+            @apply max-sm:w-full;
+        }
+    }
+
+    .settings-device__error {
+        @apply mt-1 text-sm text-danger;
+    }
+
     .settings-required {
         @apply flex flex-col gap-3 rounded-3xl bg-surface-muted p-5 text-sm text-foreground sm:px-7;
 

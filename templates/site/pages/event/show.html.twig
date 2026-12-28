@@ -35,6 +35,9 @@
     {% if event.coverPath ?: website().logo %}
         <meta property="og:image" content="{{ url('home_index')|trim('/', 'right') ~ (event.coverPath ?: website().logo) }}">
     {% endif %}
+    {% if structuredData %}
+        <script type="application/ld+json">{{ structuredData|raw }}</script>
+    {% endif %}
 {% endblock %}
 
 {% block content %}
@@ -222,6 +225,24 @@
                         {% endfor %}
                     </div>
                 </section>
+
+                {% if dates is not empty %}
+                    <section class="event-section" aria-labelledby="event-dates-title">
+                        <h2 id="event-dates-title" class="event-section__title">{{ 'event.show.other_dates'|trans }}</h2>
+
+                        <ul class="event-dates">
+                            {% for date in dates %}
+                                <li>
+                                    <a class="event-date" href="{{ path('event_show', {slug: date.slug}) }}">
+                                        <i data-lucide="calendar"></i>
+                                        <span>{{ date.startsAt|format_datetime(dateStyle: 'full', timeStyle: 'none') }}</span>
+                                        <span class="event-date__time">{{ date.startsAt|format_datetime(dateStyle: 'none', timeStyle: 'short') }}</span>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
 
                 {% include 'site/pages/event/_location.html.twig' with {event: event, addressVisible: addressVisible} only %}
 

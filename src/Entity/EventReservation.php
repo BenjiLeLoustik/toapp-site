@@ -6,9 +6,9 @@ namespace App\Entity;
 
 use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\TimestampableTrait;
-use App\Repository\EventReservationRepository;
 use App\Event\Enum\EventPayment;
 use App\Event\Enum\EventReservationStatus;
+use App\Repository\EventReservationRepository;
 use DateTimeImmutable;
 use NeoPHP\Package\Orm\Collection\ArrayCollection;
 use NeoPHP\Package\Orm\Contract\CollectionInterface;
@@ -50,6 +50,21 @@ class EventReservation
 
     #[ORM\Column]
     private int $tikoTotal = 0;
+
+    #[ORM\ManyToOne(EventPromoCode::class, onDelete: 'SET NULL')]
+    private ?EventPromoCode $promoCode = null;
+
+    #[ORM\Column(length: EventPromoCode::CODE_LENGTH, nullable: true)]
+    private ?string $promoLabel = null;
+
+    #[ORM\Column(type: 'smallint', nullable: true)]
+    private ?int $discountRate = null;
+
+    #[ORM\Column]
+    private int $discountAmount = 0;
+
+    #[ORM\Column]
+    private int $discount = 0;
 
     #[ORM\Column(nullable: true)]
     private ?DateTimeImmutable $refundedAt = null;
@@ -196,6 +211,53 @@ class EventReservation
         return $this->total;
     }
 
+    public function getSubtotal(): int
+    {
+        return $this->total + $this->discount;
+    }
+
+    public function getPromoCode(): ?EventPromoCode
+    {
+        return $this->promoCode;
+    }
+
+    public function getPromoLabel(): ?string
+    {
+        return $this->promoLabel;
+    }
+
+    public function getDiscountRate(): ?int
+    {
+        return $this->discountRate;
+    }
+
+    public function getDiscountAmount(): int
+    {
+        return $this->discountAmount;
+    }
+
+    public function getDiscount(): int
+    {
+        return $this->discount;
+    }
+
+    public function applyPromoCode(EventPromoCode $promoCode): static
+    {
+        $this->promoCode = $promoCode;
+        $this->promoLabel = $promoCode->getCode();
+        $this->discountRate = $promoCode->isPercent() ? $promoCode->getValue() : null;
+        $this->discountAmount = $promoCode->isPercent() ? 0 : $promoCode->getValue();
+
+        return $this->computeTotal();
+    }
+
+    public function discountOn(int $subtotal, int $amount): int
+    {
+        return $this->discountRate === null
+            ? min($subtotal, $amount)
+            : (int) round($subtotal * $this->discountRate / 100);
+    }
+
     public function getCurrency(): string
     {
         return $this->currency;
@@ -323,7 +385,8 @@ class EventReservation
             $total += $option->getTotal();
         }
 
-        $this->total = $total;
+        $this->discount = $this->discountOn($total, $this->discountAmount);
+        $this->total = $total - $this->discount;
 
         return $this;
     }

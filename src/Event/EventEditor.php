@@ -12,8 +12,10 @@ use App\Entity\Locality;
 use App\Entity\ProviderCategory;
 use App\Entity\User;
 use App\Event\Enum\EventAccess;
+use App\Event\Enum\EventFrequency;
 use App\Event\Enum\EventPayment;
 use App\Event\Enum\EventStatus;
+use App\Event\Series\EventRecurrence;
 use App\Form\Event\EventInfoForm;
 use App\Form\Event\EventLocationForm;
 use App\Form\Event\EventOptionsForm;
@@ -67,6 +69,7 @@ class EventEditor
         private WebsiteContext $website,
         private FormatContext $format,
         private TikoConverter $tikos,
+        private EventRecurrence $recurrence,
         #[Autowire(param: 'kernel.public_path')]
         private string $publicPath,
     ) {
@@ -361,6 +364,21 @@ class EventEditor
 
         if ($startsAt instanceof DateTimeInterface && $endsAt instanceof DateTimeInterface && $endsAt <= $startsAt) {
             $errors['endsAt'] = 'event_create.ends_at.before_start';
+        }
+
+        $frequency = EventFrequency::tryFrom((string) ($data['repeat'] ?? ''));
+
+        if ($errors === [] && $frequency !== null && $startsAt instanceof DateTimeInterface && $endsAt instanceof DateTimeInterface) {
+            $until = $data['repeatUntil'] ?? null;
+            $count = $until instanceof DateTimeInterface ? count($this->recurrence->dates($startsAt, $endsAt, $frequency, $until)) : null;
+
+            if ($count === null || $count === 0 || $count > EventRecurrence::MAX_DATES) {
+                $errors['repeatUntil'] = 'event_create.repeat_until.' . match ($count) {
+                    null => 'blank',
+                    0 => 'no_date',
+                    default => 'too_many',
+                };
+            }
         }
 
         return $errors;

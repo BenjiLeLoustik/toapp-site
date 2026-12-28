@@ -1,4 +1,36 @@
 @layer components {
+    .reservation-promo {
+        @apply flex flex-col gap-2 border-t border-border pt-4;
+    }
+
+    .reservation-promo__label {
+        @apply text-sm font-medium text-foreground;
+    }
+
+    .reservation-promo__row {
+        @apply flex gap-2;
+
+        & .input {
+            @apply min-w-0 flex-1 uppercase;
+        }
+
+        & .btn {
+            @apply shrink-0;
+        }
+    }
+
+    .reservation-promo__error {
+        @apply text-sm text-danger;
+    }
+
+    .reservation__discount {
+        @apply text-sm text-primary;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
     .booking {
         @apply grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:gap-16;
     }

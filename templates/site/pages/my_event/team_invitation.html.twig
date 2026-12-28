@@ -1,0 +1,30 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% block page_class %}site-page page-my-event-team-invitation{% endblock %}
+
+{% block page_title %}{{ 'my_event.team.invitation.title'|trans }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        <div class="service-empty">
+            <span class="service-empty__icon" aria-hidden="true"><i data-lucide="{{ collaborator.role.icon }}"></i></span>
+            <h1 class="service-empty__title">{{ 'my_event.team.invitation.heading'|trans({title: event.title}) }}</h1>
+            <p>{{ 'my_event.team.invitation.by'|trans({name: event.organizer.fullName ?: 'event.organizer_fallback'|trans, date: event.startsAt|format_datetime(dateStyle: 'full', timeStyle: 'short')}) }}</p>
+            <p><strong>{{ ('my_event.team.roles.' ~ collaborator.role.value ~ '.label')|trans }}</strong> · {{ ('my_event.team.roles.' ~ collaborator.role.value ~ '.description')|trans }}</p>
+
+            <div class="my-event-panel__actions">
+                {% for answer in ['decline', 'accept'] %}
+                    <form method="post" action="{{ path('event_team_answer', {token: collaborator.token, answer: answer}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                        <button type="submit" class="btn btn--{{ answer == 'accept' ? 'primary' : 'secondary' }}">{{ ('my_event.team.invitation.' ~ answer)|trans }}</button>
+                    </form>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

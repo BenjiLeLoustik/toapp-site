@@ -56,6 +56,17 @@
                     {% include 'site/pages/event/_fields.html.twig' with {form: form, step: step, cover: cover, locality: locality} only %}
                 </div>
 
+                {% if following > 0 %}
+                    <label class="event-form__toggle">
+                        <span class="event-form__toggle-icon" aria-hidden="true"><i data-lucide="repeat"></i></span>
+                        <span class="event-form__toggle-body">
+                            <span class="event-form__toggle-label">{{ 'my_event.dates.edit_following'|trans({count: following}) }}</span>
+                            <span class="event-form__toggle-help">{{ ('my_event.dates.edit_following_help.' ~ (step == 1 ? 'info' : 'other'))|trans }}</span>
+                        </span>
+                        <input type="checkbox" class="switch" role="switch" name="following" value="1">
+                    </label>
+                {% endif %}
+
                 <footer class="event-form__actions">
                     <a class="btn btn--secondary" href="{{ path('my_event_index') }}">
                         <i data-lucide="arrow-left"></i>

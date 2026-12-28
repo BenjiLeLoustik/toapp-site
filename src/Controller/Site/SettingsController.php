@@ -10,6 +10,7 @@ use App\Form\Settings\DisplayForm;
 use App\Form\Settings\NotificationsForm;
 use App\Form\Settings\PasswordForm;
 use App\Profile\ProfileManager;
+use App\Pwa\PushDevices;
 use App\Settings\SettingsManager;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Translation\ExceptionTranslator;
@@ -86,6 +87,7 @@ class SettingsController extends BaseController
         }
 
         return $this->renderPage('settings/notifications.html.twig', [
+            'pushKey' => $this->get(PushDevices::class)->publicKey(),
             'form' => $form,
         ]);
     }

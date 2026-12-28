@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\TikoPurchase;
 use App\Entity\User;
 use App\Helper\StringHelper;
+use App\Wallet\Purchase\Enum\PurchaseIssue;
 use App\Wallet\Purchase\Enum\PurchaseStatus;
 use DateTimeImmutable;
 use NeoPHP\Package\Orm\Contract\AbstractRepository;
@@ -19,6 +20,11 @@ class TikoPurchaseRepository extends AbstractRepository
     public function findOneByReference(string $reference): ?TikoPurchase
     {
         return $this->findOneBy(['reference' => $reference]);
+    }
+
+    public function findOneByPayment(string $payment): ?TikoPurchase
+    {
+        return $this->findOneBy(['paymentId' => $payment]);
     }
 
     public function findOneForUser(string $reference, User $user): ?TikoPurchase
@@ -54,7 +60,7 @@ class TikoPurchaseRepository extends AbstractRepository
         $this->orm->refresh($purchase);
     }
 
-    public function createSearchQuery(string $query, ?PurchaseStatus $status): QueryBuilder
+    public function createSearchQuery(string $query, ?PurchaseStatus $status, ?PurchaseIssue $issue = null): QueryBuilder
     {
         $queryBuilder = $this->createQueryBuilder('p')
             ->leftJoin('p.user', 'u')
@@ -73,13 +79,17 @@ class TikoPurchaseRepository extends AbstractRepository
                 ->setParameter('status', $status->value);
         }
 
+        if ($issue !== null) {
+            $queryBuilder->andWhere($issue === PurchaseIssue::Refunded ? 'p.refunded > 0' : 'p.dispute IS NOT NULL');
+        }
+
         return $queryBuilder;
     }
 
     public function summary(bool $live): array
     {
         $row = $this->createQueryBuilder('p')
-            ->select('COUNT(p.id) AS purchases', 'SUM(p.price) AS price', 'SUM(p.tikos) AS tikos')
+            ->select('COUNT(p.id) AS purchases', 'SUM(p.price) AS price', 'SUM(p.tikos) AS tikos', 'SUM(p.reversedTikos) AS reversed')
             ->where('p.status = :paid')
             ->andWhere('p.live = :live')
             ->setParameter('paid', PurchaseStatus::Paid->value)
@@ -90,6 +100,7 @@ class TikoPurchaseRepository extends AbstractRepository
             'purchases' => (int) ($row['purchases'] ?? 0),
             'price' => (int) ($row['price'] ?? 0),
             'tikos' => (int) ($row['tikos'] ?? 0),
+            'reversed' => (int) ($row['reversed'] ?? 0),
         ];
     }
 }

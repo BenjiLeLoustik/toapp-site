@@ -1,0 +1,149 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
+{% import 'shared/components/macros/_tiko.html.twig' as tiko %}
+
+{% block page_class %}site-page page-my-event-boost{% endblock %}
+
+{% block page_title %}{{ 'my_event.boost.title'|trans }} · {{ event.title }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'my_event.index.title'|trans, url: path('my_event_index')},
+            {label: event.title, url: path('event_attendance_show', {slug: event.slug})},
+            {label: 'my_event.boost.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'my_event.boost.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'my_event.boost.lead'|trans({title: event.title}) }}</p>
+            </div>
+
+            <a class="shop-balance" href="{{ path('wallet_index') }}">
+                {{ tiko.coin() }}
+                <span class="shop-balance__body">
+                    <span>{{ 'wallet.index.balance'|trans }}</span>
+                    <strong><bdi>{{ balance|tiko }}</bdi></strong>
+                </span>
+            </a>
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {% if event.boosted %}
+            <div class="alert alert--success">
+                <i data-lucide="rocket"></i>
+                <p>{{ 'my_event.boost.active'|trans({date: event.boostedUntil|format_datetime(dateStyle: 'full', timeStyle: 'short')}) }}</p>
+            </div>
+        {% endif %}
+
+        {% if not open or not eligible or offers is empty %}
+            <div class="service-empty">
+                <span class="service-empty__icon" aria-hidden="true"><i data-lucide="rocket"></i></span>
+                <p class="service-empty__title">{{ ('my_event.boost.' ~ (open and not eligible ? 'not_eligible' : 'closed'))|trans }}</p>
+                <p>{{ ('my_event.boost.' ~ (open and not eligible ? 'not_eligible_text' : 'closed_text'))|trans }}</p>
+            </div>
+        {% else %}
+            <section class="my-event-section" aria-labelledby="boost-offers-title">
+                <h2 id="boost-offers-title" class="event-section__title">{{ (event.boosted ? 'my_event.boost.extend' : 'my_event.boost.choose')|trans }}</h2>
+
+                <ul class="shop-packs">
+                    {% for row in offers %}
+                        {% set name = 'my_event.boost.days'|trans({days: row.offer.days}) %}
+                        {% set enough = balance >= row.offer.price %}
+
+                        <li class="shop-pack{% if not row.available %} boost-offer--disabled{% endif %}">
+                            <div class="shop-pack__head"><span class="boost-offer__icon" aria-hidden="true"><i data-lucide="rocket"></i></span></div>
+                            <h3 class="shop-pack__amount">{{ name }}</h3>
+                            <p class="shop-pack__price"><strong><bdi>{{ row.offer.price|tiko(trim: true) }}</bdi></strong></p>
+                            <p class="shop-pack__after">{{ row.available ? 'my_event.boost.until'|trans({date: row.endsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short')}) : 'my_event.boost.too_long'|trans }}</p>
+
+                            {% if not row.available %}
+                                <button type="button" class="btn btn--secondary shop-pack__submit" disabled>{{ 'my_event.boost.buy'|trans }}</button>
+                            {% elseif enough %}
+                                <button type="button" class="btn btn--primary shop-pack__submit" data-modal-open="boost-{{ row.offer.id }}" aria-haspopup="dialog">{{ 'my_event.boost.buy'|trans }}<span class="sr-only"> {{ name }}</span></button>
+                            {% else %}
+                                <a class="btn btn--secondary shop-pack__submit" href="{{ path('wallet_index') }}">{{ 'my_event.boost.missing'|trans }}</a>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            {% for row in offers|filter(row => row.available and balance >= row.offer.price) %}
+                {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'boost-' ~ row.offer.id, event: event, row: row, balance: balance, csrfId: csrfId} only %}
+                    {% block title %}{{ 'my_event.boost.confirm'|trans }}{% endblock %}
+
+                    {% block content %}
+                        <div class="my-event-remove">
+                            <p>{{ 'my_event.boost.confirm_text'|trans({title: event.title, date: row.endsAt|format_datetime(dateStyle: 'full', timeStyle: 'short'), amount: row.offer.price|tiko(trim: true)}) }}</p>
+                            <p>{{ 'my_event.boost.after'|trans({amount: (balance - row.offer.price)|tiko}) }}</p>
+                        </div>
+                    {% endblock %}
+
+                    {% block actions %}
+                        <button type="button" class="btn btn--secondary" data-modal-close>{{ 'my_event.index.keep'|trans }}</button>
+                        <form method="post" action="{{ path('event_boost_buy', {slug: event.slug, id: row.offer.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                            <input type="hidden" name="price" value="{{ row.offer.price }}">
+                            <button type="submit" class="btn btn--primary">{{ 'my_event.boost.pay'|trans({amount: row.offer.price|tiko(trim: true)}) }}</button>
+                        </form>
+                    {% endblock %}
+                {% endembed %}
+            {% endfor %}
+        {% endif %}
+
+        <section class="wallet-rules" aria-labelledby="boost-rules-title">
+            <h2 id="boost-rules-title" class="wallet-rules__title">{{ 'my_event.boost.rules.title'|trans }}</h2>
+            <ul>
+                {% for rule, icon in {place: 'arrow-up', badge: 'badge-check', rotation: 'shuffle', cancelled: 'undo-2'} %}
+                    <li><i data-lucide="{{ icon }}"></i>{{ ('my_event.boost.rules.' ~ rule)|trans }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        {% if history is not empty %}
+            <section class="my-event-section" aria-labelledby="boost-history-title">
+                <h2 id="boost-history-title" class="event-section__title">{{ 'my_event.boost.history'|trans }}</h2>
+
+                <div id="boost-history" class="data-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ 'my_event.boost.period'|trans }}</th>
+                                <th scope="col">{{ 'my_event.boost.price'|trans }}</th>
+                                <th scope="col">{{ 'my_event.index.columns.status'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for boost in history %}
+                                <tr data-list-item>
+                                    <td>
+                                        <span class="my-event__body">
+                                            <span class="my-event__title">{{ 'my_event.boost.days'|trans({days: boost.days}) }}</span>
+                                            <span class="my-event__meta">{{ boost.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }} → {{ boost.endsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</span>
+                                        </span>
+                                    </td>
+                                    <td data-label="{{ 'my_event.boost.price'|trans }}">
+                                        <span class="my-event__places">
+                                            <span>{{ boost.amount|tiko }}</span>
+                                            {% if boost.refundedAmount > 0 %}<span class="my-event__meta">{{ 'my_event.boost.returned'|trans({amount: boost.refundedAmount|tiko}) }}</span>{% endif %}
+                                        </span>
+                                    </td>
+                                    <td data-label="{{ 'my_event.index.columns.status'|trans }}"><span class="my-event-badge my-event-badge--{{ boost.state == 'active' ? 'published' : boost.state }}">{{ ('my_event.boost.states.' ~ boost.state)|trans }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {{ pager.client('boost-history', history|length) }}
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}

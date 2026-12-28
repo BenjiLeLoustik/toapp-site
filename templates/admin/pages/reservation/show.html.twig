@@ -90,6 +90,7 @@
                     <h2 id="total-title" class="admin-card__title">{{ 'columns.total'|trans({}, 'admin_messages') }}</h2>
                     <ul class="report-facts">
                         <li>{{ reservation|reservation_price }}</li>
+                        {% if reservation.discount > 0 %}<li>{{ 'reservation.show.promo'|trans({code: reservation.promoLabel, amount: reservation|reservation_price(reservation.discount)}, 'admin_messages') }}</li>{% endif %}
                         {% if reservation.total > 0 %}<li>{{ reservation.payment.translationKey|trans({}, 'enum') }}</li>{% endif %}
                         {% if reservation.refunded %}<li>{{ 'reservation.show.refunded'|trans({date: reservation.refundedAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}, 'admin_messages') }}</li>{% endif %}
                         {% if reservation.paidOutAt %}<li>{{ 'reservation.show.paid_out'|trans({date: reservation.paidOutAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}, 'admin_messages') }}</li>{% endif %}

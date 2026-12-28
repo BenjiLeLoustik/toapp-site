@@ -47,6 +47,14 @@
         @apply absolute top-3 end-3 max-w-[60%] truncate rounded-full bg-surface/90 px-3 py-1.5 text-xs leading-none font-semibold text-foreground backdrop-blur;
     }
 
+    .event-card__sponsored {
+        @apply absolute start-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1.5 text-xs leading-none font-semibold text-foreground backdrop-blur;
+
+        & .lucide {
+            @apply size-3.5 text-primary;
+        }
+    }
+
     .event-card__body {
         @apply flex flex-1 flex-col gap-2 p-5;
     }
@@ -68,6 +76,14 @@
 
         & .lucide {
             @apply size-4 shrink-0 text-muted;
+        }
+    }
+
+    .event-card__dates {
+        @apply flex items-center gap-1.5 text-xs font-medium text-muted;
+
+        & .lucide {
+            @apply size-3.5 shrink-0;
         }
     }
 

@@ -13,7 +13,7 @@
         {{ breadcrumb.render([
             {label: 'layout.nav.home'|trans, url: path('home_index')},
             {label: 'my_event.index.title'|trans, url: path('my_event_index')},
-            {label: event.title, url: manage_url},
+            role.canManage ? {label: event.title, url: manage_url} : {label: event.title},
             {label: 'my_event.scan.title'|trans},
         ]) }}
 
@@ -118,7 +118,7 @@
                 <section class="scanner-card" aria-labelledby="scanner-entries-title">
                     <header class="scanner-card__head">
                         <h2 id="scanner-entries-title" class="scanner-card__title">{{ 'my_event.scan.entries.title'|trans }}</h2>
-                        <a class="scanner-card__link" href="{{ manage_url }}">{{ 'my_event.scan.entries.list'|trans }}</a>
+                        {% if role.canManage %}<a class="scanner-card__link" href="{{ manage_url }}">{{ 'my_event.scan.entries.list'|trans }}</a>{% endif %}
                     </header>
 
                     <ul class="scanner-entries" data-scanner-entries>

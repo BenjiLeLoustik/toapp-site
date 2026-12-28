@@ -237,15 +237,29 @@ class EventReservationRepository extends AbstractRepository
 
     public function countByOrganizer(User $user): array
     {
-        $rows = $this->createQueryBuilder('r')
-            ->select('r.event AS eventId', 'r.status AS state', 'COUNT(DISTINCT r.id) AS reservations', 'COUNT(p.id) AS participants')
+        return $this->counts($this->createCountQueryBuilder()
             ->join('r.event', 'e')
-            ->leftJoin('r.participants', 'p')
             ->where('e.organizer = :organizer')
-            ->setParameter('organizer', $user)
-            ->groupBy('r.event', 'r.status')
-            ->getScalarResult();
+            ->setParameter('organizer', $user));
+    }
 
+    public function countByEvents(array $events): array
+    {
+        return $events === [] ? [] : $this->counts($this->createCountQueryBuilder()
+            ->where('r.event IN (:events)')
+            ->setParameter('events', array_map(static fn (Event $event): ?int => $event->getId(), $events)));
+    }
+
+    private function createCountQueryBuilder(): QueryBuilder
+    {
+        return $this->createQueryBuilder('r')
+            ->select('r.event AS eventId', 'r.status AS state', 'COUNT(DISTINCT r.id) AS reservations', 'COUNT(p.id) AS participants')
+            ->leftJoin('r.participants', 'p');
+    }
+
+    private function counts(QueryBuilder $queryBuilder): array
+    {
+        $rows = $queryBuilder->groupBy('r.event', 'r.status')->getScalarResult();
         $counts = [];
 
         foreach ($rows as $row) {

@@ -17,6 +17,8 @@ enum AdminPermission: string
     case TikoPurchases = 'admin.tiko_purchases';
     case TikoWithdrawals = 'admin.tiko_withdrawals';
     case TikoPacks = 'admin.tiko_packs';
+    case Boosts = 'admin.boosts';
+    case BoostOffers = 'admin.boost_offers';
     case ShopSettings = 'admin.shop_settings';
     case Establishments = 'admin.establishments';
     case EstablishmentTypes = 'admin.establishment_types';
@@ -85,7 +87,7 @@ enum AdminPermission: string
         return match ($this) {
             self::Events, self::Categories, self::Reservations, self::Reports, self::Reviews => 'events',
             self::Users, self::MemberReports, self::Wallets => 'users',
-            self::TikoPurchases, self::TikoWithdrawals, self::TikoPacks, self::ShopSettings => 'shop',
+            self::TikoPurchases, self::TikoWithdrawals, self::TikoPacks, self::Boosts, self::BoostOffers, self::ShopSettings => 'shop',
             self::Establishments, self::EstablishmentTypes, self::EstablishmentAmenities, self::EstablishmentReviews => 'professionals',
             self::Providers, self::ProviderCategories, self::ServiceRequests, self::ProviderReviews => 'providers',
             self::Articles, self::BlogCategories, self::Pages => 'content',
@@ -110,6 +112,8 @@ enum AdminPermission: string
             self::TikoPurchases => 'receipt',
             self::TikoWithdrawals => 'landmark',
             self::TikoPacks => 'shopping-bag',
+            self::Boosts => 'rocket',
+            self::BoostOffers => 'tags',
             self::ShopSettings => 'settings-2',
             self::Reviews => 'star',
             self::Currencies => 'coins',
@@ -163,6 +167,8 @@ enum AdminPermission: string
             self::TikoPurchases => 'admin_tiko_purchase_index',
             self::TikoWithdrawals => 'admin_tiko_withdrawal_index',
             self::TikoPacks => 'admin_tiko_pack_index',
+            self::Boosts => 'admin_boost_index',
+            self::BoostOffers => 'admin_offer_index',
             self::ShopSettings => 'admin_shop_edit',
             self::Reviews => 'admin_review_index',
             self::Currencies => 'admin_currency_index',

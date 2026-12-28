@@ -1,0 +1,44 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'boost' %}
+{% set columns = ['event', 'user', 'period', 'price', 'status'] %}
+{% set searching = query %}
+{% set tones = {active: 'confirmed', planned: 'pending', finished: 'published', stopped: 'cancelled'} %}
+
+{% block filters %}
+    {% if not open %}<p class="admin-note"><i data-lucide="info"></i>{{ 'boost.index.closed'|trans({}, 'admin_messages') }}</p>{% endif %}
+
+    <dl class="admin-wallet-stats">
+        {{ ui.stat('coins', 'boost.index.earned'|trans({}, 'admin_messages'), summary.earned|tiko, null) }}
+        {{ ui.stat('rocket', 'boost.index.count'|trans({}, 'admin_messages'), summary.boosts, null) }}
+        {{ ui.stat('undo-2', 'boost.index.refunded'|trans({}, 'admin_messages'), summary.refunded|tiko, null) }}
+    </dl>
+
+    {{ ui.search(query, 'boost.index.search'|trans({}, 'admin_messages')) }}
+{% endblock %}
+
+{% block rows %}
+    {% for boost in rows %}
+        <tr>
+            <td>{{ ui.thumb(null, 'rocket', boost.eventTitle, boost.reference, boost.event and is_granted('admin.events') ? path('admin_event_show', {id: boost.event.id}) : null) }}</td>
+            <td data-label="{{ 'columns.user'|trans({}, 'admin_messages') }}">{{ boost.user.fullName ?: boost.user.email }}</td>
+            <td data-label="{{ 'columns.period'|trans({}, 'admin_messages') }}">{{ boost.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }} → {{ boost.endsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+            <td data-label="{{ 'columns.price'|trans({}, 'admin_messages') }}">
+                <div class="purchase-state">
+                    {{ boost.amount|tiko }}
+                    {% if boost.refundedAmount > 0 %}<small>{{ 'boost.index.returned'|trans({amount: boost.refundedAmount|tiko}, 'admin_messages') }}</small>{% endif %}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.badge(('boost.states.' ~ boost.state)|trans({}, 'admin_messages'), tones[boost.state]) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {% if is_granted('admin.wallets') %}{{ ui.icon_link(path('admin_wallet_show', {id: boost.user.id}), 'wallet', 'wallet.show.open'|trans({}, 'admin_messages')) }}{% endif %}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_boost_index', page, {q: query}) }}{% endblock %}

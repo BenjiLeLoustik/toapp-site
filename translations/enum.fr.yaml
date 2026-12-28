@@ -41,6 +41,15 @@ purchase_status:
     paid: Payé
     expired: Non payé
 
+dispute_status:
+    open: Contesté
+    won: Contestation gagnée
+    lost: Contestation perdue
+
+purchase_issue:
+    refunded: Remboursés
+    disputed: Contestés
+
 withdrawal_status:
     pending: En attente
     sent: Envoyé
@@ -54,9 +63,13 @@ wallet_transaction_type:
     credit: Tikos ajoutés
     debit: Tikos retirés
     topup: Achat de Tikos
+    topup_reversal: Achat remboursé ou contesté
+    topup_return: Contestation annulée
     purchase: Réservation payée
     refund: Remboursement
     sale: Vente de billets
     withdrawal: Virement bancaire
     withdrawal_return: Virement refusé
+    boost: Mise en avant
+    boost_refund: Mise en avant remboursée
     closure: Compte fermé

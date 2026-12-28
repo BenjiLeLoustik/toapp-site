@@ -8,6 +8,7 @@ use App\Entity\Event;
 use App\Entity\EventInvitation;
 use App\Entity\User;
 use App\Event\Enum\EventAccess;
+use App\Event\Team\EventTeam;
 use App\Notification\NotificationManager;
 use App\Repository\EventInvitationRepository;
 use App\Repository\EventReservationRepository;
@@ -27,6 +28,7 @@ class InvitationManager
         private EventInvitationRepository $invitations,
         private EventReservationRepository $reservations,
         private NotificationManager $notifications,
+        private EventTeam $team,
     ) {
     }
 
@@ -50,7 +52,7 @@ class InvitationManager
     public function isAllowed(Event $event, ?User $user): bool
     {
         return $event->getAccess() !== EventAccess::Invitation
-            || $event->isOrganizedBy($user)
+            || $this->team->isMember($event, $user)
             || ($user !== null && $this->invitations->isInvited($event, $user));
     }
 
@@ -63,7 +65,7 @@ class InvitationManager
 
     public function canSeeAddress(Event $event, ?User $user): bool
     {
-        if ($event->isAddressVisible() || $event->isOrganizedBy($user)) {
+        if ($event->isAddressVisible() || $this->team->isMember($event, $user)) {
             return true;
         }
 

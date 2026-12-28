@@ -14,7 +14,7 @@ use NeoPHP\Component\Routing\RoutingManagerInterface;
 class SeoController extends BaseController
 {
     private const DISALLOWED = [
-        '/admin', '/settings', '/my-events', '/my-tickets', '/reservations', '/invitations', '/events/new',
+        '/admin', '/settings', '/my-events', '/my-tickets', '/reservations', '/invitations', '/team-invitations', '/events/new',
         '/forgot-password', '/reset-password', '/2fa',
     ];
 

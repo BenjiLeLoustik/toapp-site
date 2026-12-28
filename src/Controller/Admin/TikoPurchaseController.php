@@ -10,6 +10,7 @@ use App\Payment\StripeClient;
 use App\Repository\TikoPurchaseRepository;
 use App\Shared\Exception\NotFoundException;
 use App\Shared\Pagination\Paginator;
+use App\Wallet\Purchase\Enum\PurchaseIssue;
 use App\Wallet\Purchase\Enum\PurchaseStatus;
 use App\Wallet\Purchase\TikoPurchaseManager;
 use App\Wallet\Purchase\TikoReceipt;
@@ -29,8 +30,9 @@ class TikoPurchaseController extends AdminBaseController
     {
         $query = trim($request->query->getString('q'));
         $status = PurchaseStatus::tryFrom($request->query->getString('status'));
+        $issue = PurchaseIssue::tryFrom($request->query->getString('issue'));
         $page = $this->get(Paginator::class)->paginate(
-            $purchases->createSearchQuery($query, $status),
+            $purchases->createSearchQuery($query, $status, $issue),
             $this->pageNumber($request),
             $this->pageSize($request),
         );
@@ -49,6 +51,8 @@ class TikoPurchaseController extends AdminBaseController
             'query' => $query,
             'status' => $status?->value ?? '',
             'statuses' => PurchaseStatus::cases(),
+            'issue' => $issue?->value ?? '',
+            'issues' => PurchaseIssue::cases(),
             'summary' => $purchases->summary($payment->isLive()),
             'currency' => TikoFormatter::VALUE_CURRENCY,
         ]);

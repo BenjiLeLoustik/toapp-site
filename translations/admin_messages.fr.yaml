@@ -74,6 +74,8 @@ menu:
     tiko_withdrawals: Virements bancaires
     tiko_packs: Packs de Tikos
     shop_settings: Réglages de la boutique
+    boosts: Mises en avant
+    boost_offers: Offres de mise en avant
     reviews: Avis
     currencies: Devises
 
@@ -200,6 +202,8 @@ columns:
     amount: Montant
     tiko_pack: Pack
     withdrawal: Virement
+    duration: Durée
+    period: Période
     price: Prix
     discount: Remise
 
@@ -243,9 +247,13 @@ fields:
     paymentMode: Mode de paiement
     withdrawalsOpen: Virements ouverts
     withdrawalsOpen_help: Les membres peuvent demander le virement de leurs gains. Fermés, les demandes déjà faites restent à traiter.
+    boostsOpen: Mises en avant ouvertes
+    boostsOpen_help: Les organisateurs peuvent payer en Tikos pour faire remonter leur évènement. Fermées, celles déjà payées continuent.
     withdrawalMinimum: Montant minimum (Ŧ)
     withdrawalMinimum_help: En dessous, la demande n’est pas possible.
     withdrawalFee: Commission (%)
+    withdrawalDelay: Délai avant retrait (jours)
+    withdrawalDelay_help: Les gains d’un évènement deviennent retirables après ce délai. 0 pour les rendre retirables tout de suite.
     withdrawalFee_help: Déduite de chaque virement et gardée par le site. 0 pour ne rien prendre.
     shopOpen: Boutique ouverte
     shopOpen_help: Fermée, la boutique n’affiche plus les packs et les liens vers elle sont masqués. Les membres gardent leur solde.
@@ -957,7 +965,12 @@ activity:
         shopOpen: Boutique ouverte
         withdrawalsOpen: Virements ouverts
         withdrawalMinimum: Montant minimum d’un virement
+        boostsOpen: Mises en avant ouvertes
+        days: Durée (jours)
+        boostedUntil: Mise en avant jusqu’au
+        series: Série de dates
         withdrawalFee: Commission sur les virements (%)
+        withdrawalDelay: Délai avant retrait des gains (jours)
         fee: Commission
         note: Motif du refus
         accountId: Compte Stripe
@@ -1370,6 +1383,8 @@ role:
         tiko_purchases: Voir les achats de Tikos et leurs paiements.
         tiko_withdrawals: Valider ou refuser les virements bancaires demandés par les membres. Cette permission envoie de l’argent réel.
         tiko_packs: Gérer les packs de Tikos vendus dans la boutique et leurs prix.
+        boosts: Voir les mises en avant achetées par les organisateurs.
+        boost_offers: Gérer les durées et les prix des mises en avant.
         shop_settings: Ouvrir ou fermer la boutique et modifier ses textes.
         reviews: Voir et supprimer les avis des membres.
         currencies: Gérer les devises et leurs taux.
@@ -1829,6 +1844,7 @@ reservation:
         message: Message à l’organisateur
         booked: "Réservé le {date}"
         checked_in: Entrée validée
+        promo: "Code promo {code} : {amount} de remise"
         refunded: "Remboursée le {date}"
         paid_out: "Versée à l’organisateur le {date}"
     cancel:
@@ -2285,7 +2301,11 @@ shop:
             test:
                 key: STRIPE_TEST_SECRET_KEY, commence par sk_test_ ou rk_test_
                 webhook: STRIPE_TEST_WEBHOOK_SECRET, commence par whsec_
-        help: Les clés se changent dans le fichier .env.local du serveur. Les Tikos achetés en DEV s’ajoutent vraiment au portefeuille, pensez à les retirer après vos essais. Dans Stripe, le webhook doit envoyer checkout.session.completed et checkout.session.expired.
+        help: Les clés se changent dans le fichier .env.local du serveur. Les Tikos achetés en DEV s’ajoutent vraiment au portefeuille, pensez à les retirer après vos essais.
+        events: Évènements que chaque webhook doit envoyer
+    boosts:
+        title: Mises en avant
+        help: "Les durées et les prix se règlent ici :"
     withdrawals:
         title: Virements bancaires
         help: Activez d’abord Connect dans Stripe. L’argent part du solde disponible de votre compte Stripe, gardez-y de quoi payer les demandes. Une clé restreinte (rk_) doit avoir les droits d’écriture sur Connect et les transferts.
@@ -2323,6 +2343,7 @@ tiko_withdrawal:
         account: Compte Stripe
         sales: "Ventes depuis le début : {amount}"
         balance: "Solde actuel : {amount}"
+        debt: "Ce membre doit {amount} au site après un achat remboursé ou contesté. Refusez la demande : les Tikos rendus couvriront ce montant."
     approve:
         label: Valider et envoyer
         title: Envoyer l’argent
@@ -2343,9 +2364,56 @@ tiko_purchase:
         revenue: Total encaissé
         sold: Tikos vendus
         count: Achats payés
+        reversed: Tikos repris
+        issue: Suivi
+        all_issues: Tous les achats
+        refunded: Remboursé
+        partly_refunded: Remboursé en partie
+        taken: "{amount} repris"
         test: Test
         open: Voir sur Stripe
         receipt: Télécharger le reçu
+
+offer:
+    created: L’offre est ajoutée.
+    saved: L’offre est enregistrée.
+    deleted: L’offre est supprimée.
+    index:
+        title: Offres de mise en avant
+        lead: Les durées proposées aux organisateurs et leur prix en Tikos.
+        create: Ajouter une offre
+        empty: Aucune offre pour le moment.
+        days: "{days, plural, one {# jour} other {# jours}}"
+    form:
+        days: Durée (jours)
+        price: Prix (Ŧ)
+        price_help: Le montant retiré du portefeuille de l’organisateur.
+        enabled_help: Une offre désactivée n’est plus proposée. Les mises en avant déjà payées continuent.
+    create:
+        title: Nouvelle offre
+        submit: Ajouter l’offre
+    edit:
+        title: "Offre de {days, plural, one {# jour} other {# jours}}"
+    delete:
+        title: Supprimer l’offre
+        text: "L’offre de {name} sera supprimée. Les mises en avant déjà payées continuent."
+
+boost:
+    index:
+        title: Mises en avant
+        lead: Les évènements que les organisateurs ont payé pour faire remonter.
+        search: Référence, évènement ou membre
+        empty: Aucune mise en avant pour le moment.
+        closed: Les mises en avant sont fermées. Ouvrez-les dans les réglages de la boutique.
+        earned: Tikos dépensés
+        count: Mises en avant
+        refunded: Tikos rendus
+        returned: "{amount} rendus"
+    states:
+        active: En cours
+        planned: À venir
+        finished: Terminée
+        stopped: Arrêtée
 
 tiko_pack:
     created: Le pack est ajouté.

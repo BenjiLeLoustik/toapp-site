@@ -73,6 +73,14 @@
                 {{ 'cookies.manage'|trans }}
             </button>
 
+            <div class="site-footer__install" data-component="install-app" hidden>
+                <button type="button" class="site-footer__cookies" data-install-button hidden>
+                    <i data-lucide="smartphone"></i>
+                    {{ 'pwa.install.button'|trans }}
+                </button>
+                <p data-install-hint hidden><i data-lucide="share"></i>{{ 'pwa.install.ios'|trans }}</p>
+            </div>
+
             {% if website().hasManyLocales %}
                 <button type="button"
                         class="btn btn--secondary btn--sm"

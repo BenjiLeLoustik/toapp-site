@@ -7,11 +7,14 @@ namespace App\Event;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Event\Enum\EventAccess;
+use App\Event\Enum\EventFrequency;
 use App\Event\Enum\EventPayment;
 use App\Event\Enum\EventStatus;
+use App\Event\Series\EventSeriesManager;
 use App\Profile\FollowManager;
 use App\Repository\EventRepository;
 use App\Website\WebsiteContext;
+use DateTimeInterface;
 use NeoPHP\Component\Http\Request\UploadedFile;
 use NeoPHP\Component\Session\SessionManagerInterface;
 use NeoPHP\Package\Security\SecurityManagerInterface;
@@ -31,6 +34,7 @@ class EventDraftManager
         private TranslationManagerInterface $translator,
         private FollowManager $follows,
         private SecurityManagerInterface $security,
+        private EventSeriesManager $series,
     ) {
     }
 
@@ -96,6 +100,12 @@ class EventDraftManager
 
         $this->events->save($event, true);
         $this->discard();
+        $frequency = EventFrequency::tryFrom((string) ($draft[EventEditor::STEP_INFO]['repeat'] ?? ''));
+
+        if ($frequency !== null && $draft[EventEditor::STEP_INFO]['repeatUntil'] instanceof DateTimeInterface) {
+            $this->series->extend($event, $frequency, $draft[EventEditor::STEP_INFO]['repeatUntil']);
+        }
+
         $this->follows->announce($event);
 
         return $event;

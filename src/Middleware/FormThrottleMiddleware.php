@@ -27,6 +27,8 @@ class FormThrottleMiddleware implements MiddlewareInterface
         'security_two_factor' => ['two_factor', true],
         'settings_email' => ['email_change', false],
         'reservation_create' => ['reservation', false],
+        'event_promo_code_check' => ['promo_code', false],
+        'pwa_device' => ['push_device', false],
         'reservation_send' => ['ticket_send', false],
         'event_create' => ['event_create', false],
         'event_review_edit' => ['review', false],

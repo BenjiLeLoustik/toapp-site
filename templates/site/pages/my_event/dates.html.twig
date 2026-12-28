@@ -1,0 +1,147 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
+{% import 'site/pages/event/_create.html.twig' as create %}
+{% import 'site/pages/my_event/_status.html.twig' as status %}
+
+{% block page_class %}site-page page-my-event-dates{% endblock %}
+
+{% block page_title %}{{ 'my_event.dates.title'|trans }} · {{ event.title }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'my_event.index.title'|trans, url: path('my_event_index')},
+            {label: event.title, url: path('event_attendance_show', {slug: event.slug})},
+            {label: 'my_event.dates.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'my_event.dates.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'my_event.dates.lead'|trans({title: event.title}) }}</p>
+            </div>
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {% if not event.cancelled %}
+            {% set view = form.view %}
+
+            <section class="my-event-section">
+                {{ form_start(view, {attr: {class: 'settings-card date-planner', novalidate: true, 'data-component': 'date-planner', 'data-limit': plan.remaining}}) }}
+                    <div class="date-planner__form">
+                        <header class="event-section__head">
+                            <h2 class="event-section__title">{{ 'my_event.dates.add'|trans }}</h2>
+                            <p class="event-section__lead">{{ 'my_event.dates.add_lead'|trans({date: event.startsAt|format_datetime(dateStyle: 'full', timeStyle: 'short')}) }}</p>
+                        </header>
+
+                        {{ form_errors(view) }}
+                        {{ create.choice_cards(view.frequency, {weekly: 'calendar-days', biweekly: 'calendar-range', monthly: 'calendar'}, 3) }}
+
+                        <div class="field">
+                            {{ form_label(view.until) }}
+                            <div class="date-planner__until">
+                                {{ form_widget(view.until, {attr: {'data-planner-until': ''}}) }}
+                                <div class="date-planner__presets">
+                                    {% for preset in plan.presets %}
+                                        <button type="button" class="date-planner__preset" data-planner-preset="{{ preset.day }}" aria-pressed="false">{{ 'my_event.dates.preset'|trans({count: preset.months}) }}</button>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <p class="field__hint">{{ 'my_event.dates.until_help'|trans }}</p>
+                            {{ form_errors(view.until) }}
+                        </div>
+                    </div>
+
+                    <aside class="date-planner__preview" aria-labelledby="date-preview-title">
+                        <header class="date-planner__head">
+                            <h3 id="date-preview-title" class="date-planner__title">{{ 'my_event.dates.preview'|trans }}</h3>
+                            <span class="date-planner__count" role="status" data-planner-count></span>
+                        </header>
+
+                        <ul class="date-planner__list" tabindex="0" aria-labelledby="date-preview-title" data-planner-list>
+                            {% for frequency, dates_planned in plan.candidates %}
+                                {% for item in dates_planned %}
+                                    <li class="date-planner__date" data-planner-date="{{ item.day }}" data-frequency="{{ frequency }}" hidden>
+                                        <span class="date-planner__tile" aria-hidden="true">
+                                            <strong>{{ item.date|format_datetime(pattern: 'd') }}</strong>
+                                            <span>{{ item.date|format_datetime(pattern: 'MMM') }}</span>
+                                        </span>
+                                        <span class="date-planner__text">
+                                            <strong>{{ item.date|format_datetime(dateStyle: 'full', timeStyle: 'none') }}</strong>
+                                            <span>{{ item.date|format_datetime(dateStyle: 'none', timeStyle: 'short') }}</span>
+                                        </span>
+                                    </li>
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
+
+                        <p class="date-planner__message" data-planner-empty hidden>
+                            <i data-lucide="calendar-x"></i>
+                            {{ 'my_event.dates.preview_empty'|trans }}
+                        </p>
+                        <p class="date-planner__message date-planner__message--limit" data-planner-limit hidden>
+                            <i data-lucide="triangle-alert"></i>
+                            {{ 'my_event.dates.preview_limit'|trans({count: plan.remaining}) }}
+                        </p>
+
+                        <button type="submit" class="btn btn--primary" data-planner-submit>
+                            <i data-lucide="calendar-plus"></i>
+                            {{ 'my_event.dates.submit'|trans }}
+                        </button>
+                    </aside>
+                {{ form_end(view) }}
+            </section>
+        {% endif %}
+
+        {% if dates is not empty %}
+            <section class="my-event-section" aria-labelledby="date-list-title">
+                <header class="my-event-section__head">
+                    <h2 id="date-list-title" class="event-section__title">{{ 'my_event.dates.list'|trans({count: dates|length}) }}</h2>
+                </header>
+
+                <div id="date-list" class="data-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ 'my_event.index.columns.date'|trans }}</th>
+                                <th scope="col">{{ 'my_event.index.columns.status'|trans }}</th>
+                                <th scope="col"><span class="sr-only">{{ 'my_event.index.columns.actions'|trans }}</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for date in dates %}
+                                {% set label = date.startsAt|format_datetime(dateStyle: 'full', timeStyle: 'short') %}
+
+                                <tr data-list-item>
+                                    <td>
+                                        <span class="my-event__body">
+                                            <a class="my-event__title" href="{{ path('event_attendance_show', {slug: date.slug}) }}">{{ label }}</a>
+                                            {% if date.id == event.id %}<span class="my-event__meta">{{ 'my_event.dates.current'|trans }}</span>{% endif %}
+                                        </span>
+                                    </td>
+                                    <td data-label="{{ 'my_event.index.columns.status'|trans }}">{{ status.badge(date) }}</td>
+                                    <td>
+                                        <div class="data-table__actions">
+                                            <a class="btn btn--secondary btn--sm" href="{{ path('event_attendance_show', {slug: date.slug}) }}">{{ 'my_event.index.manage'|trans }}</a>
+                                            {% if not date.cancelled %}
+                                                {% set edit = 'my_event.index.edit'|trans({title: label}) %}
+                                                <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('my_event_edit', {slug: date.slug, step: 1}) }}" aria-label="{{ edit }}" title="{{ edit }}"><i data-lucide="pencil"></i></a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {{ pager.client('date-list', dates|length) }}
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}

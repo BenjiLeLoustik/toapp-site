@@ -107,6 +107,13 @@ class StripeClient
         return $this->call($mode, 'GET', 'checkout/sessions/' . rawurlencode($id));
     }
 
+    public function findSession(PaymentMode $mode, string $payment): ?array
+    {
+        $data = $this->call($mode, 'GET', 'checkout/sessions?' . http_build_query(['payment_intent' => $payment, 'limit' => 1]));
+
+        return is_array($data['data'][0] ?? null) ? $data['data'][0] : null;
+    }
+
     public function expireSession(PaymentMode $mode, string $id): array
     {
         return $this->call($mode, 'POST', 'checkout/sessions/' . rawurlencode($id) . '/expire');

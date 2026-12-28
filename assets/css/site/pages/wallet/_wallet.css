@@ -55,6 +55,10 @@
         @apply col-start-3 row-span-2 row-start-1;
     }
 
+    .wallet-total dd.wallet-total__note {
+        @apply col-start-2 -col-end-1 font-sans text-sm font-normal text-muted;
+    }
+
     .wallet-total__icon {
         @apply row-span-2 flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary;
 
