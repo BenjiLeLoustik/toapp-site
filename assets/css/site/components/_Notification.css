@@ -7,8 +7,12 @@
         @apply absolute top-0.5 end-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-[0.625rem] leading-none font-bold text-white ring-2 ring-surface;
     }
 
+    .site-header .dropdown.notification-menu {
+        @apply max-sm:static;
+    }
+
     .notification-menu__panel {
-        @apply w-[min(22rem,calc(100vw-2rem))];
+        @apply w-88 max-sm:inset-x-4 max-sm:w-auto;
     }
 
     .notification-menu__head {
@@ -20,7 +24,7 @@
     }
 
     .notification-menu__list {
-        @apply grid max-h-[22rem] gap-0.5 overflow-y-auto p-1.5;
+        @apply grid max-h-[min(22rem,calc(100dvh-14rem))] gap-0.5 overflow-y-auto p-1.5;
     }
 
     .notification-menu__empty {
