@@ -10,6 +10,7 @@ use App\Icon\Enum\Icon;
 enum DashboardWidget: string
 {
     case Shortcuts = 'shortcuts';
+    case Revenue = 'revenue';
     case Reservations = 'reservations';
     case Places = 'places';
     case Users = 'users';
@@ -32,7 +33,7 @@ enum DashboardWidget: string
     case RecentActivity = 'recent_activity';
     case Todo = 'todo';
 
-    public const ZONES = ['figures', 'charts', 'cards'];
+    public const ZONES = ['money', 'figures', 'charts', 'cards'];
 
     public static function defaults(bool $fullAccess): array
     {
@@ -46,6 +47,7 @@ enum DashboardWidget: string
     {
         return match ($this) {
             self::Shortcuts, self::Todo => null,
+            self::Revenue => AdminPermission::TikoPurchases,
             self::Users, self::UserChart, self::RecentUsers => AdminPermission::Users,
             self::OpenReports => AdminPermission::Reports,
             self::Articles, self::RecentArticles => AdminPermission::Articles,
@@ -60,6 +62,7 @@ enum DashboardWidget: string
     public function zone(): string
     {
         return match ($this) {
+            self::Revenue => 'money',
             self::Reservations, self::Places, self::Users, self::Events, self::Articles, self::Subscribers => 'figures',
             self::ReservationChart, self::UserChart, self::SubscriberChart => 'charts',
             default => 'cards',
@@ -82,13 +85,14 @@ enum DashboardWidget: string
     public function hasPeriod(): bool
     {
         return $this->figure() !== null
-            || in_array($this, [self::TopEvents, self::TopCities, self::ReservationStatuses], true);
+            || in_array($this, [self::Revenue, self::TopEvents, self::TopCities, self::ReservationStatuses], true);
     }
 
     public function icon(): Icon
     {
         return match ($this) {
             self::Shortcuts => Icon::Zap,
+            self::Revenue => Icon::Coins,
             self::Reservations => Icon::Ticket,
             self::Places => Icon::Armchair,
             self::Users => Icon::UserPlus,
@@ -114,7 +118,7 @@ enum DashboardWidget: string
     private function isEssential(): bool
     {
         return in_array($this, [
-            self::Shortcuts, self::Reservations, self::Places, self::Users, self::Events,
+            self::Shortcuts, self::Revenue, self::Reservations, self::Places, self::Users, self::Events,
             self::ReservationChart, self::UserChart, self::Todo, self::TopEvents, self::TopCities,
             self::ReservationStatuses, self::RecentEvents, self::RecentUsers,
         ], true);

@@ -1879,12 +1879,23 @@ dashboard:
         open_reports: Aucun signalement à traiter.
         recent_users: Aucun compte pour le moment.
         recent_errors: Aucune erreur dans les logs.
+    money:
+        test: Paiements de test
+        received: Argent encaissé
+        earned: Gains du site
+        paid: Reversé aux membres
+        circulating: Tikos en circulation
+        total: "{amount} depuis le début"
+        value: "soit {amount}"
+        chart: Argent encaissé
+        help: Les gains du site regroupent la boutique, les mises en avant et les commissions sur les virements. Les Tikos en circulation peuvent encore être dépensés ou demandés en virement. Les frais de Stripe ne sont pas déduits.
     shortcuts:
         article: Écrire un article
         newsletter: Écrire une newsletter
         user: Créer un compte
         maintenance: Programmer une maintenance
     zones:
+        money: Argent
         figures: Chiffres
         charts: Graphiques
         cards: Raccourcis et listes
@@ -1892,6 +1903,9 @@ dashboard:
         shortcuts:
             label: Raccourcis
             description: "Les boutons pour écrire un article, une newsletter, créer un compte…"
+        revenue:
+            label: Chiffre d’affaires
+            description: "L’argent encaissé avec les Tikos, les gains du site et les Tikos en circulation."
         reservations:
             label: Réservations
             description: "Le nombre de réservations sur la période."

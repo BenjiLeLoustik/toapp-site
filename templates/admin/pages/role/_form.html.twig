@@ -94,7 +94,7 @@
             <p class="admin-head__lead">{{ 'role.form.dashboard'|trans({}, 'admin_messages') }}</p>
         </div>
 
-        {% for zone in ['figures', 'charts', 'cards'] %}
+        {% for zone in ['money', 'figures', 'charts', 'cards'] %}
             <div class="role-form__group" role="group" aria-labelledby="role-zone-{{ zone }}" data-role-zone>
                 <h3 id="role-zone-{{ zone }}" class="field__label">{{ ('dashboard.zones.' ~ zone)|trans({}, 'admin_messages') }}</h3>
                 <div class="role-permissions">

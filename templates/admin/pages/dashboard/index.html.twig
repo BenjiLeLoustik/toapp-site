@@ -47,6 +47,10 @@
             </nav>
         {% endif %}
 
+        {% for widget in zones.money %}
+            {% include 'admin/pages/dashboard/_money.html.twig' with {data: widget.data, period: period} only %}
+        {% endfor %}
+
         {% if zones.figures is not empty %}
             {% set figures = zones.figures|length %}
             <ul class="dashboard-figures" style="--figures-columns: {{ figures >= 6 ? (figures / 2)|round(0, 'ceil') : figures }}">
@@ -86,7 +90,7 @@
             } only %}
         {% endfor %}
 
-        {% if shortcuts is empty and zones.figures is empty and zones.charts is empty and zones.cards is empty %}
+        {% if shortcuts is empty and zones.money is empty and zones.figures is empty and zones.charts is empty and zones.cards is empty %}
             <p class="search-empty">{{ 'dashboard.blank'|trans({}, 'admin_messages') }}</p>
         {% endif %}
     </div>

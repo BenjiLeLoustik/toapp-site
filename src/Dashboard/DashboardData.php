@@ -21,6 +21,7 @@ use App\Repository\NewsletterRepository;
 use App\Repository\UserRepository;
 use App\Shared\Translation\TranslationProgress;
 use App\Statistics\Enum\StatisticsPeriod;
+use App\Statistics\MoneyStatistics;
 use App\Statistics\SiteStatistics;
 use NeoPHP\Package\Security\SecurityManagerInterface;
 
@@ -45,6 +46,7 @@ class DashboardData
 
     public function __construct(
         private SiteStatistics $statistics,
+        private MoneyStatistics $money,
         private AdminTaskManager $tasks,
         private EventRepository $events,
         private UserRepository $users,
@@ -67,6 +69,7 @@ class DashboardData
 
         return match ($widget) {
             DashboardWidget::Shortcuts => $this->shortcuts(),
+            DashboardWidget::Revenue => $this->money->overview($period),
             DashboardWidget::Todo => $this->tasks->overview($this->currentUser()),
             DashboardWidget::OpenReports => $this->reports->findOpen(self::LIMIT),
             DashboardWidget::TopEvents => $this->statistics->topEvents($period),

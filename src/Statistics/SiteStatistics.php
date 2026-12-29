@@ -72,7 +72,7 @@ class SiteStatistics
             default => throw new InvalidArgumentException(sprintf('Unknown figure "%s".', $name)),
         };
 
-        return ['trend' => $this->trend($period, $today, $days), 'total' => $total];
+        return ['trend' => $this->trend($period, $days), 'total' => $total];
     }
 
     private function start(StatisticsPeriod $period): DateTimeImmutable
@@ -80,8 +80,9 @@ class SiteStatistics
         return $period->start(new DateTimeImmutable('today'));
     }
 
-    private function trend(StatisticsPeriod $period, DateTimeImmutable $today, array $days): Trend
+    public function trend(StatisticsPeriod $period, array $days): Trend
     {
+        $today = new DateTimeImmutable('today');
         $start = $period->start($today);
         $points = [];
 

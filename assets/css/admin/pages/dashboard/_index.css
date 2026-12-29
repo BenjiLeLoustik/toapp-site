@@ -39,6 +39,10 @@
         }
     }
 
+    .dashboard-money {
+        @apply flex flex-col gap-4;
+    }
+
     .dashboard-grid {
         @apply flex flex-wrap gap-6;
 
