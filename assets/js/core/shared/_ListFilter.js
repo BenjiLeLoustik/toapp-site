@@ -19,7 +19,7 @@ export default class ListFilter {
         this.input = form.querySelector('input[type="search"]');
         this.list = form.dataset.list ? document.querySelector(form.dataset.list) : null;
         this.empty = form.dataset.empty ? document.querySelector(form.dataset.empty) : null;
-        this.select = form.dataset.select ? document.querySelector(form.dataset.select) : null;
+        this.selects = form.dataset.select ? [...document.querySelectorAll(form.dataset.select)] : [];
 
         ListFilter.instances.set(form, this);
 
@@ -29,16 +29,17 @@ export default class ListFilter {
 
         form.addEventListener('submit', (event) => event.preventDefault());
         this.input.addEventListener('input', () => this.filter());
-        this.select?.addEventListener('change', () => this.filter());
+        this.selects.forEach((select) => select.addEventListener('change', () => this.filter()));
     }
 
     filter() {
         const query = ListFilter.normalize(this.input.value);
-        const group = this.select?.value ?? '';
+        const groups = this.selects.map((select) => select.value).filter(Boolean);
         let visible = 0;
 
         this.list.querySelectorAll(ListFilter.ITEM_SELECTOR).forEach((item) => {
-            const match = (group === '' || (item.dataset.filter ?? '').split(' ').includes(group))
+            const values = (item.dataset.filter ?? '').split(' ');
+            const match = groups.every((group) => values.includes(group))
                 && (query === '' || ListFilter.normalize(item.dataset.search ?? item.textContent).includes(query));
 
             item.hidden = !match;

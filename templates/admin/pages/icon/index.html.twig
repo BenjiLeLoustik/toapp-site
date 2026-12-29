@@ -1,6 +1,8 @@
 {% extends 'admin/layouts/_list_layout.html.twig' %}
 
 {% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
 
 {% set resource = 'website_icon' %}
 {% set create = 'admin_icon_create' %}
@@ -8,10 +10,28 @@
 
 {% block back %}{{ ui.back(path('admin_icon_index'), 'icon_pack.index.title'|trans({}, 'admin_messages')) }}{% endblock %}
 
+{% block filters %}
+    {% if rows is not empty %}
+        <div class="admin-search">
+            {{ search.field('admin-search', 'admin-list', 'website_icon.index.search'|trans({}, 'admin_messages'), null, 'icon-pack, #icon-usage') }}
+            {{ search_select.filter('icon-pack', 'website_icon.filters.pack'|trans({}, 'admin_messages'), [
+                {value: '', label: 'website_icon.filters.all_pack'|trans({}, 'admin_messages')},
+                {value: 'flaticon', label: 'website_icon.filters.flaticon'|trans({}, 'admin_messages')},
+                {value: 'svg', label: 'website_icon.filters.svg'|trans({}, 'admin_messages')},
+            ]) }}
+            {{ search_select.filter('icon-usage', 'website_icon.filters.usage'|trans({}, 'admin_messages'), [
+                {value: '', label: 'website_icon.filters.all_usage'|trans({}, 'admin_messages')},
+                {value: 'used', label: 'website_icon.filters.used'|trans({}, 'admin_messages')},
+                {value: 'unused', label: 'website_icon.filters.unused'|trans({}, 'admin_messages')},
+            ]) }}
+        </div>
+    {% endif %}
+{% endblock %}
+
 {% block rows %}
     {% for item in rows %}
         {% set usage = usages[item.id] ?? 0 %}
-        <tr>
+        <tr data-list-item data-filter="{{ item.pack.value }} {{ usage > 0 ? 'used' : 'unused' }}" data-search="{{ item.name }} {{ item.reference }} {{ item.author }}">
             <td>{{ ui.thumb(null, item.reference, item.name, item.reference, path('admin_icon_edit', {id: item.id})) }}</td>
             <td data-label="{{ 'columns.icon_pack'|trans({}, 'admin_messages') }}">{{ ui.badge(('website_icon.packs.' ~ item.pack.value)|trans({}, 'admin_messages')) }}</td>
             <td data-label="{{ 'columns.icon_usage'|trans({}, 'admin_messages') }}">{{ 'website_icon.usage'|trans({count: usage}, 'admin_messages') }}</td>

@@ -1518,10 +1518,20 @@ icon_pack:
     toggle: "Proposer {name} dans les choix d’icône"
     empty: Aucune icône ajoutée
     included: Incluses
+    filters:
+        status: Filtrer par état
+        origin: Filtrer par origine
+        all_status: Tous les états
+        active: Actifs
+        inactive: Inactifs
+        all_origin: Toutes les origines
+        builtin: Inclus dans le site
+        installed: Installés depuis un CDN
     index:
         title: Icônes
         lead: Les packs actifs sont proposés dans tous les choix d’icône du site.
         create: Installer un pack
+        search: Rechercher un pack
         empty: Aucun pack pour le moment.
     form:
         title: Installer un pack
@@ -1558,6 +1568,15 @@ website_icon:
     packs:
         flaticon: Flaticon
         svg: SVG
+    filters:
+        pack: Filtrer par pack
+        usage: Filtrer par utilisation
+        all_pack: Tous les packs
+        flaticon: Flaticon
+        svg: SVG
+        all_usage: Toutes les utilisations
+        used: Utilisées
+        unused: Pas utilisées
     fields:
         file: Fichier SVG
         file_choose: Cliquez ou déposez un fichier SVG
@@ -1569,6 +1588,7 @@ website_icon:
         title: Mes icônes SVG et Flaticon
         lead: Les icônes que vous ajoutez une par une, à côté des packs installés.
         create: Ajouter une icône
+        search: Rechercher une icône
         empty: Aucune icône ajoutée pour le moment.
     create:
         title: Nouvelle icône

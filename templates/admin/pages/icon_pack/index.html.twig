@@ -1,6 +1,8 @@
 {% extends 'admin/layouts/_list_layout.html.twig' %}
 
 {% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
 
 {% set resource = 'icon_pack' %}
 {% set columns = ['icon_pack', 'icon_total', 'icon_license', 'icon_usage', 'icon_enabled'] %}
@@ -12,10 +14,28 @@
     </a>
 {% endblock %}
 
+{% block filters %}
+    {% if rows is not empty %}
+        <div class="admin-search">
+            {{ search.field('admin-search', 'admin-list', 'icon_pack.index.search'|trans({}, 'admin_messages'), null, 'icon-pack-status, #icon-pack-origin') }}
+            {{ search_select.filter('icon-pack-status', 'icon_pack.filters.status'|trans({}, 'admin_messages'), [
+                {value: '', label: 'icon_pack.filters.all_status'|trans({}, 'admin_messages')},
+                {value: 'active', label: 'icon_pack.filters.active'|trans({}, 'admin_messages')},
+                {value: 'inactive', label: 'icon_pack.filters.inactive'|trans({}, 'admin_messages')},
+            ]) }}
+            {{ search_select.filter('icon-pack-origin', 'icon_pack.filters.origin'|trans({}, 'admin_messages'), [
+                {value: '', label: 'icon_pack.filters.all_origin'|trans({}, 'admin_messages')},
+                {value: 'builtin', label: 'icon_pack.filters.builtin'|trans({}, 'admin_messages')},
+                {value: 'installed', label: 'icon_pack.filters.installed'|trans({}, 'admin_messages')},
+            ]) }}
+        </div>
+    {% endif %}
+{% endblock %}
+
 {% block rows %}
     {% for row in rows %}
         {% set pack = row.pack %}
-        <tr>
+        <tr data-list-item data-filter="{{ pack.enabled ? 'active' : 'inactive' }} {{ pack.installed ? 'installed' : 'builtin' }}" data-search="{{ pack.name }} {{ pack.slug }} {{ pack.author }} {{ pack.license }}">
             <td>
                 <div class="icon-pack">
                     <span class="my-event__title">{{ pack.name }}{% if pack.version %} <span class="icon-pack__version">{{ pack.version }}</span>{% endif %}</span>
