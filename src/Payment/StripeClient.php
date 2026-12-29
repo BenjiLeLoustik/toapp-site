@@ -114,6 +114,22 @@ class StripeClient
         return is_array($data['data'][0] ?? null) ? $data['data'][0] : null;
     }
 
+    public function paymentFee(PaymentMode $mode, string $payment): ?int
+    {
+        $data = $this->call($mode, 'GET', 'payment_intents/' . rawurlencode($payment) . '?' . http_build_query([
+            'expand' => ['latest_charge.balance_transaction'],
+        ]));
+        $transaction = $data['latest_charge']['balance_transaction'] ?? null;
+
+        if (!is_array($transaction) || !isset($transaction['fee'])) {
+            return null;
+        }
+
+        $rate = (float) ($transaction['exchange_rate'] ?? 0);
+
+        return (int) round((int) $transaction['fee'] / ($rate > 0 ? $rate : 1));
+    }
+
     public function expireSession(PaymentMode $mode, string $id): array
     {
         return $this->call($mode, 'POST', 'checkout/sessions/' . rawurlencode($id) . '/expire');

@@ -51,6 +51,9 @@ class TikoPurchase
     #[ORM\Column(nullable: true)]
     private ?DateTimeImmutable $paidAt = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?int $stripeFee = null;
+
     #[ORM\Column]
     private int $refunded = 0;
 
@@ -148,6 +151,18 @@ class TikoPurchase
         $this->status = PurchaseStatus::Paid;
         $this->paymentId = $paymentId;
         $this->paidAt = new DateTimeImmutable();
+
+        return $this;
+    }
+
+    public function getStripeFee(): ?int
+    {
+        return $this->stripeFee;
+    }
+
+    public function setStripeFee(int $stripeFee): static
+    {
+        $this->stripeFee = max(0, $stripeFee);
 
         return $this;
     }

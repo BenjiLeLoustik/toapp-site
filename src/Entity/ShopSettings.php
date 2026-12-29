@@ -43,6 +43,36 @@ class ShopSettings implements TranslatableInterface
     #[ORM\Column]
     private bool $storeOpen = false;
 
+    #[ORM\Column]
+    private int $vatRate = 0;
+
+    #[ORM\Column]
+    private int $taxRate = 0;
+
+    public function getVatRate(): int
+    {
+        return $this->vatRate;
+    }
+
+    public function setVatRate(int $vatRate): static
+    {
+        $this->vatRate = $vatRate;
+
+        return $this;
+    }
+
+    public function getTaxRate(): int
+    {
+        return $this->taxRate;
+    }
+
+    public function setTaxRate(int $taxRate): static
+    {
+        $this->taxRate = $taxRate;
+
+        return $this;
+    }
+
     public function isStoreOpen(): bool
     {
         return $this->storeOpen;

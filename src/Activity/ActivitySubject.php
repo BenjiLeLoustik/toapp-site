@@ -21,6 +21,7 @@ use App\Entity\EstablishmentType;
 use App\Entity\Event;
 use App\Entity\EventReport;
 use App\Entity\EventReservation;
+use App\Entity\Expense;
 use App\Entity\Newsletter;
 use App\Entity\NewsletterSubscriber;
 use App\Entity\Product;
@@ -88,6 +89,7 @@ class ActivitySubject
             AdminPermission::ServiceRequests => ServiceRequest::class,
             AdminPermission::ProviderReviews => ProviderReview::class,
             AdminPermission::Users, AdminPermission::Wallets => User::class,
+            AdminPermission::Expenses => Expense::class,
             AdminPermission::StoreOrders => StoreOrder::class,
             AdminPermission::StoreProducts => Product::class,
             AdminPermission::StoreCategories => ProductCategory::class,
@@ -127,7 +129,7 @@ class ActivitySubject
             $entity instanceof ServiceRequest => $entity->getProviderName() . ' · ' . $entity->getEventTitle(),
             $entity instanceof UserReport => $entity->getTargetName(),
             $entity instanceof UserVote => $entity->getTarget()?->getFullName(),
-            $entity instanceof Establishment, $entity instanceof Provider, $entity instanceof Product, $entity instanceof ProductCategory, $entity instanceof ShippingZone => $entity->getName(),
+            $entity instanceof Establishment, $entity instanceof Provider, $entity instanceof Expense, $entity instanceof Product, $entity instanceof ProductCategory, $entity instanceof ShippingZone => $entity->getName(),
             $entity instanceof EstablishmentReview => $entity->getEstablishment()?->getName(),
             $entity instanceof User => $entity->getFullName() ?: $entity->getEmail(),
             $entity instanceof Article, $entity instanceof WebsiteMaintenance, $entity instanceof WebsitePage => $entity->translate()?->getTitle(),

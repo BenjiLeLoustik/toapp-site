@@ -7,6 +7,7 @@
 @import "./components/_Sortable.css";
 @import "./components/_PhotoGrid.css";
 @import "./pages/dashboard/_index.css";
+@import "./pages/dashboard/_revenue.css";
 @import "./pages/task/_task.css";
 @import "./pages/article/_article.css";
 @import "./pages/user/_show.css";

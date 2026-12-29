@@ -464,3 +464,6 @@ store:
     content_required: Écrivez le contenu à envoyer au membre.
     status_changed: Le statut de cette commande a changé entre-temps. Vérifiez-la avant de continuer.
     content_missing: Envoyez d’abord le contenu numérique de cette commande.
+
+expense:
+    not_found: Cette dépense n’existe pas.

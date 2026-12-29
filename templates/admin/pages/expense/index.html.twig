@@ -1,0 +1,55 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'expense' %}
+{% set create = 'admin_expense_create' %}
+{% set columns = ['expense', 'recurrence', 'date', 'amount'] %}
+{% set searching = query or category or recurrence or period %}
+
+{% block filters %}
+    <dl class="admin-wallet-stats admin-wallet-stats--three">
+        {{ ui.stat('calendar-days', 'expense.index.month'|trans({}, 'admin_messages'), summary.month|money(currency), null) }}
+        {{ ui.stat('history', 'expense.index.year'|trans({}, 'admin_messages'), summary.year|money(currency), null) }}
+        {{ ui.stat('receipt', 'expense.index.total'|trans({}, 'admin_messages'), summary.total|money(currency), null) }}
+    </dl>
+
+    {% set category_choices = [{value: '', label: 'expense.index.all_categories'|trans({}, 'admin_messages')}] %}
+    {% for item in categories %}{% set category_choices = category_choices|merge([{value: item.value, label: item|trans_enum}]) %}{% endfor %}
+    {% set recurrence_choices = [{value: '', label: 'expense.index.all_recurrences'|trans({}, 'admin_messages')}] %}
+    {% for item in recurrences %}{% set recurrence_choices = recurrence_choices|merge([{value: item.value, label: item|trans_enum}]) %}{% endfor %}
+    {% set period_choices = [{value: '', label: 'tiko_history.all_periods'|trans}] %}
+    {% for item in periods %}{% set period_choices = period_choices|merge([{value: item.value, label: item|trans_enum}]) %}{% endfor %}
+
+    {{ ui.search(query, 'expense.index.search'|trans({}, 'admin_messages'), {}, [
+        {name: 'category', value: category, label: 'expense.form.category'|trans({}, 'admin_messages'), choices: category_choices},
+        {name: 'recurrence', value: recurrence, label: 'expense.form.recurrence'|trans({}, 'admin_messages'), choices: recurrence_choices},
+        {name: 'period', value: period, label: 'tiko_history.period'|trans, choices: period_choices},
+    ]) }}
+{% endblock %}
+
+{% block rows %}
+    {% for expense in rows %}
+        {% set url = path('admin_expense_edit', {id: expense.id}) %}
+
+        <tr>
+            <td>{{ ui.thumb(null, expense.category.icon, expense.name, expense.category|trans_enum, url) }}</td>
+            <td data-label="{{ 'columns.recurrence'|trans({}, 'admin_messages') }}">{{ expense.recurrence|trans_enum }}</td>
+            <td data-label="{{ 'columns.date'|trans({}, 'admin_messages') }}">
+                <div class="purchase-state">
+                    {{ expense.spentOn|format_date }}
+                    {% if expense.endsOn %}<small>{{ 'expense.index.until'|trans({date: expense.endsOn|format_date}, 'admin_messages') }}</small>{% endif %}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.amount'|trans({}, 'admin_messages') }}"><bdi>{{ expense.amount|money(currency) }}</bdi></td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(url) }}
+                    {{ ui.remove('delete-' ~ expense.id, path('admin_expense_delete', {id: expense.id}), 'expense.delete.title'|trans({}, 'admin_messages'), 'expense.delete.text'|trans({name: expense.name}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_expense_index', page, {q: query, category: category, recurrence: recurrence, period: period}) }}{% endblock %}

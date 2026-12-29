@@ -22,6 +22,8 @@ class ShopSettingsForm extends AbstractAdminForm
 
     private const FEE_MAX = 50;
 
+    private const RATE_MAX = 100;
+
     private const DELAY_MAX = 180;
 
     private const STEP = 0.01;
@@ -45,6 +47,8 @@ class ShopSettingsForm extends AbstractAdminForm
         $this->checkbox($builder, 'withdrawalsOpen', 'fields.withdrawalsOpen_help');
         $this->number($builder, 'withdrawalMinimum', self::MINIMUM_MIN, self::MINIMUM_MAX, 'admin.withdrawal_minimum');
         $this->number($builder, 'withdrawalFee', 0, self::FEE_MAX, 'admin.withdrawal_fee');
+        $this->number($builder, 'vatRate', 0, self::RATE_MAX, 'admin.rate');
+        $this->number($builder, 'taxRate', 0, self::RATE_MAX, 'admin.rate');
         $builder->add('withdrawalDelay', IntegerType::class, [
             'label' => 'fields.withdrawalDelay',
             'help' => 'fields.withdrawalDelay_help',

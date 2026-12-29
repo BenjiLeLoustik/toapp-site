@@ -98,3 +98,16 @@ store_order_status:
     shipped: Expédiée
     delivered: Terminée
     cancelled: Annulée
+
+expense_category:
+    production: Fabrication
+    shipping: Envoi des colis
+    hosting: Hébergement
+    marketing: Publicité
+    bank: Banque et frais
+    other: Autre
+
+expense_recurrence:
+    once: Une seule fois
+    monthly: Tous les mois
+    yearly: Tous les ans

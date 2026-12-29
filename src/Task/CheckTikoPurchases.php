@@ -12,7 +12,7 @@ use NeoPHP\Package\Scheduler\Attribute\AsScheduledTask;
     name: 'shop:check-purchases',
     withoutOverlapping: true,
     overlapTtl: 60,
-    description: 'Check the pending Tiko purchases with Stripe and add the paid Tikos',
+    description: 'Check the pending Tiko purchases with Stripe and add the paid Tikos, then read the Stripe fees',
 )]
 class CheckTikoPurchases
 {
@@ -24,5 +24,6 @@ class CheckTikoPurchases
     public function __invoke(): void
     {
         $this->purchases->checkPending();
+        $this->purchases->updateFees();
     }
 }

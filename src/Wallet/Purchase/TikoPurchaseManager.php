@@ -42,6 +42,8 @@ class TikoPurchaseManager
 
     private const BATCH = 50;
 
+    private const FEE_FAILURES = 3;
+
     public const COMPLETED_EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.expired'];
 
     public function __construct(
@@ -156,6 +158,33 @@ class TikoPurchaseManager
                 $this->refresh($purchase);
             } catch (AppException) {
                 continue;
+            }
+        }
+    }
+
+    public function updateFees(): void
+    {
+        $purchases = $this->purchases->findWithoutFee(self::BATCH);
+        shuffle($purchases);
+        $failures = 0;
+
+        foreach ($purchases as $purchase) {
+            if (!$this->stripe->isConfigured($this->mode($purchase))) {
+                continue;
+            }
+
+            try {
+                $fee = $this->stripe->paymentFee($this->mode($purchase), $purchase->getPaymentId());
+            } catch (AppException) {
+                if (++$failures >= self::FEE_FAILURES) {
+                    return;
+                }
+
+                continue;
+            }
+
+            if ($fee !== null) {
+                $this->purchases->saveFee($purchase, $fee);
             }
         }
     }

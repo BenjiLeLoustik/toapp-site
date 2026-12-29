@@ -41,6 +41,8 @@ class ShopSettingsManager
             'withdrawalMinimum' => MoneyHelper::fromMinor($settings->getWithdrawalMinimum(), TikoFormatter::DECIMALS),
             'withdrawalDelay' => $settings->getWithdrawalDelay(),
             'withdrawalFee' => MoneyHelper::fromMinor($settings->getWithdrawalFee(), self::RATE_DECIMALS),
+            'vatRate' => MoneyHelper::fromMinor($settings->getVatRate(), self::RATE_DECIMALS),
+            'taxRate' => MoneyHelper::fromMinor($settings->getTaxRate(), self::RATE_DECIMALS),
         ];
     }
 
@@ -54,7 +56,9 @@ class ShopSettingsManager
                 ->setWithdrawalsOpen((bool) $data['withdrawalsOpen'])
                 ->setWithdrawalMinimum(MoneyHelper::toMinor($data['withdrawalMinimum'], TikoFormatter::DECIMALS))
                 ->setWithdrawalDelay((int) $data['withdrawalDelay'])
-                ->setWithdrawalFee(MoneyHelper::toMinor($data['withdrawalFee'], self::RATE_DECIMALS)),
+                ->setWithdrawalFee(MoneyHelper::toMinor($data['withdrawalFee'], self::RATE_DECIMALS))
+                ->setVatRate(MoneyHelper::toMinor($data['vatRate'], self::RATE_DECIMALS))
+                ->setTaxRate(MoneyHelper::toMinor($data['taxRate'], self::RATE_DECIMALS)),
             true,
         );
     }

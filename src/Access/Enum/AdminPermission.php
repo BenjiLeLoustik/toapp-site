@@ -22,6 +22,7 @@ enum AdminPermission: string
     case StoreZones = 'admin.store_zones';
     case TikoPurchases = 'admin.tiko_purchases';
     case TikoWithdrawals = 'admin.tiko_withdrawals';
+    case Expenses = 'admin.expenses';
     case TikoPacks = 'admin.tiko_packs';
     case Boosts = 'admin.boosts';
     case BoostOffers = 'admin.boost_offers';
@@ -95,7 +96,7 @@ enum AdminPermission: string
             self::Events, self::Categories, self::Reservations, self::Reports, self::Reviews => 'events',
             self::Users, self::MemberReports, self::Wallets => 'users',
             self::StoreOrders, self::StoreProducts, self::StoreCategories, self::StoreZones => 'store',
-            self::TikoPurchases, self::TikoWithdrawals, self::TikoPacks, self::Boosts, self::BoostOffers, self::ShopSettings => 'shop',
+            self::TikoPurchases, self::TikoWithdrawals, self::Expenses, self::TikoPacks, self::Boosts, self::BoostOffers, self::ShopSettings => 'shop',
             self::Establishments, self::EstablishmentTypes, self::EstablishmentAmenities, self::EstablishmentReviews => 'professionals',
             self::Providers, self::ProviderCategories, self::ServiceRequests, self::ProviderReviews => 'providers',
             self::Articles, self::BlogCategories, self::Pages => 'content',
@@ -123,6 +124,7 @@ enum AdminPermission: string
             self::StoreZones => Icon::Truck,
             self::TikoPurchases => Icon::Receipt,
             self::TikoWithdrawals => Icon::Landmark,
+            self::Expenses => Icon::ScrollText,
             self::TikoPacks => Icon::ShoppingBag,
             self::Boosts => Icon::Rocket,
             self::BoostOffers => Icon::Tags,
@@ -183,6 +185,7 @@ enum AdminPermission: string
             self::StoreZones => 'admin_store_zone_index',
             self::TikoPurchases => 'admin_tiko_purchase_index',
             self::TikoWithdrawals => 'admin_tiko_withdrawal_index',
+            self::Expenses => 'admin_expense_index',
             self::TikoPacks => 'admin_tiko_pack_index',
             self::Boosts => 'admin_boost_index',
             self::BoostOffers => 'admin_offer_index',

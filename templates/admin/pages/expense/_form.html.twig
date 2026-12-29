@@ -1,0 +1,17 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+
+{% set resource = 'expense' %}
+{% set back = path('admin_expense_index') %}
+
+{% block fields %}
+    {{ field.row(view.name) }}
+    <div class="pack-form">
+        {{ field.row(view.category) }}
+        {{ field.row(view.amount) }}
+        {{ field.row(view.recurrence) }}
+        {{ field.row(view.spentOn) }}
+        <div data-condition="{{ view.recurrence.vars.full_name }}" data-condition-value="monthly yearly">{{ field.row(view.endsOn) }}</div>
+    </div>
+{% endblock %}

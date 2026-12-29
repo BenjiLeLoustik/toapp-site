@@ -1,0 +1,173 @@
+@layer components {
+    .revenue-layout {
+        @apply grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem];
+    }
+
+    .revenue-legend {
+        @apply flex flex-wrap gap-x-5 gap-y-2 text-sm text-foreground;
+    }
+
+    .revenue-legend__item {
+        @apply flex items-center gap-2 before:w-5 before:content-[''];
+    }
+
+    .revenue-legend__item--total::before {
+        @apply border-t-2 border-dashed border-muted;
+    }
+
+    .revenue-legend__item--real::before {
+        @apply border-t-2 border-primary;
+    }
+
+    .revenue-legend__item--gap::before {
+        @apply h-3 rounded-sm bg-primary/15;
+    }
+
+    .revenue-chart {
+        @apply flex h-72 gap-3 pt-2 pb-8;
+    }
+
+    .revenue-chart__scale {
+        @apply relative w-16 shrink-0 text-end text-xs text-muted tabular-nums;
+
+        & span {
+            @apply absolute end-0 -translate-y-1/2 whitespace-nowrap;
+        }
+    }
+
+    .revenue-chart__plot {
+        @apply relative min-w-0 flex-1;
+    }
+
+    .revenue-chart__grid {
+        @apply absolute inset-x-0 border-t border-border;
+    }
+
+    .revenue-chart__grid--zero {
+        @apply border-muted;
+    }
+
+    .revenue-chart__lines {
+        @apply absolute inset-0 size-full overflow-visible rtl:-scale-x-100;
+    }
+
+    .revenue-chart__gap {
+        @apply fill-primary/15;
+    }
+
+    .revenue-chart__line {
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+    }
+
+    .revenue-chart__line--total {
+        @apply stroke-muted;
+        stroke-dasharray: 6 5;
+    }
+
+    .revenue-chart__line--real {
+        @apply stroke-primary;
+    }
+
+    .revenue-chart__slots {
+        @apply absolute inset-0 flex;
+    }
+
+    .revenue-chart__slot {
+        @apply relative min-w-0 flex-1;
+
+        &:hover::before {
+            @apply absolute inset-y-0 left-1/2 border-s border-muted content-[''];
+        }
+    }
+
+    .revenue-chart__dot {
+        @apply absolute left-1/2 hidden size-2.5 -translate-1/2 rounded-full ring-2 ring-surface;
+
+        .revenue-chart__slot:hover & {
+            @apply block;
+        }
+    }
+
+    .revenue-chart__dot--total {
+        @apply bg-muted;
+    }
+
+    .revenue-chart__dot--real {
+        @apply bg-primary;
+    }
+
+    .revenue-chart__tip {
+        @apply pointer-events-none absolute top-0 left-1/2 z-10 hidden w-max -translate-x-1/2 flex-col gap-1 rounded-xl border border-border bg-surface px-3 py-2 text-xs text-muted shadow-lg;
+
+        .revenue-chart__slot:hover & {
+            @apply flex;
+        }
+
+        .revenue-chart__slot--start & {
+            @apply start-full end-auto ms-2 translate-x-0;
+        }
+
+        .revenue-chart__slot--end & {
+            @apply start-auto end-full me-2 translate-x-0;
+        }
+    }
+
+    .revenue-chart__value {
+        @apply flex justify-between gap-4;
+
+        & strong {
+            @apply text-foreground tabular-nums;
+        }
+    }
+
+    .revenue-data {
+        @apply mt-4 max-h-80 overflow-auto;
+
+        & table {
+            @apply w-full text-sm tabular-nums;
+        }
+
+        & th,
+        & td {
+            @apply border-b border-border px-2 py-2 text-end font-normal whitespace-nowrap first:text-start;
+        }
+
+        & thead th {
+            @apply font-semibold text-foreground;
+        }
+    }
+
+    .revenue-statement {
+        @apply flex flex-col divide-y divide-border text-sm;
+
+        & > div {
+            @apply flex items-baseline justify-between gap-4 py-2.5 first:pt-0;
+        }
+
+        & dt {
+            @apply text-muted;
+        }
+
+        & dd {
+            @apply shrink-0 font-semibold tabular-nums text-foreground;
+        }
+    }
+
+    .revenue-statement__total {
+        & dt {
+            @apply font-semibold text-foreground;
+        }
+
+        & dd {
+            @apply font-heading text-xl font-bold;
+        }
+    }
+
+    .revenue-statement__empty {
+        @apply opacity-60;
+    }
+}

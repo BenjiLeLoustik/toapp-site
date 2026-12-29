@@ -1,6 +1,7 @@
 title: Administration
 
 menu:
+    expenses: Dépenses
     label: Menu d’administration
     dashboard: Tableau de bord
     tasks: Tâches
@@ -121,6 +122,8 @@ state:
     no: "Non"
 
 columns:
+    expense: Dépense
+    recurrence: Répétition
     store_category: Rayon
     order: Commande
     product: Article
@@ -262,6 +265,10 @@ editor:
     preview: Aperçu
 
 fields:
+    vatRate: TVA (%)
+    vatRate_help: Taux compris dans vos prix, par exemple 20. 0 si vous n’êtes pas soumis à la TVA.
+    taxRate: Impôts et cotisations (%)
+    taxRate_help: Part de vos ventes hors TVA à mettre de côté. 0 pour ne rien déduire.
     pack: Pack
     svg: Dessin SVG
     colored: Garder les couleurs d’origine
@@ -989,6 +996,11 @@ activity:
         manager: Gérant
         employee: Salarié
     fields:
+        vatRate: TVA (%)
+        taxRate: Impôts et cotisations (%)
+        recurrence: Répétition
+        spentOn: Date de la dépense
+        endsOn: Fin de la répétition
         storeOpen: Boutique ouverte
         stock: Stock
         size: Taille
@@ -1409,6 +1421,7 @@ role:
         gray: Gris
         custom: Personnalisé
     access:
+        expenses: Ajouter, modifier et supprimer les dépenses du site.
         events: Voir, modifier, annuler et supprimer les évènements.
         establishments: Vérifier les demandes de pages professionnelles, les valider, les refuser ou les suspendre.
         establishment_types: Gérer les types d’établissements proposés aux professionnels.
@@ -1881,14 +1894,29 @@ dashboard:
         recent_errors: Aucune erreur dans les logs.
     money:
         test: Paiements de test
+        total: Revenu total
+        real: Revenu réel
+        expenses: Dépenses
         received: Argent encaissé
-        earned: Gains du site
         paid: Reversé aux membres
         circulating: Tikos en circulation
-        total: "{amount} depuis le début"
+        since: "{amount} depuis le début"
         value: "soit {amount}"
-        chart: Argent encaissé
-        help: Les gains du site regroupent la boutique, les mises en avant et les commissions sur les virements. Les Tikos en circulation peuvent encore être dépensés ou demandés en virement. Les frais de Stripe ne sont pas déduits.
+        chart: Revenu total et revenu réel
+        cumulative: Cumulé sur la période
+        gap: Écart
+        statement: Du revenu total au revenu réel
+        rates: TVA et impôts
+        lines:
+            offered: Payé avec des Tikos offerts ou remisés
+            test: Payé avec des Tikos de test
+            converted: Tikos non payés versés en euros
+            stripe: Frais de Stripe
+            expenses: Dépenses
+            vat: TVA (estimation)
+            taxes: Impôts et cotisations (estimation)
+        unknown_fees: "{count, plural, one {Les frais de Stripe d’un achat ne sont pas encore connus.} other {Les frais de Stripe de # achats ne sont pas encore connus.}}"
+        help: Le revenu total regroupe la boutique, les mises en avant, les commissions sur les virements et les soldes perdus. Quand un membre dépense, ses Tikos offerts sont utilisés en premier.
     shortcuts:
         article: Écrire un article
         newsletter: Écrire une newsletter
@@ -1905,7 +1933,7 @@ dashboard:
             description: "Les boutons pour écrire un article, une newsletter, créer un compte…"
         revenue:
             label: Chiffre d’affaires
-            description: "L’argent encaissé avec les Tikos, les gains du site et les Tikos en circulation."
+            description: "Le revenu total, le revenu réel, l’argent encaissé et les Tikos en circulation."
         reservations:
             label: Réservations
             description: "Le nombre de réservations sur la période."
@@ -2443,6 +2471,9 @@ task_space:
         text: "« {name} » sera supprimé. {count, plural, =0 {Aucune tâche n’est concernée.} one {La tâche qu’il contient restera, sans espace.} other {Les # tâches qu’il contient resteront, sans espace.}}"
 
 shop:
+    taxes:
+        title: TVA et impôts
+        help: Ces taux servent seulement à estimer le revenu réel sur le tableau de bord. Ils ne remplacent pas votre comptabilité.
     saved: Les réglages de la boutique sont enregistrés.
     index:
         title: Réglages des Tikos
@@ -2853,3 +2884,47 @@ store_order:
         restock: Remettre les articles en stock
         restock_help: Décochez si les articles sont perdus ou abîmés.
         submit: Annuler et rembourser
+
+expense:
+    created: La dépense est ajoutée.
+    saved: La dépense est enregistrée.
+    deleted: La dépense est supprimée.
+    index:
+        title: Dépenses
+        lead: Fabrication, envois, hébergement… Elles sont retirées du revenu réel sur le tableau de bord.
+        create: Ajouter une dépense
+        search: Rechercher une dépense
+        empty: Aucune dépense pour le moment.
+        month: Ce mois-ci
+        year: Cette année
+        total: Depuis le début
+        all_categories: Toutes les catégories
+        all_recurrences: Toutes les répétitions
+        until: "Jusqu’au {date}"
+    category:
+        production: Fabrication
+        shipping: Envoi des colis
+        hosting: Hébergement
+        marketing: Publicité
+        bank: Banque et frais
+        other: Autre
+    recurrence:
+        once: Une seule fois
+        monthly: Tous les mois
+        yearly: Tous les ans
+    form:
+        name: Nom
+        category: Catégorie
+        amount: Montant en euros
+        amount_help: Le montant payé. Si vous récupérez la TVA, indiquez le prix hors taxes.
+        recurrence: Répétition
+        spentOn: Date
+        spentOn_help: Pour une dépense répétée, la date du premier paiement.
+        endsOn: Fin
+        endsOn_help: Laissez vide si la dépense continue.
+    create:
+        title: Nouvelle dépense
+        submit: Ajouter la dépense
+    delete:
+        title: Supprimer la dépense
+        text: "« {name} » sera supprimée, et tous ses paiements seront retirés des calculs. Pour arrêter une dépense répétée, indiquez plutôt une date de fin." 

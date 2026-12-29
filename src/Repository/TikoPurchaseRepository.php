@@ -51,6 +51,26 @@ class TikoPurchaseRepository extends AbstractRepository
             ->getResult();
     }
 
+    public function findWithoutFee(int $limit): array
+    {
+        return $this->createQueryBuilder('p')
+            ->where('p.status = :paid')
+            ->andWhere('p.paymentId IS NOT NULL')
+            ->andWhere('p.stripeFee IS NULL')
+            ->setParameter('paid', PurchaseStatus::Paid->value)
+            ->orderBy('p.id', 'DESC')
+            ->setMaxResults($limit)
+            ->getResult();
+    }
+
+    public function saveFee(TikoPurchase $purchase, int $fee): void
+    {
+        $this->orm->getConnection()->executeStatement(
+            'UPDATE `tiko_purchase` SET `stripe_fee` = :fee WHERE `id` = :id',
+            ['fee' => max(0, $fee), 'id' => $purchase->getId()],
+        );
+    }
+
     public function lock(TikoPurchase $purchase): void
     {
         $this->orm->getConnection()->fetchOne(

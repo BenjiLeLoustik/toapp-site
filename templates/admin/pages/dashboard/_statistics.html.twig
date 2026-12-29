@@ -16,11 +16,7 @@
     </a>
 {% endmacro %}
 
-{% macro amount(value, currency) %}
-    {{- currency ? value|money(currency, trim: true) : value|compact -}}
-{% endmacro %}
-
-{% macro columns(id, trend, period, title, total, currency = null) %}
+{% macro columns(id, trend, period, title, total) %}
     {% set scale = trend.scale %}
     {% set size = trend.points|length %}
 
@@ -32,13 +28,13 @@
 
         {% if trend.value > 0 %}
             <div class="chart" aria-hidden="true">
-                <div class="chart__scale"><span>{{ currency ? _self.amount(scale, currency) : scale }}</span><span>{{ currency ? _self.amount((scale / 2)|round, currency) : scale / 2 }}</span><span>{{ currency ? _self.amount(0, currency) : 0 }}</span></div>
+                <div class="chart__scale"><span>{{ scale }}</span><span>{{ scale / 2 }}</span><span>0</span></div>
                 <ol class="chart__plot">
                     {% for point in trend.points %}
                         {% set zone = point.date.getTimezone().getName() %}
                         <li class="chart__slot{{ loop.index0 < size / 4 ? ' chart__slot--start' : (loop.index0 >= size * 3 / 4 ? ' chart__slot--end') }}">
                             <span class="chart__bar" style="height: {{ (point.value / scale * 100)|round(2) }}%"></span>
-                            <span class="chart__tip"><strong>{{ _self.amount(point.value, currency) }}</strong>{{ point.date|format_datetime(pattern: period.longPattern, timezone: zone) }}</span>
+                            <span class="chart__tip"><strong>{{ point.value|compact }}</strong>{{ point.date|format_datetime(pattern: period.longPattern, timezone: zone) }}</span>
                             {% if loop.index0 % period.labelInterval == 0 %}<span class="chart__label">{{ point.date|format_datetime(pattern: period.shortPattern, timezone: zone) }}</span>{% endif %}
                         </li>
                     {% endfor %}
@@ -51,7 +47,7 @@
                     {% for point in trend.points %}
                         <div class="chart-data__item{{ point.value > 0 ? ' chart-data__item--filled' }}">
                             <dt>{{ point.date|format_datetime(pattern: period.value == '12m' ? period.longPattern : period.shortPattern, timezone: point.date.getTimezone().getName()) }}</dt>
-                            <dd>{{ _self.amount(point.value, currency) }}</dd>
+                            <dd>{{ point.value|compact }}</dd>
                         </div>
                     {% endfor %}
                 </dl>

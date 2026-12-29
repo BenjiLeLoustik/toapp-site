@@ -46,6 +46,7 @@ enum Icon: string
     case Flag = 'flag';
     case Flame = 'flame';
     case Folder = 'folder';
+    case Globe = 'globe';
     case HandCoins = 'hand-coins';
     case Handshake = 'handshake';
     case Heart = 'heart';

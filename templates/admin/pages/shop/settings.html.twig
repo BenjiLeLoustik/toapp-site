@@ -90,4 +90,13 @@
         </div>
         <p class="admin-note">{{ icon('info') }}{{ 'shop.withdrawals.help'|trans({}, 'admin_messages') }}</p>
     </section>
+
+    <section class="admin-card" aria-labelledby="shop-taxes-title">
+        <h2 id="shop-taxes-title" class="admin-card__title">{{ 'shop.taxes.title'|trans({}, 'admin_messages') }}</h2>
+        <div class="pack-form">
+            {{ field.row(view.vatRate) }}
+            {{ field.row(view.taxRate) }}
+        </div>
+        <p class="admin-note">{{ icon('info') }}{{ 'shop.taxes.help'|trans({}, 'admin_messages') }}</p>
+    </section>
 {% endblock %}

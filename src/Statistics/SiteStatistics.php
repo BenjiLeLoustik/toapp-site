@@ -80,7 +80,7 @@ class SiteStatistics
         return $period->start(new DateTimeImmutable('today'));
     }
 
-    public function trend(StatisticsPeriod $period, array $days): Trend
+    private function trend(StatisticsPeriod $period, array $days): Trend
     {
         $today = new DateTimeImmutable('today');
         $start = $period->start($today);

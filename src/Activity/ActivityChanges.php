@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Activity;
 
 use App\Entity\BoostOffer;
+use App\Entity\Expense;
 use App\Entity\Product;
 use App\Entity\ProductVariant;
 use App\Entity\ShippingRate;
@@ -36,7 +37,8 @@ class ActivityChanges
     private const AMOUNTS = [
         BoostOffer::class => ['price'],
         TikoPack::class => ['tikos', 'price', 'discount'],
-        ShopSettings::class => ['withdrawalMinimum', 'withdrawalFee'],
+        ShopSettings::class => ['withdrawalMinimum', 'withdrawalFee', 'vatRate', 'taxRate'],
+        Expense::class => ['amount'],
         Product::class => ['price'],
         ProductVariant::class => ['price'],
         ShippingRate::class => ['price'],

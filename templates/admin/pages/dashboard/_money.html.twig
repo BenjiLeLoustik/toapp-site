@@ -1,7 +1,8 @@
 {% import 'admin/components/_ui.html.twig' as ui %}
-{% import 'admin/pages/dashboard/_statistics.html.twig' as statistics %}
+{% import 'admin/pages/dashboard/_revenue.html.twig' as revenue_ui %}
 
 {% set currency = data.currency %}
+{% set revenue = data.revenue %}
 
 <section class="dashboard-money" aria-labelledby="dashboard-money-title">
     <header class="dashboard-head">
@@ -12,18 +13,21 @@
         <a href="{{ path('admin_tiko_purchase_index') }}">{{ 'dashboard.see_all'|trans({}, 'admin_messages') }}</a>
     </header>
 
-    <dl class="admin-wallet-stats admin-wallet-stats--four">
+    <dl class="admin-wallet-stats admin-wallet-stats--three">
         {% for name, item in {
-            received: {icon: 'banknote', value: data.trend.value, total: data.received},
-            earned: {icon: 'trending-up', value: data.earned.period, total: data.earned.total},
+            total: {icon: 'trending-up', value: revenue.period.total, total: revenue.all.total},
+            real: {icon: 'badge-check', value: revenue.period.real, total: revenue.all.real},
+            expenses: {icon: 'receipt', value: revenue.period.sums.expenses, total: revenue.all.sums.expenses},
+            received: {icon: 'banknote', value: data.received.period, total: data.received.total},
             paid: {icon: 'landmark', value: data.paid.period, total: data.paid.total},
         } %}
-            {{ ui.stat(item.icon, ('dashboard.money.' ~ name)|trans({}, 'admin_messages'), item.value|money(currency), 'dashboard.money.total'|trans({amount: item.total|money(currency)}, 'admin_messages')) }}
+            {{ ui.stat(item.icon, ('dashboard.money.' ~ name)|trans({}, 'admin_messages'), item.value|money(currency), 'dashboard.money.since'|trans({amount: item.total|money(currency)}, 'admin_messages')) }}
         {% endfor %}
         {{ ui.stat('coins', 'dashboard.money.circulating'|trans({}, 'admin_messages'), data.circulating|tiko, 'dashboard.money.value'|trans({amount: data.circulating|money(currency)}, 'admin_messages')) }}
     </dl>
 
-    {{ statistics.columns('dashboard-money-chart', data.trend, period, 'dashboard.money.chart'|trans({}, 'admin_messages'), ('dashboard.chart.' ~ period.value)|trans({}, 'admin_messages'), currency) }}
-
-    <p class="admin-note">{{ icon('info') }}{{ 'dashboard.money.help'|trans({}, 'admin_messages') }}</p>
+    <div class="revenue-layout">
+        {{ revenue_ui.chart(revenue.chart, period, currency) }}
+        {{ revenue_ui.statement(revenue, currency) }}
+    </div>
 </section>
