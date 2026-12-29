@@ -10,6 +10,10 @@ home:
             events: "{count, plural, one {évènement à venir} other {évènements à venir}}"
             cities: "{count, plural, one {ville} other {villes}}"
             categories: "{count, plural, one {catégorie} other {catégories}}"
+    sponsored:
+        title: Évènements en avant
+        only: Il n’y a pas d’autre évènement dans cette zone pour le moment. Essayez une distance plus grande.
+        only_widest: Il n’y a pas d’autre évènement dans cette zone pour le moment.
     weekend:
         title: Ce week-end, on sort
         all: Tout le week-end
@@ -49,6 +53,7 @@ home:
         around: "Autour de {city}"
         radius: Dans un rayon de
         empty_city: "Aucun évènement à moins de {distance} de {city} pour le moment. Élargissez la zone ou découvrez les prochains évènements, partout."
+        empty_city_widest: "Aucun évènement à moins de {distance} de {city} pour le moment. Découvrez les prochains évènements, partout."
         empty_country: "Aucun évènement pour le moment dans votre pays ({country}). Voici les prochains évènements, partout."
         add_city: Indiquez votre ville pour voir en premier les évènements près de chez vous.
         add_city_distance: Indiquez votre ville pour voir les évènements autour de vous et leur distance.
@@ -438,7 +443,7 @@ my_event:
             stopped: Arrêtée
         rules:
             title: Comment ça marche ?
-            place: Votre évènement passe en tête de l’accueil, de la recherche, et des pages de sa catégorie et de sa ville.
+            place: Votre évènement a sa place dans « Évènements en avant » sur l’accueil. Il passe aussi en tête de la recherche et des pages de sa catégorie et de sa ville.
             badge: La mention « Sponsorisé » est affichée sur sa carte, pour que tout le monde soit informé.
             rotation: Jusqu’à 4 évènements remontent en même temps. S’il y en a plus, ils passent à tour de rôle.
             cancelled: Si vous annulez l’évènement, les jours non utilisés vous sont rendus en Tikos.
@@ -520,14 +525,19 @@ my_event:
                 label: Pourcentage
                 description: "Ex. : 20 % sur le total de la réservation."
             amount:
-                label: Montant
-                description: "Ex. : 5 de moins sur le total de la réservation."
+                label: "Montant en {unit}"
+                description: "Ex. : 5 {unit} de moins sur le total de la réservation."
         fields:
             code: Code
             code_placeholder: "Ex. : NOEL20"
             code_help: 3 à 20 lettres, chiffres ou tirets.
             type: Type de remise
             value: Remise
+            value_help:
+                percent: Un nombre entier, de 1 à 100.
+                on_site: "En {unit}, la devise de l’évènement. La remise ne dépasse jamais le total."
+                tiko: "En Tikos ({unit}), comme vos tarifs. La remise ne dépasse jamais le total."
+                both: "En {unit}, la devise de l’évènement. Si le participant paie en Tikos, la remise est convertie."
             expires_at: Valable jusqu’au
             expires_at_help: Facultatif, ce jour est inclus.
             max_uses: Nombre d’utilisations
@@ -1692,6 +1702,7 @@ review:
         5: Excellent
     trust:
         score: "Confiance {score} %"
+        percent: "{score} %"
         hint: "{count, plural, =0 {Pas encore d’avis} one {D’après # avis} other {D’après # avis}}"
         level:
             unknown: Pas encore d’avis

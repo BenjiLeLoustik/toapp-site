@@ -53,6 +53,14 @@
 
     .profile-head__action {
         @apply flex shrink-0 flex-wrap items-center gap-2;
+
+        & > :not(.btn--icon) {
+            @apply max-sm:grow;
+        }
+
+        & > form > .btn {
+            @apply max-sm:w-full;
+        }
     }
 
     .profile-flashes {
@@ -60,18 +68,22 @@
     }
 
     .profile-stats {
-        @apply mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none;
+        @apply mt-8 grid gap-2 sm:grid-cols-2 sm:gap-4 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none;
+
+        & > :last-child:nth-child(odd) {
+            @apply sm:max-lg:col-span-2;
+        }
     }
 
     .profile-stat {
-        @apply flex flex-col gap-1 rounded-3xl border border-border bg-surface p-5;
+        @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 rounded-2xl border border-border bg-surface px-5 py-3 sm:flex sm:flex-col sm:items-stretch sm:gap-1 sm:rounded-3xl sm:p-5;
 
         & dt {
-            @apply text-sm font-medium text-muted;
+            @apply text-sm font-medium text-foreground sm:text-muted;
         }
 
         & dd {
-            @apply m-0 font-heading text-3xl font-bold text-foreground tabular-nums;
+            @apply col-start-2 row-span-2 row-start-1 m-0 font-heading text-2xl font-bold text-foreground tabular-nums sm:text-3xl;
         }
 
         & .trust-badge {
@@ -79,7 +91,7 @@
         }
 
         & .profile-stat__hint {
-            @apply font-sans text-sm font-normal text-muted;
+            @apply col-start-1 row-span-1 row-start-2 font-sans text-xs font-normal text-muted sm:text-sm;
         }
     }
 
@@ -101,10 +113,6 @@
 
     .profile-bio {
         @apply max-w-prose text-base/relaxed wrap-anywhere text-foreground;
-    }
-
-    .profile-empty {
-        @apply text-base text-muted;
     }
 
     .profile-section__head {

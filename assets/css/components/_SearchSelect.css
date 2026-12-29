@@ -78,7 +78,15 @@
     }
 
     .search-select__option--clear {
-        @apply mb-1 border-b border-border font-medium text-muted;
+        @apply font-medium text-muted hover:text-foreground;
+
+        &.is-active {
+            @apply text-foreground;
+        }
+
+        & .lucide {
+            @apply visible text-current;
+        }
     }
 
     .search-select__label {
@@ -112,5 +120,9 @@
 
     .search-select__empty {
         @apply px-5 py-6 text-center text-sm text-muted;
+
+        .search-select__list:has(> :not([hidden])) + & {
+            @apply border-t border-border py-4;
+        }
     }
 }

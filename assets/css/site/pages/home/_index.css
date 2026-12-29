@@ -106,11 +106,23 @@
     }
 
     .home-section__head {
-        @apply mb-10 flex flex-wrap items-end justify-between gap-4;
+        @apply mb-6 flex items-center justify-between gap-4 sm:mb-10 sm:items-end;
+    }
+
+    .home-section__more {
+        & span {
+            @apply max-sm:sr-only;
+        }
+
+        & .lucide {
+            @apply sm:hidden;
+        }
+
+        @apply max-sm:size-11 max-sm:px-0;
     }
 
     .home-radius {
-        @apply -mt-4 mb-8 flex flex-wrap items-center gap-3;
+        @apply mb-6 flex flex-col gap-2 sm:-mt-4 sm:mb-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3;
     }
 
     .home-radius__label {
@@ -118,11 +130,12 @@
     }
 
     .home-radius__list {
-        @apply flex flex-wrap gap-2;
+        @apply flex gap-2 max-sm:-mx-6 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-6 max-sm:py-1 sm:flex-wrap;
+        scrollbar-width: none;
     }
 
     .home-radius__option {
-        @apply inline-flex h-9 items-center rounded-full border border-border bg-surface px-4 text-sm font-medium text-foreground no-underline transition-colors hover:border-primary hover:text-primary hover:no-underline;
+        @apply inline-flex h-9 items-center rounded-full border border-border bg-surface px-4 text-sm font-medium whitespace-nowrap text-foreground no-underline transition-colors hover:border-primary hover:text-primary hover:no-underline;
 
         &.is-active {
             @apply border-primary bg-primary text-primary-foreground hover:text-primary-foreground;
@@ -142,7 +155,7 @@
     }
 
     .home-section__title {
-        @apply font-heading text-3xl font-bold tracking-tight text-foreground md:text-4xl;
+        @apply font-heading text-2xl font-bold tracking-tight text-balance text-foreground sm:text-3xl md:text-4xl;
     }
 
     .home-section__eyebrow {

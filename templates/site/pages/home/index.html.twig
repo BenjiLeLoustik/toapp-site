@@ -86,6 +86,25 @@
     {% set place = nearby.locality ? nearby.locality.name : nearby.country %}
     {% set located = nearby.found ? nearby.query : {} %}
 
+    {% if sponsored is not empty %}
+        <section class="home-section" aria-labelledby="home-sponsored-title">
+            <div class="site-container">
+                <div class="home-section__head">
+                    <div>
+                        <p class="home-section__eyebrow" title="{{ 'event.card.sponsored_help'|trans }}"><i data-lucide="rocket"></i>{{ 'event.card.sponsored'|trans }}</p>
+                        <h2 id="home-sponsored-title" class="home-section__title">{{ 'home.sponsored.title'|trans }}</h2>
+                    </div>
+                </div>
+
+                <ul class="event-grid">
+                    {% for item in sponsored %}
+                        <li>{{ event.card(item.event, item.distance) }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+    {% endif %}
+
     {% if events is not empty or elsewhere or nearby.locality %}
         <section class="home-section" aria-labelledby="home-events-title">
             <div class="site-container">
@@ -96,13 +115,13 @@
                         {% endif %}
                         <h2 id="home-events-title" class="home-section__title">{{ 'home.events.title'|trans({period: website().period.current.label}) }}</h2>
                     </div>
-                    <a class="btn btn--secondary" href="{{ path('event_index', located) }}">{{ 'home.events.all'|trans }}</a>
+                    <a class="btn btn--secondary home-section__more" href="{{ path('event_index', located) }}"><span>{{ 'home.events.all'|trans }}</span><i data-lucide="arrow-right"></i></a>
                 </div>
 
                 {% if nearby.locality %}
                     <nav class="home-radius" aria-label="{{ 'home.nearby.radius'|trans }}">
                         <span class="home-radius__label">{{ 'home.nearby.radius'|trans }}</span>
-                        <ul class="home-radius__list">
+                        <ul class="home-radius__list" data-component="scroll-row">
                             {% for value, label in nearby.radii %}
                                 <li>
                                     <a class="home-radius__option{% if value == nearby.radius %} is-active{% endif %}" href="{{ path('home_index', {radius: value}) }}#home-events-title"{% if value == nearby.radius %} aria-current="true"{% endif %}>{{ label }}</a>
@@ -112,10 +131,12 @@
                     </nav>
                 {% endif %}
 
+                {% set widest = nearby.locality and nearby.radius == nearby.radii|keys|last %}
+
                 {% if place and not nearby.found %}
                     <p class="home-nearby-notice">
                         <i data-lucide="map-pin-off"></i>
-                        <span>{{ nearby.locality ? 'home.nearby.empty_city'|trans({city: place, distance: nearby.radii[nearby.radius]}) : 'home.nearby.empty_country'|trans({country: place}) }}</span>
+                        <span>{{ nearby.locality ? (widest ? 'home.nearby.empty_city_widest' : 'home.nearby.empty_city')|trans({city: place, distance: nearby.radii[nearby.radius]}) : 'home.nearby.empty_country'|trans({country: place}) }}</span>
                     </p>
                 {% elseif nearby.user and not nearby.locality %}
                     <p class="home-nearby-notice">
@@ -130,6 +151,13 @@
                             <li>{{ event.card(item.event, item.distance) }}</li>
                         {% endfor %}
                     </ul>
+                {% elseif sponsored is not empty %}
+                    {% if nearby.found %}
+                        <p class="home-nearby-notice">
+                            <i data-lucide="calendar-search"></i>
+                            <span>{{ (widest ? 'home.sponsored.only_widest' : 'home.sponsored.only')|trans }}</span>
+                        </p>
+                    {% endif %}
                 {% else %}
                     {{ period.elsewhere() }}
                 {% endif %}
@@ -145,7 +173,7 @@
                         <p class="home-section__eyebrow"><i data-lucide="party-popper"></i>{{ 'event.search.dates.weekend'|trans }}</p>
                         <h2 id="home-weekend-title" class="home-section__title">{{ 'home.weekend.title'|trans }}</h2>
                     </div>
-                    <a class="btn btn--secondary" href="{{ path('event_index', located|merge({date: 'weekend'})) }}">{{ 'home.weekend.all'|trans }}</a>
+                    <a class="btn btn--secondary home-section__more" href="{{ path('event_index', located|merge({date: 'weekend'})) }}"><span>{{ 'home.weekend.all'|trans }}</span><i data-lucide="arrow-right"></i></a>
                 </div>
 
                 <ul class="event-grid">
@@ -162,7 +190,7 @@
             <div class="site-container">
                 <div class="home-section__head">
                     <h2 id="home-categories-title" class="home-section__title">{{ 'home.categories.title'|trans }}</h2>
-                    <a class="btn btn--secondary" href="{{ path('category_index') }}">{{ 'home.categories.all'|trans }}</a>
+                    <a class="btn btn--secondary home-section__more" href="{{ path('category_index') }}"><span>{{ 'home.categories.all'|trans }}</span><i data-lucide="arrow-right"></i></a>
                 </div>
 
                 <ul class="home-categories">
@@ -227,7 +255,7 @@
             <div class="site-container">
                 <div class="home-section__head">
                     <h2 id="home-cities-title" class="home-section__title">{{ 'home.cities.title'|trans }}</h2>
-                    <a class="btn btn--secondary" href="{{ path('city_index') }}">{{ 'home.cities.all'|trans }}</a>
+                    <a class="btn btn--secondary home-section__more" href="{{ path('city_index') }}"><span>{{ 'home.cities.all'|trans }}</span><i data-lucide="arrow-right"></i></a>
                 </div>
 
                 <ul class="home-cities__grid">
@@ -244,7 +272,7 @@
             <div class="site-container">
                 <div class="home-section__head">
                     <h2 id="home-latest-title" class="home-section__title">{{ 'home.latest.title'|trans }}</h2>
-                    <a class="btn btn--secondary" href="{{ path('blog_index') }}">{{ 'home.latest.all'|trans }}</a>
+                    <a class="btn btn--secondary home-section__more" href="{{ path('blog_index') }}"><span>{{ 'home.latest.all'|trans }}</span><i data-lucide="arrow-right"></i></a>
                 </div>
 
                 <div class="home-latest__grid">

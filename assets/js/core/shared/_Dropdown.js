@@ -2,6 +2,7 @@ export default class Dropdown {
     static SELECTOR = '[data-component="dropdown"]';
     static TOGGLE_SELECTOR = '[data-dropdown-toggle]';
     static MENU_SELECTOR = '[data-dropdown-menu]';
+    static CLOSE_SELECTOR = '[data-dropdown-close]';
     static ITEM_SELECTOR = 'a[href], button:not([disabled])';
 
     static instances = new WeakMap();
@@ -57,7 +58,7 @@ export default class Dropdown {
     }
 
     items() {
-        return [...this.menu.querySelectorAll(Dropdown.ITEM_SELECTOR)];
+        return [...this.menu.querySelectorAll(Dropdown.ITEM_SELECTOR)].filter((item) => item.getClientRects().length > 0);
     }
 
     focusItem(index) {
@@ -99,6 +100,13 @@ export default class Dropdown {
     }
 
     onMenuClick(event) {
+        if (event.target.closest(Dropdown.CLOSE_SELECTOR)) {
+            this.close();
+            this.toggleButton.focus();
+
+            return;
+        }
+
         if (event.target.closest('a[href]')) {
             this.close();
         }

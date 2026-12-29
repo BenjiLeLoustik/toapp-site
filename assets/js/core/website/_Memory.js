@@ -50,6 +50,8 @@ export default class Memory {
 
         this.bindComposer();
         this.bindViewer();
+        this.resizeFields();
+        window.addEventListener('resize', () => this.resizeFields());
         this.sheet?.addEventListener('close', () => this.onSheetClose());
 
         document.addEventListener('click', (event) => this.onClick(event));
@@ -527,8 +529,16 @@ export default class Memory {
         }
     }
 
+    resizeFields() {
+        this.element.querySelectorAll('[data-memory-autogrow]').forEach((textarea) => {
+            if (textarea.getClientRects().length) {
+                this.autogrow(textarea);
+            }
+        });
+    }
+
     autogrow(textarea) {
-        if (!textarea) {
+        if (!textarea || CSS.supports('field-sizing', 'content')) {
             return;
         }
 

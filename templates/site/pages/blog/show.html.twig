@@ -84,7 +84,7 @@
             <section class="article-related" aria-labelledby="article-related-title">
                 <div class="home-section__head">
                     <h2 id="article-related-title" class="home-section__title">{{ 'blog.show.related'|trans }}</h2>
-                    <a class="btn btn--secondary" href="{{ path('blog_index') }}">{{ 'home.latest.all'|trans }}</a>
+                    <a class="btn btn--secondary home-section__more" href="{{ path('blog_index') }}"><span>{{ 'home.latest.all'|trans }}</span><i data-lucide="arrow-right"></i></a>
                 </div>
 
                 <ul class="blog-grid">

@@ -24,6 +24,7 @@ export default class SiteMenu {
 
         button.addEventListener('click', () => this.toggle());
         this.panel.addEventListener('click', (event) => this.onPanelClick(event));
+        document.addEventListener('click', (event) => this.onDocumentClick(event));
         document.addEventListener('keydown', (event) => this.onKeydown(event));
         this.desktop.addEventListener('change', (event) => this.onBreakpoint(event));
     }
@@ -53,6 +54,12 @@ export default class SiteMenu {
 
     onPanelClick(event) {
         if (event.target.closest('a[href]')) {
+            this.close();
+        }
+    }
+
+    onDocumentClick(event) {
+        if (this.isOpen() && !this.button.contains(event.target) && !this.panel.contains(event.target)) {
             this.close();
         }
     }

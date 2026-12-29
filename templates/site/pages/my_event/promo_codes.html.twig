@@ -41,10 +41,25 @@
                 </header>
 
                 {{ form_errors(view) }}
-                {{ create.choice_cards(view.type, {percent: 'percent', amount: 'banknote'}) }}
+                {% set in_tikos = event.payment.value == 'tiko' %}
+                {% set unit = in_tikos ? constant('App\\Wallet\\TikoFormatter::SYMBOL') : website().currencySymbol(event.currency) %}
+                {% set is_amount = view.type.vars.value == 'amount' %}
+
+                {{ create.choice_cards(view.type, {percent: 'percent', amount: in_tikos ? 'wallet' : 'banknote'}, 2, {unit: unit}) }}
                 <div class="event-form__grid">
                     {{ form_row(view.code, {attr: {class: 'input uppercase', placeholder: 'my_event.promo_codes.fields.code_placeholder'|trans}}) }}
-                    {{ form_row(view.value) }}
+                    <div class="field">
+                        {{ form_label(view.value) }}
+                        <div class="unit-field">
+                            {{ form_widget(view.value) }}
+                            <span class="unit-field__unit" aria-hidden="true" data-condition="{{ view.type.vars.full_name }}" data-condition-value="percent"{% if is_amount %} hidden{% endif %}>%</span>
+                            <span class="unit-field__unit" aria-hidden="true" data-condition="{{ view.type.vars.full_name }}" data-condition-value="amount"{% if not is_amount %} hidden{% endif %}>{{ unit }}</span>
+                        </div>
+                        <p class="field__hint" data-condition="{{ view.type.vars.full_name }}" data-condition-value="percent"{% if is_amount %} hidden{% endif %}>{{ 'my_event.promo_codes.fields.value_help.percent'|trans }}</p>
+                        <p class="field__hint" data-condition="{{ view.type.vars.full_name }}" data-condition-value="amount"{% if not is_amount %} hidden{% endif %}>{{ ('my_event.promo_codes.fields.value_help.' ~ event.payment.value)|trans({unit: unit}) }}</p>
+                        {{ form_errors(view.value) }}
+                    </div>
+                    {% do view.value.setRendered %}
                     {{ form_row(view.expiresAt) }}
                     {{ form_row(view.maxUses) }}
                 </div>

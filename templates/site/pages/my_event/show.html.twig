@@ -207,7 +207,7 @@
                                         {% set holder = participant.reservation.user %}
                                         <span class="my-event__holder">
                                             <a class="my-event__title" href="{{ path('profile_show', {publicId: holder.publicId}) }}">{{ holder.fullName ?: holder.email }}</a>
-                                            {{ trusts.badge(holder) }}
+                                            {{ trusts.compact(holder) }}
                                         </span>
                                     </td>
                                     <td data-label="{{ 'my_event.manage.participants.ticket'|trans }}">

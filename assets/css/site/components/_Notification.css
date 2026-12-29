@@ -7,16 +7,16 @@
         @apply absolute top-0.5 end-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-[0.625rem] leading-none font-bold text-white ring-2 ring-surface;
     }
 
-    .site-header .dropdown.notification-menu {
-        @apply max-sm:static;
-    }
-
     .notification-menu__panel {
-        @apply w-88 max-sm:inset-x-4 max-sm:w-auto;
+        @apply sm:w-88;
     }
 
     .notification-menu__head {
-        @apply flex items-center justify-between gap-3 border-b border-border px-4 py-3;
+        @apply flex items-center gap-3 border-b border-border px-4 py-3 max-sm:ps-6;
+
+        & .dropdown__name {
+            @apply me-auto;
+        }
     }
 
     .notification-menu__read {
@@ -24,15 +24,15 @@
     }
 
     .notification-menu__list {
-        @apply grid max-h-[min(22rem,calc(100dvh-14rem))] gap-0.5 overflow-y-auto p-1.5;
+        @apply grid gap-0.5 overflow-y-auto p-1.5 max-sm:min-h-0 max-sm:flex-1 max-sm:content-start max-sm:px-3 sm:max-h-[min(22rem,calc(100dvh-14rem))];
     }
 
     .notification-menu__empty {
-        @apply px-4 py-8 text-center text-sm text-muted;
+        @apply px-4 py-8 text-center text-sm text-muted max-sm:my-auto;
     }
 
     .notification-menu__all {
-        @apply block border-t border-border px-4 py-3 text-center text-sm font-semibold text-primary no-underline hover:bg-surface-muted hover:no-underline;
+        @apply block border-t border-border px-4 py-3 text-center max-sm:mt-auto max-sm:py-5 text-sm font-semibold text-primary no-underline hover:bg-surface-muted hover:no-underline;
     }
 
     .notification-item {

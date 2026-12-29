@@ -10,6 +10,7 @@ use App\Entity\Category;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Entity\WebsiteCountry;
+use App\Event\Boost\BoostRanking;
 use App\Event\EventPeriod;
 use App\Event\Search\EventDate;
 use App\Event\Search\EventSearch;
@@ -49,14 +50,14 @@ class HomeController extends BaseController
         $slotKey = $this->slotKey($slot);
 
         $listing = $cache->remember('home.listing.' . $slotKey, fn (): array => [
-            'events' => $repository->findUpcomingIds(self::EVENTS_LIMIT, $slot),
+            'events' => $repository->findUpcomingIds(self::EVENTS_LIMIT + BoostRanking::LIMIT, $slot),
             'elsewhere' => $repository->findUpcomingIds(1, $periods->other()) !== [],
             'categoryCounts' => $repository->countUpcomingByCategory($slot),
             'cities' => count($repository->countUpcomingByCity($slot)),
         ], [SiteCache::TAG_EVENTS]);
 
         $nearby = $this->nearby($request);
-        [$events, $weekend] = $nearby['found'] ? [$nearby['events'], $nearby['weekend']] : $this->general($repository, $listing['events'], $slot, $slotKey);
+        [$sponsored, $events, $weekend] = $nearby['found'] ? [$nearby['sponsored'], $nearby['events'], $nearby['weekend']] : $this->general($repository, $listing['events'], $slot, $slotKey);
         $countryCodes = array_map(static fn (WebsiteCountry $country): string => $country->getCode(), $website->countries());
         $countryCode = $website->country()?->getCode();
         $articles = $this->get(ArticleRepository::class);
@@ -69,10 +70,11 @@ class HomeController extends BaseController
             ]),
             'newsletterForm' => $this->createForm(NewsletterSubscribeForm::class),
             'articles' => $articles->findForCards($articleIds),
+            'sponsored' => $sponsored,
             'events' => $events,
             'weekend' => $weekend,
             'nearby' => $nearby,
-            'elsewhere' => $events === [] && $listing['elsewhere'],
+            'elsewhere' => $sponsored === [] && $events === [] && $listing['elsewhere'],
             'categories' => $this->categories($cache, $listing['categoryCounts']),
             'categoryCounts' => $listing['categoryCounts'],
             'stats' => [
@@ -91,7 +93,7 @@ class HomeController extends BaseController
     {
         $user = $this->getUser();
         $user = $user instanceof User ? $user : null;
-        $nearby = ['user' => $user !== null, 'locality' => null, 'country' => null, 'radius' => null, 'radii' => [], 'query' => [], 'found' => false, 'events' => [], 'weekend' => []];
+        $nearby = ['user' => $user !== null, 'locality' => null, 'country' => null, 'radius' => null, 'radii' => [], 'query' => [], 'found' => false, 'sponsored' => [], 'events' => [], 'weekend' => []];
         $search = $this->get(EventSearch::class);
         $location = $this->get(SearchLocation::class);
         $locality = $location->locality($user);
@@ -115,30 +117,42 @@ class HomeController extends BaseController
             $nearby['query'] = $data;
         }
 
-        $nearby['events'] = $search->nearby($data, self::EVENTS_LIMIT);
-        $shown = array_map(static fn (array $item): ?int => $item['event']->getId(), $nearby['events']);
+        [$nearby['sponsored'], $nearby['events']] = $this->split($search->nearby($data, self::EVENTS_LIMIT + BoostRanking::LIMIT));
+        $shown = $this->ids([...$nearby['sponsored'], ...$nearby['events']]);
         $weekend = array_filter(
-            $search->nearby([...$data, 'date' => EventDate::Weekend->value], self::EVENTS_LIMIT + self::WEEKEND_LIMIT),
+            $search->nearby([...$data, 'date' => EventDate::Weekend->value], self::EVENTS_LIMIT + BoostRanking::LIMIT + self::WEEKEND_LIMIT),
             static fn (array $item): bool => !in_array($item['event']->getId(), $shown, true),
         );
         $nearby['weekend'] = array_slice(array_values($weekend), 0, self::WEEKEND_LIMIT);
-        $nearby['found'] = $nearby['events'] !== [] || $nearby['weekend'] !== [];
+        $nearby['found'] = $nearby['sponsored'] !== [] || $nearby['events'] !== [] || $nearby['weekend'] !== [];
 
         return $nearby;
     }
 
     private function general(EventRepository $repository, array $eventIds, ?PeriodSlot $slot, string $slotKey): array
     {
+        [$sponsored, $events] = $this->split($this->pick($this->upcoming($repository->findForCards($eventIds)), $eventIds));
         [$start, $end] = EventDate::Weekend->range($this->get(FormatContext::class)->timezone());
         $weekendIds = $this->get(SiteCache::class)->remember(
             'home.weekend.' . $slotKey . '.' . $start->format('YmdHi'),
-            fn (): array => $repository->findUpcomingIdsBetween($start, $end, self::EVENTS_LIMIT + self::WEEKEND_LIMIT, $slot),
+            fn (): array => $repository->findUpcomingIdsBetween($start, $end, self::EVENTS_LIMIT + BoostRanking::LIMIT + self::WEEKEND_LIMIT, $slot),
             [SiteCache::TAG_EVENTS],
         );
-        $weekendIds = array_slice(array_values(array_diff($weekendIds, $eventIds)), 0, self::WEEKEND_LIMIT);
-        $cards = $this->upcoming($repository->findForCards([...$eventIds, ...$weekendIds]));
+        $weekendIds = array_slice(array_values(array_diff($weekendIds, $this->ids([...$sponsored, ...$events]))), 0, self::WEEKEND_LIMIT);
 
-        return [$this->pick($cards, $eventIds), $this->pick($cards, $weekendIds)];
+        return [$sponsored, $events, $this->pick($this->upcoming($repository->findForCards($weekendIds)), $weekendIds)];
+    }
+
+    private function split(array $items): array
+    {
+        $sponsored = array_filter(array_slice($items, 0, BoostRanking::LIMIT), static fn (array $item): bool => $item['event']->isBoosted());
+
+        return [array_values($sponsored), array_slice(array_diff_key($items, $sponsored), 0, self::EVENTS_LIMIT)];
+    }
+
+    private function ids(array $items): array
+    {
+        return array_map(static fn (array $item): ?int => $item['event']->getId(), $items);
     }
 
     private function upcoming(array $events): array

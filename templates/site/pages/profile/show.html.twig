@@ -120,7 +120,7 @@
                     {% if user.bio %}
                         <p class="profile-bio">{{ user.bio|nl2br }}</p>
                     {% else %}
-                        <p class="profile-empty">{{ 'profile.about.empty'|trans }}</p>
+                        <p class="search-empty">{{ 'profile.about.empty'|trans }}</p>
                     {% endif %}
                 </section>
             {% endif %}
@@ -173,7 +173,7 @@
                 </div>
 
                 {% if reviews is empty %}
-                    <p class="profile-empty">{{ 'profile.review.empty'|trans }}</p>
+                    <p class="search-empty">{{ 'profile.review.empty'|trans }}</p>
                 {% else %}
                     <div class="carousel profile-reviews" data-component="carousel">
                         <button type="button" class="carousel__arrow carousel__arrow--previous" data-carousel-previous aria-label="{{ 'carousel.previous'|trans }}" title="{{ 'carousel.previous'|trans }}" disabled>

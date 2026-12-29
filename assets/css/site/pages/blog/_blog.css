@@ -24,19 +24,19 @@
     }
 
     .article__cover {
-        @apply aspect-4/3 w-full rounded-3xl object-cover sm:aspect-video lg:aspect-[21/8];
+        @apply aspect-video w-full rounded-2xl object-cover sm:rounded-3xl lg:aspect-[21/8];
     }
 
     .article__sheet {
-        @apply relative mx-auto flex w-full max-w-4xl flex-col gap-8 rounded-3xl border border-border bg-surface px-5 py-8 sm:px-10 sm:py-12 lg:gap-12 lg:px-16 lg:py-14;
+        @apply relative mx-auto flex w-full max-w-4xl flex-col gap-8 sm:rounded-3xl sm:border sm:border-border sm:bg-surface sm:px-10 sm:py-12 lg:gap-12 lg:px-16 lg:py-14;
 
         .article__cover + & {
-            @apply -mt-10 w-[calc(100%-1.5rem)] shadow-xl shadow-black/5 sm:-mt-20 sm:w-[calc(100%-4rem)] lg:-mt-28;
+            @apply max-sm:mt-6 sm:-mt-20 sm:w-[calc(100%-4rem)] sm:shadow-xl sm:shadow-black/5 lg:-mt-28;
         }
     }
 
     .article__head {
-        @apply flex flex-col items-center gap-5 border-b border-border pb-8 text-center lg:pb-12;
+        @apply flex flex-col items-start gap-4 border-b border-border pb-6 sm:items-center sm:gap-5 sm:pb-8 sm:text-center lg:pb-12;
     }
 
     .article__category {
@@ -48,14 +48,14 @@
     }
 
     .article__excerpt {
-        @apply max-w-2xl text-lg/relaxed text-balance wrap-anywhere text-muted;
+        @apply max-w-2xl text-base/relaxed wrap-anywhere text-muted sm:text-lg/relaxed sm:text-balance;
     }
 
     .article-author {
-        @apply flex flex-col gap-4 rounded-3xl bg-surface-muted p-6 sm:flex-row sm:items-center sm:gap-5;
+        @apply flex items-center gap-4 rounded-3xl bg-surface-muted p-5 sm:gap-5 sm:p-6;
 
         &:has(.article-author__bio) {
-            @apply sm:items-start;
+            @apply items-start;
         }
     }
 
@@ -92,11 +92,11 @@
     }
 
     .article-related {
-        @apply mt-16 lg:mt-24;
+        @apply mt-12 sm:mt-16 lg:mt-24;
     }
 
     .article-content {
-        @apply text-lg/relaxed wrap-anywhere text-foreground;
+        @apply text-base/relaxed wrap-anywhere text-foreground sm:text-lg/relaxed;
 
         & > * + * {
             @apply mt-5;
@@ -104,11 +104,11 @@
 
         & > h1,
         & > h2 {
-            @apply mt-12 text-3xl/tight font-bold;
+            @apply mt-9 text-2xl/tight font-bold sm:mt-12 sm:text-3xl/tight;
         }
 
         & > h3 {
-            @apply mt-10 text-2xl/snug;
+            @apply mt-8 text-xl/snug sm:mt-10 sm:text-2xl/snug;
         }
 
         & > :is(h1, h2, h3, h4) + * {
@@ -124,11 +124,11 @@
         }
 
         & ul {
-            @apply list-disc ps-6;
+            @apply list-disc ps-5 sm:ps-6;
         }
 
         & ol {
-            @apply list-decimal ps-6;
+            @apply list-decimal ps-5 sm:ps-6;
         }
 
         & li {
@@ -140,11 +140,11 @@
         }
 
         & blockquote {
-            @apply rounded-3xl bg-surface-muted px-6 py-5 font-heading text-xl/relaxed font-medium;
+            @apply rounded-2xl bg-surface-muted px-5 py-4 font-heading text-lg/relaxed sm:rounded-3xl sm:px-6 sm:py-5 sm:text-xl/relaxed font-medium;
         }
 
         & img {
-            @apply h-auto max-w-full rounded-3xl;
+            @apply h-auto max-w-full rounded-2xl sm:rounded-3xl;
         }
 
         & code {
@@ -152,7 +152,7 @@
         }
 
         & pre {
-            @apply overflow-x-auto rounded-3xl bg-surface-muted p-5 text-sm wrap-normal;
+            @apply overflow-x-auto rounded-2xl bg-surface-muted p-4 text-sm wrap-normal sm:rounded-3xl sm:p-5;
 
             & code {
                 @apply bg-transparent p-0;
@@ -164,7 +164,7 @@
         }
 
         & :is(th, td) {
-            @apply border-b border-border px-4 py-3;
+            @apply border-b border-border px-3 py-2.5 sm:px-4 sm:py-3;
         }
     }
 }

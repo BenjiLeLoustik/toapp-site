@@ -160,7 +160,7 @@
     }
 
     .memory-composer__input {
-        @apply block max-h-72 min-h-11 w-full resize-none rounded-2xl border-0 bg-surface-muted px-4 py-2.5 text-base text-foreground outline-none placeholder:text-muted focus:ring-2 focus:ring-primary/30;
+        @apply block field-sizing-content max-h-72 min-h-11 w-full resize-none rounded-2xl border-0 bg-surface-muted px-4 py-2.5 text-base text-foreground outline-none placeholder:text-muted focus:ring-2 focus:ring-primary/30;
     }
 
     .memory-composer__previews {
@@ -597,7 +597,7 @@
     }
 
     .memory-comment-form__input {
-        @apply block max-h-40 min-h-9 w-full resize-none border-0 bg-transparent px-3.5 py-2 text-sm text-foreground outline-none placeholder:text-muted;
+        @apply block field-sizing-content max-h-40 min-h-9 w-full resize-none border-0 bg-transparent px-3.5 py-2 text-sm text-foreground outline-none placeholder:text-muted;
     }
 
     .memory-comment-form__send {

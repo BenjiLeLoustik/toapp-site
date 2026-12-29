@@ -28,6 +28,6 @@
     }
 
     .search-empty {
-        @apply rounded-3xl border border-dashed border-border px-6 py-16 text-center text-muted;
+        @apply rounded-3xl border border-dashed border-border px-6 py-10 text-center sm:py-16 text-muted;
     }
 }

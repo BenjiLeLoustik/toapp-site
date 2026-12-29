@@ -198,11 +198,14 @@ class WebsiteContext
         return $default !== null && $default->isEnabled() ? $default : ($this->currencies()[0] ?? null);
     }
 
+    public function currencySymbol(string $code): string
+    {
+        return $this->findCurrency($code)?->getSymbol() ?: MoneyHelper::symbol($code, $this->translator->getLocale());
+    }
+
     public function priceMarker(string $code): string
     {
-        $symbol = $this->findCurrency($code)?->getSymbol() ?: MoneyHelper::symbol($code, $this->translator->getLocale());
-
-        return preg_match('/\p{Sc}/u', $symbol, $matches) === 1 ? $matches[0] : self::PRICE_MARKER;
+        return preg_match('/\p{Sc}/u', $this->currencySymbol($code), $matches) === 1 ? $matches[0] : self::PRICE_MARKER;
     }
 
     public function findCurrency(string $code): ?WebsiteCurrency

@@ -1,4 +1,4 @@
-{% macro choice_cards(field, icons, columns = 2) %}
+{% macro choice_cards(field, icons, columns = 2, params = {}) %}
     <fieldset class="event-form__choices">
         <legend class="field__label">{{ field.vars.label|trans }}</legend>
 
@@ -12,8 +12,8 @@
                            {% if choice.value == field.vars.value %}checked{% endif %}>
                     <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ icons[choice.value] ?? 'circle' }}"></i></span>
                     <span class="choice__body">
-                        <span class="choice__label">{{ choice.label|trans }}</span>
-                        <span class="choice__description">{{ choice.label|replace({'.label': '.description'})|trans }}</span>
+                        <span class="choice__label">{{ choice.label|trans(params) }}</span>
+                        <span class="choice__description">{{ choice.label|replace({'.label': '.description'})|trans(params) }}</span>
                     </span>
                 </label>
             {% endfor %}

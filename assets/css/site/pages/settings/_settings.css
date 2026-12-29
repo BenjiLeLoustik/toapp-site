@@ -32,11 +32,11 @@
     }
 
     .settings-nav {
-        @apply grid grid-cols-5 gap-1 rounded-3xl border border-border bg-surface p-1.5 lg:flex lg:flex-col lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0;
+        @apply grid grid-cols-2 gap-1 rounded-3xl max-[21rem]:grid-cols-1 sm:grid-cols-3 border border-border bg-surface p-1.5 lg:flex lg:flex-col lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0;
     }
 
     .settings-nav__link {
-        @apply flex h-full flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 text-center text-foreground no-underline transition-colors hover:bg-surface-muted hover:text-foreground hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:flex-row lg:gap-3 lg:p-2.5 lg:text-start;
+        @apply flex h-full items-center gap-2 rounded-2xl p-2 text-start text-foreground no-underline transition-colors hover:bg-surface-muted hover:text-foreground hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:gap-3 sm:p-2.5;
 
         &[aria-current="page"] {
             @apply bg-primary/10;
@@ -44,10 +44,10 @@
     }
 
     .settings-nav__icon {
-        @apply flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-muted transition-colors lg:size-10;
+        @apply flex size-8 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-muted transition-colors sm:size-10;
 
         & .lucide {
-            @apply size-4.5;
+            @apply size-4 sm:size-4.5;
         }
 
         .settings-nav__link[aria-current="page"] & {
@@ -60,7 +60,7 @@
     }
 
     .settings-nav__label {
-        @apply truncate text-[0.6875rem] font-semibold sm:text-sm;
+        @apply truncate text-[0.8125rem] font-semibold sm:text-sm;
 
         .settings-nav__link[aria-current="page"] & {
             @apply text-primary;
@@ -295,11 +295,11 @@
     }
 
     .settings-options--segments {
-        @apply grid grid-cols-3 gap-1 rounded-3xl bg-surface-muted p-1;
+        @apply grid grid-cols-[repeat(3,auto)] gap-1 rounded-3xl bg-surface-muted p-1 sm:grid-cols-3;
     }
 
     .settings-options--cards {
-        @apply grid grid-cols-2 gap-3 lg:grid-cols-4;
+        @apply grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4;
     }
 
     .settings-option {
@@ -310,20 +310,20 @@
         }
 
         .settings-options--segments & {
-            @apply min-h-11 items-center justify-center rounded-[1.25rem] px-2 text-center text-sm font-medium text-muted hover:text-foreground has-checked:bg-surface has-checked:font-semibold has-checked:text-foreground has-checked:shadow-sm;
+            @apply min-h-11 items-center justify-center rounded-[1.25rem] px-2 text-center text-[0.8125rem] font-medium whitespace-nowrap sm:text-sm text-muted hover:text-foreground has-checked:bg-surface has-checked:font-semibold has-checked:text-foreground has-checked:shadow-sm;
         }
 
         .settings-options--cards & {
-            @apply flex-col justify-between gap-3 rounded-2xl border border-border p-4 hover:border-foreground has-checked:border-primary has-checked:bg-primary/5 has-checked:ring-1 has-checked:ring-primary;
+            @apply items-center justify-between gap-3 rounded-2xl border border-border px-4 py-3 sm:flex-col sm:items-start sm:p-4 hover:border-foreground has-checked:border-primary has-checked:bg-primary/5 has-checked:ring-1 has-checked:ring-primary;
         }
     }
 
     .settings-option__example {
-        @apply font-heading text-lg/tight font-semibold text-foreground tabular-nums;
+        @apply font-heading text-base/tight font-semibold whitespace-nowrap text-foreground tabular-nums sm:text-lg/tight;
     }
 
     .settings-options--cards .settings-option__label {
-        @apply text-xs text-muted;
+        @apply text-end text-xs text-muted sm:text-start;
 
         .settings-option:has(:checked) & {
             @apply font-semibold text-primary;
@@ -339,7 +339,11 @@
     }
 
     .settings-toggle {
-        @apply flex cursor-pointer items-center gap-4 p-5 sm:px-7;
+        @apply grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 p-5 sm:px-7 sm:flex sm:gap-4;
+
+        & .switch {
+            @apply col-start-3 row-start-1;
+        }
     }
 
     .settings-toggle__icon {
@@ -356,6 +360,10 @@
 
     .settings-toggle__body {
         @apply flex min-w-0 flex-1 flex-col gap-0.5;
+
+        .settings-toggle & {
+            @apply max-sm:contents;
+        }
     }
 
     .settings-toggle__label {
@@ -363,11 +371,11 @@
     }
 
     .settings-toggle__help {
-        @apply text-sm/relaxed text-muted;
+        @apply col-span-full text-sm/relaxed text-muted;
     }
 
     .settings-device {
-        @apply flex flex-wrap items-center gap-4 p-5 sm:p-7;
+        @apply flex flex-wrap items-start gap-x-3 gap-y-4 p-5 sm:items-center sm:gap-4 sm:p-7;
 
         & .btn {
             @apply max-sm:w-full;
@@ -391,7 +399,7 @@
     }
 
     .settings-account {
-        @apply flex items-center gap-4 p-5 sm:px-7;
+        @apply flex flex-wrap items-start gap-x-3 gap-y-4 p-5 sm:flex-nowrap sm:items-center sm:gap-4 sm:px-7;
     }
 
     .settings-account__icon {
@@ -403,7 +411,7 @@
     }
 
     .settings-account__body {
-        @apply flex min-w-0 flex-col;
+        @apply flex min-w-0 flex-1 flex-col gap-0.5;
     }
 
     .settings-account__label {
@@ -415,7 +423,7 @@
     }
 
     .settings-account__action {
-        @apply ms-auto shrink-0;
+        @apply w-full shrink-0 sm:w-auto;
     }
 
     .settings-codes {

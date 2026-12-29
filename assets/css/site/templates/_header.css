@@ -67,6 +67,54 @@
         }
     }
 
+    .site-header__close {
+        @apply sm:hidden;
+    }
+
+    .site-header .dropdown__menu {
+        @apply max-sm:fixed max-sm:inset-x-0 max-sm:top-(--site-header-height) max-sm:bottom-0 max-sm:w-auto max-sm:overflow-y-auto max-sm:rounded-none max-sm:border-0 max-sm:border-t max-sm:pb-[env(safe-area-inset-bottom)] max-sm:shadow-none;
+
+        &:not([hidden]) {
+            @apply max-sm:flex max-sm:flex-col;
+        }
+
+        & .dropdown__name {
+            @apply max-sm:text-lg;
+        }
+
+        & .dropdown__email {
+            @apply max-sm:text-sm;
+        }
+
+        & .dropdown__header {
+            @apply max-sm:relative max-sm:py-4 max-sm:ps-6 max-sm:pe-18;
+        }
+
+        & .dropdown__header .site-header__close {
+            @apply absolute inset-y-0 end-4 my-auto;
+        }
+
+        & .dropdown__list {
+            @apply max-sm:p-3;
+        }
+
+        & .dropdown__item {
+            @apply max-sm:h-12 max-sm:text-base;
+
+            & .lucide {
+                @apply max-sm:size-5;
+            }
+        }
+
+        & > form.dropdown__list {
+            @apply max-sm:mt-auto;
+        }
+    }
+
+    :root:has(.site-header .dropdown__menu:not([hidden])) {
+        @apply max-sm:overflow-hidden;
+    }
+
     .site-header__toggle {
         @apply lg:hidden;
 

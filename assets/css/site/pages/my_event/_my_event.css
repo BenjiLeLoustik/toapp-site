@@ -21,10 +21,14 @@
 
     .my-event__body {
         @apply flex min-w-0 flex-col gap-0.5;
+
+        td[data-label] > & {
+            @apply max-lg:items-end max-lg:text-end;
+        }
     }
 
     .my-event__holder {
-        @apply flex min-w-0 flex-col items-start gap-1.5 max-lg:items-end;
+        @apply flex min-w-0 items-center gap-2;
     }
 
     .my-event__title {
@@ -71,7 +75,16 @@
     }
 
     .my-event-actions {
-        @apply flex flex-wrap gap-2 lg:shrink-0;
+        @apply grid gap-2 sm:flex sm:flex-wrap lg:shrink-0;
+
+        &:has(> :nth-child(4)) {
+            @apply min-[23rem]:grid-cols-[auto_auto];
+        }
+
+        & > .btn,
+        & > form > .btn {
+            @apply max-sm:w-full max-sm:px-3;
+        }
     }
 
     .my-event-tools {
@@ -270,6 +283,27 @@
 
     .date-planner__message--limit {
         @apply text-danger;
+    }
+
+    .unit-field {
+        @apply relative;
+
+        & .input {
+            @apply w-full appearance-none pe-14 [-moz-appearance:textfield];
+
+            &::-webkit-inner-spin-button,
+            &::-webkit-outer-spin-button {
+                @apply m-0 appearance-none;
+            }
+        }
+    }
+
+    .unit-field__unit {
+        @apply pointer-events-none absolute inset-y-0 end-5 flex items-center font-semibold text-muted;
+
+        &[hidden] {
+            @apply hidden;
+        }
     }
 
     .my-event-panel__actions {

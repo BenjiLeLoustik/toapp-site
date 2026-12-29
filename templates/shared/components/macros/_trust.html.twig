@@ -13,6 +13,18 @@
     </span>
 {% endmacro %}
 
+{% macro compact(user) %}
+    {%- set trust = trust(user) -%}
+    {%- set level = trust.level.value -%}
+    {%- set hint = 'review.trust.hint'|trans({count: trust.reviews}) -%}
+    {%- set title = trust.score is null ? hint : ('review.trust.level.' ~ level)|trans ~ ' · ' ~ hint -%}
+    <span class="trust-badge trust-badge--{{ level }} trust-badge--compact" title="{{ title }}">
+        <i data-lucide="{{ trust.level.icon }}"></i>
+        {%- if trust.score is not null %}<span>{{ 'review.trust.percent'|trans({score: trust.score}) }}</span>{% endif -%}
+        <span class="sr-only">{{ title }}</span>
+    </span>
+{% endmacro %}
+
 {% macro stars(rating) %}
     {%- if rating -%}
         <span class="rating" role="img" aria-label="{{ 'review.stars'|trans({rating: rating}) }}" title="{{ 'review.stars'|trans({rating: rating}) }}">

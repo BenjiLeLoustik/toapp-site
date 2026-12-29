@@ -43,6 +43,7 @@ import ChoiceGrid from '@core/website/ChoiceGrid';
 import RadiusField from '@core/website/RadiusField';
 import ServiceThread from '@core/website/ServiceThread';
 import IconPicker from '@core/shared/IconPicker';
+import ScrollRow from '@core/shared/ScrollRow';
 import Carousel from '@core/shared/Carousel';
 import Memory from '@core/website/Memory';
 import DatePlanner from '@core/website/DatePlanner';
@@ -94,6 +95,7 @@ const COMPONENTS = [
     ServiceThread,
     IconPicker,
     Carousel,
+    ScrollRow,
     Memory,
     DatePlanner,
     InstallApp,

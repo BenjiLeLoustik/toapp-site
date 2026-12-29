@@ -89,6 +89,9 @@
                                     <button type="submit" class="notification-menu__read">{{ 'notification.read_all'|trans }}</button>
                                 </form>
                             {% endif %}
+                            <button type="button" class="btn btn--ghost btn--icon site-header__close" aria-label="{{ 'layout.nav.close'|trans }}" data-dropdown-close>
+                                <i data-lucide="x"></i>
+                            </button>
                         </div>
 
                         {% if inbox.items is not empty %}
@@ -124,6 +127,9 @@
                                 {{ role.icon(app.user.adminRole) }}
                             </span>
                             <span class="dropdown__email">{{ app.user.userIdentifier }}</span>
+                            <button type="button" class="btn btn--ghost btn--icon site-header__close" aria-label="{{ 'layout.nav.close'|trans }}" data-dropdown-close>
+                                <i data-lucide="x"></i>
+                            </button>
                         </div>
 
                         {% for links in [provider_links, account_links]|filter(links => links is not empty) %}

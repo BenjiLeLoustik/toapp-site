@@ -8,7 +8,9 @@ export default class RemoteSelect extends SearchSelect {
     static HINT_SELECTOR = '[data-remote-select-hint]';
     static DELAY = 200;
     static MIN_LENGTH = 2;
+    static ICON_SELECTOR = '[data-lucide]';
     static CLEAR_CLASS = 'search-select__option--clear';
+    static CLEAR_ICON = 'x';
 
     static mount(root = document) {
         return [...root.querySelectorAll(RemoteSelect.SELECTOR)].map((element) => (
@@ -141,7 +143,11 @@ export default class RemoteSelect extends SearchSelect {
         option.dataset.searchSelectOption = result.value;
         option.querySelector(RemoteSelect.LABEL_SELECTOR).textContent = result.label;
         option.querySelector(RemoteSelect.HINT_SELECTOR).textContent = result.hint ?? '';
-        option.classList.toggle(RemoteSelect.CLEAR_CLASS, Boolean(result.clear));
+
+        if (result.clear) {
+            option.classList.add(RemoteSelect.CLEAR_CLASS);
+            option.querySelector(RemoteSelect.ICON_SELECTOR).dataset.lucide = RemoteSelect.CLEAR_ICON;
+        }
 
         return option;
     }
