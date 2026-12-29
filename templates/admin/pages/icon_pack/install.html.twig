@@ -1,0 +1,39 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+
+{% set resource = 'icon_pack' %}
+{% set heading = 'icon_pack.form.title'|trans({}, 'admin_messages') %}
+{% set submit = 'icon_pack.form.submit' %}
+{% set back = path('admin_icon_index') %}
+
+{% block tabs %}
+    {% if suggestions is not empty %}
+        <section class="admin-card" aria-labelledby="icon-packs-title">
+            <h2 id="icon-packs-title" class="admin-card__title">{{ 'icon_pack.suggestions.title'|trans({}, 'admin_messages') }}</h2>
+            <p class="field__hint">{{ 'icon_pack.suggestions.lead'|trans({}, 'admin_messages') }}</p>
+            <ul class="icon-suggestions">
+                {% for slug, name in suggestions %}
+                    <li class="icon-suggestion">
+                        <div class="icon-suggestion__body">
+                            <strong>{{ name }}</strong>
+                            <span class="field__hint">{{ ('icon_pack.suggestions.' ~ slug|replace({'-': '_'}))|trans({}, 'admin_messages') }}</span>
+                        </div>
+                        <form method="post" action="{{ path('admin_icon_pack_suggestion', {slug: slug}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                            <button type="submit" class="btn btn--secondary btn--sm" aria-label="{{ 'icon_pack.suggestions.install'|trans({name: name}, 'admin_messages') }}">
+                                <i data-lucide="cloud-download"></i>
+                                {{ 'icon_pack.form.submit'|trans({}, 'admin_messages') }}
+                            </button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+{% endblock %}
+
+{% block fields %}
+    <h2 class="admin-card__title">{{ 'icon_pack.form.other'|trans({}, 'admin_messages') }}</h2>
+    {{ field.row(view.url) }}
+{% endblock %}

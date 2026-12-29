@@ -33,6 +33,8 @@ class IconUsage
         WebsiteSocialLink::class,
     ];
 
+    private ?array $references = null;
+
     public function __construct(
         private EntityManagerInterface $entityManager,
     ) {
@@ -47,6 +49,47 @@ class IconUsage
         }
 
         return $total;
+    }
+
+    public function countPack(string $pack): int
+    {
+        return count($this->references($pack));
+    }
+
+    public function names(string $pack): array
+    {
+        return array_values(array_unique(array_map(
+            static fn (string $reference): string => (string) IconReference::parse($reference)?->name,
+            $this->references($pack),
+        )));
+    }
+
+    public function references(string $pack): array
+    {
+        $references = [];
+
+        foreach ($this->all() as $reference) {
+            if (IconReference::parse($reference)?->pack === $pack) {
+                $references[] = $reference;
+            }
+        }
+
+        return $references;
+    }
+
+    private function all(): array
+    {
+        if ($this->references === null) {
+            $this->references = array_map(static fn (Icon $icon): string => $icon->value, Icon::cases());
+
+            foreach (self::ENTITIES as $class) {
+                foreach ($this->entityManager->getRepository($class)->createQueryBuilder('e')->select('e.icon AS icon')->where('e.icon IS NOT NULL')->getScalarResult() as $row) {
+                    $this->references[] = (string) $row['icon'];
+                }
+            }
+        }
+
+        return $this->references;
     }
 
     public function counts(array $icons): array

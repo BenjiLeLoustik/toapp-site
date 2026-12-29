@@ -192,6 +192,17 @@ admin_role:
     own_access: C’est votre rôle, vous ne pouvez pas lui retirer l’accès à tout.
     in_use: "{count, plural, one {# personne a encore ce rôle.} other {# personnes ont encore ce rôle.}} Attribuez un autre rôle avant de supprimer celui-ci."
 
+icon_pack:
+    not_found: Ce pack est introuvable.
+    invalid_url: Collez une adresse qui commence par https://cdn.jsdelivr.net/ ou https://unpkg.com/.
+    unreachable: Le pack n’a pas pu être téléchargé. Vérifiez l’adresse, ou réessayez dans un moment.
+    invalid_content: Ce fichier n’est pas un pack d’icônes au format Iconify.
+    too_large: Ce pack est trop lourd, 20 Mo maximum.
+    included: Ce pack est déjà inclus dans le site.
+    already_installed: "Le pack {name} est déjà installé."
+    last: Gardez au moins un pack actif.
+    in_use: "{count, plural, one {Une icône de ce pack est encore utilisée.} other {Les icônes de ce pack sont encore utilisées # fois.}} Remplacez-les avant de supprimer le pack, ou désactivez-le."
+
 website_icon:
     not_found: Cette icône est introuvable.
     invalid_pack: Choisissez un pack de la liste.

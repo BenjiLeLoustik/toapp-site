@@ -22,8 +22,8 @@ use NeoPHP\Package\Security\Attribute\IsGranted;
 #[IsGranted(AdminPermission::Icons->value)]
 class IconController extends AdminBaseController
 {
-    #[Route('', name: 'index', methods: ['GET'])]
-    public function index(): Response
+    #[Route('', name: 'list', methods: ['GET'])]
+    public function list(): Response
     {
         $icons = $this->get(WebsiteIconRepository::class)->findAllForAdmin();
 
@@ -43,7 +43,7 @@ class IconController extends AdminBaseController
         })) {
             $this->addFlash('success', 'website_icon.created');
 
-            return $this->redirectToRoute('admin_icon_index');
+            return $this->redirectToRoute('admin_icon_list');
         }
 
         return $this->renderPage('icon/create.html.twig', ['form' => $form]);
@@ -60,7 +60,7 @@ class IconController extends AdminBaseController
         })) {
             $this->addFlash('success', 'website_icon.saved');
 
-            return $this->redirectToRoute('admin_icon_index');
+            return $this->redirectToRoute('admin_icon_list');
         }
 
         return $this->renderPage('icon/edit.html.twig', [
@@ -76,7 +76,7 @@ class IconController extends AdminBaseController
             $request,
             'website_icon.deleted',
             fn () => $this->icons()->delete($this->icons()->find($id)),
-            'admin_icon_index',
+            'admin_icon_list',
         );
     }
 

@@ -8,14 +8,14 @@ use App\Icon\Enum\IconPack;
 
 class IconReference
 {
-    public const PATTERN = '/^(?:[a-z]+:)?[a-z0-9]+(?:-[a-z0-9]+)*$/';
+    public const PATTERN = '/^(?:[a-z0-9]+(?:-[a-z0-9]+)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
-    public const MAX_LENGTH = 50;
+    public const MAX_LENGTH = 100;
 
     private const SEPARATOR = ':';
 
     private function __construct(
-        public IconPack $pack,
+        public string $pack,
         public string $name,
     ) {
     }
@@ -29,17 +29,16 @@ class IconReference
         }
 
         if (!str_contains($reference, self::SEPARATOR)) {
-            return new self(IconPack::Lucide, $reference);
+            return new self(IconPack::Lucide->value, $reference);
         }
 
         [$pack, $name] = explode(self::SEPARATOR, $reference, 2);
-        $pack = IconPack::tryFrom($pack);
 
-        return $pack === null ? null : new self($pack, $name);
+        return new self($pack, $name);
     }
 
-    public static function format(IconPack $pack, string $name): string
+    public static function format(string $pack, string $name): string
     {
-        return $pack === IconPack::Lucide ? $name : $pack->value . self::SEPARATOR . $name;
+        return $pack === IconPack::Lucide->value ? $name : $pack . self::SEPARATOR . $name;
     }
 }

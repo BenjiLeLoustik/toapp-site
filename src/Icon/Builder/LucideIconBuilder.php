@@ -9,9 +9,9 @@ use App\Icon\HtmlAttributes;
 
 class LucideIconBuilder implements IconBuilderInterface
 {
-    public function pack(): IconPack
+    public function pack(): string
     {
-        return IconPack::Lucide;
+        return IconPack::Lucide->value;
     }
 
     public function build(string $name, array $attributes = []): string
@@ -19,8 +19,8 @@ class LucideIconBuilder implements IconBuilderInterface
         return sprintf('<i%s></i>', HtmlAttributes::render(['data-lucide' => $name, ...$attributes]));
     }
 
-    public function catalog(): array
+    public function search(array $words, int $limit): array
     {
-        return [];
+        return ['total' => 0, 'icons' => []];
     }
 }

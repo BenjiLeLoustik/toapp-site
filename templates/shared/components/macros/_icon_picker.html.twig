@@ -1,4 +1,5 @@
-{% macro control(id, invalid = false) %}
+{% macro control(id, invalid = false, value = null) %}
+    {% if ':' in (value ?? '') and '<' not in value %}<template data-icon-picker-current>{{ icon(value) }}</template>{% endif %}
     <div class="search-select">
         <button type="button"
                 id="{{ id }}_toggle"
@@ -58,7 +59,7 @@
     <div class="field" {{ _self.attributes() }} {% if default %}data-default="{{ default }}"{% endif %}>
         {{ form_label(field) }}
         {{ form_widget(field, {attr: {class: 'input', 'data-search-select-native': ''}}) }}
-        {{ _self.control(field.vars.id, field.vars.errors is not empty) }}
+        {{ _self.control(field.vars.id, field.vars.errors is not empty, field.vars.value) }}
         {{ form_errors(field) }}
     </div>
 

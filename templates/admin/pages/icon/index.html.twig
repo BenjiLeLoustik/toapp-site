@@ -6,6 +6,8 @@
 {% set create = 'admin_icon_create' %}
 {% set columns = ['icon', 'icon_pack', 'icon_usage', 'author'] %}
 
+{% block back %}{{ ui.back(path('admin_icon_index'), 'icon_pack.index.title'|trans({}, 'admin_messages')) }}{% endblock %}
+
 {% block rows %}
     {% for item in rows %}
         {% set usage = usages[item.id] ?? 0 %}

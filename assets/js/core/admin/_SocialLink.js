@@ -4,7 +4,6 @@ export default class SocialLink {
     static SELECTOR = '[data-component="social-link"]';
     static NAMESPACE = 'http://www.w3.org/2000/svg';
     static DEFAULT_VIEW_BOX = '0 0 24 24';
-    static BRAND = 'brand';
 
     static instances = new WeakMap();
 
@@ -29,11 +28,10 @@ export default class SocialLink {
         }
 
         const value = event.target.value.trim();
-        const brands = Icon.packs.find((pack) => pack.name === SocialLink.BRAND)?.icons ?? [];
-        const brand = brands.find((item) => item.value === value);
+        const brand = Icon.find(value);
 
         if (brand) {
-            this.rename(this.element.querySelector('[data-social-name]'), brand, brands);
+            this.rename(this.element.querySelector('[data-social-name]'), brand);
         }
 
         const icon = value.startsWith('<') ? this.svg(value) : Icon.create(value);
@@ -41,10 +39,10 @@ export default class SocialLink {
         this.element.querySelector('[data-social-preview]').replaceChildren(...(icon ? [icon] : []));
     }
 
-    rename(field, brand, brands) {
+    rename(field, brand) {
         const name = field.value.trim();
 
-        if (name === '' || brands.some((item) => item.label === name)) {
+        if (name === '' || [...Icon.library.values()].some((item) => item.label === name)) {
             field.value = brand.label;
         }
     }

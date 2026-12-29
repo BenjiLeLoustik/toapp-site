@@ -26,7 +26,7 @@ class ProviderCategory implements TranslatableInterface
 
     public const DEFAULT_ICON = Icon::BriefcaseBusiness->value;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: 100)]
     private string $icon = self::DEFAULT_ICON;
 
     public function getIcon(): string

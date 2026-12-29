@@ -27,7 +27,7 @@ class EventOption
     #[ORM\Column(length: 200, nullable: true)]
     private ?string $description = null;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: 100)]
     private string $icon = self::DEFAULT_ICON;
 
     #[ORM\Column]

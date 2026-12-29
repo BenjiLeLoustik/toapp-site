@@ -33,7 +33,7 @@ class ContactDetail implements TranslatableInterface
     #[ORM\Column(length: 500)]
     private string $value = '';
 
-    #[ORM\Column(length: 50, nullable: true)]
+    #[ORM\Column(length: 100, nullable: true)]
     private ?string $icon = null;
 
     #[ORM\Column(type: 'json', nullable: true)]

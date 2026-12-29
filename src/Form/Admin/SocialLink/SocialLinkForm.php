@@ -14,7 +14,7 @@ use NeoPHP\Component\Validator\Constraint\Url;
 
 class SocialLinkForm extends AbstractAdminForm
 {
-    private const ICON_PATTERN = '/^\s*(?:(?:[a-z]+:)?[a-z0-9]+(?:-[a-z0-9]+)*|<(?:\?xml|!DOCTYPE|svg)\b.*<\/svg>)\s*$/is';
+    private const ICON_PATTERN = '/^\s*(?:(?:[a-z0-9]+(?:-[a-z0-9]+)*:)?[a-z0-9]+(?:-[a-z0-9]+)*|<(?:\?xml|!DOCTYPE|svg)\b.*<\/svg>)\s*$/is';
 
     private const URL_MAX_LENGTH = 500;
 

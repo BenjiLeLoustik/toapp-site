@@ -27,7 +27,7 @@ class AdminTaskSpace
     #[ORM\Column(length: 7)]
     private string $color = self::DEFAULT_COLOR;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: 100)]
     private string $icon = self::DEFAULT_ICON;
 
     #[ORM\Column(length: 255, nullable: true)]

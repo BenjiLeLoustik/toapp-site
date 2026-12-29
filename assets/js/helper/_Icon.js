@@ -7,8 +7,10 @@ export default class Icon {
     static packs = [];
     static library = new Map();
     static loading = null;
+    static url = '';
 
     static load(url) {
+        Icon.url = url;
         Icon.loading ??= Icon.fetch(url);
 
         return Icon.loading;
@@ -25,9 +27,30 @@ export default class Icon {
             const { packs } = await response.json();
 
             Icon.packs = packs;
-            packs.forEach((pack) => pack.icons.forEach((icon) => Icon.library.set(icon.value, icon)));
         } catch {
             Icon.packs = [];
+        }
+    }
+
+    static async search(pack, query) {
+        const response = await fetch(`${Icon.url}/${pack}?${new URLSearchParams({q: query})}`, {headers: {Accept: 'application/json'}});
+
+        if (!response.ok) {
+            return { total: 0, icons: [] };
+        }
+
+        const result = await response.json();
+
+        result.icons.forEach((icon) => Icon.library.set(icon.value, icon));
+
+        return result;
+    }
+
+    static remember(reference, svg) {
+        const name = reference.split(Icon.SEPARATOR).pop().replaceAll('-', ' ');
+
+        if (!Icon.library.has(reference)) {
+            Icon.library.set(reference, {value: reference, label: name.charAt(0).toUpperCase() + name.slice(1), svg});
         }
     }
 

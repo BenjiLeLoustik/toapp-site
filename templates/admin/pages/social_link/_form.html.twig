@@ -3,7 +3,7 @@
 <div class="admin-card" data-component="social-link">
     <div class="field" {{ icon_picker.attributes() }}>
         {{ form_label(view.icon) }}
-        {{ icon_picker.control(view.icon.vars.id, view.icon.vars.errors is not empty) }}
+        {{ icon_picker.control(view.icon.vars.id, view.icon.vars.errors is not empty, view.icon.vars.value) }}
 
         {{ form_errors(view.icon) }}
 

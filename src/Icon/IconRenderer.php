@@ -7,9 +7,11 @@ namespace App\Icon;
 use App\Icon\Builder\BrandIconBuilder;
 use App\Icon\Builder\FlatIconBuilder;
 use App\Icon\Builder\IconBuilderInterface;
+use App\Icon\Builder\InstalledIconBuilder;
 use App\Icon\Builder\LucideIconBuilder;
 use App\Icon\Builder\SvgIconBuilder;
 use App\Icon\Enum\Icon;
+use App\Repository\WebsiteIconPackItemRepository;
 
 class IconRenderer
 {
@@ -20,11 +22,12 @@ class IconRenderer
     public function __construct(
         private LucideIconBuilder $lucide,
         private SvgIconBuilder $svg,
+        private WebsiteIconPackItemRepository $items,
         BrandIconBuilder $brand,
         FlatIconBuilder $flaticon,
     ) {
         foreach ([$lucide, $brand, $flaticon, $svg] as $builder) {
-            $this->builders[$builder->pack()->value] = $builder;
+            $this->builders[$builder->pack()] = $builder;
         }
     }
 
@@ -42,15 +45,12 @@ class IconRenderer
 
         $reference = IconReference::parse($icon);
 
-        return ($reference === null ? null : $this->builders[$reference->pack->value]->build($reference->name, $attributes))
+        return ($reference === null ? null : $this->builder($reference->pack)->build($reference->name, $attributes))
             ?? $this->lucide->build(Icon::CircleHelp->value, $attributes);
     }
 
-    public function catalog(): array
+    public function builder(string $pack): IconBuilderInterface
     {
-        return array_map(static fn (IconBuilderInterface $builder): array => [
-            'pack' => $builder->pack(),
-            'icons' => $builder->catalog(),
-        ], array_values($this->builders));
+        return $this->builders[$pack] ??= new InstalledIconBuilder($pack, $this->items);
     }
 }

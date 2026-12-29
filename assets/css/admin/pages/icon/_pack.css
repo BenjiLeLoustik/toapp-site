@@ -1,0 +1,33 @@
+@layer components {
+    .icon-pack {
+        @apply flex min-w-0 flex-col gap-2;
+    }
+
+    .icon-pack__version {
+        @apply text-xs font-normal text-muted;
+    }
+
+    .icon-pack__samples {
+        @apply flex flex-wrap gap-3 text-muted;
+
+        & .lucide {
+            @apply size-5 shrink-0;
+        }
+    }
+
+    .icon-suggestions {
+        @apply grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3;
+    }
+
+    .icon-suggestion {
+        @apply flex items-center justify-between gap-4 rounded-2xl border border-border p-4;
+
+        & form {
+            @apply shrink-0;
+        }
+    }
+
+    .icon-suggestion__body {
+        @apply flex min-w-0 flex-col gap-1 text-sm;
+    }
+}

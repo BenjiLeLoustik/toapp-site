@@ -12,6 +12,8 @@ export default class IconPicker extends SearchSelect {
     static TARGET_SELECTOR = '[data-icon-picker-target]';
     static PACKS_SELECTOR = '[data-icon-picker-packs]';
     static PACK_SELECTOR = '[data-icon-picker-pack]';
+    static CURRENT_SELECTOR = '[data-icon-picker-current]';
+    static SEARCH_DELAY = 200;
     static LIMIT = 50;
     static MIN_KEYWORD_LENGTH = 3;
     static SUGGESTIONS = [
@@ -54,17 +56,26 @@ export default class IconPicker extends SearchSelect {
         this.select.value ||= this.element.dataset.default ?? '';
         this.select.hidden = this.select.closest('details') === null;
         this.toggleButton.hidden = false;
+        this.searchTimer = null;
+        this.searchId = 0;
         this.select.addEventListener('input', () => this.sync());
+        this.remember();
         this.pack.addEventListener('input', (event) => event.stopPropagation());
         this.pack.addEventListener('change', (event) => this.onPackChange(event));
         Icon.load(this.element.dataset.iconsUrl).then(() => this.onLoad());
     }
 
-    onLoad() {
-        const packs = Icon.packs.filter((pack) => pack.name === Icon.LUCIDE || pack.icons.length > 0);
+    remember() {
+        const current = this.element.querySelector(IconPicker.CURRENT_SELECTOR);
 
-        this.pack.replaceChildren(...packs.map((pack) => new Option(pack.label, pack.name)));
-        this.packs.hidden = packs.length < 2;
+        if (current) {
+            Icon.remember(this.select.value.trim(), current.innerHTML.trim());
+        }
+    }
+
+    onLoad() {
+        this.pack.replaceChildren(...Icon.packs.map((pack) => new Option(pack.label, pack.name)));
+        this.packs.hidden = Icon.packs.length < 2;
         this.choosePack();
         this.sync();
 
@@ -84,7 +95,7 @@ export default class IconPicker extends SearchSelect {
         const pack = Icon.pack(this.select.value.trim());
         const available = [...this.pack.options].some((option) => option.value === pack);
 
-        this.pack.value = available ? pack : Icon.LUCIDE;
+        this.pack.value = available ? pack : this.pack.options[0]?.value ?? '';
     }
 
     setOpen(open) {
@@ -120,18 +131,48 @@ export default class IconPicker extends SearchSelect {
 
     filter() {
         const query = ListFilter.normalize(this.input.value);
-        const stored = Icon.packs.find((pack) => pack.name === this.pack.value && pack.name !== Icon.LUCIDE);
-        const names = stored
-            ? stored.icons.filter((icon) => ListFilter.normalize(icon.label).includes(query)).map((icon) => icon.value)
-            : (query === '' ? this.suggestions() : this.search(query));
 
+        window.clearTimeout(this.searchTimer);
+        this.searchId += 1;
+
+        if (this.pack.value !== '' && this.pack.value !== Icon.LUCIDE) {
+            this.searchTimer = window.setTimeout(() => this.request(this.pack.value, query), query === '' ? 0 : IconPicker.SEARCH_DELAY);
+
+            return;
+        }
+
+        const names = query === '' ? this.suggestions() : this.search(query);
+
+        this.show(names, query, query === '' ? 0 : names.length);
+    }
+
+    async request(pack, query) {
+        const id = this.searchId;
+        const words = query.split(/[\s-]+/).filter(Boolean).map((word) => (
+            [...new Set(this.terms(word).map(({term}) => term))].join('|')
+        ));
+
+        try {
+            const { total, icons } = await Icon.search(pack, words.join(' '));
+
+            if (id === this.searchId) {
+                this.show(icons.map((icon) => icon.value), query, total);
+            }
+        } catch {
+            if (id === this.searchId) {
+                this.show([], query, 0);
+            }
+        }
+    }
+
+    show(names, query, total) {
         this.options = names.slice(0, IconPicker.LIMIT).map((name) => this.createOption(name, this.label(name), Icon.create(name)));
         this.options.forEach((option, index) => { option.id = `${this.list.id}_${index}`; });
         this.list.replaceChildren(...this.options);
         this.list.scrollTop = 0;
         this.empty.hidden = this.options.length > 0;
-        this.status.hidden = (query === '' && !stored) || names.length <= IconPicker.LIMIT;
-        this.status.textContent = Text.get('icon.limited', {count: IconPicker.LIMIT, total: names.length}, this.element);
+        this.status.hidden = total <= IconPicker.LIMIT;
+        this.status.textContent = Text.get('icon.limited', {count: IconPicker.LIMIT, total}, this.element);
         this.setActive((query === '' ? this.options.find((option) => this.isSelected(option)) : null) ?? this.options[0] ?? null);
     }
 

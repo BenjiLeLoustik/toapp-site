@@ -38,7 +38,7 @@ class WebsiteIcon
 
     public function getReference(): string
     {
-        return IconReference::format($this->pack, $this->slug);
+        return IconReference::format($this->pack->value, $this->slug);
     }
 
     public function getPack(): IconPack

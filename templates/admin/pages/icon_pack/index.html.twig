@@ -1,0 +1,63 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'icon_pack' %}
+{% set columns = ['icon_pack', 'icon_total', 'icon_license', 'icon_usage', 'icon_enabled'] %}
+
+{% block actions %}
+    <a class="btn btn--primary" href="{{ path('admin_icon_pack_install') }}">
+        <i data-lucide="cloud-download"></i>
+        {{ 'icon_pack.index.create'|trans({}, 'admin_messages') }}
+    </a>
+{% endblock %}
+
+{% block rows %}
+    {% for row in rows %}
+        {% set pack = row.pack %}
+        <tr>
+            <td>
+                <div class="icon-pack">
+                    <span class="my-event__title">{{ pack.name }}{% if pack.version %} <span class="icon-pack__version">{{ pack.version }}</span>{% endif %}</span>
+                    {% if row.samples is not empty %}
+                        <span class="icon-pack__samples" aria-hidden="true">
+                            {% for sample in row.samples %}{{ icon(pack.installed ? pack.slug ~ ':' ~ sample : sample) }}{% endfor %}
+                        </span>
+                    {% else %}
+                        <span class="my-event__meta">{{ 'icon_pack.empty'|trans({}, 'admin_messages') }}</span>
+                    {% endif %}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.icon_total'|trans({}, 'admin_messages') }}">{{ row.total is null ? 'icon_pack.included'|trans({}, 'admin_messages') : row.total|compact }}</td>
+            <td data-label="{{ 'columns.icon_license'|trans({}, 'admin_messages') }}">
+                {% if pack.licenseUrl %}
+                    <a href="{{ pack.licenseUrl }}" target="_blank" rel="noopener noreferrer">{{ pack.license ?? 'columns.icon_license'|trans({}, 'admin_messages') }}</a>
+                {% else %}
+                    {{ pack.license ?? '—' }}
+                {% endif %}
+            </td>
+            <td data-label="{{ 'columns.icon_usage'|trans({}, 'admin_messages') }}">{{ 'website_icon.usage'|trans({count: row.usage}, 'admin_messages') }}</td>
+            <td data-label="{{ 'columns.icon_enabled'|trans({}, 'admin_messages') }}">{{ ui.toggle(path('admin_icon_pack_toggle', {slug: pack.slug}), pack.enabled, 'icon_pack.toggle'|trans({name: pack.name}, 'admin_messages')) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {% if row.editable %}
+                        <a class="btn btn--secondary btn--sm" href="{{ path('admin_icon_list') }}">
+                            <i data-lucide="shapes"></i>
+                            {{ 'list.manage'|trans({}, 'admin_messages') }}
+                        </a>
+                    {% elseif pack.installed %}
+                        {{ ui.confirm('update-' ~ pack.slug, {
+                            label: 'icon_pack.update.label'|trans({}, 'admin_messages'),
+                            title: 'icon_pack.update.title'|trans({name: pack.name}, 'admin_messages'),
+                            text: 'icon_pack.update.text'|trans({}, 'admin_messages'),
+                            url: path('admin_icon_pack_update', {slug: pack.slug}),
+                            icon: 'refresh-cw',
+                            compact: true,
+                        }) }}
+                        {{ ui.remove('delete-' ~ pack.slug, path('admin_icon_pack_delete', {slug: pack.slug}), 'icon_pack.delete.title'|trans({}, 'admin_messages'), 'icon_pack.delete.text'|trans({name: pack.name}, 'admin_messages')) }}
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

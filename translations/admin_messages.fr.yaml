@@ -155,6 +155,9 @@ columns:
     icon: Icône
     icon_pack: Pack
     icon_usage: Utilisation
+    icon_total: Nombre d’icônes
+    icon_license: Licence
+    icon_enabled: Actif
     key: Clé
     keys: Textes
     languages: Langues
@@ -1383,7 +1386,7 @@ role:
         translations: Modifier les textes du site.
         config: Modifier les réglages du site et les informations de l’entreprise.
         social_links: Gérer les réseaux sociaux du pied de page.
-        icons: Ajouter et supprimer les icônes SVG et Flaticon proposées dans les listes d’icônes.
+        icons: Installer et activer les packs d’icônes, et ajouter des icônes SVG ou Flaticon.
         maintenances: Fermer le site pendant une intervention.
         roles: Gérer les rôles de l’équipe.
         logs: Consulter et exporter les logs.
@@ -1506,6 +1509,47 @@ config:
             pages: Le rôle ROOT et les pages légales avec leur texte de départ
             minimum: "Le minimum pour que le site fonctionne : son nom, le français et l’euro"
 
+icon_pack:
+    installed: Le pack est installé et actif.
+    updated: Le pack est à jour.
+    deleted: Le pack est supprimé.
+    shown: Le pack est proposé dans les choix d’icône.
+    hidden: Le pack n’est plus proposé. Les icônes déjà choisies restent affichées.
+    toggle: "Proposer {name} dans les choix d’icône"
+    empty: Aucune icône ajoutée
+    included: Incluses
+    index:
+        title: Icônes
+        lead: Les packs actifs sont proposés dans tous les choix d’icône du site.
+        create: Installer un pack
+        empty: Aucun pack pour le moment.
+    form:
+        title: Installer un pack
+        other: Un autre pack
+        submit: Installer
+        url: Adresse CDN du pack
+        url_help: "Plus de 200 packs existent au format Iconify. Remplacez « tabler » dans l’exemple par le nom du pack."
+    suggestions:
+        title: Packs conseillés
+        lead: Le pack est téléchargé une seule fois puis enregistré sur le site. L’installation peut prendre quelques secondes.
+        install: "Installer {name}"
+        tabler: Traits fins, très complet
+        ph: Six épaisseurs différentes
+        material_symbols: Les icônes de Google
+        fa6_solid: Icônes pleines, très connues
+        heroicons: Petit pack simple et soigné
+        ri: Style neutre, contour ou plein
+        bi: Les icônes de Bootstrap
+        simple_icons: Des milliers de logos de marques
+        fluent_emoji_flat: Des emojis en couleur
+    update:
+        label: Mettre à jour
+        title: "Mettre à jour {name}"
+        text: La dernière version du pack sera téléchargée. Les icônes déjà choisies sont gardées, même si elles ont été retirées du pack.
+    delete:
+        title: Supprimer le pack
+        text: "« {name} » et toutes ses icônes seront supprimés du site. Vous pourrez le réinstaller."
+
 website_icon:
     created: L’icône est ajoutée. Vous pouvez la choisir dans toutes les listes d’icônes.
     saved: L’icône est enregistrée.
@@ -1522,10 +1566,10 @@ website_icon:
         svg: Ou code SVG
         svg_help: "Collez le code de <svg> à </svg>. Inutile si vous avez choisi un fichier. Pour une icône déjà ajoutée, laissez vide pour garder le dessin actuel."
     index:
-        title: Icônes
-        lead: Vos icônes SVG et Flaticon. Elles s’ajoutent aux icônes Lucide et aux marques, déjà incluses.
+        title: Mes icônes SVG et Flaticon
+        lead: Les icônes que vous ajoutez une par une, à côté des packs installés.
         create: Ajouter une icône
-        empty: Aucune icône ajoutée. Les icônes Lucide et les marques sont déjà disponibles.
+        empty: Aucune icône ajoutée pour le moment.
     create:
         title: Nouvelle icône
         submit: Ajouter l’icône

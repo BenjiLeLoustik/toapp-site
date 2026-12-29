@@ -8,7 +8,7 @@ use App\Icon\Enum\IconPack;
 
 class SvgIconBuilder extends AbstractStoredIconBuilder
 {
-    public function pack(): IconPack
+    protected function source(): IconPack
     {
         return IconPack::Svg;
     }
