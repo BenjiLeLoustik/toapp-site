@@ -10,6 +10,7 @@ use App\Payment\StripeClient;
 use App\Repository\TikoWithdrawalRepository;
 use App\Repository\WalletTransactionRepository;
 use App\Shared\Pagination\Paginator;
+use App\Wallet\Enum\HistoryPeriod;
 use App\Wallet\Shop\ShopPayment;
 use App\Wallet\TikoFormatter;
 use App\Wallet\WalletManager;
@@ -29,8 +30,9 @@ class TikoWithdrawalController extends AdminBaseController
     {
         $query = trim($request->query->getString('q'));
         $status = WithdrawalStatus::tryFrom($request->query->getString('status'));
+        $period = HistoryPeriod::tryFrom($request->query->getString('period'));
         $page = $this->get(Paginator::class)->paginate(
-            $withdrawals->createSearchQuery($query, $status),
+            $withdrawals->createSearchQuery($query, $status, $period?->since()),
             $this->pageNumber($request),
             $this->pageSize($request),
         );
@@ -41,6 +43,8 @@ class TikoWithdrawalController extends AdminBaseController
             'query' => $query,
             'status' => $status?->value ?? '',
             'statuses' => WithdrawalStatus::cases(),
+            'period' => $period?->value ?? '',
+            'periods' => HistoryPeriod::cases(),
             'summary' => $withdrawals->summary($payment->isLive()),
             'funds' => $this->withdrawals()->stripeBalance($payment->isLive()),
             'live' => $payment->isLive(),

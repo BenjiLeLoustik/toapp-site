@@ -4,6 +4,7 @@
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
 {% import 'shared/components/macros/_pager.html.twig' as pager %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
 {% import 'shared/components/macros/_tiko.html.twig' as tiko %}
 
 {% macro stripe(route, label, icon, class) %}
@@ -117,42 +118,53 @@
             </div>
         {% endif %}
 
-        {% if page.total %}
+        {% set searching = query or status or period %}
+
+        {% if page.total or searching %}
             <section class="wallet-history" aria-labelledby="withdraw-history-title">
                 <h2 id="withdraw-history-title" class="wallet-history__title">{{ 'wallet.withdraw.history'|trans }}</h2>
 
-                <div class="data-table">
-                    <table>
-                        <thead>
-                            <tr>
-                                {% for column in ['reference', 'date', 'received', 'status'] %}<th scope="col">{{ ('wallet.withdraw.columns.' ~ column)|trans }}</th>{% endfor %}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for withdrawal in page.items %}
-                                <tr>
-                                    <td>
-                                        <div class="wallet-operation">
-                                            <span class="wallet-operation__icon" aria-hidden="true">{{ icon('landmark') }}</span>
-                                            <div class="wallet-operation__body">
-                                                <strong><bdi>{{ withdrawal.tikos|tiko }}</bdi></strong>
-                                                <span>{{ withdrawal.reference }}{% if withdrawal.note %} · {{ withdrawal.note }}{% endif %}</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td data-label="{{ 'wallet.withdraw.columns.date'|trans }}">{{ withdrawal.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
-                                    <td data-label="{{ 'wallet.withdraw.columns.received'|trans }}">
-                                        <span><bdi>{{ withdrawal.amount|money(withdrawal.currency) }}</bdi>
-                                        {% if withdrawal.fee %}<br><small>{{ 'wallet.withdraw.fee_paid'|trans({amount: withdrawal.fee|money(withdrawal.currency)}) }}</small>{% endif %}</span>
-                                    </td>
-                                    <td data-label="{{ 'wallet.withdraw.columns.status'|trans }}">{{ ui.badge(withdrawal.status|trans_enum, withdrawal.status.tone) }}</td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                {{ search.server(query, 'tiko_history.search_withdrawal'|trans, [
+                    {name: 'status', value: status, cases: statuses, label: 'tiko_history.status'|trans, all: 'tiko_history.all_statuses'|trans},
+                    {name: 'period', value: period, cases: periods, label: 'tiko_history.period'|trans, all: 'tiko_history.all_periods'|trans},
+                ], 'withdraw-history-title') }}
 
-                {{ pager.server('wallet_withdraw', page) }}
+                {% if page.total %}
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    {% for column in ['reference', 'date', 'received', 'status'] %}<th scope="col">{{ ('wallet.withdraw.columns.' ~ column)|trans }}</th>{% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for withdrawal in page.items %}
+                                    <tr>
+                                        <td>
+                                            <div class="wallet-operation">
+                                                <span class="wallet-operation__icon" aria-hidden="true">{{ icon('landmark') }}</span>
+                                                <div class="wallet-operation__body">
+                                                    <strong><bdi>{{ withdrawal.tikos|tiko }}</bdi></strong>
+                                                    <span>{{ withdrawal.reference }}{% if withdrawal.note %} · {{ withdrawal.note }}{% endif %}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td data-label="{{ 'wallet.withdraw.columns.date'|trans }}">{{ withdrawal.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+                                        <td data-label="{{ 'wallet.withdraw.columns.received'|trans }}">
+                                            <span><bdi>{{ withdrawal.amount|money(withdrawal.currency) }}</bdi>
+                                            {% if withdrawal.fee %}<br><small>{{ 'wallet.withdraw.fee_paid'|trans({amount: withdrawal.fee|money(withdrawal.currency)}) }}</small>{% endif %}</span>
+                                        </td>
+                                        <td data-label="{{ 'wallet.withdraw.columns.status'|trans }}">{{ ui.badge(withdrawal.status|trans_enum, withdrawal.status.tone) }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {{ pager.server('wallet_withdraw', page, {q: query, status: status, period: period}) }}
+                {% else %}
+                    <p class="search-empty" role="status">{{ 'category.search.empty'|trans }}</p>
+                {% endif %}
             </section>
         {% endif %}
 

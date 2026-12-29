@@ -11,10 +11,12 @@ use App\Shared\Exception\AppException;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Pagination\Paginator;
 use App\Shared\Translation\ExceptionTranslator;
+use App\Wallet\Enum\HistoryPeriod;
 use App\Wallet\Shop\ShopPayment;
 use App\Wallet\Shop\ShopSettingsManager;
 use App\Wallet\TikoFormatter;
 use App\Wallet\Withdrawal\EarningsCalculator;
+use App\Wallet\Withdrawal\Enum\WithdrawalStatus;
 use App\Wallet\Withdrawal\PayoutAccountManager;
 use App\Wallet\Withdrawal\TikoWithdrawalManager;
 use Closure;
@@ -58,7 +60,16 @@ class WithdrawalController extends BaseController
             }
         }
 
+        $query = trim($request->query->getString('q'));
+        $status = WithdrawalStatus::tryFrom($request->query->getString('status'));
+        $period = HistoryPeriod::tryFrom($request->query->getString('period'));
+
         return $this->renderPage('wallet/withdraw.html.twig', [
+            'query' => $query,
+            'status' => $status?->value ?? '',
+            'statuses' => WithdrawalStatus::cases(),
+            'period' => $period?->value ?? '',
+            'periods' => HistoryPeriod::cases(),
             'form' => $form,
             'open' => $withdrawals->isOpen(),
             'live' => $this->get(ShopPayment::class)->isLive(),
@@ -72,7 +83,7 @@ class WithdrawalController extends BaseController
             'unit' => TikoFormatter::VALUE,
             'currency' => TikoFormatter::VALUE_CURRENCY,
             'page' => $this->get(Paginator::class)->paginate(
-                $repository->createHistoryQuery($user),
+                $repository->createHistoryQuery($user, $query, $status, $period?->since()),
                 (int) $request->query->getString('page', '1'),
                 Paginator::size($request),
             ),

@@ -27,6 +27,14 @@
         }
     }
 
+    .search-bar--server {
+        @apply sm:flex-wrap lg:w-full;
+
+        & .search-field {
+            @apply sm:min-w-64 sm:flex-1 lg:w-auto;
+        }
+    }
+
     .search-empty {
         @apply rounded-3xl border border-dashed border-border px-6 py-10 text-center sm:py-16 text-muted;
     }

@@ -60,7 +60,7 @@ class TikoPurchaseRepository extends AbstractRepository
         $this->orm->refresh($purchase);
     }
 
-    public function createSearchQuery(string $query, ?PurchaseStatus $status, ?PurchaseIssue $issue = null): QueryBuilder
+    public function createSearchQuery(string $query, ?PurchaseStatus $status, ?PurchaseIssue $issue = null, ?DateTimeImmutable $since = null): QueryBuilder
     {
         $queryBuilder = $this->createQueryBuilder('p')
             ->leftJoin('p.user', 'u')
@@ -69,7 +69,7 @@ class TikoPurchaseRepository extends AbstractRepository
 
         if ($query !== '') {
             $queryBuilder
-                ->andWhere('p.reference LIKE :query OR p.paymentId LIKE :query OR u.email LIKE :query OR CONCAT(u.firstName, \' \', u.lastName) LIKE :query')
+                ->andWhere('(p.reference LIKE :query OR p.paymentId LIKE :query OR u.email LIKE :query OR CONCAT(u.firstName, \' \', u.lastName) LIKE :query)')
                 ->setParameter('query', '%' . StringHelper::escapeLike($query) . '%');
         }
 
@@ -81,6 +81,10 @@ class TikoPurchaseRepository extends AbstractRepository
 
         if ($issue !== null) {
             $queryBuilder->andWhere($issue === PurchaseIssue::Refunded ? 'p.refunded > 0' : 'p.dispute IS NOT NULL');
+        }
+
+        if ($since !== null) {
+            $queryBuilder->andWhere('p.createdAt >= :since')->setParameter('since', $since);
         }
 
         return $queryBuilder;

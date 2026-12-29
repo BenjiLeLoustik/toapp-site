@@ -59,6 +59,12 @@ pack_discount:
     percent: En pourcentage
     amount: En euros
 
+history_period:
+    week: 7 derniers jours
+    month: 30 derniers jours
+    quarter: 3 derniers mois
+    year: 12 derniers mois
+
 wallet_transaction_type:
     credit: Tikos ajoutés
     debit: Tikos retirés

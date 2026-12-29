@@ -8,6 +8,7 @@ use App\Entity\TikoWithdrawal;
 use App\Entity\User;
 use App\Helper\StringHelper;
 use App\Wallet\Withdrawal\Enum\WithdrawalStatus;
+use DateTimeImmutable;
 use NeoPHP\Package\Orm\Contract\AbstractRepository;
 use NeoPHP\Package\Orm\Query\QueryBuilder;
 
@@ -34,15 +35,23 @@ class TikoWithdrawalRepository extends AbstractRepository
         $this->orm->refresh($withdrawal);
     }
 
-    public function createHistoryQuery(User $user): QueryBuilder
+    public function createHistoryQuery(User $user, string $query, ?WithdrawalStatus $status, ?DateTimeImmutable $since): QueryBuilder
     {
-        return $this->createQueryBuilder('w')
+        $queryBuilder = $this->createQueryBuilder('w')
             ->where('w.user = :user')
             ->setParameter('user', $user)
             ->orderBy('w.id', 'DESC');
+
+        if ($query !== '') {
+            $queryBuilder
+                ->andWhere('(w.reference LIKE :query OR w.note LIKE :query)')
+                ->setParameter('query', '%' . StringHelper::escapeLike($query) . '%');
+        }
+
+        return $this->filter($queryBuilder, $status, $since);
     }
 
-    public function createSearchQuery(string $query, ?WithdrawalStatus $status): QueryBuilder
+    public function createSearchQuery(string $query, ?WithdrawalStatus $status, ?DateTimeImmutable $since = null): QueryBuilder
     {
         $queryBuilder = $this->createQueryBuilder('w')
             ->leftJoin('w.user', 'u')
@@ -51,14 +60,21 @@ class TikoWithdrawalRepository extends AbstractRepository
 
         if ($query !== '') {
             $queryBuilder
-                ->andWhere('w.reference LIKE :query OR w.transferId LIKE :query OR u.email LIKE :query OR CONCAT(u.firstName, \' \', u.lastName) LIKE :query')
+                ->andWhere('(w.reference LIKE :query OR w.transferId LIKE :query OR u.email LIKE :query OR CONCAT(u.firstName, \' \', u.lastName) LIKE :query)')
                 ->setParameter('query', '%' . StringHelper::escapeLike($query) . '%');
         }
 
+        return $this->filter($queryBuilder, $status, $since);
+    }
+
+    private function filter(QueryBuilder $queryBuilder, ?WithdrawalStatus $status, ?DateTimeImmutable $since): QueryBuilder
+    {
         if ($status !== null) {
-            $queryBuilder
-                ->andWhere('w.status = :status')
-                ->setParameter('status', $status->value);
+            $queryBuilder->andWhere('w.status = :status')->setParameter('status', $status->value);
+        }
+
+        if ($since !== null) {
+            $queryBuilder->andWhere('w.createdAt >= :since')->setParameter('since', $since);
         }
 
         return $queryBuilder;

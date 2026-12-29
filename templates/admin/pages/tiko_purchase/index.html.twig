@@ -4,7 +4,7 @@
 
 {% set resource = 'tiko_purchase' %}
 {% set columns = ['tiko_pack', 'user', 'price', 'created', 'status'] %}
-{% set searching = query or status or issue %}
+{% set searching = query or status or issue or period %}
 
 {% block filters %}
     <dl class="admin-wallet-stats admin-wallet-stats--four">
@@ -20,9 +20,12 @@
     {% set issue_choices = [{value: '', label: 'tiko_purchase.index.all_issues'|trans({}, 'admin_messages')}] %}
     {% for item in issues %}{% set issue_choices = issue_choices|merge([{value: item.value, label: item|trans_enum}]) %}{% endfor %}
 
+    {% set period_choices = [{value: '', label: 'tiko_history.all_periods'|trans}] %}
+    {% for case in periods %}{% set period_choices = period_choices|merge([{value: case.value, label: case|trans_enum}]) %}{% endfor %}
     {{ ui.search(query, 'tiko_purchase.index.search'|trans({}, 'admin_messages'), {}, [
         {name: 'status', value: status, label: 'columns.status'|trans({}, 'admin_messages'), choices: choices},
         {name: 'issue', value: issue, label: 'tiko_purchase.index.issue'|trans({}, 'admin_messages'), choices: issue_choices},
+        {name: 'period', value: period, label: 'tiko_history.period'|trans, choices: period_choices},
     ]) }}
 {% endblock %}
 
@@ -63,4 +66,4 @@
     {% endfor %}
 {% endblock %}
 
-{% block pagination %}{{ ui.pagination('admin_tiko_purchase_index', page, {q: query, status: status, issue: issue}) }}{% endblock %}
+{% block pagination %}{{ ui.pagination('admin_tiko_purchase_index', page, {q: query, status: status, issue: issue, period: period}) }}{% endblock %}

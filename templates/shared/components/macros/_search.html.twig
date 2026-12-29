@@ -1,3 +1,23 @@
+{% macro server(query, label, selects = [], anchor = null) %}
+    {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+    {% set id = 'search-' ~ random() %}
+
+    <form class="search-bar search-bar--server" role="search" method="get" action="{{ app.request.requestPath }}{{ anchor ? '#' ~ anchor }}" data-component="auto-submit">
+        {% if app.request.query.get('limit') %}<input type="hidden" name="limit" value="{{ app.request.query.get('limit') }}">{% endif %}
+        <div class="search-field">
+            <label class="sr-only" for="{{ id }}">{{ label }}</label>
+            {{ icon('search') }}
+            <input id="{{ id }}" class="search-field__input" type="search" name="q" value="{{ query }}" placeholder="{{ label }}" autocomplete="off" enterkeyhint="search">
+        </div>
+        {% for item in selects %}
+            {% set choices = [{value: '', label: item.all}] %}
+            {% for case in item.cases %}{% set choices = choices|merge([{value: case.value, label: case|trans_enum}]) %}{% endfor %}
+            {{ search_select.filter(id ~ '-' ~ item.name, item.label, choices, {name: item.name, value: item.value}) }}
+        {% endfor %}
+        <button type="submit" class="sr-only">{{ label }}</button>
+    </form>
+{% endmacro %}
+
 {% macro field(id, list, label, placeholder = null, select = null) %}
     <form class="search-field" role="search" method="get" data-component="list-filter" data-list="#{{ list }}" data-empty="#{{ list }}-empty"{% if select %} data-select="#{{ select }}"{% endif %}>
         <label class="sr-only" for="{{ id }}">{{ label }}</label>

@@ -17,6 +17,7 @@ use App\Shared\Pagination\Paginator;
 use App\User\UserManager;
 use App\Wallet\Enum\WalletTransactionType;
 use App\Wallet\TikoFormatter;
+use App\Wallet\WalletHistory;
 use App\Wallet\WalletManager;
 use NeoPHP\Component\Http\Request\Request;
 use NeoPHP\Component\Http\Response\Response;
@@ -65,18 +66,12 @@ class WalletController extends AdminBaseController
             return $this->redirectToRoute('admin_wallet_show', ['id' => $id]);
         }
 
-        $transactions = $this->get(WalletTransactionRepository::class);
-
         return $this->renderPage('wallet/show.html.twig', [
             'user' => $user,
             'form' => $form,
             'balance' => $this->wallets()->balance($user),
-            'totals' => $transactions->totals($user),
-            'page' => $this->get(Paginator::class)->paginate(
-                $transactions->createHistoryQuery($user),
-                $this->pageNumber($request),
-                $this->pageSize($request),
-            ),
+            'totals' => $this->get(WalletTransactionRepository::class)->totals($user),
+            ...$this->get(WalletHistory::class)->view($user, $request),
         ]);
     }
 

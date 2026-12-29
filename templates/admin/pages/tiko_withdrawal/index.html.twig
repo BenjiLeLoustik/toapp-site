@@ -4,7 +4,7 @@
 
 {% set resource = 'tiko_withdrawal' %}
 {% set columns = ['withdrawal', 'user', 'amount', 'created', 'status'] %}
-{% set searching = query or status %}
+{% set searching = query or status or period %}
 
 {% block filters %}
     <dl class="admin-wallet-stats admin-wallet-stats--three">
@@ -29,12 +29,12 @@
     {% set choices = [{value: '', label: 'list.all_statuses'|trans({}, 'admin_messages')}] %}
     {% for item in statuses %}{% set choices = choices|merge([{value: item.value, label: item|trans_enum}]) %}{% endfor %}
 
-    {{ ui.search(query, 'tiko_withdrawal.index.search'|trans({}, 'admin_messages'), {}, {
-        name: 'status',
-        value: status,
-        label: 'columns.status'|trans({}, 'admin_messages'),
-        choices: choices,
-    }) }}
+    {% set period_choices = [{value: '', label: 'tiko_history.all_periods'|trans}] %}
+    {% for case in periods %}{% set period_choices = period_choices|merge([{value: case.value, label: case|trans_enum}]) %}{% endfor %}
+    {{ ui.search(query, 'tiko_withdrawal.index.search'|trans({}, 'admin_messages'), {}, [
+        {name: 'status', value: status, label: 'columns.status'|trans({}, 'admin_messages'), choices: choices},
+        {name: 'period', value: period, label: 'tiko_history.period'|trans, choices: period_choices},
+    ]) }}
 {% endblock %}
 
 {% block rows %}
@@ -56,4 +56,4 @@
     {% endfor %}
 {% endblock %}
 
-{% block pagination %}{{ ui.pagination('admin_tiko_withdrawal_index', page, {q: query, status: status}) }}{% endblock %}
+{% block pagination %}{{ ui.pagination('admin_tiko_withdrawal_index', page, {q: query, status: status, period: period}) }}{% endblock %}

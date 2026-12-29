@@ -4,6 +4,7 @@
 {% import 'admin/components/_field.html.twig' as field %}
 {% import 'site/components/macros/_avatar.html.twig' as avatar %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
 {% import 'shared/components/macros/_tiko.html.twig' as tiko %}
 
 {% set name = user.fullName ?: user.email %}
@@ -48,6 +49,15 @@
             <section class="admin-stack" aria-labelledby="wallet-history-title">
                 <h2 id="wallet-history-title" class="admin-card__title">{{ 'wallet.show.history'|trans({}, 'admin_messages') }}</h2>
 
+                {% set searching = query or type or period %}
+
+                {% if page.total or searching %}
+                    {{ search.server(query, 'tiko_history.search'|trans, [
+                        {name: 'type', value: type, cases: types, label: 'tiko_history.type'|trans, all: 'tiko_history.all_types'|trans},
+                        {name: 'period', value: period, cases: periods, label: 'tiko_history.period'|trans, all: 'tiko_history.all_periods'|trans},
+                    ], 'wallet-history-title') }}
+                {% endif %}
+
                 {% if page.total %}
                     <div class="data-table">
                         <table>
@@ -75,9 +85,9 @@
                         </table>
                     </div>
 
-                    {{ ui.pagination('admin_wallet_show', page, {id: user.id}) }}
+                    {{ ui.pagination('admin_wallet_show', page, {id: user.id, q: query, type: type, period: period}) }}
                 {% else %}
-                    <p class="search-empty">{{ 'wallet.show.empty'|trans({}, 'admin_messages') }}</p>
+                    <p class="search-empty">{{ (searching ? 'list.no_result' : 'wallet.show.empty')|trans({}, 'admin_messages') }}</p>
                 {% endif %}
             </section>
 

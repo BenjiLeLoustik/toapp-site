@@ -3,6 +3,7 @@
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
 {% import 'shared/components/macros/_pager.html.twig' as pager %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
 {% import 'shared/components/macros/_tiko.html.twig' as tiko %}
 
 {% block page_class %}site-page page-wallet-index{% endblock %}
@@ -87,6 +88,15 @@
 
             {% set receipts = page.items|filter(item => item.type.value == 'topup') is not empty %}
 
+            {% set searching = query or type or period %}
+
+            {% if page.total or searching %}
+                {{ search.server(query, 'tiko_history.search'|trans, [
+                    {name: 'type', value: type, cases: types, label: 'tiko_history.type'|trans, all: 'tiko_history.all_types'|trans},
+                    {name: 'period', value: period, cases: periods, label: 'tiko_history.period'|trans, all: 'tiko_history.all_periods'|trans},
+                ], 'wallet-history-title') }}
+            {% endif %}
+
             {% if page.total %}
                 <div class="data-table">
                     <table>
@@ -129,7 +139,9 @@
                     </table>
                 </div>
 
-                {{ pager.server('wallet_index', page) }}
+                {{ pager.server('wallet_index', page, {q: query, type: type, period: period}) }}
+            {% elseif searching %}
+                <p class="search-empty" role="status">{{ 'category.search.empty'|trans }}</p>
             {% else %}
                 <div class="service-empty">
                     <span class="service-empty__icon" aria-hidden="true">{{ icon('wallet') }}</span>

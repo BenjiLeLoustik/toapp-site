@@ -2506,6 +2506,16 @@ pager:
     size: Lignes par page
     apply: Afficher
 
+tiko_history:
+    search: Rechercher un motif, une référence…
+    search_withdrawal: Rechercher une référence…
+    type: Filtrer par type d’opération
+    all_types: Toutes les opérations
+    status: Filtrer par statut
+    all_statuses: Tous les statuts
+    period: Filtrer par période
+    all_periods: Toutes les dates
+
 wallet:
     index:
         title: Mon portefeuille

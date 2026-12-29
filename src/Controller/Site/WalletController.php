@@ -9,13 +9,13 @@ use App\Repository\TikoPackRepository;
 use App\Repository\TikoWithdrawalRepository;
 use App\Repository\WalletTransactionRepository;
 use App\Shared\Exception\AppException;
-use App\Shared\Pagination\Paginator;
 use App\Shared\Translation\ExceptionTranslator;
 use App\Wallet\Purchase\TikoPurchaseManager;
 use App\Wallet\Purchase\TikoReceipt;
 use App\Wallet\Shop\ShopPayment;
 use App\Wallet\Shop\ShopSettingsManager;
 use App\Wallet\TikoFormatter;
+use App\Wallet\WalletHistory;
 use App\Wallet\WalletManager;
 use App\Wallet\Withdrawal\EarningsCalculator;
 use App\Wallet\Withdrawal\TikoWithdrawalManager;
@@ -35,17 +35,12 @@ class WalletController extends BaseController
     public function index(Request $request): Response
     {
         $user = $this->getUser();
-        $transactions = $this->get(WalletTransactionRepository::class);
         $withdrawable = $this->get(TikoWithdrawalManager::class)->isOpen() || $this->get(TikoWithdrawalRepository::class)->count(['user' => $user]) > 0;
 
         return $this->renderPage('wallet/index.html.twig', [
             'balance' => $this->get(WalletManager::class)->balance($user),
-            'totals' => $transactions->totals($user),
-            'page' => $this->get(Paginator::class)->paginate(
-                $transactions->createHistoryQuery($user),
-                (int) $request->query->getString('page', '1'),
-                Paginator::size($request),
-            ),
+            'totals' => $this->get(WalletTransactionRepository::class)->totals($user),
+            ...$this->get(WalletHistory::class)->view($user, $request),
             'unit' => TikoFormatter::VALUE,
             'currency' => TikoFormatter::VALUE_CURRENCY,
             'shopOpen' => $this->get(ShopSettingsManager::class)->isOpen(),

@@ -6,7 +6,9 @@ namespace App\Repository;
 
 use App\Entity\User;
 use App\Entity\WalletTransaction;
+use App\Helper\StringHelper;
 use App\Wallet\Enum\WalletTransactionType;
+use DateTimeImmutable;
 use NeoPHP\Package\Orm\Contract\AbstractRepository;
 use NeoPHP\Package\Orm\Query\QueryBuilder;
 
@@ -26,6 +28,45 @@ class WalletTransactionRepository extends AbstractRepository
             ->where('w.user = :user')
             ->setParameter('user', $user)
             ->orderBy('t.id', 'DESC');
+    }
+
+    public function createFilteredQuery(User $user, string $query, array $matches, ?WalletTransactionType $type, ?DateTimeImmutable $since): QueryBuilder
+    {
+        $queryBuilder = $this->createHistoryQuery($user);
+
+        if ($query !== '') {
+            $queryBuilder
+                ->andWhere('(t.reference LIKE :query OR t.reason LIKE :query' . ($matches === [] ? '' : ' OR t.type IN (:matches)') . ')')
+                ->setParameter('query', '%' . StringHelper::escapeLike($query) . '%');
+
+            if ($matches !== []) {
+                $queryBuilder->setParameter('matches', array_column($matches, 'value'));
+            }
+        }
+
+        if ($type !== null) {
+            $queryBuilder->andWhere('t.type = :type')->setParameter('type', $type->value);
+        }
+
+        if ($since !== null) {
+            $queryBuilder->andWhere('t.createdAt >= :since')->setParameter('since', $since);
+        }
+
+        return $queryBuilder;
+    }
+
+    public function types(User $user): array
+    {
+        $values = $this->orm->getConnection()->fetchAllAssociative(
+            'SELECT DISTINCT t.`type` AS `type` FROM `wallet_transaction` t INNER JOIN `wallet` w ON w.`id` = t.`wallet_id` WHERE w.`user_id` = :user',
+            ['user' => $user->getId()],
+        );
+        $values = array_column($values, 'type');
+
+        return array_values(array_filter(
+            WalletTransactionType::cases(),
+            static fn (WalletTransactionType $type): bool => in_array($type->value, $values, true),
+        ));
     }
 
     public function movements(User $user): array
