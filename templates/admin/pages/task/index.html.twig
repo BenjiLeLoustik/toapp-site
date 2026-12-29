@@ -46,7 +46,7 @@
 
                 {% for space in spaces %}
                     <a class="task-spaces__link" href="{{ path('admin_task_index', space_query|merge({space: space.id})) }}" style="--task-color: {{ space.color }}" {% if current_space == space.id ~ '' %}aria-current="page"{% endif %}>
-                        <span class="task-spaces__icon task-spaces__icon--color" aria-hidden="true"><i data-lucide="{{ space.icon }}"></i></span>
+                        <span class="task-spaces__icon task-spaces__icon--color" aria-hidden="true">{{ icon(space.icon) }}</span>
                         <span class="task-spaces__name">{{ space.name }}</span>
                         {% if counts[space.id] ?? 0 %}<span class="task-spaces__count">{{ counts[space.id]|compact }}</span>{% endif %}
                     </a>
@@ -111,7 +111,7 @@
                                                 <a class="task-row__title" href="{{ path('admin_task_index', query|merge({task: task.id, page: page.number > 1 ? page.number : null})|filter(v => v is not null)) }}" data-task-open="{{ path('admin_task_show', {id: task.id}) }}">{{ task.title }}</a>
                                                 <span class="task-row__meta">
                                                     {% if current_space is null and task.space %}
-                                                        <span class="task-space-tag" style="--task-color: {{ task.space.color }}"><i data-lucide="{{ task.space.icon }}"></i>{{ task.space.name }}</span>
+                                                        <span class="task-space-tag" style="--task-color: {{ task.space.color }}">{{ icon(task.space.icon) }}{{ task.space.name }}</span>
                                                     {% endif %}
                                                     {% if task.automatic %}<span class="task-auto"><i data-lucide="zap"></i>{{ 'task.automatic.badge'|trans({}, 'admin_messages') }}</span>{% endif %}
                                                     {% if task.links is not empty or task.link %}<span class="task-note" title="{{ 'task.links.title'|trans({}, 'admin_messages') }}"><i data-lucide="link"></i>{{ task.links|length + (task.link ? 1 : 0) }}</span>{% endif %}
@@ -120,7 +120,7 @@
                                             </div>
                                         </td>
                                         <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ tasks.status(task.status) }}</td>
-                                        <td data-label="{{ 'fields.priority'|trans({}, 'admin_messages') }}"><span class="task-priority task-priority--{{ priority.value }}"><i data-lucide="{{ priority.icon }}"></i>{{ priority.label|trans({}, 'admin_messages') }}</span></td>
+                                        <td data-label="{{ 'fields.priority'|trans({}, 'admin_messages') }}"><span class="task-priority task-priority--{{ priority.value }}">{{ icon(priority.icon) }}{{ priority.label|trans({}, 'admin_messages') }}</span></td>
                                         <td data-label="{{ 'fields.assignees'|trans({}, 'admin_messages') }}">{{ tasks.people(task.assignees) }}</td>
                                         <td data-label="{{ 'fields.dueAt'|trans({}, 'admin_messages') }}">
                                             {% if task.dueAt %}
@@ -141,7 +141,7 @@
                     {{ ui.pagination('admin_task_index', page, query) }}
                 {% else %}
                     <div class="task-empty">
-                        <span class="task-empty__icon" aria-hidden="true"><i data-lucide="{{ filter.filtered ? 'search-x' : 'circle-check' }}"></i></span>
+                        <span class="task-empty__icon" aria-hidden="true">{{ icon(filter.filtered ? 'search-x' : 'circle-check') }}</span>
                         <p>{{ (filter.filtered ? 'list.no_result' : 'task.index.empty')|trans({}, 'admin_messages') }}</p>
                     </div>
                 {% endif %}

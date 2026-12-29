@@ -27,7 +27,7 @@
     <section class="status-card">
         {% if not plain %}
             <span class="status-card__icon{{ danger ? ' status-card__icon--danger' }}" aria-hidden="true">
-                <i data-lucide="{{ icon }}"></i>
+                {{ icon(icon) }}
             </span>
         {% endif %}
 

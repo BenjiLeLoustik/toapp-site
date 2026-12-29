@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\SocialLink;
 
 use App\Entity\WebsiteSocialLink;
+use App\Icon\SvgSanitizer;
 use App\Repository\WebsiteSocialLinkRepository;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\NotFoundException;
@@ -15,6 +16,7 @@ class SocialLinkManager
     public function __construct(
         private WebsiteSocialLinkRepository $links,
         private PositionSorter $sorter,
+        private SvgSanitizer $sanitizer,
     ) {
     }
 
@@ -40,7 +42,8 @@ class SocialLinkManager
 
     public function update(WebsiteSocialLink $link, array $data): void
     {
-        $icon = SocialIcon::normalize((string) $data['icon'])
+        $icon = trim((string) $data['icon']);
+        $icon = (str_starts_with($icon, '<') ? $this->sanitizer->sanitize($icon) : $icon)
             ?? throw new BadRequestException('social_link.invalid_icon');
 
         $this->links->save(

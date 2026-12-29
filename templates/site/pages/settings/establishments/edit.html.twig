@@ -15,12 +15,12 @@
             {{ pro.logo(establishment, 'pro-head__logo') }}
             <div class="pro-head__identity">
                 <h3 class="pro-head__name">{{ establishment.name }}</h3>
-                <p class="pro-card__meta"><i data-lucide="{{ establishment.type.icon }}"></i>{{ establishment.type.name }} · {{ establishment.cityName }}</p>
+                <p class="pro-card__meta">{{ icon(establishment.type.icon) }}{{ establishment.type.name }} · {{ establishment.cityName }}</p>
             </div>
             <div class="pro-head__actions">
                 {{ pro.status(establishment) }}
                 <a class="btn btn--secondary btn--sm" href="{{ path('establishment_show', {slug: establishment.slug}) }}" target="_blank" rel="noopener">
-                    <i data-lucide="{{ establishment.approved ? 'external-link' : 'eye' }}"></i>
+                    {{ icon(establishment.approved ? 'external-link' : 'eye') }}
                     {{ (establishment.approved ? 'establishment.view' : 'establishment.preview')|trans }}
                 </a>
             </div>
@@ -29,7 +29,7 @@
 
     {% if not establishment.approved %}
         <div class="alert alert--{{ establishment.pending ? 'info' : 'danger' }} pro-notice">
-            <i data-lucide="{{ establishment.status.icon }}"></i>
+            {{ icon(establishment.status.icon) }}
             <div>
                 <p>{{ ('establishment.hints.' ~ establishment.status.value)|trans }}</p>
                 {% if establishment.reviewNote %}<p class="pro-notice__note"><strong>{{ 'establishment.review_note'|trans }}</strong> {{ establishment.reviewNote }}</p>{% endif %}
@@ -41,7 +41,7 @@
     <nav class="pro-tabs" aria-label="{{ 'establishment.tabs.label'|trans }}">
         {% for key, icon in tabs %}
             <a class="pro-tabs__item" href="{{ path('settings_establishment_edit', {id: establishment.id, tab: key}) }}" {% if key == tab %}aria-current="page"{% endif %}>
-                <i data-lucide="{{ icon }}"></i>
+                {{ icon(icon) }}
                 {{ ('establishment.tabs.' ~ key)|trans }}
                 {% if key == 'photos' and establishment.photos|length %}<span class="pro-tabs__count">{{ establishment.photos|length }}</span>{% endif %}
             </a>
@@ -71,7 +71,7 @@
                             {{ form_widget(view.logo, {attr: {class: 'sr-only', 'data-image-preview-input': '', 'aria-label': 'establishment.fields.logo'|trans}}) }}
                             <span class="settings-cover__picture">
                                 <img src="{{ establishment.logoPath ?? '' }}" alt="" data-image-preview-image {% if not establishment.logoPath %}hidden{% endif %}>
-                                <span data-image-preview-placeholder {% if establishment.logoPath %}hidden{% endif %}><i data-lucide="{{ establishment.type.icon }}"></i></span>
+                                <span data-image-preview-placeholder {% if establishment.logoPath %}hidden{% endif %}>{{ icon(establishment.type.icon) }}</span>
                             </span>
                             <span class="settings-cover__badge" aria-hidden="true"><i data-lucide="camera"></i></span>
                         </label>
@@ -156,7 +156,7 @@
                             {% for choice in view.amenities.vars.choices %}
                                 <label class="pro-amenity">
                                     <input type="checkbox" class="pro-amenity__input" name="{{ view.amenities.vars.full_name }}[]" value="{{ choice.value }}"{% if choice.value in view.amenities.vars.value %} checked{% endif %}>
-                                    <span class="pro-amenity__icon" aria-hidden="true"><i data-lucide="{{ amenityIcons[choice.value] ?? 'check' }}"></i></span>
+                                    <span class="pro-amenity__icon" aria-hidden="true">{{ icon(amenityIcons[choice.value] ?? 'check') }}</span>
                                     <span class="pro-amenity__label">{{ choice.label }}</span>
                                 </label>
                             {% endfor %}

@@ -40,9 +40,9 @@
                     <a class="task__body" href="{{ path('admin_task_index', {task: task.id}) }}">
                         <span class="task__title">{{ task.title }}</span>
                         <span class="task__meta">
-                            <span class="task-priority task-priority--{{ priority.value }}"><i data-lucide="{{ priority.icon }}"></i>{{ priority.label|trans({}, 'admin_messages') }}</span>
+                            <span class="task-priority task-priority--{{ priority.value }}">{{ icon(priority.icon) }}{{ priority.label|trans({}, 'admin_messages') }}</span>
                             {{ tasks.status(task.status) }}
-                            {% if task.space %}<span class="task-space-tag" style="--task-color: {{ task.space.color }}"><i data-lucide="{{ task.space.icon }}"></i>{{ task.space.name }}</span>{% endif %}
+                            {% if task.space %}<span class="task-space-tag" style="--task-color: {{ task.space.color }}">{{ icon(task.space.icon) }}{{ task.space.name }}</span>{% endif %}
                             {% if task.dueAt %}
                                 <span class="task-due{{ task.overdue ? ' task-due--late' }}"><i data-lucide="calendar"></i>{{ task.dueAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</span>
                             {% endif %}

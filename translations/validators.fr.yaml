@@ -175,7 +175,7 @@ admin:
     blank: Ce champ est obligatoire.
     too_long: "{{ limit }} caractères maximum."
     color: Cette couleur n’est pas valide.
-    icon: Le nom d’une icône contient des minuscules, des chiffres et des tirets.
+    icon: Choisissez une icône de la liste.
     social_icon: Écrivez le nom d’une icône ou collez un code SVG complet, de <svg> à </svg>.
     radius: Indiquez un rayon entre 1 et 500.
     wallet_amount: Indiquez un montant entre 0,01 et 10 000.

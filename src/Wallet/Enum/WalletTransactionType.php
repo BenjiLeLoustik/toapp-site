@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Wallet\Enum;
 
+use App\Icon\Enum\Icon;
 use App\Shared\Enum\TranslatableEnumInterface;
 use App\Shared\Enum\TranslatableEnumTrait;
 
@@ -30,22 +31,22 @@ enum WalletTransactionType: string implements TranslatableEnumInterface
         return [self::Credit, self::Debit];
     }
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::Credit => 'plus',
-            self::Debit => 'minus',
-            self::Topup => 'credit-card',
-            self::TopupReversal => 'rotate-ccw',
-            self::TopupReturn => 'undo-2',
-            self::Purchase => 'ticket',
-            self::Refund => 'undo-2',
-            self::Sale => 'hand-coins',
-            self::Withdrawal => 'landmark',
-            self::WithdrawalReturn => 'undo-2',
-            self::Boost => 'rocket',
-            self::BoostRefund => 'undo-2',
-            self::Closure => 'lock',
+            self::Credit => Icon::Plus,
+            self::Debit => Icon::Minus,
+            self::Topup => Icon::CreditCard,
+            self::TopupReversal => Icon::RotateCcw,
+            self::TopupReturn => Icon::Undo2,
+            self::Purchase => Icon::Ticket,
+            self::Refund => Icon::Undo2,
+            self::Sale => Icon::HandCoins,
+            self::Withdrawal => Icon::Landmark,
+            self::WithdrawalReturn => Icon::Undo2,
+            self::Boost => Icon::Rocket,
+            self::BoostRefund => Icon::Undo2,
+            self::Closure => Icon::Lock,
         };
     }
 

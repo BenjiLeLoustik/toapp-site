@@ -18,7 +18,7 @@
                 {% for choice in view.scope.vars.choices %}
                     <label class="choice">
                         <input type="radio" name="{{ view.scope.vars.full_name }}" value="{{ choice.value }}" autocomplete="off" required data-export-scope {% if choice.value == view.scope.vars.value %}checked{% endif %}>
-                        <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ choice.value == 'all' ? 'files' : 'list-filter' }}"></i></span>
+                        <span class="choice__icon" aria-hidden="true">{{ icon(choice.value == 'all' ? 'files' : 'list-filter') }}</span>
                         <span class="choice__body">
                             <span class="choice__label">{{ choice.label|trans({}, 'admin_messages') }}</span>
                             <span class="choice__description">{{ choice.label|replace({'.label': '.description'})|trans({}, 'admin_messages') }}</span>

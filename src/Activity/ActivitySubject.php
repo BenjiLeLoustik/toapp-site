@@ -34,6 +34,7 @@ use App\Entity\UserReport;
 use App\Entity\UserVote;
 use App\Entity\WebsiteCountry;
 use App\Entity\WebsiteCurrency;
+use App\Entity\WebsiteIcon;
 use App\Entity\WebsiteLocale;
 use App\Entity\WebsiteMaintenance;
 use App\Entity\WebsitePage;
@@ -73,6 +74,7 @@ class ActivitySubject
             AdminPermission::ContactSubjects => ContactSubject::class,
             AdminPermission::Pages => WebsitePage::class,
             AdminPermission::SocialLinks => WebsiteSocialLink::class,
+            AdminPermission::Icons => WebsiteIcon::class,
             AdminPermission::Categories => Category::class,
             AdminPermission::EstablishmentTypes => EstablishmentType::class,
             AdminPermission::EstablishmentAmenities => EstablishmentAmenity::class,
@@ -124,7 +126,7 @@ class ActivitySubject
             $entity instanceof Category, $entity instanceof EstablishmentType, $entity instanceof EstablishmentAmenity, $entity instanceof ProviderCategory, $entity instanceof ArticleCategory, $entity instanceof ContactSubject, $entity instanceof ContactDetail, $entity instanceof AdminRole => $entity->translate()?->getName(),
             $entity instanceof Newsletter => $entity->translate()?->getSubject(),
             $entity instanceof NewsletterSubscriber => $this->mask($entity->getEmail()),
-            $entity instanceof City, $entity instanceof WebsiteSocialLink => $entity->getName(),
+            $entity instanceof City, $entity instanceof WebsiteSocialLink, $entity instanceof WebsiteIcon => $entity->getName(),
             $entity instanceof WebsiteCountry => $entity->getName($this->locales->source()),
             $entity instanceof WebsiteLocale => $entity->getNativeName(),
             $entity instanceof WebsiteCurrency => $entity->getCode(),

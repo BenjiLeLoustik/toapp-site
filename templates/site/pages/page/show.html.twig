@@ -37,7 +37,7 @@
                         {% for item in website().pages|filter(item => item.type.legal) %}
                             <li>
                                 <a class="info-nav__link" href="{{ path('page_show', {type: item.type.value}) }}" {% if item.id == page.id %}aria-current="page"{% endif %}>
-                                    <i data-lucide="{{ item.type.icon }}"></i>
+                                    {{ icon(item.type.icon) }}
                                     {{ item.translate.title }}
                                 </a>
                             </li>

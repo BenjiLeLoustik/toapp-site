@@ -5,7 +5,7 @@
     <article class="category-card">
         <div class="category-card__top">
             <span class="category-card__icon" aria-hidden="true">
-                <i data-lucide="{{ category.icon ?: 'tag' }}"></i>
+                {{ icon(category.icon ?: 'tag') }}
             </span>
 
             <span class="category-card__count">{{ 'category.count'|trans({count: count}) }}</span>

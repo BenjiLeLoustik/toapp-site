@@ -8,6 +8,7 @@ use App\Entity\Trait\EnabledTrait;
 use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\PositionTrait;
 use App\Entity\Trait\TimestampableTrait;
+use App\Icon\Enum\Icon;
 use App\Repository\EstablishmentAmenityRepository;
 use NeoPHP\Package\Orm\Contract\TranslatableInterface;
 use NeoPHP\Package\Orm\Mapping as ORM;
@@ -23,7 +24,7 @@ class EstablishmentAmenity implements TranslatableInterface
     use EnabledTrait;
     use TranslatableTrait;
 
-    public const DEFAULT_ICON = 'sparkles';
+    public const DEFAULT_ICON = Icon::Sparkles->value;
 
     #[ORM\Column(length: 50)]
     private string $icon = self::DEFAULT_ICON;

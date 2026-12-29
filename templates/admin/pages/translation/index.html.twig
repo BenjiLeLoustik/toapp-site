@@ -33,7 +33,7 @@
                     {% set tag = access is null or is_granted(access) ? 'a' : 'span' %}
                     <li>
                         <{{ tag }} class="admin-todo__item" {% if tag == 'a' %}href="{{ type == 'interface' ? '#admin-list' : path({undefined: 'admin_translation_undefined', config: 'admin_config_edit', inbox: 'admin_inbox_edit', shop: 'admin_shop_edit'}[type] ?? ('admin_' ~ type ~ '_index')) }}"{% endif %}>
-                            <i data-lucide="{{ icons[type] }}"></i>
+                            {{ icon(icons[type]) }}
                             <span class="admin-todo__label">{{ ('translation.index.contents.' ~ type)|trans({}, 'admin_messages') }}</span>
                             <span class="admin-todo__count">{{ count|compact }}</span>
                         </{{ tag }}>

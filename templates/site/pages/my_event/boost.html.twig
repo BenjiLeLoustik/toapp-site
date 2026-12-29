@@ -102,7 +102,7 @@
             <h2 id="boost-rules-title" class="wallet-rules__title">{{ 'my_event.boost.rules.title'|trans }}</h2>
             <ul>
                 {% for rule, icon in {place: 'arrow-up', badge: 'badge-check', rotation: 'shuffle', cancelled: 'undo-2'} %}
-                    <li><i data-lucide="{{ icon }}"></i>{{ ('my_event.boost.rules.' ~ rule)|trans }}</li>
+                    <li>{{ icon(icon) }}{{ ('my_event.boost.rules.' ~ rule)|trans }}</li>
                 {% endfor %}
             </ul>
         </section>

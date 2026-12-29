@@ -88,7 +88,7 @@
         {% endif %}
 
         <li class="task-event">
-            <span class="task-event__icon" aria-hidden="true" {% if params.color ?? false %}style="--task-color: {{ params.color }}"{% endif %}><i data-lucide="{{ activity.type.icon }}"></i></span>
+            <span class="task-event__icon" aria-hidden="true" {% if params.color ?? false %}style="--task-color: {{ params.color }}"{% endif %}>{{ icon(activity.type.icon) }}</span>
             <p class="task-event__text">{{ text }} <time datetime="{{ activity.createdAt|date('c') }}">{{ date }}</time></p>
         </li>
     {% endif %}

@@ -10,6 +10,7 @@ use App\Controller\AdminBaseController;
 use App\Controller\AjaxController;
 use App\Form\Admin\Category\CategoryCreateForm;
 use App\Form\Admin\Category\CategoryEditForm;
+use App\Icon\Enum\Icon;
 use App\Repository\CategoryRepository;
 use App\Repository\EventRepository;
 use NeoPHP\Component\Csrf\Attribute\Csrf;
@@ -35,7 +36,7 @@ class CategoryController extends AdminBaseController
     #[Route('/create', name: 'create', methods: ['GET', 'POST'])]
     public function create(Request $request): Response
     {
-        $form = $this->createForm(CategoryCreateForm::class, ['icon' => 'tag', 'enabled' => true]);
+        $form = $this->createForm(CategoryCreateForm::class, ['icon' => Icon::Tag->value, 'enabled' => true]);
         $category = null;
 
         if ($this->submit($form, $request, function (array $data) use (&$category): void {

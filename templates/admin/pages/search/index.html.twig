@@ -28,7 +28,7 @@
                     <section class="admin-card admin-search__group" aria-labelledby="search-{{ name }}">
                         <header class="dashboard-head">
                             <h2 id="search-{{ name }}" class="admin-card__title admin-search__title">
-                                <i data-lucide="{{ group.icon }}"></i>
+                                {{ icon(group.icon) }}
                                 {{ ('search.groups.' ~ name)|trans({}, 'admin_messages') }}
                             </h2>
                             {% if group.more %}

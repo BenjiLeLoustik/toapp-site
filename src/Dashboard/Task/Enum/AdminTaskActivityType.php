@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Dashboard\Task\Enum;
 
+use App\Icon\Enum\Icon;
+
 enum AdminTaskActivityType: string
 {
     case Created = 'created';
@@ -18,20 +20,20 @@ enum AdminTaskActivityType: string
     case Link = 'link';
     case Automatic = 'automatic';
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::Created => 'circle-plus',
-            self::Comment => 'message-circle',
-            self::Time => 'timer',
-            self::Title => 'pencil',
-            self::Status => 'circle-dot',
-            self::Priority => 'flag',
-            self::Space => 'folder',
-            self::Assignees => 'users',
-            self::DueAt => 'calendar',
-            self::Link => 'link',
-            self::Automatic => 'zap',
+            self::Created => Icon::CirclePlus,
+            self::Comment => Icon::MessageCircle,
+            self::Time => Icon::Timer,
+            self::Title => Icon::Pencil,
+            self::Status => Icon::CircleDot,
+            self::Priority => Icon::Flag,
+            self::Space => Icon::Folder,
+            self::Assignees => Icon::Users,
+            self::DueAt => Icon::Calendar,
+            self::Link => Icon::Link,
+            self::Automatic => Icon::Zap,
         };
     }
 

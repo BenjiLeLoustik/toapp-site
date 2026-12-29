@@ -40,7 +40,7 @@
             <nav class="dashboard-shortcuts" aria-label="{{ 'dashboard.widgets.shortcuts.label'|trans({}, 'admin_messages') }}">
                 {% for shortcut in shortcuts %}
                     <a class="btn btn--secondary" href="{{ path(shortcut.route) }}">
-                        <i data-lucide="{{ shortcut.icon }}"></i>
+                        {{ icon(shortcut.icon) }}
                         {{ ('dashboard.shortcuts.' ~ shortcut.name)|trans({}, 'admin_messages') }}
                     </a>
                 {% endfor %}

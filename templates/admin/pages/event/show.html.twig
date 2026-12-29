@@ -8,7 +8,7 @@
 
 {% macro detail(icon, label, value, hint) %}
     <div class="admin-event-detail">
-        <span class="admin-event-detail__icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+        <span class="admin-event-detail__icon" aria-hidden="true">{{ icon(icon) }}</span>
         <dt>{{ label }}</dt>
         <dd>{{ value|compact }}{% if hint %}<small>{{ hint }}</small>{% endif %}</dd>
     </div>
@@ -39,7 +39,7 @@
                     <li><i data-lucide="calendar-days"></i>{{ event.startsAt|format_datetime(dateStyle: 'long', timeStyle: 'short') }}</li>
                     <li><i data-lucide="map-pin"></i>{{ event.cityName }}, {{ event.countryCode|country_name }}</li>
                     <li><i data-lucide="tag"></i>{{ event.category.translate.name }}</li>
-                    <li><i data-lucide="{{ event.access.value == 'public' ? 'globe' : 'lock' }}"></i>{{ event.access.translationKey|trans({}, 'enum') }}</li>
+                    <li>{{ icon(event.access.value == 'public' ? 'globe' : 'lock') }}{{ event.access.translationKey|trans({}, 'enum') }}</li>
                 </ul>
 
                 <div class="admin-head__actions">

@@ -1,7 +1,7 @@
 {% macro state(request) %}
     {% set icons = {pending: 'hourglass', accepted: 'circle-check', refused: 'circle-x', cancelled: 'ban', expired: 'clock-alert'} %}
     <span class="service-state service-state--{{ request.state }}">
-        <i data-lucide="{{ icons[request.state] }}"></i>
+        {{ icon(icons[request.state]) }}
         {{ ('service_request.state.' ~ request.state)|trans }}
     </span>
 {% endmacro %}
@@ -11,7 +11,7 @@
         {% if provider and provider.logoPath %}
             <img src="{{ provider.logoPath }}" alt="" loading="lazy">
         {% else %}
-            <i data-lucide="{{ provider ? provider.icon : icon }}"></i>
+            {{ icon(provider ? provider.icon : icon) }}
         {% endif %}
     </span>
 {% endmacro %}
@@ -32,7 +32,7 @@
     <ol class="service-timeline">
         {% for entry in request.entries %}
             <li class="service-timeline__item">
-                <span class="service-timeline__icon service-timeline__icon--{{ entry.type.tone }}" aria-hidden="true"><i data-lucide="{{ entry.type.icon }}"></i></span>
+                <span class="service-timeline__icon service-timeline__icon--{{ entry.type.tone }}" aria-hidden="true">{{ icon(entry.type.icon) }}</span>
                 <div class="service-timeline__body">
                     <p class="service-timeline__title">{{ _self.title(request, entry, null, team) }}</p>
                     <time class="service-timeline__date" datetime="{{ entry.createdAt|date('c') }}">{{ entry.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'short') }}</time>
@@ -59,14 +59,14 @@
                         {% endif %}
                     {% endif %}
                     <div class="service-message__body">
-                        {% if entry.type.value != 'message' %}<p class="service-message__label"><i data-lucide="{{ entry.type.icon }}"></i>{{ _self.title(request, entry) }}</p>{% endif %}
+                        {% if entry.type.value != 'message' %}<p class="service-message__label">{{ icon(entry.type.icon) }}{{ _self.title(request, entry) }}</p>{% endif %}
                         {% if entry.content %}<div class="service-message__text">{{ entry.content|nl2br }}</div>{% elseif entry.type.value == 'message' %}<div class="service-message__text"><em>{{ 'service_request.message_deleted'|trans }}</em></div>{% endif %}
                         <time class="service-message__date" datetime="{{ entry.createdAt|date('c') }}">{{ entry.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</time>
                     </div>
                 </li>
             {% else %}
                 <li class="service-thread__event service-thread__event--{{ entry.type.tone }}">
-                    <p><i data-lucide="{{ entry.type.icon }}"></i>{{ _self.title(request, entry) }}</p>
+                    <p>{{ icon(entry.type.icon) }}{{ _self.title(request, entry) }}</p>
                     {% if entry.content %}<div class="service-thread__note">{{ entry.content|nl2br }}</div>{% endif %}
                     <time datetime="{{ entry.createdAt|date('c') }}">{{ entry.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</time>
                 </li>
@@ -114,7 +114,7 @@
 {% macro decision(request, action, icon, style, options) %}
     {% set id = 'service-request-' ~ action %}
     <button type="button" class="btn btn--{{ style }}" data-modal-open="{{ id }}" aria-haspopup="dialog">
-        <i data-lucide="{{ icon }}"></i>
+        {{ icon(icon) }}
         {{ action == 'accept' and request.price is not null ? 'service_request.offer.accept'|trans({price: request.price|money(request.currency)}) : ('service_request.actions.' ~ action ~ '.submit')|trans }}
     </button>
 

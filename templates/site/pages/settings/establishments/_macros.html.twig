@@ -1,6 +1,6 @@
 {% macro status(establishment) %}
     <span class="establishment-status establishment-status--{{ establishment.status.value }}">
-        <i data-lucide="{{ establishment.status.icon }}"></i>
+        {{ icon(establishment.status.icon) }}
         {{ establishment.status.label|trans }}
     </span>
 {% endmacro %}
@@ -10,7 +10,7 @@
         {% if establishment.logoPath %}
             <img src="{{ establishment.logoPath }}" alt="">
         {% else %}
-            <i data-lucide="{{ establishment.type.icon }}"></i>
+            {{ icon(establishment.type.icon) }}
         {% endif %}
     </span>
 {% endmacro %}

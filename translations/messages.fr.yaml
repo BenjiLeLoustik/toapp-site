@@ -1682,6 +1682,12 @@ js:
         network: Connexion impossible, vérifiez votre connexion internet.
 
 icon:
+    pack: Pack
+    packs:
+        lucide: Lucide
+        brand: Marques
+        flaticon: Flaticon
+        svg: SVG
     search: Rechercher une icône
     list: Icônes
     placeholder: Choisir une icône

@@ -1,4 +1,4 @@
-import LucideIcon from '@helper/LucideIcon';
+import Icon from '@helper/Icon';
 
 export default class RoleForm {
     static SELECTOR = '[data-component="role-form"]';
@@ -67,7 +67,7 @@ export default class RoleForm {
             preset.setAttribute('aria-pressed', String(preset.dataset.roleColor === this.color.value));
         });
 
-        const icon = LucideIcon.create(this.icon.value.trim());
+        const icon = Icon.create(this.icon.value.trim());
 
         if (icon) {
             this.previewIcon.replaceChildren(icon);

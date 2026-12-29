@@ -62,7 +62,7 @@
         {% for group in groups %}
             <section class="service-section" aria-labelledby="service-need-{{ group.category.id }}">
                 <header class="service-section__head">
-                    <span class="service-section__icon" aria-hidden="true"><i data-lucide="{{ group.category.icon }}"></i></span>
+                    <span class="service-section__icon" aria-hidden="true">{{ icon(group.category.icon) }}</span>
                     <div>
                         <h2 id="service-need-{{ group.category.id }}" class="event-section__title">{{ group.category.name }}</h2>
                         <p class="event-section__lead">

@@ -28,7 +28,7 @@
                                 data-markdown-sample="{{ 'editor.sample'|trans({}, 'admin_messages') }}"
                                 aria-label="{{ label }}"
                                 title="{{ label }}">
-                            <i data-lucide="{{ tool.icon }}"></i>
+                            {{ icon(tool.icon) }}
                         </button>
                     {% endfor %}
                 </div>

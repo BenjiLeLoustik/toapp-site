@@ -1,6 +1,5 @@
 {% extends 'site/layouts/_base_layout.html.twig' %}
 
-{% import 'shared/components/macros/_social.html.twig' as social %}
 {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
 {% import 'site/components/macros/_avatar.html.twig' as avatar %}
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
@@ -43,7 +42,7 @@
                         {% endif %}
                         {% for detail in details %}
                             <div>
-                                <span class="contact__icon" aria-hidden="true"><i data-lucide="{{ detail.icon }}"></i></span>
+                                <span class="contact__icon" aria-hidden="true">{{ icon(detail.icon) }}</span>
                                 <dt>{{ detail.translate.name }}</dt>
                                 <dd>
                                     {%- if detail.url -%}
@@ -92,7 +91,7 @@
                         <ul>
                             {% for link in website().socialLinks %}
                                 {% set label = 'footer.follow'|trans({site: website().name, network: link.name}) %}
-                                <li><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ label }}" title="{{ label }}">{{ social.icon(link.icon) }}</a></li>
+                                <li><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ label }}" title="{{ label }}">{{ icon(link.icon) }}</a></li>
                             {% endfor %}
                         </ul>
                     </div>

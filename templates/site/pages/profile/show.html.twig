@@ -132,7 +132,7 @@
                         {% for place in establishments %}
                             <li>
                                 <a class="profile-place" href="{{ path('establishment_show', {slug: place.slug}) }}">
-                                    <span class="profile-place__logo" aria-hidden="true">{% if place.logoPath %}<img src="{{ place.logoPath }}" alt="">{% else %}<i data-lucide="{{ place.type.icon }}"></i>{% endif %}</span>
+                                    <span class="profile-place__logo" aria-hidden="true">{% if place.logoPath %}<img src="{{ place.logoPath }}" alt="">{% else %}{{ icon(place.type.icon) }}{% endif %}</span>
                                     <span class="profile-place__body">
                                         <span class="profile-place__name">{{ place.name }}<i data-lucide="badge-check"></i></span>
                                         <span class="profile-place__meta">{{ place.type.name }} · {{ place.cityName }}</span>
@@ -229,7 +229,7 @@
                             {% for reason in reasons %}
                                 <label class="choice">
                                     <input type="radio" name="{{ view.reason.vars.full_name }}" value="{{ reason.value }}" required>
-                                    <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ reason.icon }}"></i></span>
+                                    <span class="choice__icon" aria-hidden="true">{{ icon(reason.icon) }}</span>
                                     <span class="choice__body">
                                         <span class="choice__label">{{ reason.label|trans }}</span>
                                         <span class="choice__description">{{ reason.description|trans }}</span>

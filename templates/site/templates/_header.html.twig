@@ -137,7 +137,7 @@
                                 {% for link in links %}
                                     <li>
                                         <a class="dropdown__item" href="{{ link.href }}">
-                                            <i data-lucide="{{ link.icon }}"></i>
+                                            {{ icon(link.icon) }}
                                             {{ link.label|trans }}
                                         </a>
                                     </li>

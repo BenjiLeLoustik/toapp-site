@@ -34,7 +34,7 @@
                     {{ ui.badge(('event.memories.state.' ~ state)|trans({}, 'admin_messages'), state == 'open' ? 'published' : null) }}
                 </div>
                 <p class="memory-admin-hero__hint">
-                    <i data-lucide="{{ state == 'open' ? 'circle-check' : (state == 'waiting' ? 'clock' : 'eye-off') }}"></i>
+                    {{ icon(state == 'open' ? 'circle-check' : (state == 'waiting' ? 'clock' : 'eye-off')) }}
                     {{ ('event.memories.hint.' ~ state)|trans({date: event.endsAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}, 'admin_messages') }}
                 </p>
             </div>
@@ -75,7 +75,7 @@
                             <a class="memory-admin-tabs__item{{ filter == value ? ' is-active' }}"
                                href="{{ path('admin_event_memories', {id: event.id}|merge({filter: value, q: query, sort: sort != 'recent' ? sort : ''}|filter(v => v != ''))) }}"
                                {% if filter == value %}aria-current="page"{% endif %}>
-                                <i data-lucide="{{ value == 'reported' ? 'flag' : (value == 'media' ? 'image' : 'layout-list') }}"></i>
+                                {{ icon(value == 'reported' ? 'flag' : (value == 'media' ? 'image' : 'layout-list')) }}
                                 {{ ('event.memories.filters.' ~ (value ?: 'all'))|trans({}, 'admin_messages') }}
                                 {% if value == 'reported' and stats.reported %}<span class="memory-admin-tabs__count">{{ stats.reported }}</span>{% endif %}
                             </a>
@@ -101,7 +101,7 @@
 
                 {% if page.items is empty %}
                     <section class="admin-card memory-admin-empty">
-                        <span class="memory-admin-empty__icon" aria-hidden="true"><i data-lucide="{{ query ? 'search-x' : (filter == 'reported' ? 'shield-check' : 'images') }}"></i></span>
+                        <span class="memory-admin-empty__icon" aria-hidden="true">{{ icon(query ? 'search-x' : (filter == 'reported' ? 'shield-check' : 'images')) }}</span>
                         <p>{{ (query ? 'event.memories.empty_search' : 'event.memories.empty' ~ (filter ? '_' ~ filter : ''))|trans({}, 'admin_messages') }}</p>
                     </section>
                 {% else %}
@@ -225,7 +225,7 @@
                         <ul class="memory-admin-reports">
                             {% for report in reports.pending|slice(0, 6) %}
                                 <li>
-                                    <span class="memory-admin-reports__icon" aria-hidden="true"><i data-lucide="{{ report.comment ? 'message-circle' : 'newspaper' }}"></i></span>
+                                    <span class="memory-admin-reports__icon" aria-hidden="true">{{ icon(report.comment ? 'message-circle' : 'newspaper') }}</span>
                                     <div class="memory-admin-reports__body">
                                         {% if can_reports %}
                                             <a href="{{ path('admin_member_report_show', {id: report.id}) }}">{{ report.reason ? report.reason.label|trans : ('event.memories.aside.report_' ~ (report.comment ? 'comment' : 'post'))|trans({}, 'admin_messages') }}</a>

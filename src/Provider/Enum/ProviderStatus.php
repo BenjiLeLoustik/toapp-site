@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Provider\Enum;
 
+use App\Icon\Enum\Icon;
+
 enum ProviderStatus: string
 {
     case Pending = 'pending';
@@ -16,13 +18,13 @@ enum ProviderStatus: string
         return 'provider.status.' . $this->value;
     }
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::Pending => 'hourglass',
-            self::Approved => 'badge-check',
-            self::Rejected => 'circle-x',
-            self::Suspended => 'ban',
+            self::Pending => Icon::Hourglass,
+            self::Approved => Icon::BadgeCheck,
+            self::Rejected => Icon::CircleX,
+            self::Suspended => Icon::Ban,
         };
     }
 

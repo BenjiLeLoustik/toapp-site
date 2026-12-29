@@ -101,7 +101,7 @@
                                 <tr>
                                     <td>
                                         <div class="wallet-operation">
-                                            <span class="wallet-operation__icon wallet-operation__icon--{{ transaction.type.value }}" aria-hidden="true"><i data-lucide="{{ transaction.type.icon }}"></i></span>
+                                            <span class="wallet-operation__icon wallet-operation__icon--{{ transaction.type.value }}" aria-hidden="true">{{ icon(transaction.type.icon) }}</span>
                                             <div class="wallet-operation__body">
                                                 <strong>{{ transaction.reason ?: transaction.type.translationKey|trans({}, 'enum') }}</strong>
                                                 <span>{{ transaction.type.translationKey|trans({}, 'enum') }} · {{ transaction.reference }}</span>
@@ -144,7 +144,7 @@
             <ul>
                 {% if converted %}<li><i data-lucide="coins"></i>{{ 'wallet.rules.value'|trans({amount: unit|tiko(trim: true), value: reference}) }}</li>{% endif %}
                 {% for key, icon in {personal: 'lock', history: 'scroll-text', site: 'store'} %}
-                    <li><i data-lucide="{{ icon }}"></i>{{ ('wallet.rules.' ~ key)|trans({site: website().name}) }}</li>
+                    <li>{{ icon(icon) }}{{ ('wallet.rules.' ~ key)|trans({site: website().name}) }}</li>
                 {% endfor %}
             </ul>
         </section>

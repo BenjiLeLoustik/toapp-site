@@ -26,7 +26,7 @@ class ActivityChanges
 
     private const VALUELESS_FIELDS = [
         'password', 'totpSecret', 'backupCodes', 'content', 'message', 'bio', 'periods', 'hours', 'replyMessage', 'preferences',
-        'coverPath', 'imagePath', 'avatarPath', 'bannerPath', 'logoPath', 'faviconPath', 'proofPath',
+        'coverPath', 'imagePath', 'avatarPath', 'bannerPath', 'logoPath', 'faviconPath', 'proofPath', 'svg',
     ];
 
     private const AMOUNTS = [

@@ -91,7 +91,7 @@ class ContactDetail implements TranslatableInterface
 
     public function getIcon(): string
     {
-        return $this->icon ?? $this->type->icon();
+        return $this->icon ?? $this->type->icon()->value;
     }
 
     public function setIcon(?string $icon): static

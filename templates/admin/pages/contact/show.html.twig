@@ -60,7 +60,7 @@
             <div class="admin-stack">
                 <section class="admin-card" aria-labelledby="contact-title">
                     <div class="report-reason">
-                        <span class="admin-stat__icon" aria-hidden="true"><i data-lucide="{{ message.subject.icon ?? 'message-circle' }}"></i></span>
+                        <span class="admin-stat__icon" aria-hidden="true">{{ icon(message.subject.icon ?? 'message-circle') }}</span>
                         <div>
                             <h2 id="contact-title">{{ message.topic ?? 'contact.no_subject'|trans }}</h2>
                             <p>{{ 'report.show.received'|trans({date: message.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}, 'admin_messages') }}</p>
@@ -99,7 +99,7 @@
                         <ol class="report-history" aria-label="{{ 'report.message.history'|trans({}, 'admin_messages') }}">
                             {% for entry in message.entries %}
                                 <li>
-                                    <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ entry.type.icon }}"></i></span>
+                                    <span class="choice__icon" aria-hidden="true">{{ icon(entry.type.icon) }}</span>
                                     <div class="report-history__body">
                                         <p class="report-history__title">
                                             <strong>{{ ('contact.types.' ~ entry.type.value)|trans({}, 'admin_messages') }}</strong>

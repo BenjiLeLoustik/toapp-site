@@ -6,6 +6,7 @@ namespace App\Form\Admin\Role;
 
 use App\Access\Enum\AdminPermission;
 use App\Dashboard\Enum\DashboardWidget;
+use App\Icon\IconReference;
 use NeoPHP\Component\Form\Model\FormBuilder;
 use NeoPHP\Component\Form\Type\ChoiceType;
 use NeoPHP\Component\Form\Type\ColorType;
@@ -16,9 +17,9 @@ trait RoleSettingsFields
 {
     protected function addSettingsFields(FormBuilder $builder): void
     {
-        $this->text($builder, 'icon', 50, options: [
+        $this->text($builder, 'icon', IconReference::MAX_LENGTH, options: [
             'attr' => ['data-icon-picker' => ''],
-            'constraints' => [new Regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', message: 'admin.icon')],
+            'constraints' => [new Regex(IconReference::PATTERN, message: 'admin.icon')],
         ]);
         $builder->add('color', ColorType::class, [
             'label' => 'fields.color',

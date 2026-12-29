@@ -6,6 +6,7 @@ namespace App\Entity;
 
 use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\PositionTrait;
+use App\Icon\Enum\Icon;
 use App\Repository\AdminTaskSpaceRepository;
 use NeoPHP\Package\Orm\Mapping as ORM;
 
@@ -18,7 +19,7 @@ class AdminTaskSpace
 
     public const DEFAULT_COLOR = '#4f46e5';
 
-    public const DEFAULT_ICON = 'folder';
+    public const DEFAULT_ICON = Icon::Folder->value;
 
     #[ORM\Column(length: 60)]
     private string $name = '';

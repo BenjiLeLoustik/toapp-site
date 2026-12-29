@@ -648,12 +648,8 @@
     .place-social {
         @apply flex flex-wrap gap-2;
 
-        & .social-icon {
+        & .lucide {
             @apply size-4;
-
-            & svg {
-                @apply size-full fill-current;
-            }
         }
     }
     .place-hero__rating {

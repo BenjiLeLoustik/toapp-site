@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Dashboard\Enum;
 
 use App\Access\Enum\AdminPermission;
+use App\Icon\Enum\Icon;
 
 enum DashboardWidget: string
 {
@@ -84,29 +85,29 @@ enum DashboardWidget: string
             || in_array($this, [self::TopEvents, self::TopCities, self::ReservationStatuses], true);
     }
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::Shortcuts => 'zap',
-            self::Reservations => 'ticket',
-            self::Places => 'armchair',
-            self::Users => 'user-plus',
-            self::Events => 'calendar-days',
-            self::Articles => 'newspaper',
-            self::Subscribers => 'at-sign',
-            self::ReservationChart, self::UserChart, self::SubscriberChart => 'chart-column',
-            self::Todo => 'list-checks',
-            self::OpenReports => 'siren',
-            self::TopEvents => 'trophy',
-            self::TopCities => 'map-pin',
-            self::ReservationStatuses => 'chart-bar',
-            self::RecentEvents => 'calendar-plus',
-            self::RecentUsers => 'users',
-            self::RecentArticles => 'file-text',
-            self::RecentNewsletters => 'mails',
-            self::TranslationProgress => 'languages',
-            self::RecentErrors => 'scroll-text',
-            self::RecentActivity => 'history',
+            self::Shortcuts => Icon::Zap,
+            self::Reservations => Icon::Ticket,
+            self::Places => Icon::Armchair,
+            self::Users => Icon::UserPlus,
+            self::Events => Icon::CalendarDays,
+            self::Articles => Icon::Newspaper,
+            self::Subscribers => Icon::AtSign,
+            self::ReservationChart, self::UserChart, self::SubscriberChart => Icon::ChartColumn,
+            self::Todo => Icon::ListChecks,
+            self::OpenReports => Icon::Siren,
+            self::TopEvents => Icon::Trophy,
+            self::TopCities => Icon::MapPin,
+            self::ReservationStatuses => Icon::ChartBar,
+            self::RecentEvents => Icon::CalendarPlus,
+            self::RecentUsers => Icon::Users,
+            self::RecentArticles => Icon::FileText,
+            self::RecentNewsletters => Icon::Mails,
+            self::TranslationProgress => Icon::Languages,
+            self::RecentErrors => Icon::ScrollText,
+            self::RecentActivity => Icon::History,
         };
     }
 

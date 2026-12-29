@@ -31,7 +31,7 @@
                     <li class="event-steps__item event-steps__item--{{ item == step ? 'current' : 'done' }}">
                         <a class="event-steps__link" href="{{ path('my_event_edit', {slug: event.slug, step: item}) }}" {% if item == step %}aria-current="page"{% endif %}>
                             <span class="event-steps__marker" aria-hidden="true">
-                                <i data-lucide="{{ step_icons[item] }}"></i>
+                                {{ icon(step_icons[item]) }}
                             </span>
                             <span class="sr-only sm:hidden">{{ ('event.create.steps.' ~ item ~ '.title')|trans }}</span>
                             <span class="event-steps__text">

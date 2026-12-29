@@ -6,7 +6,7 @@
 
 {% macro detail(icon, label, value, mono = false) %}
     <div class="admin-event-detail">
-        <span class="admin-event-detail__icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+        <span class="admin-event-detail__icon" aria-hidden="true">{{ icon(icon) }}</span>
         <dt>{{ label }}</dt>
         <dd{% if mono %} class="admin-mono"{% endif %}>{{ value }}</dd>
     </div>
@@ -14,7 +14,7 @@
 
 {% macro decision(id, action, title, text, label, icon) %}
     <button type="button" class="btn btn--secondary my-event__remove" data-modal-open="{{ id }}" aria-haspopup="dialog">
-        <i data-lucide="{{ icon }}"></i>
+        {{ icon(icon) }}
         {{ label }}
     </button>
 
@@ -51,7 +51,7 @@
 
         <header class="admin-event-card">
             <div class="admin-event-card__cover" aria-hidden="true">
-                {% if provider.coverPath %}<img src="{{ provider.coverPath }}" alt="">{% else %}<i data-lucide="{{ provider.icon }}"></i>{% endif %}
+                {% if provider.coverPath %}<img src="{{ provider.coverPath }}" alt="">{% else %}{{ icon(provider.icon) }}{% endif %}
             </div>
 
             <div class="admin-event-card__body">
@@ -62,7 +62,7 @@
                 </div>
 
                 <ul class="admin-trades" aria-label="{{ 'columns.provider_categories'|trans({}, 'admin_messages') }}">
-                    {% for category in provider.categoryList %}<li><i data-lucide="{{ category.icon }}"></i>{{ category.name }}</li>{% endfor %}
+                    {% for category in provider.categoryList %}<li>{{ icon(category.icon) }}{{ category.name }}</li>{% endfor %}
                 </ul>
 
                 <ul class="admin-meta">
@@ -98,7 +98,7 @@
 
         {% if provider.reviewNote or (provider.reviewedAt and not provider.createdBy) %}
             <div class="alert alert--{{ provider.approved ? 'success' : 'danger' }}">
-                <i data-lucide="{{ provider.status.icon }}"></i>
+                {{ icon(provider.status.icon) }}
                 <p>
                     {{ 'establishment.show.reviewed'|trans({date: provider.reviewedAt ? provider.reviewedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') : '—', name: provider.reviewedBy ? (provider.reviewedBy.fullName ?: provider.reviewedBy.email) : '—'}, 'admin_messages') }}
                     {% if provider.reviewNote %}<br><strong>{{ 'establishment.decision.note'|trans({}, 'admin_messages') }} :</strong> {{ provider.reviewNote }}{% endif %}

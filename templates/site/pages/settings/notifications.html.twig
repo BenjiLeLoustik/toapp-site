@@ -43,7 +43,7 @@
                     {% set field = attribute(view, type) %}
 
                     <label class="settings-toggle">
-                        <span class="settings-toggle__icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+                        <span class="settings-toggle__icon" aria-hidden="true">{{ icon(icon) }}</span>
                         <span class="settings-toggle__body">
                             <span class="settings-toggle__label">{{ field.vars.label|trans }}</span>
                             <span class="settings-toggle__help">{{ ('settings.notifications.' ~ type ~ '.help')|trans }}</span>
@@ -61,7 +61,7 @@
         <ul class="settings-required">
             {% for type, icon in {tickets: 'qr-code', event_updated: 'calendar-clock', event_reminder: 'bell-ring', event_cancelled: 'calendar-x'} %}
                 <li>
-                    <i data-lucide="{{ icon }}"></i>
+                    {{ icon(icon) }}
                     {{ ('settings.notifications.required.' ~ type)|trans }}
                 </li>
             {% endfor %}

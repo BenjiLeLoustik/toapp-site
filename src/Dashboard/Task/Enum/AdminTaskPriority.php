@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Dashboard\Task\Enum;
 
+use App\Icon\Enum\Icon;
+
 enum AdminTaskPriority: string
 {
     case Urgent = 'urgent';
@@ -16,13 +18,13 @@ enum AdminTaskPriority: string
         return 'task.priority.' . $this->value;
     }
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::Urgent => 'flame',
-            self::High => 'chevrons-up',
-            self::Normal => 'equal',
-            self::Low => 'chevrons-down',
+            self::Urgent => Icon::Flame,
+            self::High => Icon::ChevronsUp,
+            self::Normal => Icon::Equal,
+            self::Low => Icon::ChevronsDown,
         };
     }
 

@@ -1,0 +1,25 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'website_icon' %}
+{% set create = 'admin_icon_create' %}
+{% set columns = ['icon', 'icon_pack', 'icon_usage', 'author'] %}
+
+{% block rows %}
+    {% for item in rows %}
+        {% set usage = usages[item.id] ?? 0 %}
+        <tr>
+            <td>{{ ui.thumb(null, item.reference, item.name, item.reference, path('admin_icon_edit', {id: item.id})) }}</td>
+            <td data-label="{{ 'columns.icon_pack'|trans({}, 'admin_messages') }}">{{ ui.badge(('website_icon.packs.' ~ item.pack.value)|trans({}, 'admin_messages')) }}</td>
+            <td data-label="{{ 'columns.icon_usage'|trans({}, 'admin_messages') }}">{{ 'website_icon.usage'|trans({count: usage}, 'admin_messages') }}</td>
+            <td data-label="{{ 'columns.author'|trans({}, 'admin_messages') }}">{{ item.author ?? '—' }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_icon_edit', {id: item.id})) }}
+                    {{ ui.remove('delete-' ~ item.id, path('admin_icon_delete', {id: item.id}), 'website_icon.delete.title'|trans({}, 'admin_messages'), 'website_icon.delete.text'|trans({name: item.name}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

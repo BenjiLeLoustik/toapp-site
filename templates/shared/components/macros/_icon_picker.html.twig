@@ -17,6 +17,11 @@
         </button>
 
         <div id="{{ id }}_panel" class="search-select__panel" data-search-select-panel hidden>
+            <label class="icon-picker__pack" data-icon-picker-packs hidden>
+                <span>{{ 'icon.pack'|trans }}</span>
+                <select class="input input--select" autocomplete="off" data-icon-picker-pack></select>
+            </label>
+
             <div class="search-select__search">
                 <i data-lucide="search"></i>
                 <input type="text"
@@ -40,6 +45,7 @@
 
 {% macro attributes() %}
     data-component="icon-picker"
+    data-icons-url="{{ path('icon_library') }}"
     data-keywords="{{ 'icon.keywords'|trans }}"
     data-texts="{{ {
         'icon.placeholder': 'icon.placeholder'|trans,

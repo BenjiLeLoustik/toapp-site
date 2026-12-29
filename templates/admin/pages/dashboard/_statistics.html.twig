@@ -1,6 +1,6 @@
 {% macro change(value) %}
     <span class="stat-change{{ value > 0 ? ' stat-change--up' : (value < 0 ? ' stat-change--down') }}">
-        <i data-lucide="{{ value > 0 ? 'trending-up' : (value < 0 ? 'trending-down' : 'minus') }}"></i>
+        {{ icon(value > 0 ? 'trending-up' : (value < 0 ? 'trending-down' : 'minus')) }}
         {{ (value > 0 ? 'dashboard.change.up' : (value < 0 ? 'dashboard.change.down' : 'dashboard.change.same'))|trans({count: value|abs}, 'admin_messages') }}
     </span>
 {% endmacro %}

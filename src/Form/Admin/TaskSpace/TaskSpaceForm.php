@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Form\Admin\TaskSpace;
 
 use App\Form\Admin\AbstractAdminForm;
+use App\Icon\IconReference;
 use NeoPHP\Component\Form\Model\FormBuilder;
 use NeoPHP\Component\Form\Type\ColorType;
 use NeoPHP\Component\Validator\Constraint\NotBlank;
@@ -19,9 +20,9 @@ class TaskSpaceForm extends AbstractAdminForm
     public function buildForm(FormBuilder $builder, array $options): void
     {
         $this->text($builder, 'name', self::NAME_MAX_LENGTH);
-        $this->text($builder, 'icon', 50, options: [
+        $this->text($builder, 'icon', IconReference::MAX_LENGTH, options: [
             'attr' => ['data-icon-picker' => ''],
-            'constraints' => [new Regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', message: 'admin.icon')],
+            'constraints' => [new Regex(IconReference::PATTERN, message: 'admin.icon')],
         ]);
         $builder->add('color', ColorType::class, [
             'label' => 'fields.color',

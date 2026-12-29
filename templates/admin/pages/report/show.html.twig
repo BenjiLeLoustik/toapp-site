@@ -41,7 +41,7 @@
             <div class="admin-stack">
                 <section class="admin-card" aria-labelledby="report-title">
                     <div class="report-reason">
-                        <span class="admin-stat__icon" aria-hidden="true"><i data-lucide="{{ report.reason.icon }}"></i></span>
+                        <span class="admin-stat__icon" aria-hidden="true">{{ icon(report.reason.icon) }}</span>
                         <div>
                             <h2 id="report-title">{{ report.reason.label|trans }}</h2>
                             <p>{{ 'report.show.received'|trans({date: report.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}, 'admin_messages') }}</p>
@@ -59,7 +59,7 @@
                     <section class="admin-card" aria-labelledby="decision-title">
                         <h2 id="decision-title" class="admin-card__title">{{ 'report.decision.title'|trans({}, 'admin_messages') }}</h2>
                         <div class="report-reason">
-                            <span class="admin-stat__icon" aria-hidden="true"><i data-lucide="{{ report.decision.icon }}"></i></span>
+                            <span class="admin-stat__icon" aria-hidden="true">{{ icon(report.decision.icon) }}</span>
                             <div>
                                 <p class="report-reason__title">{{ ('report.decisions.' ~ report.decision.value ~ '.label')|trans({}, 'admin_messages') }}</p>
                                 <p>{{ 'report.decision.taken'|trans({

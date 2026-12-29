@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Form\Admin\SocialLink;
 
 use App\Form\Admin\AbstractAdminForm;
-use App\SocialLink\SocialIcon;
 use NeoPHP\Component\Form\Model\FormBuilder;
 use NeoPHP\Component\Form\Type\UrlType;
 use NeoPHP\Component\Validator\Constraint\Length;
@@ -15,6 +14,8 @@ use NeoPHP\Component\Validator\Constraint\Url;
 
 class SocialLinkForm extends AbstractAdminForm
 {
+    private const ICON_PATTERN = '/^\s*(?:(?:[a-z]+:)?[a-z0-9]+(?:-[a-z0-9]+)*|<(?:\?xml|!DOCTYPE|svg)\b.*<\/svg>)\s*$/is';
+
     private const URL_MAX_LENGTH = 500;
 
     public function buildForm(FormBuilder $builder, array $options): void
@@ -32,7 +33,7 @@ class SocialLinkForm extends AbstractAdminForm
             ],
         ]);
         $this->textarea($builder, 'icon', 20000, 2, options: [
-            'constraints' => [new Regex(SocialIcon::PATTERN, message: 'admin.social_icon')],
+            'constraints' => [new Regex(self::ICON_PATTERN, message: 'admin.social_icon')],
         ]);
         $this->checkbox($builder, 'enabled', 'fields.social_enabled_help');
     }

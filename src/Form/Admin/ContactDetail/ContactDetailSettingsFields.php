@@ -6,6 +6,7 @@ namespace App\Form\Admin\ContactDetail;
 
 use App\Contact\ContactDetailValue;
 use App\Contact\Enum\ContactDetailType;
+use App\Icon\IconReference;
 use NeoPHP\Component\Form\Model\FormBuilder;
 use NeoPHP\Component\Validator\Constraint\Regex;
 
@@ -26,9 +27,9 @@ trait ContactDetailSettingsFields
 
         $this->choice($builder, 'type', $types);
         $this->addValueFields($builder);
-        $this->text($builder, 'icon', 50, false, [
+        $this->text($builder, 'icon', IconReference::MAX_LENGTH, false, [
             'attr' => ['data-icon-picker' => ''],
-            'constraints' => [new Regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', message: 'admin.icon')],
+            'constraints' => [new Regex(IconReference::PATTERN, message: 'admin.icon')],
         ]);
         $this->checkbox($builder, 'enabled', 'fields.detail_enabled_help');
     }

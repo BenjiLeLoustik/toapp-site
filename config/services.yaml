@@ -9,6 +9,7 @@ services:
         exclude:
             - ../src/Kernel.php
             - ../src/Entity/
+            - ../src/Icon/IconReference.php
             - ../src/Shared/Enum/
             - ../src/Shared/Exception/
             - ../src/Website/Period/Enum/

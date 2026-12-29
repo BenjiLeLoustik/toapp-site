@@ -1,0 +1,30 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'shared/components/macros/_image_input.html.twig' as image_input %}
+
+{% set resource = 'website_icon' %}
+{% set back = path('admin_icon_index') %}
+
+{% block form %}
+    <div class="admin-card">
+        {% if view.pack is defined %}{{ field.row(view.pack) }}{% endif %}
+        {{ form_row(view.name) }}
+
+        <div class="field">
+            <span class="field__label">{{ 'website_icon.fields.file'|trans({}, 'admin_messages') }}</span>
+            {{ image_input.input(view.file, null, {
+                label: 'website_icon.fields.file'|trans({}, 'admin_messages'),
+                choose: 'website_icon.fields.file_choose'|trans({}, 'admin_messages'),
+                change: 'website_icon.fields.file_change'|trans({}, 'admin_messages'),
+                help: 'website_icon.fields.file_help'|trans({}, 'admin_messages'),
+                class: 'image-input--contain',
+            }) }}
+            {{ form_errors(view.file) }}
+        </div>
+
+        {{ form_row(view.svg, {attr: {class: 'input--textarea', spellcheck: 'false'}}) }}
+        {{ form_row(view.colored) }}
+        {{ form_row(view.author) }}
+    </div>
+{% endblock %}

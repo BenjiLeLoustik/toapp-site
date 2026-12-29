@@ -7,7 +7,7 @@
 
 {% macro icon_link(url, icon, label) %}
     <a class="btn btn--ghost btn--sm btn--icon" href="{{ url }}" aria-label="{{ label }}" title="{{ label }}">
-        <i data-lucide="{{ icon }}"></i>
+        {{ icon(icon) }}
     </a>
 {% endmacro %}
 
@@ -57,7 +57,7 @@
 {% macro thumb(path, icon, title, meta, url) %}
     <div class="my-event">
         <span class="my-event__cover" aria-hidden="true">
-            {% if path %}<img src="{{ path }}" alt="" loading="lazy">{% else %}<i data-lucide="{{ icon }}"></i>{% endif %}
+            {% if path %}<img src="{{ path }}" alt="" loading="lazy">{% else %}{{ icon(icon) }}{% endif %}
         </span>
         <span class="my-event__body">
             {% if url %}<a class="my-event__title" href="{{ url }}">{{ title }}</a>{% else %}<span class="my-event__title">{{ title }}</span>{% endif %}
@@ -81,7 +81,7 @@
 
 {% macro stat(icon, label, value, hint) %}
     <div class="admin-stat">
-        <span class="admin-stat__icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+        <span class="admin-stat__icon" aria-hidden="true">{{ icon(icon) }}</span>
         <dt>{{ label }}</dt>
         <dd>{{ value|compact }}{% if hint %}<small>{{ hint }}</small>{% endif %}</dd>
     </div>
@@ -138,7 +138,7 @@
     <nav class="admin-tabs" data-component="scroll-row" aria-label="{{ 'content.tabs'|trans({}, 'admin_messages') }}">
         {% if settings %}
             <a class="admin-tab" href="{{ path(settings, entity.id and not single ? {id: entity.id} : {}) }}" {% if not current %}aria-current="page"{% endif %}>
-                <i data-lucide="{{ first.icon }}"></i>
+                {{ icon(first.icon) }}
                 {{ first.label|trans({}, 'admin_messages') }}
             </a>
         {% endif %}
@@ -158,7 +158,7 @@
             data-modal-open="{{ id }}"
             aria-haspopup="dialog"
             {% if options.compact|default(false) %}aria-label="{{ options.label }}" title="{{ options.label }}"{% endif %}>
-        <i data-lucide="{{ options.icon }}"></i>
+        {{ icon(options.icon) }}
         {% if not options.compact|default(false) %}{{ options.label }}{% endif %}
     </button>
 

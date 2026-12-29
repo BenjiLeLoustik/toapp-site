@@ -35,7 +35,7 @@
                             <span class="event-steps__link">
                         {% endif %}
                             <span class="event-steps__marker" aria-hidden="true">
-                                <i data-lucide="{{ state == 'done' ? 'check' : step_icons[item] }}"></i>
+                                {{ icon(state == 'done' ? 'check' : step_icons[item]) }}
                             </span>
                             <span class="event-steps__text">
                                 <span class="event-steps__count">{{ 'event.create.step'|trans({current: item, total: last_step}) }}</span>

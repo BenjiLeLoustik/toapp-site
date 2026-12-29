@@ -8,6 +8,7 @@ use App\Entity\Trait\EnabledTrait;
 use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\PositionTrait;
 use App\Entity\Trait\TimestampableTrait;
+use App\Icon\Enum\Icon;
 use App\Repository\ContactSubjectRepository;
 use NeoPHP\Package\Orm\Contract\TranslatableInterface;
 use NeoPHP\Package\Orm\Mapping as ORM;
@@ -23,7 +24,7 @@ class ContactSubject implements TranslatableInterface
     use EnabledTrait;
     use TranslatableTrait;
 
-    public const DEFAULT_ICON = 'message-circle';
+    public const DEFAULT_ICON = Icon::MessageCircle->value;
 
     #[ORM\Column(length: 50)]
     private string $icon = self::DEFAULT_ICON;

@@ -2,7 +2,6 @@
 
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_event.html.twig' as cards %}
-{% import 'shared/components/macros/_social.html.twig' as social %}
 {% import 'shared/components/macros/_trust.html.twig' as trusts %}
 {% import 'site/components/macros/_avatar.html.twig' as avatar %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
@@ -57,7 +56,7 @@
 
             <div class="place-hero__body">
                 <span class="place-hero__logo" aria-hidden="true">
-                    {% if establishment.logoPath %}<img src="{{ establishment.logoPath }}" alt="">{% else %}<i data-lucide="{{ establishment.type.icon }}"></i>{% endif %}
+                    {% if establishment.logoPath %}<img src="{{ establishment.logoPath }}" alt="">{% else %}{{ icon(establishment.type.icon) }}{% endif %}
                 </span>
 
                 <div class="place-hero__identity">
@@ -71,7 +70,7 @@
                     {% if establishment.tagline %}<p class="place-hero__tagline">{{ establishment.tagline }}</p>{% endif %}
 
                     <ul class="place-hero__meta">
-                        <li><i data-lucide="{{ establishment.type.icon }}"></i>{{ establishment.type.name }}</li>
+                        <li>{{ icon(establishment.type.icon) }}{{ establishment.type.name }}</li>
                         <li><i data-lucide="map-pin"></i>{{ establishment.cityName }}</li>
                         {% if reviews.summary.average %}<li><a class="place-hero__rating" href="#place-reviews"><i data-lucide="star"></i><strong>{{ reviews.summary.average|number_format(1, ',') }}</strong><span>{{ 'establishment.reviews.count'|trans({count: reviews.summary.total}) }}</span></a></li>{% endif %}
                         {% if establishment.priceLevel %}<li class="place-hero__price" title="{{ ('establishment.price_levels.' ~ establishment.priceLevel)|trans }}">{% set marker = website().priceMarker(establishment.currency) %}{% for level in 1..4 %}<span{% if level > establishment.priceLevel %} class="is-off"{% endif %}>{{ marker }}</span>{% endfor %}</li>{% endif %}
@@ -124,7 +123,7 @@
                         {% if amenities is not empty %}
                             <ul class="place-amenities" aria-label="{{ 'establishment.fields.amenities'|trans }}">
                                 {% for amenity in amenities %}
-                                    <li><i data-lucide="{{ amenity.icon }}"></i>{{ amenity.name }}</li>
+                                    <li>{{ icon(amenity.icon) }}{{ amenity.name }}</li>
                                 {% endfor %}
                             </ul>
                         {% endif %}
@@ -229,7 +228,7 @@
                             {% set view = reviewForm.view %}
                             <details class="place-review-form"{% if reviews.mine is null %} open{% endif %}>
                                 <summary>
-                                    <span class="place-contact__icon"><i data-lucide="{{ reviews.mine ? 'pencil' : 'star' }}"></i></span>
+                                    <span class="place-contact__icon">{{ icon(reviews.mine ? 'pencil' : 'star') }}</span>
                                     <span class="place-review-form__title">{{ (reviews.mine ? 'establishment.reviews.form.edit' : 'establishment.reviews.form.add')|trans }}</span>
                                     <i data-lucide="chevron-down" class="place-review-form__chevron"></i>
                                 </summary>
@@ -304,7 +303,7 @@
                                             {% if review.reply %}
                                                 <div class="place-review__reply">
                                                     <span class="place-review__reply-logo" aria-hidden="true">
-                                                        {% if establishment.logoPath %}<img src="{{ establishment.logoPath }}" alt="">{% else %}<i data-lucide="{{ establishment.type.icon }}"></i>{% endif %}
+                                                        {% if establishment.logoPath %}<img src="{{ establishment.logoPath }}" alt="">{% else %}{{ icon(establishment.type.icon) }}{% endif %}
                                                     </span>
                                                     <div>
                                                         <p class="place-review__reply-title">{{ 'establishment.reviews.reply.from'|trans({name: establishment.name}) }}</p>
@@ -442,12 +441,12 @@
                             <li>
                                 {% set tag = row.url is defined ? 'a' : 'div' %}
                                 <{{ tag }} class="place-contact__row"{% if row.url is defined %} href="{{ row.url }}"{% if row.external ?? false %} target="_blank" rel="noopener noreferrer nofollow"{% endif %}{% endif %}>
-                                    <span class="place-contact__icon" aria-hidden="true"><i data-lucide="{{ row.icon }}"></i></span>
+                                    <span class="place-contact__icon" aria-hidden="true">{{ icon(row.icon) }}</span>
                                     <span class="place-contact__text">
                                         <span class="place-contact__label">{{ ('establishment.show.labels.' ~ row.label)|trans }}</span>
                                         <span class="place-contact__value">{{ row.value|nl2br }}</span>
                                     </span>
-                                    {% if row.url is defined %}<i class="place-contact__arrow" data-lucide="{{ row.external ?? false ? 'arrow-up-right' : 'chevron-right' }}" aria-hidden="true"></i>{% endif %}
+                                    {% if row.url is defined %}{{ icon(row.external ?? false ? 'arrow-up-right' : 'chevron-right', {class: 'place-contact__arrow', 'aria-hidden': 'true'}) }}{% endif %}
                                 </{{ tag }}>
                             </li>
                         {% endfor %}
@@ -455,8 +454,8 @@
 
                     {% if establishment.instagram or establishment.facebook %}
                         <div class="place-social">
-                            {% if establishment.instagram %}<a class="btn btn--secondary btn--sm" href="{{ establishment.instagram }}" target="_blank" rel="noopener noreferrer nofollow">{{ social.icon('instagram') }}Instagram</a>{% endif %}
-                            {% if establishment.facebook %}<a class="btn btn--secondary btn--sm" href="{{ establishment.facebook }}" target="_blank" rel="noopener noreferrer nofollow">{{ social.icon('facebook') }}Facebook</a>{% endif %}
+                            {% if establishment.instagram %}<a class="btn btn--secondary btn--sm" href="{{ establishment.instagram }}" target="_blank" rel="noopener noreferrer nofollow">{{ icon('brand:instagram') }}Instagram</a>{% endif %}
+                            {% if establishment.facebook %}<a class="btn btn--secondary btn--sm" href="{{ establishment.facebook }}" target="_blank" rel="noopener noreferrer nofollow">{{ icon('brand:facebook') }}Facebook</a>{% endif %}
                         </div>
                     {% endif %}
                 </section>
@@ -476,7 +475,7 @@
                             {% for reason in reasons %}
                                 <label class="choice">
                                     <input type="radio" name="{{ view.reason.vars.full_name }}" value="{{ reason.value }}" required>
-                                    <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ reason.icon }}"></i></span>
+                                    <span class="choice__icon" aria-hidden="true">{{ icon(reason.icon) }}</span>
                                     <span class="choice__body">
                                         <span class="choice__label">{{ reason.label|trans }}</span>
                                         <span class="choice__description">{{ reason.description|trans }}</span>

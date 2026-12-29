@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Page\Enum;
 
+use App\Icon\Enum\Icon;
+
 enum PageType: string
 {
     case About = 'about';
@@ -19,14 +21,14 @@ enum PageType: string
         return $this !== self::About;
     }
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::About => 'users',
-            self::LegalNotice => 'landmark',
-            self::Terms => 'scroll-text',
-            self::Privacy => 'shield-check',
-            self::Cookies => 'cookie',
+            self::About => Icon::Users,
+            self::LegalNotice => Icon::Landmark,
+            self::Terms => Icon::ScrollText,
+            self::Privacy => Icon::ShieldCheck,
+            self::Cookies => Icon::Cookie,
         };
     }
 }

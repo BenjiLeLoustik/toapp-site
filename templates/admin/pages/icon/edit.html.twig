@@ -1,0 +1,5 @@
+{% extends 'admin/pages/icon/_form.html.twig' %}
+
+{% set heading = icon.name %}
+
+{% block actions %}<span class="admin-stat__icon" aria-hidden="true">{{ icon(icon.reference) }}</span>{% endblock %}

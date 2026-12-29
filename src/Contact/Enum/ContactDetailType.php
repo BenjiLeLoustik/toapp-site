@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Contact\Enum;
 
+use App\Icon\Enum\Icon;
+
 enum ContactDetailType: string
 {
     case Phone = 'phone';
@@ -12,14 +14,14 @@ enum ContactDetailType: string
     case Link = 'link';
     case Text = 'text';
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::Phone => 'phone',
-            self::Email => 'mail',
-            self::Address => 'map-pin',
-            self::Link => 'link',
-            self::Text => 'info',
+            self::Phone => Icon::Phone,
+            self::Email => Icon::Mail,
+            self::Address => Icon::MapPin,
+            self::Link => Icon::Link,
+            self::Text => Icon::Info,
         };
     }
 

@@ -192,6 +192,15 @@ admin_role:
     own_access: C’est votre rôle, vous ne pouvez pas lui retirer l’accès à tout.
     in_use: "{count, plural, one {# personne a encore ce rôle.} other {# personnes ont encore ce rôle.}} Attribuez un autre rôle avant de supprimer celui-ci."
 
+website_icon:
+    not_found: Cette icône est introuvable.
+    invalid_pack: Choisissez un pack de la liste.
+    missing: Choisissez un fichier SVG ou collez un code SVG.
+    invalid_file: Ce fichier n’a pas pu être lu. Choisissez un fichier SVG de 50 Ko maximum.
+    invalid_svg: Ce SVG ne contient aucun dessin utilisable, ou il est trop lourd.
+    colors_lost: Les couleurs d’origine n’ont pas été gardées. Choisissez à nouveau le fichier SVG pour les retrouver.
+    in_use: "{count, plural, one {Cette icône est encore utilisée # fois.} other {Cette icône est encore utilisée # fois.}} Choisissez une autre icône à ces endroits avant de la supprimer."
+
 social_link:
     not_found: Ce réseau est introuvable.
     invalid_icon: Ce code SVG ne contient aucun tracé utilisable.

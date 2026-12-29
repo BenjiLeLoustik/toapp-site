@@ -6,6 +6,7 @@ namespace App\Entity;
 
 use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\PositionTrait;
+use App\Icon\Enum\Icon;
 use App\Repository\EventOptionRepository;
 use NeoPHP\Package\Orm\Mapping as ORM;
 
@@ -15,7 +16,7 @@ class EventOption
     use IdTrait;
     use PositionTrait;
 
-    public const DEFAULT_ICON = 'sparkles';
+    public const DEFAULT_ICON = Icon::Sparkles->value;
 
     #[ORM\ManyToOne(Event::class, inversedBy: 'options', nullable: false, onDelete: 'CASCADE')]
     private ?Event $event = null;

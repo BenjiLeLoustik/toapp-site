@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Profile\Report\Enum;
 
+use App\Icon\Enum\Icon;
+
 enum UserReportReason: string
 {
     case Offensive = 'offensive';
@@ -22,14 +24,14 @@ enum UserReportReason: string
         return 'profile.report.reasons.' . $this->value . '.description';
     }
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::Offensive => 'message-square-warning',
-            self::FalseInformation => 'circle-alert',
-            self::Impersonation => 'user-x',
-            self::Spam => 'megaphone',
-            self::Other => 'ellipsis',
+            self::Offensive => Icon::MessageSquareWarning,
+            self::FalseInformation => Icon::CircleAlert,
+            self::Impersonation => Icon::UserX,
+            self::Spam => Icon::Megaphone,
+            self::Other => Icon::Ellipsis,
         };
     }
 }

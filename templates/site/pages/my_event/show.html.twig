@@ -88,7 +88,7 @@
             <nav class="my-event-tools{% if tools|length > 3 %} my-event-tools--stacked{% endif %}" style="--tools: {{ tools|length }}" aria-label="{{ 'my_event.manage.tools.label'|trans }}">
                 {% for tool in tools %}
                     <a class="my-event-tool" href="{{ tool.url }}">
-                        <span class="my-event-tool__icon" aria-hidden="true"><i data-lucide="{{ tool.icon }}"></i></span>
+                        <span class="my-event-tool__icon" aria-hidden="true">{{ icon(tool.icon) }}</span>
                         <span class="my-event-tool__body">
                             <span class="my-event-tool__title">{{ ('my_event.manage.tools.' ~ tool.key ~ '.title')|trans }}{% if tool.count ?? 0 %} <span class="my-event-tool__count">{{ tool.count|compact }}</span>{% endif %}</span>
                             <span class="my-event-tool__text">{{ ('my_event.manage.tools.' ~ tool.key ~ '.text')|trans }}</span>
@@ -152,7 +152,7 @@
                                     <form method="post" action="{{ path('event_attendance_decide', {slug: event.slug, reference: reservation.reference, decision: decision}) }}">
                                         <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
                                         <button type="submit" class="btn btn--sm btn--{{ decision == 'accept' ? 'primary' : 'secondary' }}">
-                                            <i data-lucide="{{ decision == 'accept' ? 'check' : 'x' }}"></i>
+                                            {{ icon(decision == 'accept' ? 'check' : 'x') }}
                                             {{ ('my_event.manage.pending.' ~ decision)|trans }}
                                         </button>
                                     </form>

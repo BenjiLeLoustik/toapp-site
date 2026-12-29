@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Access\Enum;
 
+use App\Icon\Enum\Icon;
+
 enum AdminPermission: string
 {
     case Events = 'admin.events';
@@ -44,6 +46,7 @@ enum AdminPermission: string
     case Translations = 'admin.translations';
     case Roles = 'admin.roles';
     case SocialLinks = 'admin.social_links';
+    case Icons = 'admin.icons';
     case Activity = 'admin.activity';
     case Logs = 'admin.logs';
     case Maintenances = 'admin.maintenances';
@@ -96,55 +99,56 @@ enum AdminPermission: string
             self::Cities, self::Countries, self::Currencies => 'places',
             self::Locales, self::Translations => 'languages',
             self::Roles => 'administration',
-            self::SocialLinks, self::Activity, self::Logs, self::Maintenances, self::Config => 'website',
+            self::SocialLinks, self::Icons, self::Activity, self::Logs, self::Maintenances, self::Config => 'website',
         };
     }
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::Events => 'calendar-days',
-            self::Establishments => 'store',
-            self::Reservations => 'ticket',
-            self::Reports => 'siren',
-            self::MemberReports => 'user-x',
-            self::Wallets => 'wallet',
-            self::TikoPurchases => 'receipt',
-            self::TikoWithdrawals => 'landmark',
-            self::TikoPacks => 'shopping-bag',
-            self::Boosts => 'rocket',
-            self::BoostOffers => 'tags',
-            self::ShopSettings => 'settings-2',
-            self::Reviews => 'star',
-            self::Currencies => 'coins',
-            self::Contacts => 'inbox',
-            self::ContactSubjects => 'messages-square',
-            self::ContactDetails => 'contact',
-            self::ContactSettings => 'settings-2',
-            self::Categories => 'tags',
-            self::EstablishmentTypes => 'shapes',
-            self::EstablishmentAmenities => 'list-checks',
-            self::EstablishmentReviews => 'message-square-heart',
-            self::Providers => 'briefcase-business',
-            self::ProviderCategories => 'wrench',
-            self::ServiceRequests => 'handshake',
-            self::ProviderReviews => 'message-square-heart',
-            self::Users => 'users',
-            self::Articles => 'newspaper',
-            self::BlogCategories => 'tag',
-            self::Newsletters => 'mails',
-            self::Subscribers => 'at-sign',
-            self::Pages => 'file-text',
-            self::Cities => 'map-pin',
-            self::Countries => 'flag',
-            self::Locales => 'languages',
-            self::Translations => 'book-open-text',
-            self::Config => 'settings',
-            self::SocialLinks => 'share-2',
-            self::Maintenances => 'wrench',
-            self::Roles => 'shield-check',
-            self::Logs => 'scroll-text',
-            self::Activity => 'history',
+            self::Events => Icon::CalendarDays,
+            self::Establishments => Icon::Store,
+            self::Reservations => Icon::Ticket,
+            self::Reports => Icon::Siren,
+            self::MemberReports => Icon::UserX,
+            self::Wallets => Icon::Wallet,
+            self::TikoPurchases => Icon::Receipt,
+            self::TikoWithdrawals => Icon::Landmark,
+            self::TikoPacks => Icon::ShoppingBag,
+            self::Boosts => Icon::Rocket,
+            self::BoostOffers => Icon::Tags,
+            self::ShopSettings => Icon::Settings2,
+            self::Reviews => Icon::Star,
+            self::Currencies => Icon::Coins,
+            self::Contacts => Icon::Inbox,
+            self::ContactSubjects => Icon::MessagesSquare,
+            self::ContactDetails => Icon::Contact,
+            self::ContactSettings => Icon::Settings2,
+            self::Categories => Icon::Tags,
+            self::EstablishmentTypes => Icon::Shapes,
+            self::EstablishmentAmenities => Icon::ListChecks,
+            self::EstablishmentReviews => Icon::MessageSquareHeart,
+            self::Providers => Icon::BriefcaseBusiness,
+            self::ProviderCategories => Icon::Wrench,
+            self::ServiceRequests => Icon::Handshake,
+            self::ProviderReviews => Icon::MessageSquareHeart,
+            self::Users => Icon::Users,
+            self::Articles => Icon::Newspaper,
+            self::BlogCategories => Icon::Tag,
+            self::Newsletters => Icon::Mails,
+            self::Subscribers => Icon::AtSign,
+            self::Pages => Icon::FileText,
+            self::Cities => Icon::MapPin,
+            self::Countries => Icon::Flag,
+            self::Locales => Icon::Languages,
+            self::Translations => Icon::BookOpenText,
+            self::Config => Icon::Settings,
+            self::SocialLinks => Icon::Share2,
+            self::Icons => Icon::Shapes,
+            self::Maintenances => Icon::Wrench,
+            self::Roles => Icon::ShieldCheck,
+            self::Logs => Icon::ScrollText,
+            self::Activity => Icon::History,
         };
     }
 
@@ -189,6 +193,7 @@ enum AdminPermission: string
             self::Translations => 'admin_translation_index',
             self::Config => 'admin_config_edit',
             self::SocialLinks => 'admin_social_link_index',
+            self::Icons => 'admin_icon_index',
             self::Maintenances => 'admin_maintenance_index',
             self::Roles => 'admin_role_index',
             self::Logs => 'admin_log_index',

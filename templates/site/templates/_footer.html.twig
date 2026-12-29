@@ -1,4 +1,3 @@
-{% import 'shared/components/macros/_social.html.twig' as social %}
 
 <footer class="site-footer">
     <div class="site-container site-footer__inner">
@@ -21,7 +20,7 @@
                                    rel="noopener noreferrer"
                                    aria-label="{{ label }}"
                                    title="{{ label }}">
-                                    {{ social.icon(link.icon) }}
+                                    {{ icon(link.icon) }}
                                 </a>
                             </li>
                         {% endfor %}

@@ -1,9 +1,0 @@
-@layer components {
-    .social-icon {
-        @apply inline-flex size-4 shrink-0;
-
-        & svg {
-            @apply size-full fill-current;
-        }
-    }
-}

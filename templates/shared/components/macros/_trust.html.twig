@@ -3,7 +3,7 @@
     {%- set level = trust.level.value -%}
     {%- set label = ('review.trust.level.' ~ level)|trans -%}
     <span class="trust-badge trust-badge--{{ level }}" title="{{ 'review.trust.hint'|trans({count: trust.reviews}) }}">
-        <i data-lucide="{{ trust.level.icon }}"></i>
+        {{ icon(trust.level.icon) }}
         {%- if trust.score is null -%}
             <span>{{ label }}</span>
         {%- else -%}
@@ -19,7 +19,7 @@
     {%- set hint = 'review.trust.hint'|trans({count: trust.reviews}) -%}
     {%- set title = trust.score is null ? hint : ('review.trust.level.' ~ level)|trans ~ ' · ' ~ hint -%}
     <span class="trust-badge trust-badge--{{ level }} trust-badge--compact" title="{{ title }}">
-        <i data-lucide="{{ trust.level.icon }}"></i>
+        {{ icon(trust.level.icon) }}
         {%- if trust.score is not null %}<span>{{ 'review.trust.percent'|trans({score: trust.score}) }}</span>{% endif -%}
         <span class="sr-only">{{ title }}</span>
     </span>

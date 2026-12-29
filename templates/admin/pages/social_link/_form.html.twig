@@ -1,16 +1,9 @@
-{% import 'shared/components/macros/_social.html.twig' as social %}
 {% import 'shared/components/macros/_icon_picker.html.twig' as icon_picker %}
-
-{% set brands = {facebook: 'Facebook', instagram: 'Instagram', x: 'X', tiktok: 'TikTok', youtube: 'YouTube'} %}
 
 <div class="admin-card" data-component="social-link">
     <div class="field" {{ icon_picker.attributes() }}>
         {{ form_label(view.icon) }}
         {{ icon_picker.control(view.icon.vars.id, view.icon.vars.errors is not empty) }}
-
-        <div hidden>
-            {% for brand, name in brands %}<span data-icon-picker-preset="{{ brand }}" title="{{ name }}">{{ social.icon(brand) }}</span>{% endfor %}
-        </div>
 
         {{ form_errors(view.icon) }}
 
@@ -34,6 +27,6 @@
 
     <div class="social-preview">
         <span class="field__label">{{ 'social_link.preview'|trans({}, 'admin_messages') }}</span>
-        <span class="btn btn--secondary btn--icon" aria-hidden="true" data-social-preview>{{ social.icon(view.icon.vars.value) }}</span>
+        <span class="btn btn--secondary btn--icon" aria-hidden="true" data-social-preview>{{ icon(view.icon.vars.value) }}</span>
     </div>
 </div>

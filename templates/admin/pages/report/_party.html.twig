@@ -30,7 +30,7 @@
 {% macro choice(field, value, icon, label, description) %}
     <label class="choice">
         <input type="radio" name="{{ field.vars.full_name }}" value="{{ value }}" required {% if field.vars.value == value %}checked{% endif %}>
-        <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+        <span class="choice__icon" aria-hidden="true">{{ icon(icon) }}</span>
         <span class="choice__body">
             <span class="choice__label">{{ label }}</span>
             {% if description %}<span class="choice__description">{{ description }}</span>{% endif %}

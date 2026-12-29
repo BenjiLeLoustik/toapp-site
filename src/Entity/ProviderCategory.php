@@ -8,6 +8,7 @@ use App\Entity\Trait\EnabledTrait;
 use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\PositionTrait;
 use App\Entity\Trait\TimestampableTrait;
+use App\Icon\Enum\Icon;
 use App\Repository\ProviderCategoryRepository;
 use NeoPHP\Package\Orm\Contract\TranslatableInterface;
 use NeoPHP\Package\Orm\Mapping as ORM;
@@ -23,7 +24,7 @@ class ProviderCategory implements TranslatableInterface
     use EnabledTrait;
     use TranslatableTrait;
 
-    public const DEFAULT_ICON = 'briefcase-business';
+    public const DEFAULT_ICON = Icon::BriefcaseBusiness->value;
 
     #[ORM\Column(length: 50)]
     private string $icon = self::DEFAULT_ICON;

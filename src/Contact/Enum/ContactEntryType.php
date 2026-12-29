@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Contact\Enum;
 
+use App\Icon\Enum\Icon;
+
 enum ContactEntryType: string
 {
     case Reply = 'reply';
@@ -14,14 +16,14 @@ enum ContactEntryType: string
 
     public const WRITABLE = [self::Reply, self::Note];
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::Reply => 'mail',
-            self::AutoReply => 'bot',
-            self::Note => 'notebook-pen',
-            self::Closed => 'circle-check',
-            self::Reopened => 'rotate-ccw',
+            self::Reply => Icon::Mail,
+            self::AutoReply => Icon::Bot,
+            self::Note => Icon::NotebookPen,
+            self::Closed => Icon::CircleCheck,
+            self::Reopened => Icon::RotateCcw,
         };
     }
 }

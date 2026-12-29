@@ -32,7 +32,7 @@
             <nav class="pro-tabs service-tabs" aria-label="{{ 'service_request.index.tabs'|trans }}">
                 {% for key, tab in {received: {route: 'service_request_received', icon: 'inbox'}, sent: {route: 'service_request_index', icon: 'send'}} %}
                     <a class="pro-tabs__item" href="{{ path(tab.route) }}"{% if key == side %} aria-current="page"{% endif %}>
-                        <i data-lucide="{{ tab.icon }}"></i>
+                        {{ icon(tab.icon) }}
                         {{ ('service_request.index.tab_' ~ key)|trans }}
                         {% if news[key] %}<span class="service-tabs__count">{{ news[key] }}</span>{% endif %}
                     </a>

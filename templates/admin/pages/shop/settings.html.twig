@@ -30,7 +30,7 @@
                 {% for status in statuses %}
                     <label class="shop-mode__option shop-mode__option--{{ status.mode.value }}">
                         <input class="sr-only" type="radio" name="{{ view.paymentMode.vars.full_name }}" value="{{ status.mode.value }}" {% if view.paymentMode.vars.value == status.mode.value %}checked{% endif %}>
-                        <i data-lucide="{{ status.mode.live ? 'credit-card' : 'flask-conical' }}"></i>
+                        {{ icon(status.mode.live ? 'credit-card' : 'flask-conical') }}
                         {{ status.mode|trans_enum }}
                     </label>
                 {% endfor %}

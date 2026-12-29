@@ -1,3 +1,4 @@
+import Icon from '@helper/Icon';
 import LucideIcon from '@helper/LucideIcon';
 import Text from '@helper/Text';
 import ListFilter from '@core/shared/ListFilter';
@@ -9,7 +10,8 @@ export default class IconPicker extends SearchSelect {
     static STATUS_SELECTOR = '[data-icon-picker-status]';
     static ITEM_SELECTOR = '[data-collection-item]';
     static TARGET_SELECTOR = '[data-icon-picker-target]';
-    static PRESET_SELECTOR = '[data-icon-picker-preset]';
+    static PACKS_SELECTOR = '[data-icon-picker-packs]';
+    static PACK_SELECTOR = '[data-icon-picker-pack]';
     static LIMIT = 50;
     static MIN_KEYWORD_LENGTH = 3;
     static SUGGESTIONS = [
@@ -46,18 +48,56 @@ export default class IconPicker extends SearchSelect {
         this.preview = this.element.querySelector(IconPicker.PREVIEW_SELECTOR);
         this.status = this.element.querySelector(IconPicker.STATUS_SELECTOR);
         this.target = this.element.closest(IconPicker.ITEM_SELECTOR)?.querySelector(IconPicker.TARGET_SELECTOR) ?? null;
-        this.presets = [...this.element.querySelectorAll(IconPicker.PRESET_SELECTOR)];
+        this.packs = this.element.querySelector(IconPicker.PACKS_SELECTOR);
+        this.pack = this.element.querySelector(IconPicker.PACK_SELECTOR);
         this.keywords = IconPicker.parse(this.element.dataset.keywords ?? '');
         this.select.value ||= this.element.dataset.default ?? '';
         this.select.hidden = this.select.closest('details') === null;
         this.toggleButton.hidden = false;
         this.select.addEventListener('input', () => this.sync());
+        this.pack.addEventListener('input', (event) => event.stopPropagation());
+        this.pack.addEventListener('change', (event) => this.onPackChange(event));
+        Icon.load(this.element.dataset.iconsUrl).then(() => this.onLoad());
+    }
+
+    onLoad() {
+        const packs = Icon.packs.filter((pack) => pack.name === Icon.LUCIDE || pack.icons.length > 0);
+
+        this.pack.replaceChildren(...packs.map((pack) => new Option(pack.label, pack.name)));
+        this.packs.hidden = packs.length < 2;
+        this.choosePack();
+        this.sync();
+
+        if (this.isOpen()) {
+            this.filter();
+        }
+    }
+
+    onPackChange(event) {
+        event.stopPropagation();
+        this.input.value = '';
+        this.filter();
+        this.input.focus({ preventScroll: true });
+    }
+
+    choosePack() {
+        const pack = Icon.pack(this.select.value.trim());
+        const available = [...this.pack.options].some((option) => option.value === pack);
+
+        this.pack.value = available ? pack : Icon.LUCIDE;
+    }
+
+    setOpen(open) {
+        if (open) {
+            this.choosePack();
+        }
+
+        super.setOpen(open);
     }
 
     sync() {
         const value = this.select.value.trim();
-        const preset = this.preset(value);
-        const icon = preset?.firstElementChild.cloneNode(true) ?? (value ? LucideIcon.create(value) : null);
+        const icon = value.startsWith('<') ? null : Icon.create(value);
 
         this.preview.replaceChildren(...(icon ? [icon] : []));
 
@@ -65,37 +105,32 @@ export default class IconPicker extends SearchSelect {
             this.target?.replaceChildren(icon.cloneNode(true));
         }
 
-        this.value.textContent = this.label(value, preset);
+        this.value.textContent = this.label(value);
         this.value.classList.toggle(SearchSelect.PLACEHOLDER_CLASS, value === '');
         this.options.forEach((option) => option.setAttribute('aria-selected', String(this.isSelected(option))));
     }
 
-    label(value, preset) {
+    label(value) {
         if (value === '') {
             return Text.get('icon.placeholder', {}, this.element);
         }
 
-        return value.startsWith('<') ? Text.get('icon.custom', {}, this.element) : preset?.title ?? value;
-    }
-
-    preset(value) {
-        return this.presets.find((preset) => preset.dataset.iconPickerPreset === value);
+        return value.startsWith('<') ? Text.get('icon.custom', {}, this.element) : Icon.find(value)?.label ?? value;
     }
 
     filter() {
         const query = ListFilter.normalize(this.input.value);
-        const presets = this.presets.filter((preset) => ListFilter.normalize(preset.title).includes(query));
-        const names = query === '' ? this.suggestions() : this.search(query);
+        const stored = Icon.packs.find((pack) => pack.name === this.pack.value && pack.name !== Icon.LUCIDE);
+        const names = stored
+            ? stored.icons.filter((icon) => ListFilter.normalize(icon.label).includes(query)).map((icon) => icon.value)
+            : (query === '' ? this.suggestions() : this.search(query));
 
-        this.options = [
-            ...presets.map((preset) => this.createOption(preset.dataset.iconPickerPreset, preset.title, preset.firstElementChild.cloneNode(true))),
-            ...names.slice(0, IconPicker.LIMIT).map((name) => this.createOption(name, name, LucideIcon.create(name))),
-        ];
+        this.options = names.slice(0, IconPicker.LIMIT).map((name) => this.createOption(name, this.label(name), Icon.create(name)));
         this.options.forEach((option, index) => { option.id = `${this.list.id}_${index}`; });
         this.list.replaceChildren(...this.options);
         this.list.scrollTop = 0;
         this.empty.hidden = this.options.length > 0;
-        this.status.hidden = query === '' || names.length <= IconPicker.LIMIT;
+        this.status.hidden = (query === '' && !stored) || names.length <= IconPicker.LIMIT;
         this.status.textContent = Text.get('icon.limited', {count: IconPicker.LIMIT, total: names.length}, this.element);
         this.setActive((query === '' ? this.options.find((option) => this.isSelected(option)) : null) ?? this.options[0] ?? null);
     }
@@ -133,7 +168,7 @@ export default class IconPicker extends SearchSelect {
     }
 
     isAvailable(name) {
-        return name !== '' && LucideIcon.has(name) && !this.preset(name);
+        return name !== '' && Icon.pack(name) === Icon.LUCIDE && LucideIcon.has(name);
     }
 
     createOption(value, title, icon) {

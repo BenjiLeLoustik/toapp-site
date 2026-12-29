@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Review\Enum;
 
+use App\Icon\Enum\Icon;
+
 enum TrustLevel: string
 {
     case Unknown = 'unknown';
@@ -29,13 +31,13 @@ enum TrustLevel: string
         };
     }
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::Unknown, self::Unconfirmed => 'shield',
-            self::Risky => 'shield-alert',
-            self::Average => 'shield-half',
-            self::Trusted => 'shield-check',
+            self::Unknown, self::Unconfirmed => Icon::Shield,
+            self::Risky => Icon::ShieldAlert,
+            self::Average => Icon::ShieldHalf,
+            self::Trusted => Icon::ShieldCheck,
         };
     }
 }

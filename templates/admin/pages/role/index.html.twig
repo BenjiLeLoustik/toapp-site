@@ -17,7 +17,7 @@
                 <div class="sortable-cell">
                     {{ ui.handle(name, rows|length) }}
                     <div class="role-identity" style="--role-color: {{ role.color }}">
-                        <span class="role-identity__icon" aria-hidden="true"><i data-lucide="{{ role.icon }}"></i></span>
+                        <span class="role-identity__icon" aria-hidden="true">{{ icon(role.icon) }}</span>
                         <div class="role-identity__body">
                             <a class="role-identity__name" href="{{ path('admin_role_edit', {id: role.id}) }}">{{ name }}</a>
                             {% if content.description %}<span class="role-identity__description">{{ content.description }}</span>{% endif %}

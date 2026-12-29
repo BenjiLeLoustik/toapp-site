@@ -10,6 +10,7 @@ use App\Controller\AjaxController;
 use App\Establishment\EstablishmentTypeManager;
 use App\Form\Admin\EstablishmentType\EstablishmentTypeCreateForm;
 use App\Form\Admin\EstablishmentType\EstablishmentTypeEditForm;
+use App\Icon\Enum\Icon;
 use App\Repository\EstablishmentRepository;
 use App\Repository\EstablishmentTypeRepository;
 use NeoPHP\Component\Csrf\Attribute\Csrf;
@@ -35,7 +36,7 @@ class EstablishmentTypeController extends AdminBaseController
     #[Route('/create', name: 'create', methods: ['GET', 'POST'])]
     public function create(Request $request): Response
     {
-        $form = $this->createForm(EstablishmentTypeCreateForm::class, ['icon' => 'store', 'enabled' => true]);
+        $form = $this->createForm(EstablishmentTypeCreateForm::class, ['icon' => Icon::Store->value, 'enabled' => true]);
         $type = null;
 
         if ($this->submit($form, $request, function (array $data) use (&$type): void {

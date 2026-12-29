@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Provider\Request\Enum;
 
+use App\Icon\Enum\Icon;
+
 enum ServiceRequestEntryType: string
 {
     case Created = 'created';
@@ -24,20 +26,20 @@ enum ServiceRequestEntryType: string
         return in_array($this, [self::Created, self::Message, self::Offer], true);
     }
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::Created => 'send',
-            self::Message => 'message-circle',
-            self::Offer => 'hand-coins',
-            self::Accepted => 'circle-check',
-            self::Refused => 'circle-x',
-            self::Withdrawn => 'undo-2',
-            self::Cancelled, self::CancelledByTeam => 'ban',
-            self::EventCancelled => 'calendar-x',
-            self::EventChanged => 'calendar-clock',
-            self::Reopened => 'rotate-ccw',
-            self::AccountClosed => 'user-x',
+            self::Created => Icon::Send,
+            self::Message => Icon::MessageCircle,
+            self::Offer => Icon::HandCoins,
+            self::Accepted => Icon::CircleCheck,
+            self::Refused => Icon::CircleX,
+            self::Withdrawn => Icon::Undo2,
+            self::Cancelled, self::CancelledByTeam => Icon::Ban,
+            self::EventCancelled => Icon::CalendarX,
+            self::EventChanged => Icon::CalendarClock,
+            self::Reopened => Icon::RotateCcw,
+            self::AccountClosed => Icon::UserX,
         };
     }
 

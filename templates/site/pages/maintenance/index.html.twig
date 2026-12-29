@@ -1,5 +1,4 @@
 {% extends 'site/layouts/_status_layout.html.twig' %}
-{% import 'shared/components/macros/_social.html.twig' as social %}
 
 {% set title = translation.title ?? 'maintenance.title'|trans %}
 {% set message = translation.message ?? 'maintenance.message'|trans %}
@@ -69,7 +68,7 @@
                         {% set label = 'footer.follow'|trans({site: website().name, network: link.name}) %}
                         <li>
                             <a class="btn btn--secondary btn--icon" href="{{ link.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ label }}" title="{{ label }}">
-                                {{ social.icon(link.icon) }}
+                                {{ icon(link.icon) }}
                             </a>
                         </li>
                     {% endfor %}

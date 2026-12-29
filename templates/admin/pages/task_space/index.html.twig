@@ -16,7 +16,7 @@
                 <div class="sortable-cell">
                     {{ ui.handle(space.name, rows|length) }}
                     <a class="task-setting-space" href="{{ path('admin_task_space_edit', {id: space.id}) }}" style="--task-color: {{ space.color }}">
-                        <span class="task-spaces__icon task-spaces__icon--color" aria-hidden="true"><i data-lucide="{{ space.icon }}"></i></span>
+                        <span class="task-spaces__icon task-spaces__icon--color" aria-hidden="true">{{ icon(space.icon) }}</span>
                         <span>
                             <span class="task-setting-space__name">{{ space.name }}</span>
                             {% if space.description %}<span class="task-setting-space__description">{{ space.description }}</span>{% endif %}

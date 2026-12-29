@@ -54,7 +54,7 @@
         {% elseif packs is not empty %}
             {% if not payable or not live %}
                 <div class="alert shop-notice" role="status">
-                    <i data-lucide="{{ payable ? 'flask-conical' : 'clock' }}"></i>
+                    {{ icon(payable ? 'flask-conical' : 'clock') }}
                     <p>{{ (payable ? 'wallet.shop.payment_test' : 'wallet.shop.payment_soon')|trans }}</p>
                 </div>
             {% endif %}

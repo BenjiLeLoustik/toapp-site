@@ -110,7 +110,7 @@
                                 <td>
                                     <div class="data-table__actions">
                                         <a class="btn btn--secondary btn--sm" href="{{ url }}">
-                                            <i data-lucide="{{ row.state == 'confirmed' ? 'qr-code' : 'eye' }}"></i>
+                                            {{ icon(row.state == 'confirmed' ? 'qr-code' : 'eye') }}
                                             {{ ('reservation.index.' ~ ({confirmed: 'manage', pending: 'follow'}[row.state] ?? 'details'))|trans }}
                                         </a>
 

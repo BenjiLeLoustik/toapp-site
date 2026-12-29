@@ -9,7 +9,7 @@
 <header class="modal__header task-detail__header">
     <div class="task-detail__crumbs">
         {% if task.space %}
-            <span class="task-space-tag" style="--task-color: {{ task.space.color }}"><i data-lucide="{{ task.space.icon }}"></i>{{ task.space.name }}</span>
+            <span class="task-space-tag" style="--task-color: {{ task.space.color }}">{{ icon(task.space.icon) }}{{ task.space.name }}</span>
         {% else %}
             <span class="task-space-tag task-space-tag--none"><i data-lucide="inbox"></i>{{ 'task.no_space'|trans({}, 'admin_messages') }}</span>
         {% endif %}

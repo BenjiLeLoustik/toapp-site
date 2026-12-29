@@ -12,7 +12,7 @@
 {% block content %}
     <div class="site-container">
         <div class="service-empty">
-            <span class="service-empty__icon" aria-hidden="true"><i data-lucide="{{ collaborator.role.icon }}"></i></span>
+            <span class="service-empty__icon" aria-hidden="true">{{ icon(collaborator.role.icon) }}</span>
             <h1 class="service-empty__title">{{ 'my_event.team.invitation.heading'|trans({title: event.title}) }}</h1>
             <p>{{ 'my_event.team.invitation.by'|trans({name: event.organizer.fullName ?: 'event.organizer_fallback'|trans, date: event.startsAt|format_datetime(dateStyle: 'full', timeStyle: 'short')}) }}</p>
             <p><strong>{{ ('my_event.team.roles.' ~ collaborator.role.value ~ '.label')|trans }}</strong> · {{ ('my_event.team.roles.' ~ collaborator.role.value ~ '.description')|trans }}</p>

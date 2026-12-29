@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Establishment\Enum;
 
+use App\Icon\Enum\Icon;
+
 enum EstablishmentStatus: string
 {
     case Pending = 'pending';
@@ -16,13 +18,13 @@ enum EstablishmentStatus: string
         return 'establishment.status.' . $this->value;
     }
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::Pending => 'hourglass',
-            self::Approved => 'badge-check',
-            self::Rejected => 'circle-x',
-            self::Suspended => 'ban',
+            self::Pending => Icon::Hourglass,
+            self::Approved => Icon::BadgeCheck,
+            self::Rejected => Icon::CircleX,
+            self::Suspended => Icon::Ban,
         };
     }
 

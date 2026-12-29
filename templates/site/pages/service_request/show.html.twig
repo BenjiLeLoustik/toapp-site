@@ -16,7 +16,7 @@
 {% macro fact(icon, label, value) %}
     <li>
         <div class="place-contact__row">
-            <span class="place-contact__icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+            <span class="place-contact__icon" aria-hidden="true">{{ icon(icon) }}</span>
             <span class="place-contact__text">
                 <span class="place-contact__label">{{ label }}</span>
                 <span class="place-contact__value">{{ value }}</span>
@@ -80,7 +80,7 @@
                         {% set step = deciding ? 'offer_received' : 'offer_sent' %}
                     {% endif %}
                     <section class="service-deal{{ request.accepted ? ' service-deal--accepted' }}" aria-labelledby="service-deal-title">
-                        <span class="service-deal__icon" aria-hidden="true"><i data-lucide="{{ request.accepted ? 'handshake' : 'hand-coins' }}"></i></span>
+                        <span class="service-deal__icon" aria-hidden="true">{{ icon(request.accepted ? 'handshake' : 'hand-coins') }}</span>
                         <div class="service-deal__body">
                             <h2 id="service-deal-title" class="service-deal__title">{{ ('service_request.deal.' ~ step ~ '.title')|trans({name: other}) }}</h2>
                             {% if request.price is not null %}<p class="service-deal__price">{{ request.price|money(request.currency) }}</p>{% endif %}
@@ -100,7 +100,7 @@
                     <section id="service-review" class="place-section" aria-label="{{ 'service_request.review.title'|trans({name: request.providerName}) }}">
                         <details class="place-review-form"{% if review is null %} open{% endif %}>
                             <summary>
-                                <span class="place-contact__icon"><i data-lucide="{{ review ? 'pencil' : 'star' }}"></i></span>
+                                <span class="place-contact__icon">{{ icon(review ? 'pencil' : 'star') }}</span>
                                 <span class="place-review-form__title">{{ review ? 'establishment.reviews.form.edit'|trans : 'service_request.review.title'|trans({name: request.providerName}) }}</span>
                                 <i data-lucide="chevron-down" class="place-review-form__chevron"></i>
                             </summary>
@@ -183,7 +183,7 @@
                 </section>
 
                 <section class="place-card" aria-labelledby="service-party-title">
-                    <h2 id="service-party-title" class="place-card__title"><i data-lucide="{{ received ? 'user' : 'briefcase-business' }}"></i>{{ (received ? 'service_request.columns.organizer' : 'service_request.columns.provider')|trans }}</h2>
+                    <h2 id="service-party-title" class="place-card__title">{{ icon(received ? 'user' : 'briefcase-business') }}{{ (received ? 'service_request.columns.organizer' : 'service_request.columns.provider')|trans }}</h2>
                     {% if received %}
                         <div class="service-party">
                             <strong>{{ organizer_name }}</strong>

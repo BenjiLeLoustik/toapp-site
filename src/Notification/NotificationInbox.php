@@ -6,6 +6,7 @@ namespace App\Notification;
 
 use App\Entity\User;
 use App\Entity\UserNotification;
+use App\Icon\Enum\Icon;
 use App\Pwa\PushSender;
 use App\Repository\UserNotificationRepository;
 use App\Shared\Exception\NotFoundException;
@@ -20,62 +21,62 @@ class NotificationInbox
     private const IGNORED = ['password_reset', 'email_changed'];
 
     private const ICONS = [
-        'new_reservation' => 'ticket',
-        'new_request' => 'hourglass',
-        'reservation_cancelled' => 'ticket-x',
-        'participant_removed' => 'user-minus',
-        'reservation_refused' => 'circle-x',
-        'new_review' => 'star',
-        'event_cancelled' => 'calendar-x',
-        'event_cancelled_by_team' => 'calendar-x',
-        'event_updated' => 'calendar-clock',
-        'event_reminder' => 'alarm-clock',
-        'invitation' => 'mail-open',
-        'team_invitation' => 'users',
-        'organizer_message' => 'message-circle',
-        'reservation_cancelled_by_team' => 'ticket-x',
-        'review_request' => 'star',
-        'task_assigned' => 'list-todo',
-        'task_comment' => 'message-square-text',
-        'followed_event' => 'calendar-plus',
-        'waitlist_available' => 'bell-ring',
-        'memory_post' => 'images',
-        'memory_comment' => 'message-circle',
-        'memory_mention' => 'at-sign',
-        'memory_reaction' => 'heart',
-        'memory_comment_reaction' => 'heart',
-        'establishment_approved' => 'badge-check',
-        'establishment_rejected' => 'circle-x',
-        'establishment_suspended' => 'ban',
-        'provider_approved' => 'badge-check',
-        'provider_rejected' => 'circle-x',
-        'provider_suspended' => 'ban',
-        'provider_invitation' => 'briefcase-business',
-        'service_request_received' => 'handshake',
-        'service_request_message' => 'message-circle',
-        'service_request_offer' => 'hand-coins',
-        'service_request_confirmed' => 'circle-check',
-        'new_provider_review' => 'star',
-        'provider_review_reply' => 'reply',
-        'provider_review_request' => 'star',
-        'service_request_accepted' => 'circle-check',
-        'service_request_refused' => 'circle-x',
-        'service_request_withdrawn' => 'undo-2',
-        'service_request_cancelled' => 'ban',
-        'service_request_cancelled_by_team' => 'ban',
-        'service_request_event_cancelled' => 'calendar-x',
-        'service_request_event_changed' => 'calendar-clock',
-        'service_request_reopened' => 'rotate-ccw',
-        'service_request_account_closed' => 'user-x',
-        'wallet_credited' => 'wallet',
-        'wallet_debited' => 'wallet',
-        'wallet_topup' => 'credit-card',
-        'wallet_reversed' => 'rotate-ccw',
-        'wallet_restored' => 'undo-2',
-        'wallet_refunded' => 'undo-2',
-        'wallet_sale' => 'hand-coins',
-        'withdrawal_sent' => 'landmark',
-        'withdrawal_refused' => 'circle-x',
+        'new_reservation' => Icon::Ticket,
+        'new_request' => Icon::Hourglass,
+        'reservation_cancelled' => Icon::TicketX,
+        'participant_removed' => Icon::UserMinus,
+        'reservation_refused' => Icon::CircleX,
+        'new_review' => Icon::Star,
+        'event_cancelled' => Icon::CalendarX,
+        'event_cancelled_by_team' => Icon::CalendarX,
+        'event_updated' => Icon::CalendarClock,
+        'event_reminder' => Icon::AlarmClock,
+        'invitation' => Icon::MailOpen,
+        'team_invitation' => Icon::Users,
+        'organizer_message' => Icon::MessageCircle,
+        'reservation_cancelled_by_team' => Icon::TicketX,
+        'review_request' => Icon::Star,
+        'task_assigned' => Icon::ListTodo,
+        'task_comment' => Icon::MessageSquareText,
+        'followed_event' => Icon::CalendarPlus,
+        'waitlist_available' => Icon::BellRing,
+        'memory_post' => Icon::Images,
+        'memory_comment' => Icon::MessageCircle,
+        'memory_mention' => Icon::AtSign,
+        'memory_reaction' => Icon::Heart,
+        'memory_comment_reaction' => Icon::Heart,
+        'establishment_approved' => Icon::BadgeCheck,
+        'establishment_rejected' => Icon::CircleX,
+        'establishment_suspended' => Icon::Ban,
+        'provider_approved' => Icon::BadgeCheck,
+        'provider_rejected' => Icon::CircleX,
+        'provider_suspended' => Icon::Ban,
+        'provider_invitation' => Icon::BriefcaseBusiness,
+        'service_request_received' => Icon::Handshake,
+        'service_request_message' => Icon::MessageCircle,
+        'service_request_offer' => Icon::HandCoins,
+        'service_request_confirmed' => Icon::CircleCheck,
+        'new_provider_review' => Icon::Star,
+        'provider_review_reply' => Icon::Reply,
+        'provider_review_request' => Icon::Star,
+        'service_request_accepted' => Icon::CircleCheck,
+        'service_request_refused' => Icon::CircleX,
+        'service_request_withdrawn' => Icon::Undo2,
+        'service_request_cancelled' => Icon::Ban,
+        'service_request_cancelled_by_team' => Icon::Ban,
+        'service_request_event_cancelled' => Icon::CalendarX,
+        'service_request_event_changed' => Icon::CalendarClock,
+        'service_request_reopened' => Icon::RotateCcw,
+        'service_request_account_closed' => Icon::UserX,
+        'wallet_credited' => Icon::Wallet,
+        'wallet_debited' => Icon::Wallet,
+        'wallet_topup' => Icon::CreditCard,
+        'wallet_reversed' => Icon::RotateCcw,
+        'wallet_restored' => Icon::Undo2,
+        'wallet_refunded' => Icon::Undo2,
+        'wallet_sale' => Icon::HandCoins,
+        'withdrawal_sent' => Icon::Landmark,
+        'withdrawal_refused' => Icon::CircleX,
     ];
 
     private array $unread = [];
@@ -156,9 +157,9 @@ class NotificationInbox
         unset($this->unread[$user->getId()]);
     }
 
-    public function icon(UserNotification $notification): string
+    public function icon(UserNotification $notification): Icon
     {
-        return self::ICONS[$notification->getType()] ?? 'bell';
+        return self::ICONS[$notification->getType()] ?? Icon::Bell;
     }
 
     private function values(array $parameters): array

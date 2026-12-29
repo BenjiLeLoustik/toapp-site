@@ -33,6 +33,7 @@ menu:
     translations: Traductions
     config: Réglages du site
     social_links: Réseaux sociaux
+    icons: Icônes
     maintenances: Maintenance
     roles: Rôles
     logs: Logs
@@ -151,6 +152,9 @@ columns:
     events: Évènements
     featured: Mise en avant
     file: Utilisée dans
+    icon: Icône
+    icon_pack: Pack
+    icon_usage: Utilisation
     key: Clé
     keys: Textes
     languages: Langues
@@ -241,6 +245,12 @@ editor:
     preview: Aperçu
 
 fields:
+    pack: Pack
+    svg: Dessin SVG
+    colored: Garder les couleurs d’origine
+    colored_help: Sinon, l’icône prend la couleur du texte autour d’elle, comme les autres icônes du site.
+    author: Auteur
+    author_help: Facultatif. Sur Flaticon, les icônes gratuites demandent de citer leur auteur.
     operation: Opération
     wallet_amount: Montant en Tikos (Ŧ)
     wallet_reason: Motif
@@ -1373,6 +1383,7 @@ role:
         translations: Modifier les textes du site.
         config: Modifier les réglages du site et les informations de l’entreprise.
         social_links: Gérer les réseaux sociaux du pied de page.
+        icons: Ajouter et supprimer les icônes SVG et Flaticon proposées dans les listes d’icônes.
         maintenances: Fermer le site pendant une intervention.
         roles: Gérer les rôles de l’équipe.
         logs: Consulter et exporter les logs.
@@ -1494,6 +1505,33 @@ config:
             root: "Un compte administrateur : identifiant « root », mot de passe « root »"
             pages: Le rôle ROOT et les pages légales avec leur texte de départ
             minimum: "Le minimum pour que le site fonctionne : son nom, le français et l’euro"
+
+website_icon:
+    created: L’icône est ajoutée. Vous pouvez la choisir dans toutes les listes d’icônes.
+    saved: L’icône est enregistrée.
+    deleted: L’icône est supprimée.
+    usage: "{count, plural, =0 {Pas utilisée} one {# fois} other {# fois}}"
+    packs:
+        flaticon: Flaticon
+        svg: SVG
+    fields:
+        file: Fichier SVG
+        file_choose: Cliquez ou déposez un fichier SVG
+        file_change: Changer le fichier
+        file_help: SVG, 50 Ko maximum.
+        svg: Ou code SVG
+        svg_help: "Collez le code de <svg> à </svg>. Inutile si vous avez choisi un fichier. Pour une icône déjà ajoutée, laissez vide pour garder le dessin actuel."
+    index:
+        title: Icônes
+        lead: Vos icônes SVG et Flaticon. Elles s’ajoutent aux icônes Lucide et aux marques, déjà incluses.
+        create: Ajouter une icône
+        empty: Aucune icône ajoutée. Les icônes Lucide et les marques sont déjà disponibles.
+    create:
+        title: Nouvelle icône
+        submit: Ajouter l’icône
+    delete:
+        title: Supprimer l’icône
+        text: "« {name} » sera supprimée définitivement et ne sera plus proposée."
 
 social_link:
     created: Le réseau est ajouté.

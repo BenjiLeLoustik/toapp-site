@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Event\Report\Enum;
 
+use App\Icon\Enum\Icon;
+
 enum ReportDecision: string
 {
     case Dismissed = 'dismissed';
@@ -11,13 +13,13 @@ enum ReportDecision: string
     case Warning = 'warning';
     case Cancelled = 'cancelled';
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::Dismissed => 'circle-check',
-            self::Correction => 'pencil',
-            self::Warning => 'triangle-alert',
-            self::Cancelled => 'calendar-x',
+            self::Dismissed => Icon::CircleCheck,
+            self::Correction => Icon::Pencil,
+            self::Warning => Icon::TriangleAlert,
+            self::Cancelled => Icon::CalendarX,
         };
     }
 

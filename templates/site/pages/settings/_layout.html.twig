@@ -43,7 +43,7 @@
                         {% for key, icon in sections %}
                             <li>
                                 <a class="settings-nav__link" href="{{ path('settings_' ~ key) }}" {% if key == section %}aria-current="page"{% endif %}>
-                                    <span class="settings-nav__icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+                                    <span class="settings-nav__icon" aria-hidden="true">{{ icon(icon) }}</span>
                                     <span class="settings-nav__body">
                                         <span class="settings-nav__label">{{ ('settings.sections.' ~ key ~ '.title')|trans }}</span>
                                         <span class="settings-nav__hint">{{ ('settings.sections.' ~ key ~ '.hint')|trans }}</span>

@@ -67,7 +67,7 @@
                     {icon: 'gift', query: {price: 'free'}, label: 'home.hero.shortcuts.free'},
                 ] %}
                     <a class="home-hero__shortcut" href="{{ path('event_index', shortcut.query) }}">
-                        <i data-lucide="{{ shortcut.icon }}"></i>
+                        {{ icon(shortcut.icon) }}
                         {{ shortcut.label|trans }}
                     </a>
                 {% endfor %}
@@ -198,7 +198,7 @@
                         {% set translation = item.translate %}
                         <li>
                             <a class="home-category" href="{{ path('category_show', {slug: translation.slug}) }}">
-                                <span class="home-category__icon" aria-hidden="true"><i data-lucide="{{ item.icon ?: 'tag' }}"></i></span>
+                                <span class="home-category__icon" aria-hidden="true">{{ icon(item.icon ?: 'tag') }}</span>
                                 <span class="home-category__body">
                                     <span class="home-category__name">{{ translation.name }}</span>
                                     <span class="home-category__count">{{ 'category.count'|trans({count: categoryCounts[item.id] ?? 0}) }}</span>
@@ -222,7 +222,7 @@
                 <ol class="home-steps__list">
                     {% for step in [{key: 'find', icon: 'search'}, {key: 'book', icon: 'ticket'}, {key: 'enjoy', icon: 'sparkles'}] %}
                         <li class="home-step">
-                            <span class="home-step__icon" aria-hidden="true"><i data-lucide="{{ step.icon }}"></i></span>
+                            <span class="home-step__icon" aria-hidden="true">{{ icon(step.icon) }}</span>
                             <span class="home-step__number" aria-hidden="true">{{ loop.index }}</span>
                             <h3 class="home-step__title">{{ ('home.steps.' ~ step.key ~ '.title')|trans }}</h3>
                             <p class="home-step__text">{{ ('home.steps.' ~ step.key ~ '.text')|trans }}</p>

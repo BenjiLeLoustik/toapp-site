@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Event\Report\Enum;
 
+use App\Icon\Enum\Icon;
+
 enum ReportReason: string
 {
     case Scam = 'scam';
@@ -13,15 +15,15 @@ enum ReportReason: string
     case Duplicate = 'duplicate';
     case Other = 'other';
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::Scam => 'shield-alert',
-            self::Inappropriate => 'eye-off',
-            self::WrongInfo => 'file-warning',
-            self::Cancelled => 'calendar-x',
-            self::Duplicate => 'copy',
-            self::Other => 'circle-help',
+            self::Scam => Icon::ShieldAlert,
+            self::Inappropriate => Icon::EyeOff,
+            self::WrongInfo => Icon::FileWarning,
+            self::Cancelled => Icon::CalendarX,
+            self::Duplicate => Icon::Copy,
+            self::Other => Icon::CircleHelp,
         };
     }
 

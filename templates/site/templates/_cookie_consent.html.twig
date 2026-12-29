@@ -47,7 +47,7 @@
                 {% for name, category in categories %}
                     <li>
                         <label class="cookie-category">
-                            <span class="cookie-category__icon" aria-hidden="true"><i data-lucide="{{ category.icon }}"></i></span>
+                            <span class="cookie-category__icon" aria-hidden="true">{{ icon(category.icon) }}</span>
                             <span class="cookie-category__body">
                                 <span class="cookie-category__label">{{ ('cookies.categories.' ~ name ~ '.label')|trans }}</span>
                                 <span class="cookie-category__help">{{ ('cookies.categories.' ~ name ~ '.help')|trans }}</span>

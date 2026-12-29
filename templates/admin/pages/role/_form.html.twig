@@ -18,7 +18,7 @@
     <section class="admin-card" aria-labelledby="role-identity-title">
         <div class="role-form__head">
             <h2 id="role-identity-title" class="admin-card__title">{{ (view.children.name is defined ? 'role.form.identity' : 'role.form.appearance')|trans({}, 'admin_messages') }}</h2>
-            <span class="role-badge" aria-hidden="true"><span class="role-badge__icon" data-role-icon><i data-lucide="{{ view.icon.vars.value }}"></i></span><span data-role-name data-empty="{{ 'role.form.preview'|trans({}, 'admin_messages') }}">{{ name ?: 'role.form.preview'|trans({}, 'admin_messages') }}</span></span>
+            <span class="role-badge" aria-hidden="true"><span class="role-badge__icon" data-role-icon>{{ icon(view.icon.vars.value) }}</span><span data-role-name data-empty="{{ 'role.form.preview'|trans({}, 'admin_messages') }}">{{ name ?: 'role.form.preview'|trans({}, 'admin_messages') }}</span></span>
         </div>
 
         {% if view.children.name is defined %}
@@ -71,7 +71,7 @@
                     <div class="role-permissions">
                         {% for permission in permissions|filter(permission => permission.group == group) %}
                             <label class="role-permission">
-                                <span class="role-permission__icon" aria-hidden="true"><i data-lucide="{{ permission.icon }}"></i></span>
+                                <span class="role-permission__icon" aria-hidden="true">{{ icon(permission.icon) }}</span>
                                 <span class="role-permission__body">
                                     <span class="role-permission__label">{{ ('menu.' ~ permission.key)|trans({}, 'admin_messages') }}</span>
                                     <span class="role-permission__description">{{ ('role.access.' ~ permission.key)|trans({}, 'admin_messages') }}</span>
@@ -101,7 +101,7 @@
                     {% for widget in widgets|filter(widget => widget.zone == zone) %}
                         {% set available = full or widget.permission is null or widget.permission.value in view.permissions.vars.value %}
                         <label class="role-permission" data-role-widget="{{ widget.permission.value ?? '' }}" {% if not available %}hidden{% endif %}>
-                            <span class="role-permission__icon" aria-hidden="true"><i data-lucide="{{ widget.icon }}"></i></span>
+                            <span class="role-permission__icon" aria-hidden="true">{{ icon(widget.icon) }}</span>
                             <span class="role-permission__body">
                                 <span class="role-permission__label">{{ ('dashboard.widgets.' ~ widget.value ~ '.label')|trans({}, 'admin_messages') }}</span>
                                 <span class="role-permission__description">{{ ('dashboard.widgets.' ~ widget.value ~ '.description')|trans({}, 'admin_messages') }}</span>

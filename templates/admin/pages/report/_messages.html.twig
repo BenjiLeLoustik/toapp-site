@@ -35,7 +35,7 @@
         <ol class="report-history" aria-label="{{ 'report.message.history'|trans({}, 'admin_messages') }}">
             {% for message in report.messages %}
                 <li>
-                    <span class="choice__icon" aria-hidden="true"><i data-lucide="{{ message.content ? message.recipient.icon : (message.decision ? 'gavel' : 'rotate-ccw') }}"></i></span>
+                    <span class="choice__icon" aria-hidden="true">{{ icon(message.content ? message.recipient.icon : (message.decision ? 'gavel' : 'rotate-ccw')) }}</span>
                     <div class="report-history__body">
                         <p class="report-history__title">
                             <strong>

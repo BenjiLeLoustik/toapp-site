@@ -20,7 +20,7 @@
 
         <header class="booking-result booking-result--{{ confirmed ? 'confirmed' : 'pending' }}">
             <span class="booking-result__icon" aria-hidden="true">
-                <i data-lucide="{{ state_icons[state] ?? 'circle-x' }}"></i>
+                {{ icon(state_icons[state] ?? 'circle-x') }}
             </span>
 
             <h1 class="booking-result__title">{{ ('reservation.show.' ~ state ~ '.title')|trans }}</h1>
@@ -169,7 +169,7 @@
                             {% if event.coverPath %}
                                 <img src="{{ event.coverPath }}" alt="">
                             {% else %}
-                                <i data-lucide="{{ event.category.icon }}"></i>
+                                {{ icon(event.category.icon) }}
                             {% endif %}
                         </span>
 

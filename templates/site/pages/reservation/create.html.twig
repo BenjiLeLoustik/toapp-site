@@ -98,7 +98,7 @@
                                 {% set max = field.vars.attr.max %}
 
                                 <li class="event-extra" data-booking-item data-max="{{ max }}">
-                                    <span class="event-extra__icon" aria-hidden="true"><i data-lucide="{{ extra.icon }}"></i></span>
+                                    <span class="event-extra__icon" aria-hidden="true">{{ icon(extra.icon) }}</span>
 
                                     <div class="event-extra__body">
                                         <h3 class="event-extra__name">{{ extra.name }}</h3>
@@ -196,7 +196,7 @@
                             {% if event.coverPath %}
                                 <img src="{{ event.coverPath }}" alt="">
                             {% else %}
-                                <i data-lucide="{{ event.category.icon }}"></i>
+                                {{ icon(event.category.icon) }}
                             {% endif %}
                         </span>
 

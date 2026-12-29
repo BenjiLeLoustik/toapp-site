@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Form\Event;
 
+use App\Icon\IconReference;
 use NeoPHP\Component\Form\Contract\AbstractForm;
 use NeoPHP\Component\Form\Model\FormBuilder;
 use NeoPHP\Component\Form\Type\CheckboxType;
@@ -21,13 +22,11 @@ class EventOptionForm extends AbstractForm
 
     public const DESCRIPTION_MAX_LENGTH = 200;
 
-    public const ICON_MAX_LENGTH = 50;
+    public const ICON_MAX_LENGTH = IconReference::MAX_LENGTH;
 
     public const PRICE_MAX = 10000;
 
     public const QUANTITY_MAX = 100;
-
-    private const ICON_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
     public function buildForm(FormBuilder $builder, array $options): void
     {
@@ -60,7 +59,7 @@ class EventOptionForm extends AbstractForm
                 ],
                 'constraints' => [
                     new Length(max: self::ICON_MAX_LENGTH, maxMessage: 'event_create.option.icon_invalid'),
-                    new Regex(self::ICON_PATTERN, message: 'event_create.option.icon_invalid'),
+                    new Regex(IconReference::PATTERN, message: 'event_create.option.icon_invalid'),
                 ],
             ])
             ->add('price', NumberType::class, [

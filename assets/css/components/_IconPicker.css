@@ -11,6 +11,14 @@
         }
     }
 
+    .icon-picker__pack {
+        @apply flex items-center gap-3 border-b border-border px-5 py-3 text-sm font-medium text-muted;
+
+        & .input {
+            @apply min-w-0 flex-1;
+        }
+    }
+
     .icon-picker__list {
         @apply grid max-h-64 grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1 overflow-y-auto overscroll-contain p-3 outline-none empty:hidden;
     }

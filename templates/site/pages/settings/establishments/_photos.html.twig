@@ -63,7 +63,7 @@
                             <form method="post" action="{{ path('settings_establishment_photo_move', {id: establishment.id, photo: photo.id}) }}">
                                 <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
                                 <input type="hidden" name="direction" value="{{ direction }}">
-                                <button type="submit" class="pro-photo__button" aria-label="{{ ('establishment.photos.move_' ~ direction)|trans }}" title="{{ ('establishment.photos.move_' ~ direction)|trans }}"><i data-lucide="{{ icon }}"></i></button>
+                                <button type="submit" class="pro-photo__button" aria-label="{{ ('establishment.photos.move_' ~ direction)|trans }}" title="{{ ('establishment.photos.move_' ~ direction)|trans }}">{{ icon(icon) }}</button>
                             </form>
                         {% endif %}
                     {% endfor %}

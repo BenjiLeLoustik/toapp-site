@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Event\Team\Enum;
 
+use App\Icon\Enum\Icon;
+
 enum TeamRole: string
 {
     case Scanner = 'scanner';
@@ -30,12 +32,12 @@ enum TeamRole: string
         return $this->covers(self::Manager);
     }
 
-    public function icon(): string
+    public function icon(): Icon
     {
         return match ($this) {
-            self::Scanner => 'scan-qr-code',
-            self::Manager => 'user-cog',
-            self::Owner => 'crown',
+            self::Scanner => Icon::ScanQrCode,
+            self::Manager => Icon::UserCog,
+            self::Owner => Icon::Crown,
         };
     }
 

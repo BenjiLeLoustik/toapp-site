@@ -20,14 +20,14 @@
                     {% if provider.internal %}<span class="provider-internal"><i data-lucide="building"></i>{{ 'provider.internal'|trans({site: website().name}) }}</span>{% endif %}
                 </div>
                 <ul class="pro-head__facts">
-                    <li><i data-lucide="{{ provider.icon }}"></i><span>{{ provider.categoryList|map(category => category.name)|join(' · ') }}</span></li>
+                    <li>{{ icon(provider.icon) }}<span>{{ provider.categoryList|map(category => category.name)|join(' · ') }}</span></li>
                     <li><i data-lucide="radar"></i><span>{{ 'provider.zone_summary'|trans({city: provider.cityName, radius: provider.radius|distance(rounded: true)}) }}</span></li>
                 </ul>
             </div>
         </div>
         <div class="pro-head__footer">
             <a class="btn btn--secondary btn--sm" href="{{ path('provider_show', {slug: provider.slug}) }}" target="_blank" rel="noopener">
-                <i data-lucide="{{ provider.approved ? 'external-link' : 'eye' }}"></i>
+                {{ icon(provider.approved ? 'external-link' : 'eye') }}
                 {{ (provider.approved ? 'establishment.view' : 'establishment.preview')|trans }}
             </a>
             <a class="btn btn--primary btn--sm" href="{{ path('service_request_received') }}">
@@ -39,7 +39,7 @@
 
     {% if not provider.approved %}
         <div class="alert alert--{{ provider.pending ? 'info' : 'danger' }} pro-notice">
-            <i data-lucide="{{ provider.status.icon }}"></i>
+            {{ icon(provider.status.icon) }}
             <div>
                 <p>{{ ('provider.hints.' ~ provider.status.value)|trans }}</p>
                 {% if provider.reviewNote %}<p class="pro-notice__note"><strong>{{ 'establishment.review_note'|trans }}</strong> {{ provider.reviewNote }}</p>{% endif %}
@@ -59,7 +59,7 @@
     <nav class="pro-tabs" aria-label="{{ 'establishment.tabs.label'|trans }}">
         {% for key, icon in tabs %}
             <a class="pro-tabs__item" href="{{ path('settings_provider_edit', {tab: key}) }}" {% if key == tab %}aria-current="page"{% endif %}>
-                <i data-lucide="{{ icon }}"></i>
+                {{ icon(icon) }}
                 {{ ('provider.tabs.' ~ key)|trans }}
                 {% if key == 'photos' and provider.photos|length %}<span class="pro-tabs__count">{{ provider.photos|length }}</span>{% endif %}
             </a>
@@ -89,7 +89,7 @@
                             {{ form_widget(view.logo, {attr: {class: 'sr-only', 'data-image-preview-input': '', 'aria-label': 'establishment.fields.logo'|trans}}) }}
                             <span class="settings-cover__picture">
                                 <img src="{{ provider.logoPath ?? '' }}" alt="" data-image-preview-image {% if not provider.logoPath %}hidden{% endif %}>
-                                <span data-image-preview-placeholder {% if provider.logoPath %}hidden{% endif %}><i data-lucide="{{ provider.icon }}"></i></span>
+                                <span data-image-preview-placeholder {% if provider.logoPath %}hidden{% endif %}>{{ icon(provider.icon) }}</span>
                             </span>
                             <span class="settings-cover__badge" aria-hidden="true"><i data-lucide="camera"></i></span>
                         </label>

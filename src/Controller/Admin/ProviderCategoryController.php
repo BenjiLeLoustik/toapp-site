@@ -9,6 +9,7 @@ use App\Controller\AdminBaseController;
 use App\Controller\AjaxController;
 use App\Form\Admin\ProviderCategory\ProviderCategoryCreateForm;
 use App\Form\Admin\ProviderCategory\ProviderCategoryEditForm;
+use App\Icon\Enum\Icon;
 use App\Provider\ProviderCategoryManager;
 use App\Repository\ProviderCategoryRepository;
 use App\Repository\ProviderRepository;
@@ -35,7 +36,7 @@ class ProviderCategoryController extends AdminBaseController
     #[Route('/create', name: 'create', methods: ['GET', 'POST'])]
     public function create(Request $request): Response
     {
-        $form = $this->createForm(ProviderCategoryCreateForm::class, ['icon' => 'briefcase-business', 'enabled' => true]);
+        $form = $this->createForm(ProviderCategoryCreateForm::class, ['icon' => Icon::BriefcaseBusiness->value, 'enabled' => true]);
         $category = null;
 
         if ($this->submit($form, $request, function (array $data) use (&$category): void {

@@ -89,7 +89,7 @@
                 <section class="admin-card admin-receipt" aria-labelledby="total-title">
                     <div class="admin-receipt__head">
                         <h2 id="total-title" class="admin-card__title">{{ 'columns.total'|trans({}, 'admin_messages') }}</h2>
-                        {% if reservation.total > 0 %}<span class="admin-receipt__payment"><i data-lucide="{{ reservation.paidInTikos ? 'wallet' : 'hand-coins' }}"></i>{{ reservation.payment.translationKey|trans({}, 'enum') }}</span>{% endif %}
+                        {% if reservation.total > 0 %}<span class="admin-receipt__payment">{{ icon(reservation.paidInTikos ? 'wallet' : 'hand-coins') }}{{ reservation.payment.translationKey|trans({}, 'enum') }}</span>{% endif %}
                     </div>
 
                     <p class="admin-receipt__amount">{{ reservation|reservation_price }}</p>
@@ -124,7 +124,7 @@
                     <ol class="admin-receipt__steps">
                         {% for step in steps %}
                             <li>
-                                <span class="admin-receipt__icon" aria-hidden="true"><i data-lucide="{{ step.icon }}"></i></span>
+                                <span class="admin-receipt__icon" aria-hidden="true">{{ icon(step.icon) }}</span>
                                 <span class="admin-receipt__step">
                                     <strong>{{ ('reservation.show.' ~ step.key)|trans({}, 'admin_messages') }}</strong>
                                     <span>{{ step.date|format_datetime(dateStyle: 'long', timeStyle: 'short') }}</span>

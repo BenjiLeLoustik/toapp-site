@@ -25,7 +25,7 @@
                     <ul class="site-reset__list site-reset__list--{{ group }}">
                         {% for key in keys %}
                             <li>
-                                <i data-lucide="{{ group == 'removed' ? 'x' : 'check' }}"></i>
+                                {{ icon(group == 'removed' ? 'x' : 'check') }}
                                 <span>{{ ('config.reset.' ~ group ~ '.' ~ key)|trans({}, 'admin_messages') }}</span>
                             </li>
                         {% endfor %}

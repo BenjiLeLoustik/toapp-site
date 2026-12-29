@@ -10,7 +10,7 @@
     <form method="post" action="{{ path(route) }}">
         <input type="hidden" name="_token" value="{{ csrf_token('wallet_payout') }}">
         <button type="submit" class="btn {{ class }}">
-            <i data-lucide="{{ icon }}"></i>
+            {{ icon(icon) }}
             {{ label }}
         </button>
     </form>
@@ -161,7 +161,7 @@
             <ul>
                 {% if delay %}<li><i data-lucide="hourglass"></i>{{ 'wallet.withdraw.rules.delay'|trans({days: delay}) }}</li>{% endif %}
                 {% for key, icon in {earnings: 'hand-coins', check: 'shield-check', bank: 'landmark', tax: 'file-text'} %}
-                    <li><i data-lucide="{{ icon }}"></i>{{ ('wallet.withdraw.rules.' ~ key)|trans }}</li>
+                    <li>{{ icon(icon) }}{{ ('wallet.withdraw.rules.' ~ key)|trans }}</li>
                 {% endfor %}
             </ul>
         </section>

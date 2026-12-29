@@ -17,7 +17,7 @@
             <ul class="settings-preview__facts">
                 {% for name, icon in {dateFormat: 'calendar', timeFormat: 'clock', distanceUnit: 'map-pin'} %}
                     <li>
-                        <i data-lucide="{{ icon }}"></i>
+                        {{ icon(icon) }}
                         <span data-settings-preview="{{ name }}">{{ (examples[name][attribute(view, name).vars.value] ?? examples[name][''])['preview'] }}</span>
                     </li>
                 {% endfor %}

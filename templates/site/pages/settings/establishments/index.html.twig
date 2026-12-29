@@ -14,7 +14,7 @@
             <ul class="pro-intro__benefits">
                 {% for key, icon in {verified: 'badge-check', page: 'layout-template', hours: 'clock', events: 'calendar-plus'} %}
                     <li>
-                        <span class="pro-intro__benefit-icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+                        <span class="pro-intro__benefit-icon" aria-hidden="true">{{ icon(icon) }}</span>
                         <span>
                             <strong>{{ ('establishment.intro.benefits.' ~ key ~ '.title')|trans }}</strong>
                             {{ ('establishment.intro.benefits.' ~ key ~ '.text')|trans }}
@@ -57,7 +57,7 @@
                         <div class="pro-card__identity">
                             <h3 class="pro-card__name">{{ establishment.name }}</h3>
                             <p class="pro-card__meta">
-                                <i data-lucide="{{ establishment.type.icon }}"></i>
+                                {{ icon(establishment.type.icon) }}
                                 {{ establishment.type.name }} · {{ establishment.cityName }}
                             </p>
                         </div>

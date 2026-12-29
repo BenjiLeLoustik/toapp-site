@@ -9,6 +9,7 @@ use App\Dashboard\Enum\DashboardWidget;
 use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\PositionTrait;
 use App\Entity\Trait\TimestampableTrait;
+use App\Icon\Enum\Icon;
 use App\Repository\AdminRoleRepository;
 use NeoPHP\Package\Orm\Contract\TranslatableInterface;
 use NeoPHP\Package\Orm\Mapping as ORM;
@@ -22,7 +23,7 @@ class AdminRole implements TranslatableInterface
     use PositionTrait;
     use TranslatableTrait;
 
-    public const DEFAULT_ICON = 'shield';
+    public const DEFAULT_ICON = Icon::Shield->value;
 
     public const DEFAULT_COLOR = '#4f46e5';
 

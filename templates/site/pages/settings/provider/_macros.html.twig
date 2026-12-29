@@ -1,6 +1,6 @@
 {% macro status(provider) %}
     <span class="establishment-status establishment-status--{{ provider.status.value }}">
-        <i data-lucide="{{ provider.status.icon }}"></i>
+        {{ icon(provider.status.icon) }}
         {{ provider.status.label|trans }}
     </span>
 {% endmacro %}
@@ -10,7 +10,7 @@
         {% if provider.logoPath %}
             <img src="{{ provider.logoPath }}" alt="">
         {% else %}
-            <i data-lucide="{{ provider.icon }}"></i>
+            {{ icon(provider.icon) }}
         {% endif %}
     </span>
 {% endmacro %}
@@ -46,7 +46,7 @@
                     {% for choice in choices %}
                         <label class="pro-amenity" data-choice-item>
                             <input type="checkbox" class="pro-amenity__input" name="{{ field.vars.full_name }}[]" value="{{ choice.value }}"{% if choice.value in field.vars.value %} checked{% endif %}>
-                            <span class="pro-amenity__icon" aria-hidden="true"><i data-lucide="{{ icons[choice.value] ?? 'briefcase-business' }}"></i></span>
+                            <span class="pro-amenity__icon" aria-hidden="true">{{ icon(icons[choice.value] ?? 'briefcase-business') }}</span>
                             <span class="pro-amenity__label">{{ choice.label }}</span>
                         </label>
                     {% endfor %}

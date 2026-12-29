@@ -59,7 +59,7 @@
                                         <a class="btn btn--sm {{ review ? 'btn--secondary' : 'btn--primary' }}"
                                            href="{{ path('event_review_edit', {slug: event.slug, publicId: member.publicId}) }}"
                                            aria-label="{{ (review ? 'review.index.edit_name' : 'review.index.add_name')|trans({name: name}) }}">
-                                            <i data-lucide="{{ review ? 'pencil' : 'star' }}"></i>
+                                            {{ icon(review ? 'pencil' : 'star') }}
                                             {{ (review ? 'review.index.edit' : 'review.index.add')|trans }}
                                         </a>
                                     </div>

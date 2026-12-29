@@ -7,7 +7,7 @@
 
 {% macro detail(icon, label, value, mono = false) %}
     <div class="admin-event-detail">
-        <span class="admin-event-detail__icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+        <span class="admin-event-detail__icon" aria-hidden="true">{{ icon(icon) }}</span>
         <dt>{{ label }}</dt>
         <dd{% if mono %} class="admin-mono"{% endif %}>{{ value }}</dd>
     </div>
@@ -15,7 +15,7 @@
 
 {% macro decision(id, action, title, text, label, icon) %}
     <button type="button" class="btn btn--secondary my-event__remove" data-modal-open="{{ id }}" aria-haspopup="dialog">
-        <i data-lucide="{{ icon }}"></i>
+        {{ icon(icon) }}
         {{ label }}
     </button>
 
@@ -52,7 +52,7 @@
 
         <header class="admin-event-card">
             <div class="admin-event-card__cover" aria-hidden="true">
-                {% if establishment.coverPath %}<img src="{{ establishment.coverPath }}" alt="">{% else %}<i data-lucide="{{ establishment.type.icon }}"></i>{% endif %}
+                {% if establishment.coverPath %}<img src="{{ establishment.coverPath }}" alt="">{% else %}{{ icon(establishment.type.icon) }}{% endif %}
             </div>
 
             <div class="admin-event-card__body">
@@ -62,7 +62,7 @@
                 </div>
 
                 <ul class="admin-meta">
-                    <li><i data-lucide="{{ establishment.type.icon }}"></i>{{ establishment.type.name }}</li>
+                    <li>{{ icon(establishment.type.icon) }}{{ establishment.type.name }}</li>
                     <li><i data-lucide="map-pin"></i>{{ establishment.fullAddress }}</li>
                     <li><i data-lucide="send"></i>{{ 'establishment.show.submitted'|trans({date: establishment.submittedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short')}, 'admin_messages') }}</li>
                     <li><i data-lucide="calendar-days"></i>{{ 'establishment.show.events'|trans({count: events}, 'admin_messages') }}</li>
@@ -94,7 +94,7 @@
 
         {% if establishment.reviewNote or establishment.reviewedAt %}
             <div class="alert alert--{{ establishment.approved ? 'success' : 'danger' }}">
-                <i data-lucide="{{ establishment.status.icon }}"></i>
+                {{ icon(establishment.status.icon) }}
                 <p>
                     {{ 'establishment.show.reviewed'|trans({date: establishment.reviewedAt ? establishment.reviewedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') : '—', name: establishment.reviewedBy ? (establishment.reviewedBy.fullName ?: establishment.reviewedBy.email) : '—'}, 'admin_messages') }}
                     {% if establishment.reviewNote %}<br><strong>{{ 'establishment.decision.note'|trans({}, 'admin_messages') }} :</strong> {{ establishment.reviewNote }}{% endif %}

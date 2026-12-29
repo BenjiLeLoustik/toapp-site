@@ -29,7 +29,7 @@
             <div class="admin-stack">
                 <section class="admin-card" aria-labelledby="report-title">
                     <div class="report-reason">
-                        <span class="admin-stat__icon" aria-hidden="true"><i data-lucide="{{ report.reason.icon }}"></i></span>
+                        <span class="admin-stat__icon" aria-hidden="true">{{ icon(report.reason.icon) }}</span>
                         <div>
                             <h2 id="report-title">{{ report.reason.label|trans }}</h2>
                             <p>{{ 'report.show.received'|trans({date: report.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}, 'admin_messages') }}</p>

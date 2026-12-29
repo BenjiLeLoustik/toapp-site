@@ -16,7 +16,7 @@
         <ul class="pro-intro__benefits">
             {% for key, icon in {page: 'layout-template', zone: 'radar', requests: 'inbox', verified: 'badge-check'} %}
                 <li>
-                    <span class="pro-intro__benefit-icon" aria-hidden="true"><i data-lucide="{{ icon }}"></i></span>
+                    <span class="pro-intro__benefit-icon" aria-hidden="true">{{ icon(icon) }}</span>
                     <span>
                         <strong>{{ ('provider.intro.benefits.' ~ key ~ '.title')|trans }}</strong>
                         {{ ('provider.intro.benefits.' ~ key ~ '.text')|trans }}
