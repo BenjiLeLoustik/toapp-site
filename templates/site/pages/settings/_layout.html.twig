@@ -73,7 +73,7 @@
                     <p class="settings__lead">{{ ('settings.sections.' ~ panel ~ '.lead')|trans }}</p>
                 </header>
 
-                <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger')) }}</div>
+                <div class="not-has-[*]:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger')) }}</div>
 
                 {% block panel %}
                 {% set view = form.view %}

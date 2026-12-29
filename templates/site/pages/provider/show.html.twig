@@ -75,9 +75,16 @@
 
                     {% if provider.tagline %}<p class="place-hero__tagline">{{ provider.tagline }}</p>{% endif %}
 
+                    {% if categories is not empty %}
+                        <ul class="place-hero__trades" aria-label="{{ 'provider.fields.categories'|trans }}">
+                            {% for category in categories %}
+                                <li><i data-lucide="{{ category.icon }}"></i>{{ category.name }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
                     <ul class="place-hero__meta">
                         {% if reviews.summary.average %}<li><a class="place-hero__rating" href="#place-reviews"><i data-lucide="star"></i><strong>{{ reviews.summary.average|number_format(1, ',') }}</strong><span>{{ 'establishment.reviews.count'|trans({count: reviews.summary.total}) }}</span></a></li>{% endif %}
-                        {% if categories is not empty %}<li><i data-lucide="{{ provider.icon }}"></i>{{ categories|map(category => category.name)|join(' · ') }}</li>{% endif %}
                         <li><i data-lucide="map-pin"></i>{{ provider.cityName }}</li>
                         <li><i data-lucide="radar"></i>{{ 'provider.show.radius_short'|trans({radius: radius|distance(rounded: true)}) }}</li>
                     </ul>
@@ -120,13 +127,6 @@
                         <div class="place-about">{{ provider.description|nl2br }}</div>
                     {% else %}
                         <p class="place-card__muted">{{ 'provider.show.no_description'|trans }}</p>
-                    {% endif %}
-                    {% if categories is not empty %}
-                        <ul class="place-amenities" aria-label="{{ 'provider.fields.categories'|trans }}">
-                            {% for category in categories %}
-                                <li><i data-lucide="{{ category.icon }}"></i>{{ category.name }}</li>
-                            {% endfor %}
-                        </ul>
                     {% endif %}
                 </section>
 
@@ -186,7 +186,7 @@
                 <section class="place-section" id="place-reviews" aria-labelledby="place-reviews-title">
                     <h2 id="place-reviews-title" class="place-section__title">{{ 'establishment.reviews.title'|trans }}</h2>
 
-                    <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger')) }}</div>
+                    <div class="not-has-[*]:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger')) }}</div>
 
                     <div class="place-reviews">
                         <div class="place-rating">

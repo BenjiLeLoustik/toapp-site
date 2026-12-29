@@ -87,7 +87,7 @@
             </div>
         </div>
 
-        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+        <div class="not-has-[*]:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
 
         {% if not manageable %}<p class="admin-note"><i data-lucide="shield"></i>{{ 'user.show.protected'|trans({}, 'admin_messages') }}</p>{% endif %}
 

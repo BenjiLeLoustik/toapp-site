@@ -36,7 +36,7 @@
 
         {% if newsletter.draft %}{{ ui.tabs(newsletter, locales, 'admin_newsletter_show', 'admin_newsletter_translation_edit', null, {icon: 'send', label: 'newsletter.show.tab'}) }}{% endif %}
 
-        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+        <div class="not-has-[*]:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
 
         {% if newsletter.sending %}
             <section class="admin-card"
@@ -86,7 +86,7 @@
                 <h2 id="preview-title" class="admin-card__title">{{ 'newsletter.preview.title'|trans({}, 'admin_messages') }}</h2>
 
                 {% if newsletter.translations|length > 1 %}
-                    <nav class="admin-tabs" aria-label="{{ 'content.tabs'|trans({}, 'admin_messages') }}">
+                    <nav class="admin-tabs" data-component="scroll-row" aria-label="{{ 'content.tabs'|trans({}, 'admin_messages') }}">
                         {% for item in locales %}
                             {% if item.enabled and newsletter.translation(item.code) is not null %}
                                 <a class="admin-tab" href="{{ path('admin_newsletter_show', {id: newsletter.id, locale: item.code}) }}" {% if item.code == locale.code %}aria-current="page"{% endif %}>{{ item.nativeName }}</a>

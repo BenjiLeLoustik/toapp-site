@@ -1,6 +1,6 @@
 @layer components {
     .article-head {
-        @apply grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)];
+        @apply grid grid-cols-1 gap-6 lg:grid-cols-[20rem_minmax(0,1fr)];
     }
 
     .article-head__cover {
@@ -12,7 +12,7 @@
     }
 
     .article-head__fields {
-        @apply grid min-w-0 content-start gap-5 sm:grid-cols-2;
+        @apply grid grid-cols-1 min-w-0 content-start gap-5 sm:grid-cols-2;
     }
 
     .article-head__wide {
@@ -28,7 +28,7 @@
     }
 
     .markdown__tools {
-        @apply flex flex-wrap gap-0.5;
+        @apply flex flex-wrap gap-0.5 max-sm:w-full max-sm:justify-between max-sm:gap-0;
 
         &[inert] {
             @apply opacity-40;
@@ -36,7 +36,7 @@
     }
 
     .markdown__tool {
-        @apply flex size-9 items-center justify-center rounded-xl text-muted transition-colors hover:bg-surface hover:text-foreground;
+        @apply flex h-9 w-8 items-center justify-center rounded-xl text-muted sm:w-9 transition-colors hover:bg-surface hover:text-foreground;
 
         & .lucide {
             @apply size-4.5;
@@ -44,11 +44,11 @@
     }
 
     .markdown__input.input {
-        @apply block h-auto min-h-96 resize-y rounded-none border-0 p-5 text-base/relaxed;
+        @apply block h-auto min-h-72 resize-y rounded-none border-0 p-4 sm:min-h-96 sm:p-5 text-base/relaxed;
     }
 
     .markdown__preview {
-        @apply min-h-96 p-5 sm:p-7;
+        @apply min-h-72 p-4 sm:min-h-96 sm:p-7;
     }
 
     .markdown__error {

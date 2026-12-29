@@ -9,7 +9,7 @@
 
 {% block filters %}
     {% if languages|length > 1 %}
-        <nav class="admin-tabs" aria-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">
+        <nav class="admin-tabs" data-component="scroll-row" aria-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">
             {% for code, language in languages %}
                 <a class="admin-tab" href="{{ path('admin_translation_index', {locale: code}) }}" {% if code == current %}aria-current="page"{% endif %}>
                     {{ language.name }}

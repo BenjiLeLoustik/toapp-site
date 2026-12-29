@@ -61,11 +61,11 @@
     }
 
     .task-board {
-        @apply grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)];
+        @apply grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:gap-6 lg:grid-cols-[15rem_minmax(0,1fr)];
     }
 
     .task-spaces {
-        @apply flex gap-1 rounded-3xl border border-border bg-surface p-2 max-lg:overflow-x-auto lg:sticky lg:top-6 lg:flex-col lg:gap-0.5;
+        @apply flex min-w-0 gap-1 rounded-3xl border border-border bg-surface p-2 max-lg:overflow-x-auto max-lg:[scrollbar-width:none] lg:sticky lg:top-6 lg:flex-col lg:gap-0.5;
     }
 
     .task-spaces__group {
@@ -186,14 +186,18 @@
     }
 
     .task-detail__header {
-        @apply gap-3;
+        @apply gap-3 max-sm:ps-5;
+
+        & .modal__close {
+            @apply shrink-0;
+        }
     }
 
     .task-detail__crumbs {
-        @apply flex min-w-0 items-center gap-3 text-sm;
+        @apply flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm;
 
         & .task-space-tag {
-            @apply text-sm;
+            @apply text-sm wrap-anywhere;
         }
     }
 
@@ -214,11 +218,11 @@
     }
 
     .task-detail__title {
-        @apply -mx-2 w-[calc(100%+1rem)] rounded-xl bg-transparent px-2 py-1 font-heading text-2xl/tight font-bold text-foreground transition-colors outline-none hover:bg-surface-muted focus:bg-surface-muted sm:text-3xl/tight;
+        @apply -mx-2 block field-sizing-content w-[calc(100%+1rem)] resize-none overflow-hidden rounded-xl bg-transparent px-2 py-1 font-heading text-xl/tight font-bold text-foreground transition-colors outline-none hover:bg-surface-muted focus:bg-surface-muted sm:text-3xl/tight;
     }
 
     .task-props {
-        @apply grid gap-x-6 gap-y-4 sm:grid-cols-2;
+        @apply grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2;
     }
 
     .task-prop {
@@ -416,7 +420,7 @@
     }
 
     .task-message__remove {
-        @apply absolute top-1 end-1 opacity-0 transition-opacity;
+        @apply absolute top-1 end-1 opacity-0 transition-opacity pointer-coarse:opacity-100;
 
         .task-message:hover &,
         &:focus-within {
@@ -457,7 +461,7 @@
     }
 
     .task-setting-form__columns {
-        @apply grid gap-5 sm:grid-cols-2;
+        @apply grid grid-cols-1 gap-5 sm:grid-cols-2;
     }
 
     .task-setting-link {

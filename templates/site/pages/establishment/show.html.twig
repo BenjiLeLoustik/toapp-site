@@ -205,7 +205,7 @@
                 <section class="place-section" id="place-reviews" aria-labelledby="place-reviews-title">
                     <h2 id="place-reviews-title" class="place-section__title">{{ 'establishment.reviews.title'|trans }}</h2>
 
-                    <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger')) }}</div>
+                    <div class="not-has-[*]:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger')) }}</div>
 
                     <div class="place-reviews">
                         <div class="place-rating">

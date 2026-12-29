@@ -15,7 +15,7 @@
             <p>{{ 'config.reset.warning'|trans({}, 'admin_messages') }}</p>
         </div>
 
-        <div class="grid gap-6 lg:grid-cols-2">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {% for group, keys in {
                 removed: ['accounts', 'events', 'content', 'settings', 'places', 'files', 'texts'],
                 kept: ['root', 'pages', 'minimum'],

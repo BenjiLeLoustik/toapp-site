@@ -2490,6 +2490,10 @@ memory:
             notify: Chaque publication prévient les autres participants. Tapez @ pour mentionner quelqu’un.
             report: Un contenu vous dérange ? Signalez-le depuis le menu de la publication.
 
+period:
+    from: Du
+    to: Au
+
 pager:
     label: Pagination
     summary: "Total : {total} · lignes {from} à {to}"

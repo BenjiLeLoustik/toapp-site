@@ -8,21 +8,21 @@
     }
 
     .detail-phone {
-        @apply grid items-start gap-6 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)];
+        @apply grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)];
     }
 
     .phone-input {
-        @apply flex flex-wrap gap-2 rtl:justify-end;
+        @apply flex gap-1.5 sm:gap-2 rtl:justify-end;
         direction: ltr;
 
         & .input {
-            @apply px-2 text-center tabular-nums;
+            @apply min-w-0 shrink px-2 text-center tabular-nums max-sm:grow max-sm:px-1;
             width: calc(var(--phone-digits) * 1ch + 2.5rem);
         }
     }
 
     .detail-email {
-        @apply grid items-start gap-x-3 gap-y-6 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)];
+        @apply grid grid-cols-1 items-start gap-x-3 gap-y-6 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)];
     }
 
     .detail-email__at {
@@ -30,6 +30,6 @@
     }
 
     .detail-address {
-        @apply grid items-start gap-6 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)];
+        @apply grid grid-cols-1 items-start gap-6 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)];
     }
 }

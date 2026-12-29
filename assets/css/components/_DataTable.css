@@ -25,9 +25,49 @@
         & td {
             @apply px-5 py-4 align-middle max-lg:flex max-lg:items-center max-lg:justify-between max-lg:gap-4 max-lg:p-0;
 
-            &[data-label]::before {
-                @apply shrink-0 text-muted content-[attr(data-label)] lg:hidden;
+            &[data-label] {
+                @apply max-lg:text-end max-lg:wrap-anywhere;
             }
+
+            &[data-label]::before {
+                @apply shrink-0 text-start text-muted content-[attr(data-label)] lg:hidden;
+            }
+
+            &:has(> .data-table__text) {
+                @apply max-lg:flex-col max-lg:items-stretch max-lg:gap-2 max-lg:text-start;
+            }
+        }
+    }
+
+    .data-table__text {
+        @apply flex min-w-0 flex-col gap-1 wrap-anywhere max-lg:rounded-2xl max-lg:bg-surface-muted max-lg:px-4 max-lg:py-3;
+    }
+
+    .data-table__tags {
+        @apply flex min-w-0 flex-wrap gap-1.5 max-lg:justify-end;
+    }
+
+    .data-table__tags--single {
+        @apply flex-nowrap;
+
+        & > * {
+            @apply shrink-0;
+        }
+
+        & > :first-child {
+            @apply block min-w-0 shrink truncate py-1 leading-normal;
+        }
+    }
+
+    .period {
+        @apply grid w-fit grid-cols-[auto_auto] items-baseline gap-x-2.5 gap-y-1 text-start whitespace-nowrap tabular-nums;
+
+        & dt {
+            @apply text-xs text-muted;
+        }
+
+        & dd {
+            @apply m-0;
         }
     }
 
@@ -36,10 +76,14 @@
     }
 
     .data-table__actions {
-        @apply flex items-center gap-1 max-lg:w-full lg:justify-end;
+        @apply flex items-center gap-1 justify-end max-lg:w-full max-lg:flex-wrap;
 
-        & > .btn:first-child {
+        & > .btn:not(.btn--icon):first-child {
             @apply me-1 max-lg:me-auto;
+        }
+
+        & > .btn:not(.btn--icon) {
+            @apply max-sm:flex-auto;
         }
     }
 }

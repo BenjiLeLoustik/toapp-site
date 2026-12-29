@@ -5,7 +5,7 @@
 {% set back = path('admin_event_show', {id: event.id}) %}
 
 {% block tabs %}
-    <nav class="admin-tabs" aria-label="{{ 'event.edit.steps'|trans({}, 'admin_messages') }}">
+    <nav class="admin-tabs" data-component="scroll-row" aria-label="{{ 'event.edit.steps'|trans({}, 'admin_messages') }}">
         {% for item in steps %}
             <a class="admin-tab" href="{{ path('admin_event_edit', {id: event.id, step: item}) }}" {% if item == step %}aria-current="page"{% endif %}>{{ ('event.create.steps.' ~ item ~ '.title')|trans }}</a>
         {% endfor %}

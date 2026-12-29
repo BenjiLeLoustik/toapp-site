@@ -29,7 +29,7 @@
                 {% if role.hasFullAccess %}
                     {{ ui.badge('role.index.full'|trans({}, 'admin_messages'), 'published') }}
                 {% else %}
-                    <span class="role-access">{% for permission in role.permissions %}{{ ui.badge(('menu.' ~ permission.key)|trans({}, 'admin_messages')) }}{% endfor %}</span>
+                    <span class="data-table__tags">{% for permission in role.permissions %}{{ ui.badge(('menu.' ~ permission.key)|trans({}, 'admin_messages')) }}{% endfor %}</span>
                 {% endif %}
             </td>
             <td data-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">{{ ui.languages(role, locales, 'admin_role_translation_edit') }}</td>

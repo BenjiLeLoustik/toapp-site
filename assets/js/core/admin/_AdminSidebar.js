@@ -37,7 +37,7 @@ export default class AdminSidebar {
     }
 
     remember() {
-        if (this.nav) {
+        if (this.nav && this.desktop.matches) {
             sessionStorage.setItem(AdminSidebar.SCROLL_KEY, String(Math.round(this.nav.scrollTop)));
         }
     }
@@ -58,9 +58,20 @@ export default class AdminSidebar {
             localStorage.setItem(AdminSidebar.STORAGE_KEY, state);
         } else {
             this.root.classList.toggle(AdminSidebar.OPEN_CLASS);
+            this.center();
         }
 
         this.sync();
+    }
+
+    center() {
+        const current = this.nav?.querySelector('[aria-current="page"]');
+
+        if (!this.isOpen() || !current) {
+            return;
+        }
+
+        this.nav.scrollTop = current.offsetTop - (this.nav.clientHeight - current.offsetHeight) / 2;
     }
 
     close() {

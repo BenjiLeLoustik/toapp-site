@@ -16,7 +16,7 @@
     }
 
     .pager__nav {
-        @apply flex items-center gap-1 sm:order-none;
+        @apply flex items-center gap-1 max-sm:order-1 max-sm:w-full max-sm:justify-between;
 
         &[hidden] {
             @apply hidden;

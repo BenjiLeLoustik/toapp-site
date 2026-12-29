@@ -25,16 +25,12 @@
         @apply text-sm text-muted wrap-anywhere;
     }
 
-    .role-access {
-        @apply flex flex-wrap gap-1.5;
-    }
-
     .role-form__head {
         @apply flex flex-wrap items-center justify-between gap-3;
     }
 
     .role-form__columns {
-        @apply grid gap-6 md:grid-cols-2;
+        @apply grid grid-cols-1 gap-6 md:grid-cols-2;
     }
 
     .role-colors {
@@ -55,10 +51,10 @@
     }
 
     .role-colors__custom {
-        @apply relative ms-1 inline-flex h-9 items-center gap-2 rounded-full border border-border pe-4 ps-1.5 text-sm font-medium text-foreground transition-colors hover:border-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
+        @apply relative inline-flex h-9 items-center gap-2 rounded-full pe-3 text-sm font-medium text-foreground transition-colors hover:text-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary;
 
         & input {
-            @apply size-6 cursor-pointer appearance-none overflow-hidden rounded-full border-0 bg-transparent p-0 outline-none before:absolute before:inset-0 before:content-[''];
+            @apply size-9 shrink-0 cursor-pointer appearance-none overflow-hidden rounded-full border-0 bg-transparent p-0 outline-none before:absolute before:inset-0 before:content-[''];
 
             &::-webkit-color-swatch-wrapper {
                 @apply p-0;
@@ -91,7 +87,7 @@
     }
 
     .role-permissions {
-        @apply grid gap-3 lg:grid-cols-2;
+        @apply grid grid-cols-1 gap-3 lg:grid-cols-2;
     }
 
     .role-permission {
@@ -123,6 +119,6 @@
     }
 
     .role-members {
-        @apply grid gap-4 md:grid-cols-2;
+        @apply grid grid-cols-1 gap-4 md:grid-cols-2;
     }
 }

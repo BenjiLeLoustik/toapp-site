@@ -16,7 +16,7 @@
     }
 
     .newsletter-preview {
-        @apply block h-[42rem] w-full rounded-2xl border border-border bg-white;
+        @apply block h-[30rem] w-full sm:h-[42rem] rounded-2xl border border-border bg-white;
     }
 
     .newsletter-language {

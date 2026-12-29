@@ -12,7 +12,7 @@
     }
 
     .profile-head__body {
-        @apply flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:gap-6 sm:px-8;
+        @apply flex flex-col gap-4 px-4 sm:flex-row sm:flex-wrap sm:items-start sm:gap-x-6 sm:px-8 lg:flex-nowrap;
     }
 
     .profile-head__avatar {
@@ -28,11 +28,15 @@
     }
 
     .profile-head__identity {
-        @apply flex min-w-0 flex-1 flex-col gap-2 sm:pt-5;
+        @apply flex min-w-0 flex-1 flex-col gap-2 sm:max-lg:contents lg:pt-5;
+
+        & > :not(.profile-head__title) {
+            @apply sm:max-lg:my-0 sm:max-lg:w-full;
+        }
     }
 
     .profile-head__title {
-        @apply flex flex-wrap items-center gap-x-4 gap-y-2;
+        @apply flex flex-wrap items-center gap-x-4 gap-y-2 sm:max-lg:min-w-0 sm:max-lg:flex-1 sm:max-lg:pt-5;
     }
 
     .profile-head__name {
@@ -52,7 +56,7 @@
     }
 
     .profile-head__action {
-        @apply flex shrink-0 flex-wrap items-center gap-2;
+        @apply flex shrink-0 flex-wrap items-center gap-2 sm:max-lg:w-full lg:self-end;
 
         & > :not(.btn--icon) {
             @apply max-sm:grow;
@@ -64,7 +68,7 @@
     }
 
     .profile-flashes {
-        @apply mt-6 empty:hidden;
+        @apply mt-6 not-has-[*]:hidden;
     }
 
     .profile-stats {

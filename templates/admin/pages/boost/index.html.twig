@@ -1,6 +1,7 @@
 {% extends 'admin/layouts/_list_layout.html.twig' %}
 
 {% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_period.html.twig' as period %}
 
 {% set resource = 'boost' %}
 {% set columns = ['event', 'user', 'period', 'price', 'status'] %}
@@ -24,7 +25,7 @@
         <tr>
             <td>{{ ui.thumb(null, 'rocket', boost.eventTitle, boost.reference, boost.event and is_granted('admin.events') ? path('admin_event_show', {id: boost.event.id}) : null) }}</td>
             <td data-label="{{ 'columns.user'|trans({}, 'admin_messages') }}">{{ boost.user.fullName ?: boost.user.email }}</td>
-            <td data-label="{{ 'columns.period'|trans({}, 'admin_messages') }}">{{ boost.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }} → {{ boost.endsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+            <td data-label="{{ 'columns.period'|trans({}, 'admin_messages') }}">{{ period.range(boost.startsAt, boost.endsAt) }}</td>
             <td data-label="{{ 'columns.price'|trans({}, 'admin_messages') }}">
                 <div class="purchase-state">
                     {{ boost.amount|tiko }}

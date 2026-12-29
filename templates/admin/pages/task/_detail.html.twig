@@ -28,13 +28,13 @@
     <div class="task-detail__main">
         {{ form_start(view, {action: path('admin_task_edit', {id: task.id, _back: back}), method: 'POST', attr: {id: 'task-detail-form', class: 'task-detail__form'}}) }}
             <label class="sr-only" for="{{ view.title.vars.id }}">{{ 'fields.title'|trans({}, 'admin_messages') }}</label>
-            <input id="{{ view.title.vars.id }}"
-                   class="task-detail__title"
-                   type="text"
-                   name="{{ view.title.vars.full_name }}"
-                   value="{{ view.title.vars.value }}"
-                   maxlength="150"
-                   required>
+            <textarea id="{{ view.title.vars.id }}"
+                      class="task-detail__title"
+                      name="{{ view.title.vars.full_name }}"
+                      rows="1"
+                      maxlength="150"
+                      required
+                      data-task-title>{{ view.title.vars.value }}</textarea>
             {% do view.title.setRendered %}
 
             <dl class="task-props">

@@ -39,7 +39,7 @@
         @apply flex flex-col divide-y divide-border text-sm;
 
         & > div {
-            @apply grid gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4;
+            @apply grid grid-cols-1 gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4;
         }
 
         & dt {
@@ -116,7 +116,7 @@
     }
 
     .log-export__dates {
-        @apply grid grid-cols-2 gap-2;
+        @apply grid grid-cols-1 gap-2 sm:grid-cols-2;
     }
 
     .modal:has([data-export-scope][value="custom"]:checked) .log-export__download,
@@ -125,6 +125,6 @@
     }
 
     .log-context {
-        @apply max-h-[40rem] overflow-auto rounded-2xl bg-surface-muted p-5 font-mono text-xs/relaxed wrap-anywhere whitespace-pre-wrap text-foreground;
+        @apply max-h-[40rem] overflow-auto rounded-2xl bg-surface-muted p-4 font-mono sm:p-5 text-xs/relaxed wrap-anywhere whitespace-pre-wrap text-foreground;
     }
 }

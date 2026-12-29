@@ -142,8 +142,8 @@
                                     </td>
                                     <td data-label="{{ 'wallet.withdraw.columns.date'|trans }}">{{ withdrawal.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
                                     <td data-label="{{ 'wallet.withdraw.columns.received'|trans }}">
-                                        <bdi>{{ withdrawal.amount|money(withdrawal.currency) }}</bdi>
-                                        {% if withdrawal.fee %}<br><small>{{ 'wallet.withdraw.fee_paid'|trans({amount: withdrawal.fee|money(withdrawal.currency)}) }}</small>{% endif %}
+                                        <span><bdi>{{ withdrawal.amount|money(withdrawal.currency) }}</bdi>
+                                        {% if withdrawal.fee %}<br><small>{{ 'wallet.withdraw.fee_paid'|trans({amount: withdrawal.fee|money(withdrawal.currency)}) }}</small>{% endif %}</span>
                                     </td>
                                     <td data-label="{{ 'wallet.withdraw.columns.status'|trans }}">{{ ui.badge(withdrawal.status|trans_enum, withdrawal.status.tone) }}</td>
                                 </tr>

@@ -24,7 +24,7 @@
     }
 
     .activity-change {
-        @apply grid gap-2 py-4 first:pt-0 last:pb-0 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-4;
+        @apply grid grid-cols-1 gap-2 py-4 first:pt-0 last:pb-0 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-4;
     }
 
     .activity-change__field {
@@ -32,7 +32,7 @@
     }
 
     .activity-change__values {
-        @apply grid gap-2 sm:grid-cols-2 sm:gap-4;
+        @apply grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4;
     }
 
     .activity-change__value {

@@ -29,8 +29,8 @@
                 <a class="my-event__title" href="{{ is_granted('admin.establishments') ? path('admin_establishment_show', {id: review.establishment.id}) : path('establishment_show', {slug: review.establishment.slug}) }}">{{ review.establishment.name }}</a>
             </td>
             <td data-label="{{ 'columns.comment'|trans({}, 'admin_messages') }}">
-                <span class="admin-review-comment">{{ review.comment ?: '—' }}</span>
-                {% if review.reply %}<span class="my-event__meta">{{ 'establishment.show.reply'|trans({}, 'admin_messages') }} {{ review.reply }}</span>{% endif %}
+                <div class="data-table__text"><span class="admin-review-comment">{{ review.comment ?: '—' }}</span>
+                {% if review.reply %}<span class="my-event__meta">{{ 'establishment.show.reply'|trans({}, 'admin_messages') }} {{ review.reply }}</span>{% endif %}</div>
             </td>
             <td data-label="{{ 'columns.created'|trans({}, 'admin_messages') }}">{{ review.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</td>
             <td data-label="{{ 'columns.opinion'|trans({}, 'admin_messages') }}">{{ trusts.stars(review.rating) }}</td>

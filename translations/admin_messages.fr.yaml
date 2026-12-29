@@ -1344,7 +1344,7 @@ role:
         purple: Violet
         pink: Rose
         gray: Gris
-        custom: Autre couleur
+        custom: Personnalisé
     access:
         events: Voir, modifier, annuler et supprimer les évènements.
         establishments: Vérifier les demandes de pages professionnelles, les valider, les refuser ou les suspendre.
@@ -1842,11 +1842,11 @@ reservation:
         title: "Réservation {reference}"
         member: Réservé par
         message: Message à l’organisateur
-        booked: "Réservé le {date}"
+        booked: Réservation effectuée
         checked_in: Entrée validée
-        promo: "Code promo {code} : {amount} de remise"
-        refunded: "Remboursée le {date}"
-        paid_out: "Versée à l’organisateur le {date}"
+        promo: "Code promo {code}"
+        refunded: Remboursée au membre
+        paid_out: Versée à l’organisateur
     cancel:
         submit: Annuler la réservation
         title: Annuler la réservation

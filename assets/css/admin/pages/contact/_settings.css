@@ -24,7 +24,7 @@
         @apply flex items-center gap-2;
 
         & .input {
-            @apply w-32;
+            @apply w-32 max-sm:w-auto max-sm:flex-1 max-sm:px-3;
         }
     }
 

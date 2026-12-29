@@ -36,7 +36,7 @@
             {% endif %}
         </header>
 
-        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+        <div class="not-has-[*]:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
 
         <dl class="admin-wallet-stats admin-wallet-stats--three">
             {{ ui.stat('wallet', 'columns.balance'|trans({}, 'admin_messages'), balance|tiko, null) }}

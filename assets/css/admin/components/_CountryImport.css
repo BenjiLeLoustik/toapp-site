@@ -8,7 +8,7 @@
     }
 
     .country-progress__head {
-        @apply flex items-center justify-between gap-4;
+        @apply flex flex-wrap items-center justify-between gap-4;
     }
 
     .country-progress__bar {
@@ -28,7 +28,7 @@
     }
 
     .country-progress__status {
-        @apply flex items-center justify-between gap-4 text-sm text-muted;
+        @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-muted;
     }
 
     .country-progress__errors {

@@ -22,7 +22,7 @@
     <div class="admin-container admin-stack">
         {{ ui.back(path('admin_event_index'), 'event.index.title'|trans({}, 'admin_messages')) }}
 
-        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+        <div class="not-has-[*]:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
 
         <header class="admin-event-card">
             <div class="admin-event-card__cover" aria-hidden="true">

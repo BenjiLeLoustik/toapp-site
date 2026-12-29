@@ -227,7 +227,7 @@
     .booking-flashes {
         @apply mx-auto max-w-2xl;
 
-        &:empty {
+        &:not(:has(*)) {
             @apply hidden;
         }
     }

@@ -9,7 +9,7 @@
 {% set back = path('admin_city_index') %}
 
 {% block fields %}
-    <div class="grid gap-6 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {{ field.row(view.countryCode, 'city.index.search_country'|trans({}, 'admin_messages')) }}
         {{ search_select.remote_row(view.locality, path('locality_search'), {
             label: 'fields.locality'|trans({}, 'admin_messages'),

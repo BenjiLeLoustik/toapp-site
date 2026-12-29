@@ -47,7 +47,7 @@
     <div class="admin-container admin-stack">
         {{ ui.back(path('admin_provider_index'), 'provider.index.title'|trans({}, 'admin_messages')) }}
 
-        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+        <div class="not-has-[*]:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
 
         <header class="admin-event-card">
             <div class="admin-event-card__cover" aria-hidden="true">
@@ -61,8 +61,11 @@
                     {{ ui.badge((provider.internal ? 'provider.kind.internal' : 'provider.kind.external')|trans({}, 'admin_messages'), provider.internal ? 'published' : null) }}
                 </div>
 
-                <ul class="admin-meta">
+                <ul class="admin-trades" aria-label="{{ 'columns.provider_categories'|trans({}, 'admin_messages') }}">
                     {% for category in provider.categoryList %}<li><i data-lucide="{{ category.icon }}"></i>{{ category.name }}</li>{% endfor %}
+                </ul>
+
+                <ul class="admin-meta">
                     <li><i data-lucide="map-pin"></i>{{ provider.fullAddress }}</li>
                     <li><i data-lucide="radar"></i>{{ 'provider.show.radius'|trans({radius: provider.radius|distance(rounded: true)}, 'admin_messages') }}</li>
                     <li><i data-lucide="layers"></i>{{ 'provider.show.capacity'|trans({count: provider.capacity}, 'admin_messages') }}</li>

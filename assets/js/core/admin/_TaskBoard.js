@@ -9,6 +9,7 @@ export default class TaskBoard {
     static CONTENT_SELECTOR = '[data-task-content]';
     static LOADING_SELECTOR = '[data-task-loading]';
     static THREAD_SELECTOR = '[data-task-thread]';
+    static TITLE_SELECTOR = '[data-task-title]';
     static AUTOOPEN_ATTRIBUTE = 'data-task-autoopen';
     static PARAMETER = 'task';
     static BACK_PARAMETER = '_back';
@@ -37,10 +38,13 @@ export default class TaskBoard {
 
         element.addEventListener('click', (event) => this.onClick(event));
         this.dialog.addEventListener('close', () => this.onClose());
+        this.dialog.addEventListener('keydown', (event) => this.onTitleKeydown(event));
+        this.dialog.addEventListener('input', (event) => this.onTitleInput(event));
         window.addEventListener('popstate', () => this.onPopState());
 
         if (this.dialog.hasAttribute(TaskBoard.AUTOOPEN_ATTRIBUTE)) {
             this.show();
+            this.resizeTitle();
             this.scrollThread();
         }
     }
@@ -104,7 +108,40 @@ export default class TaskBoard {
         LucideIcon.render(this.content);
         Modal.mount(this.content);
         SearchSelect.mount(this.content);
+        this.resizeTitle();
         this.scrollThread();
+    }
+
+    onTitleKeydown(event) {
+        if (event.key !== 'Enter' || event.isComposing || !event.target.matches(TaskBoard.TITLE_SELECTOR)) {
+            return;
+        }
+
+        event.preventDefault();
+        event.target.form?.requestSubmit();
+    }
+
+    onTitleInput(event) {
+        if (!event.target.matches(TaskBoard.TITLE_SELECTOR)) {
+            return;
+        }
+
+        if (/[\r\n]/.test(event.target.value)) {
+            event.target.value = event.target.value.replace(/[\r\n]+/g, ' ');
+        }
+
+        this.resizeTitle();
+    }
+
+    resizeTitle() {
+        const title = this.content.querySelector(TaskBoard.TITLE_SELECTOR);
+
+        if (!title || CSS.supports('field-sizing', 'content')) {
+            return;
+        }
+
+        title.style.height = 'auto';
+        title.style.height = `${title.scrollHeight}px`;
     }
 
     scrollThread() {

@@ -30,7 +30,10 @@
         <tr>
             <td>{{ ui.thumb(provider.logoPath, provider.icon, provider.name, (provider.internal ? 'provider.kind.internal' : 'provider.kind.external')|trans({}, 'admin_messages') ~ ' · ' ~ (provider.owner.fullName ?: provider.owner.email), path('admin_provider_show', {id: provider.id})) }}</td>
             <td data-label="{{ 'columns.provider_categories'|trans({}, 'admin_messages') }}">
-                {{ list|slice(0, 2)|map(item => item.name)|join(', ') }}{% if list|length > 2 %} +{{ list|length - 2 }}{% endif %}
+                <span class="data-table__tags data-table__tags--single" title="{{ list|map(item => item.name)|join(', ') }}">
+                    {% for item in list|slice(0, 1) %}{{ ui.badge(item.name) }}{% endfor %}
+                    {% if list|length > 1 %}{{ ui.badge('+' ~ (list|length - 1)) }}{% endif %}
+                </span>
             </td>
             <td data-label="{{ 'columns.provider_zone'|trans({}, 'admin_messages') }}">{{ 'provider.index.zone'|trans({city: provider.cityName, radius: provider.radius|distance(rounded: true)}, 'admin_messages') }}</td>
             <td data-label="{{ 'columns.submitted'|trans({}, 'admin_messages') }}">{{ provider.submittedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>

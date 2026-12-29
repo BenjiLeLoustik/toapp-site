@@ -2,6 +2,11 @@
     <div class="admin-sidebar__top">
         <a class="admin-sidebar__brand" href="{{ path('admin_dashboard_index') }}">{{ website().name }}</a>
 
+        {% set label = 'search.title'|trans({}, 'admin_messages') %}
+        <a class="btn btn--ghost btn--icon admin-sidebar__quick" href="{{ path('admin_search_index') }}" aria-label="{{ label }}" title="{{ label }}">
+            <i data-lucide="search"></i>
+        </a>
+
         <button type="button"
                 class="btn btn--ghost btn--icon admin-sidebar__toggle"
                 data-sidebar-toggle
@@ -12,6 +17,7 @@
                 data-label-collapse="{{ 'menu.collapse'|trans({}, 'admin_messages') }}">
             <i data-lucide="menu" class="admin-sidebar__toggle-expand"></i>
             <i data-lucide="panel-left-close" class="admin-sidebar__toggle-collapse"></i>
+            <i data-lucide="x" class="admin-sidebar__toggle-close"></i>
         </button>
     </div>
 

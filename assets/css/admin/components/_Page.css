@@ -1,6 +1,6 @@
 @layer components {
     .admin-page {
-        @apply py-8 lg:py-10;
+        @apply pt-6 pb-10 sm:py-8 lg:py-10;
     }
 
     .admin-stack {
@@ -12,11 +12,20 @@
     }
 
     .admin-head__lead {
-        @apply mt-1 text-base text-muted;
+        @apply mt-1 text-sm/relaxed text-muted sm:text-base;
     }
 
     .admin-head__actions {
-        @apply flex flex-wrap gap-2;
+        @apply flex flex-wrap gap-2 not-has-[*]:hidden;
+
+        & > .btn,
+        & > form {
+            @apply max-sm:flex-auto;
+        }
+
+        & > form > .btn {
+            @apply max-sm:w-full;
+        }
     }
 
     .admin-back {
@@ -89,9 +98,17 @@
 
     .admin-save {
         @apply flex flex-wrap justify-end gap-2;
+
+        & > .btn {
+            @apply max-sm:flex-auto;
+        }
+
+        & > .btn--ghost {
+            @apply max-sm:border max-sm:border-border max-sm:bg-surface;
+        }
     }
 
     .admin-columns {
-        @apply grid items-start gap-6 xl:grid-cols-2;
+        @apply grid grid-cols-1 items-start gap-6 xl:grid-cols-2;
     }
 }

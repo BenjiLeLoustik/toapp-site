@@ -17,12 +17,12 @@
 
         <header class="admin-head">
             <h1>{{ heading }}</h1>
-            <div class="admin-head__actions empty:hidden">{% block actions %}{% endblock %}</div>
+            <div class="admin-head__actions">{% block actions %}{% endblock %}</div>
         </header>
 
         {% block tabs %}{% endblock %}
 
-        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+        <div class="not-has-[*]:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
 
         {{ form_start(view, {attr: {class: 'admin-stack', novalidate: true}}) }}
             {{ form_errors(view) }}

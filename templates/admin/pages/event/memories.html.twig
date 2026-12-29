@@ -58,7 +58,7 @@
             </div>
         </header>
 
-        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+        <div class="not-has-[*]:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
 
         <dl class="admin-cards">
             {{ ui.stat('users', 'event.memories.stats.members'|trans({}, 'admin_messages'), stats.members, null) }}
@@ -70,7 +70,7 @@
         <div class="admin-event-layout">
             <div class="admin-stack">
                 <div class="memory-admin-toolbar">
-                    <nav class="memory-admin-tabs" aria-label="{{ 'event.memories.filter'|trans({}, 'admin_messages') }}">
+                    <nav class="memory-admin-tabs" data-component="scroll-row" aria-label="{{ 'event.memories.filter'|trans({}, 'admin_messages') }}">
                         {% for value in ['']|merge(filters) %}
                             <a class="memory-admin-tabs__item{{ filter == value ? ' is-active' }}"
                                href="{{ path('admin_event_memories', {id: event.id}|merge({filter: value, q: query, sort: sort != 'recent' ? sort : ''}|filter(v => v != ''))) }}"

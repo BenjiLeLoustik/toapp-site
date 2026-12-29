@@ -1,0 +1,8 @@
+{% macro range(start, end) %}
+    <dl class="period">
+        <dt>{{ 'period.from'|trans }}</dt>
+        <dd><time datetime="{{ start|date('c') }}">{{ start|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</time></dd>
+        <dt>{{ 'period.to'|trans }}</dt>
+        <dd><time datetime="{{ end|date('c') }}">{{ end|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</time></dd>
+    </dl>
+{% endmacro %}

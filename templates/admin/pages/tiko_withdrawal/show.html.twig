@@ -23,7 +23,7 @@
             </div>
         </header>
 
-        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+        <div class="not-has-[*]:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
 
         <dl class="admin-wallet-stats admin-wallet-stats--three">
             {{ ui.stat('coins', 'tiko_withdrawal.show.tikos'|trans({}, 'admin_messages'), withdrawal.tikos|tiko, null) }}

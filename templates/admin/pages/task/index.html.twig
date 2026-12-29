@@ -30,10 +30,10 @@
             </div>
         </header>
 
-        <div class="empty:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+        <div class="not-has-[*]:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
 
         <div class="task-board">
-            <nav class="task-spaces" aria-label="{{ 'task.index.spaces'|trans({}, 'admin_messages') }}">
+            <nav class="task-spaces" data-component="scroll-row" aria-label="{{ 'task.index.spaces'|trans({}, 'admin_messages') }}">
                 <a class="task-spaces__link" href="{{ path('admin_task_index', space_query) }}" {% if current_space is null %}aria-current="page"{% endif %}>
                     <span class="task-spaces__icon" aria-hidden="true"><i data-lucide="layers"></i></span>
                     <span class="task-spaces__name">{{ 'task.index.all'|trans({}, 'admin_messages') }}</span>

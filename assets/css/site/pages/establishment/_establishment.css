@@ -161,7 +161,7 @@
     }
 
     .place-hero__body {
-        @apply relative flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:gap-6 sm:px-8;
+        @apply relative flex flex-col gap-4 px-4 sm:flex-row sm:flex-wrap sm:items-start sm:gap-x-6 sm:px-8 lg:flex-nowrap;
     }
 
     .place-hero__logo {
@@ -177,11 +177,15 @@
     }
 
     .place-hero__identity {
-        @apply flex min-w-0 flex-1 flex-col gap-2 sm:pt-5;
+        @apply flex min-w-0 flex-1 flex-col gap-2 sm:max-lg:contents lg:pt-5;
+
+        & > :not(.place-hero__title) {
+            @apply sm:max-lg:my-0 sm:max-lg:w-full;
+        }
     }
 
     .place-hero__title {
-        @apply flex flex-wrap items-center gap-x-4 gap-y-2;
+        @apply flex flex-wrap items-center gap-x-4 gap-y-2 sm:max-lg:min-w-0 sm:max-lg:flex-1 sm:max-lg:pt-5;
 
         & h1 {
             @apply font-heading text-3xl/tight font-bold wrap-anywhere text-foreground sm:text-4xl/tight;
@@ -192,6 +196,18 @@
         @apply text-base text-muted;
     }
 
+    .place-hero__trades {
+        @apply my-1 flex flex-wrap gap-1.5;
+
+        & li {
+            @apply inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground;
+        }
+
+        & .lucide {
+            @apply size-3.5 shrink-0 text-primary;
+        }
+    }
+
     .place-hero__meta {
         @apply flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted;
 
@@ -200,7 +216,7 @@
         }
 
         & .lucide {
-            @apply size-4;
+            @apply size-4 shrink-0;
         }
     }
 
@@ -233,11 +249,15 @@
     }
 
     .place-hero__actions {
-        @apply flex shrink-0 flex-wrap items-center gap-2;
+        @apply flex shrink-0 flex-wrap items-center gap-2 not-has-[*]:hidden sm:max-lg:w-full lg:self-end;
+
+        & > .btn:not(.btn--icon) {
+            @apply max-sm:flex-auto;
+        }
     }
 
     .place-layout {
-        @apply grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem];
+        @apply grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem];
     }
 
     .place-main {

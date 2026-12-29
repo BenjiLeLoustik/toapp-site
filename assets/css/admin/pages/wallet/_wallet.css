@@ -1,10 +1,82 @@
 @layer components {
     .admin-wallet-stats {
-        @apply grid gap-4 sm:grid-cols-2;
+        @apply grid grid-cols-1 gap-4 sm:grid-cols-2;
     }
 
     .admin-wallet-stats--four {
         @apply xl:grid-cols-4;
+    }
+
+    .admin-receipt {
+        @apply gap-5;
+    }
+
+    .admin-receipt__head {
+        @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2;
+    }
+
+    .admin-receipt__payment {
+        @apply inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs leading-none font-semibold text-primary;
+
+        & .lucide {
+            @apply size-3.5 shrink-0;
+        }
+    }
+
+    .admin-receipt__amount {
+        @apply -mt-2 font-heading text-4xl/tight font-bold wrap-anywhere text-foreground tabular-nums;
+    }
+
+    .admin-receipt__lines {
+        @apply flex flex-col gap-2.5 rounded-2xl bg-surface-muted p-4 text-sm text-muted;
+
+        & > li {
+            @apply flex items-baseline justify-between gap-4;
+        }
+
+        & span {
+            @apply min-w-0 wrap-anywhere;
+        }
+
+        & strong {
+            @apply font-semibold whitespace-nowrap text-foreground tabular-nums;
+        }
+    }
+
+    .admin-receipt__discount :is(span, strong) {
+        @apply text-primary;
+    }
+
+    .admin-receipt__steps {
+        @apply flex flex-col gap-4;
+
+        & > li {
+            @apply relative flex items-center gap-3;
+        }
+
+        & > li + li::before {
+            @apply absolute start-4.5 bottom-full h-4 border-s border-border content-[''];
+        }
+    }
+
+    .admin-receipt__icon {
+        @apply flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-muted text-foreground;
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
+    .admin-receipt__step {
+        @apply flex min-w-0 flex-col text-sm;
+
+        & strong {
+            @apply font-semibold text-foreground;
+        }
+
+        & > span {
+            @apply text-xs text-muted;
+        }
     }
 
     .purchase-state {

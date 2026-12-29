@@ -26,7 +26,7 @@
         <tr>
             <td>{{ ui.thumb(review.author.avatarPath, 'user', review.author.fullName ?: review.author.email, null, linked ? path('admin_user_show', {id: review.author.id}) : null) }}</td>
             <td data-label="{{ 'columns.target'|trans({}, 'admin_messages') }}"><a class="my-event__title" href="{{ path('profile_show', {publicId: review.target.publicId}) }}">{{ review.target.fullName ?: review.target.email }}</a></td>
-            <td data-label="{{ 'columns.comment'|trans({}, 'admin_messages') }}"><span class="admin-review-comment">{{ review.comment ?: '—' }}</span>{% if review.event %}<span class="my-event__meta">{{ review.event.title }}</span>{% endif %}</td>
+            <td data-label="{{ 'columns.comment'|trans({}, 'admin_messages') }}"><div class="data-table__text"><span class="admin-review-comment">{{ review.comment ?: '—' }}</span>{% if review.event %}<span class="my-event__meta">{{ review.event.title }}</span>{% endif %}</div></td>
             <td data-label="{{ 'columns.created'|trans({}, 'admin_messages') }}">{{ review.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</td>
             <td data-label="{{ 'columns.opinion'|trans({}, 'admin_messages') }}">{{ trusts.stars(review.rating) }}</td>
             <td><div class="data-table__actions">{{ ui.remove('delete-' ~ review.id, path('admin_review_delete', {id: review.id}), 'user.review.title'|trans({}, 'admin_messages'), 'user.review.text'|trans({}, 'admin_messages')) }}</div></td>

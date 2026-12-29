@@ -10,20 +10,24 @@
 
 @layer components {
     .admin-sidebar {
-        @apply fixed inset-y-0 start-0 z-40 flex w-18 flex-col border-e border-border bg-surface transition-[width] duration-200 lg:sticky lg:top-0 lg:h-dvh lg:shrink-0 sidebar-pinned:w-64 sidebar-open:w-64 sidebar-open:shadow-xl;
+        @apply fixed inset-x-0 top-0 z-40 flex h-16 flex-col border-b border-border bg-surface lg:sticky lg:inset-x-auto lg:h-dvh lg:w-18 lg:shrink-0 lg:border-e lg:border-b-0 lg:transition-[width] lg:duration-200 sidebar-pinned:w-64 sidebar-open:h-dvh sidebar-open:border-b-0;
     }
 
     .admin-sidebar__top {
-        @apply flex h-16 shrink-0 items-center justify-center gap-2 border-b border-border px-3 sidebar-pinned:justify-between sidebar-pinned:ps-5 sidebar-open:justify-between sidebar-open:ps-5;
+        @apply flex h-16 shrink-0 items-center gap-1 ps-4 pe-2 sm:ps-6 sm:pe-4 lg:justify-center lg:gap-2 lg:border-b lg:border-border lg:px-3 sidebar-pinned:justify-between sidebar-pinned:ps-5 sidebar-open:border-b sidebar-open:border-border;
     }
 
     .admin-sidebar__brand {
-        @apply hidden truncate font-heading text-xl font-bold text-foreground no-underline hover:text-foreground hover:no-underline sidebar-pinned:block sidebar-open:block;
+        @apply me-auto truncate font-heading text-xl font-bold text-foreground no-underline hover:text-foreground hover:no-underline lg:hidden sidebar-pinned:block;
     }
 
     .admin-sidebar__toggle {
         & .admin-sidebar__toggle-collapse {
-            @apply hidden sidebar-pinned:block sidebar-open:block;
+            @apply hidden sidebar-pinned:block;
+        }
+
+        & .admin-sidebar__toggle-close {
+            @apply hidden sidebar-open:block;
         }
 
         & .admin-sidebar__toggle-expand {
@@ -31,8 +35,12 @@
         }
     }
 
+    .admin-sidebar__quick {
+        @apply lg:hidden sidebar-open:hidden;
+    }
+
     .admin-sidebar__nav {
-        @apply relative flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-3 [scrollbar-width:none] sidebar-pinned:[scrollbar-width:thin] sidebar-open:[scrollbar-width:thin];
+        @apply relative hidden min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-3 [scrollbar-width:none] sm:px-5 lg:flex lg:px-3 sidebar-pinned:[scrollbar-width:thin] sidebar-open:flex sidebar-open:[scrollbar-width:thin];
     }
 
     .admin-sidebar__group {
@@ -40,11 +48,11 @@
     }
 
     .admin-sidebar__links {
-        @apply flex shrink-0 flex-col gap-1;
+        @apply flex shrink-0 flex-col gap-1 sidebar-open:sm:grid sidebar-open:sm:grid-cols-2;
     }
 
     .admin-sidebar__bottom {
-        @apply border-t border-border p-3;
+        @apply hidden border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 lg:block lg:px-3 sidebar-open:block;
     }
 
     .admin-sidebar__link {
@@ -64,7 +72,7 @@
     }
 
     .admin-sidebar__search {
-        @apply mx-3 mt-3 hidden h-10 shrink-0 items-center gap-2 rounded-full border border-border bg-surface-muted px-3.5 text-muted transition-colors focus-within:border-primary sidebar-pinned:flex sidebar-open:flex;
+        @apply mx-3 mt-3 hidden h-10 sm:mx-5 lg:mx-3 sidebar-open:h-11 shrink-0 items-center gap-2 rounded-full border border-border bg-surface-muted px-3.5 text-muted transition-colors focus-within:border-primary sidebar-pinned:flex sidebar-open:flex;
 
         & .lucide {
             @apply size-4 shrink-0;
@@ -77,6 +85,10 @@
 
     .admin-sidebar__search-link {
         @apply sidebar-pinned:hidden sidebar-open:hidden;
+    }
+
+    .is-sidebar-open {
+        @apply overflow-hidden;
     }
 
     .admin-sidebar__label {

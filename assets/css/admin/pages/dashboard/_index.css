@@ -4,7 +4,7 @@
     }
 
     .stat-change {
-        @apply mt-1 flex items-center gap-1.5 text-sm font-medium text-muted;
+        @apply mt-1 flex items-center gap-1.5 text-xs font-medium text-muted sm:text-sm;
 
         & .lucide {
             @apply size-4 shrink-0;
@@ -32,7 +32,7 @@
     }
 
     .dashboard-figures {
-        @apply grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-4 xl:grid-cols-[repeat(var(--figures-columns),minmax(0,1fr))];
+        @apply grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] sm:gap-4 xl:grid-cols-[repeat(var(--figures-columns),minmax(0,1fr))];
 
         & > li {
             @apply min-w-0;
@@ -56,7 +56,7 @@
     }
 
     .dashboard-shortcuts {
-        @apply flex flex-wrap gap-2;
+        @apply flex flex-wrap gap-2 max-sm:-mx-4 max-sm:-my-1 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1 max-sm:[scrollbar-width:none];
     }
 
     .dashboard-head {
@@ -204,7 +204,7 @@
     }
 
     .chart-data__list {
-        @apply mt-4 grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2;
+        @apply mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] gap-2;
     }
 
     .chart-data__item {
@@ -317,7 +317,11 @@
     }
 
     .task-auto {
-        @apply text-primary;
+        @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-primary;
+
+        & .lucide {
+            @apply size-3.5 shrink-0;
+        }
     }
 
     .task__link {
@@ -377,7 +381,7 @@
     }
 
     .task-form__grid {
-        @apply grid gap-5 sm:grid-cols-2;
+        @apply grid grid-cols-1 gap-5 sm:grid-cols-2;
     }
 
     .task-form__delete {
@@ -389,7 +393,7 @@
     }
 
     .admin-search-results {
-        @apply grid gap-6 lg:grid-cols-2;
+        @apply grid grid-cols-1 gap-6 lg:grid-cols-2;
     }
 
     .admin-search__title {
@@ -401,7 +405,7 @@
     }
 
     .admin-search__list {
-        @apply -mx-2 mt-3 grid gap-0.5;
+        @apply -mx-2 mt-3 grid grid-cols-1 gap-0.5;
     }
 
     .admin-search__item {
