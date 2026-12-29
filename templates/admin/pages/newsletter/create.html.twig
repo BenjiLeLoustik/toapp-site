@@ -9,7 +9,7 @@
 {% set back = path('admin_newsletter_index') %}
 
 {% block fields %}
-    <p class="admin-note"><i data-lucide="languages"></i>{{ 'content.source'|trans({locale: locale.nativeName}, 'admin_messages') }}</p>
+    <p class="admin-note">{{ icon('languages') }}{{ 'content.source'|trans({locale: locale.nativeName}, 'admin_messages') }}</p>
     {{ field.row(view.subject) }}
     {{ field.row(view.preheader) }}
     {{ markdown.editor(view.content, 'newsletter.content_help') }}

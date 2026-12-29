@@ -25,7 +25,7 @@
 {% endblock %}
 
 {% block form %}
-    <p class="admin-note"><i data-lucide="info"></i>{{ 'translation.edit.help'|trans({}, 'admin_messages') }}</p>
+    <p class="admin-note">{{ icon('info') }}{{ 'translation.edit.help'|trans({}, 'admin_messages') }}</p>
 
     {% if fields is not empty %}
         <ul class="admin-messages">

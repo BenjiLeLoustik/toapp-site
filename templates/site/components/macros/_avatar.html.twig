@@ -4,6 +4,6 @@
     {%- elseif user.fullName -%}
         {{ user.fullName|initials }}
     {%- else -%}
-        <i data-lucide="user"></i>
+        {{ icon('user') }}
     {%- endif -%}
 {% endmacro %}

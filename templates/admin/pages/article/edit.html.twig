@@ -8,7 +8,7 @@
 
 {% block actions %}
     <a class="btn btn--secondary" href="{{ path('blog_show', {slug: article.translate.slug}) }}">
-        <i data-lucide="eye"></i>
+        {{ icon('eye') }}
         {{ 'article.edit.view'|trans({}, 'admin_messages') }}
     </a>
 {% endblock %}

@@ -68,16 +68,16 @@
             <p class="site-footer__copyright">{{ 'footer.copyright'|trans({year: 'now'|date('Y'), site: website().name}) }}</p>
 
             <button type="button" class="site-footer__cookies" data-modal-open="cookie-preferences" aria-haspopup="dialog">
-                <i data-lucide="cookie"></i>
+                {{ icon('cookie') }}
                 {{ 'cookies.manage'|trans }}
             </button>
 
             <div class="site-footer__install" data-component="install-app" hidden>
                 <button type="button" class="site-footer__cookies" data-install-button hidden>
-                    <i data-lucide="smartphone"></i>
+                    {{ icon('smartphone') }}
                     {{ 'pwa.install.button'|trans }}
                 </button>
-                <p data-install-hint hidden><i data-lucide="share"></i>{{ 'pwa.install.ios'|trans }}</p>
+                <p data-install-hint hidden>{{ icon('share') }}{{ 'pwa.install.ios'|trans }}</p>
             </div>
 
             {% if website().hasManyLocales %}
@@ -87,7 +87,7 @@
                         aria-haspopup="dialog"
                         aria-controls="locale-modal"
                         aria-label="{{ 'footer.locale.open'|trans({locale: website().locale.nativeName ?? ''}) }}">
-                    <i data-lucide="languages"></i>
+                    {{ icon('languages') }}
                     {{ website().locale.nativeName ?? '' }}
                 </button>
             {% endif %}
@@ -114,7 +114,7 @@
                                     <span class="modal__option-label">{{ locale.nativeName }}</span>
                                     <span class="modal__option-meta">{{ locale.code|upper }}</span>
                                     {% if current %}
-                                        <i data-lucide="check"></i>
+                                        {{ icon('check') }}
                                     {% endif %}
                                 </button>
                             </li>

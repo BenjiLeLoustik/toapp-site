@@ -22,7 +22,7 @@
                         <form method="post" action="{{ path('admin_icon_pack_suggestion', {slug: slug}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
                             <button type="submit" class="btn btn--secondary btn--sm" aria-label="{{ 'icon_pack.suggestions.install'|trans({name: name}, 'admin_messages') }}">
-                                <i data-lucide="cloud-download"></i>
+                                {{ icon('cloud-download') }}
                                 {{ 'icon_pack.form.submit'|trans({}, 'admin_messages') }}
                             </button>
                         </form>

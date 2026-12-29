@@ -55,7 +55,7 @@
                         {% if entry.party and entry.party.value == 'provider' %}
                             {{ _self.logo(request.provider) }}
                         {% else %}
-                            <span class="service-logo" aria-hidden="true">{% if request.organizer %}{{ avatar.content(request.organizer) }}{% else %}<i data-lucide="user"></i>{% endif %}</span>
+                            <span class="service-logo" aria-hidden="true">{% if request.organizer %}{{ avatar.content(request.organizer) }}{% else %}{{ icon('user') }}{% endif %}</span>
                         {% endif %}
                     {% endif %}
                     <div class="service-message__body">
@@ -78,7 +78,7 @@
 {% macro offer(request, options) %}
     {% set revising = request.price is not null %}
     <button type="button" class="btn btn--secondary" data-modal-open="service-request-offer" aria-haspopup="dialog">
-        <i data-lucide="hand-coins"></i>
+        {{ icon('hand-coins') }}
         {{ (revising ? 'service_request.offer.revise' : 'service_request.offer.open')|trans }}
     </button>
 

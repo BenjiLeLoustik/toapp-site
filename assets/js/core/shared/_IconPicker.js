@@ -1,5 +1,4 @@
 import Icon from '@helper/Icon';
-import LucideIcon from '@helper/LucideIcon';
 import Text from '@helper/Text';
 import ListFilter from '@core/shared/ListFilter';
 import SearchSelect from '@core/shared/SearchSelect';
@@ -16,15 +15,7 @@ export default class IconPicker extends SearchSelect {
     static SEARCH_DELAY = 200;
     static LIMIT = 50;
     static MIN_KEYWORD_LENGTH = 3;
-    static SUGGESTIONS = [
-        'music', 'mic', 'headphones', 'guitar', 'drum', 'piano', 'disc-3', 'party-popper', 'martini', 'wine',
-        'beer', 'coffee', 'utensils', 'pizza', 'cake', 'theater', 'drama', 'clapperboard', 'film', 'camera',
-        'palette', 'brush', 'book-open', 'graduation-cap', 'presentation', 'briefcase', 'handshake', 'users', 'heart', 'baby',
-        'trophy', 'volleyball', 'dumbbell', 'bike', 'footprints', 'mountain', 'tent', 'trees', 'flower', 'sun',
-        'waves', 'ship', 'gamepad-2', 'dices', 'puzzle', 'shopping-bag', 'store', 'sparkles', 'star', 'tag',
-    ];
 
-    static names = null;
     static listening = false;
 
     static mount(root = document) {
@@ -135,22 +126,18 @@ export default class IconPicker extends SearchSelect {
         window.clearTimeout(this.searchTimer);
         this.searchId += 1;
 
-        if (this.pack.value !== '' && this.pack.value !== Icon.LUCIDE) {
-            this.searchTimer = window.setTimeout(() => this.request(this.pack.value, query), query === '' ? 0 : IconPicker.SEARCH_DELAY);
+        if (this.pack.value === '') {
+            this.show([], query, 0);
 
             return;
         }
 
-        const names = query === '' ? this.suggestions() : this.search(query);
-
-        this.show(names, query, query === '' ? 0 : names.length);
+        this.searchTimer = window.setTimeout(() => this.request(this.pack.value, query), query === '' ? 0 : IconPicker.SEARCH_DELAY);
     }
 
     async request(pack, query) {
         const id = this.searchId;
-        const words = query.split(/[\s-]+/).filter(Boolean).map((word) => (
-            [...new Set(this.terms(word).map(({term}) => term))].join('|')
-        ));
+        const words = query.split(/[\s-]+/).filter(Boolean).map((word) => this.terms(word).join('|'));
 
         try {
             const { total, icons } = await Icon.search(pack, words.join(' '));
@@ -176,40 +163,15 @@ export default class IconPicker extends SearchSelect {
         this.setActive((query === '' ? this.options.find((option) => this.isSelected(option)) : null) ?? this.options[0] ?? null);
     }
 
-    suggestions() {
-        const names = [this.select.value.trim(), ...IconPicker.SUGGESTIONS];
-
-        return LucideIcon.unique(names.filter((name) => this.isAvailable(name))).slice(0, IconPicker.LIMIT);
-    }
-
-    search(query) {
-        const groups = query.split(/[\s-]+/).filter(Boolean).map((word) => this.terms(word));
-        const names = IconPicker.all()
-            .filter((name) => this.isAvailable(name))
-            .map((name) => ({name, rank: Math.max(...groups.map((terms) => IconPicker.rank(name, terms)))}))
-            .filter(({rank}) => rank < Infinity)
-            .sort((first, second) => first.rank - second.rank || first.name.length - second.name.length || first.name.localeCompare(second.name))
-            .map(({name}) => name);
-
-        return LucideIcon.unique(names);
-    }
-
     terms(word) {
-        const terms = [{term: word, cost: 0}];
-
         if (word.length < IconPicker.MIN_KEYWORD_LENGTH) {
-            return terms;
+            return [word];
         }
 
-        this.keywords.filter(([keyword]) => keyword.startsWith(word)).forEach(([keyword, names]) => {
-            names.forEach((term, index) => terms.push({term, cost: (keyword === word ? 1 : 3) + index / 100}));
-        });
+        const matches = this.keywords.filter(([keyword]) => keyword.startsWith(word));
+        const exact = matches.filter(([keyword]) => keyword === word);
 
-        return terms;
-    }
-
-    isAvailable(name) {
-        return name !== '' && Icon.pack(name) === Icon.LUCIDE && LucideIcon.has(name);
+        return [...new Set([word, ...[...exact, ...matches].flatMap(([, names]) => names)])];
     }
 
     createOption(value, title, icon) {
@@ -258,28 +220,6 @@ export default class IconPicker extends SearchSelect {
         event.preventDefault();
         event.stopPropagation();
         this.go(steps[event.key]);
-    }
-
-    static all() {
-        IconPicker.names ??= LucideIcon.names();
-
-        return IconPicker.names;
-    }
-
-    static rank(name, terms) {
-        const words = name.split('-');
-
-        return Math.min(...terms.map(({term, cost}) => {
-            if (name === term) {
-                return cost;
-            }
-
-            if (words.includes(term)) {
-                return cost + 1;
-            }
-
-            return cost + (words.some((word) => word.startsWith(term)) ? 2 : (name.includes(term) ? 3 : Infinity));
-        }));
     }
 
     static parse(source) {

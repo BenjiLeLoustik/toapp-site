@@ -83,7 +83,7 @@
                         {{ ui.thumb(report.event.coverPath, 'calendar-days', report.event.title, report.event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short'), is_granted('admin.events') ? path('admin_event_show', {id: report.event.id}) : null) }}
                         <div class="report-row">
                             {{ event_state.badge(report.event) }}
-                            <a class="btn btn--secondary btn--sm" href="{{ path('event_show', {slug: report.event.slug}) }}"><i data-lucide="eye"></i>{{ 'list.view'|trans({}, 'admin_messages') }}</a>
+                            <a class="btn btn--secondary btn--sm" href="{{ path('event_show', {slug: report.event.slug}) }}">{{ icon('eye') }}{{ 'list.view'|trans({}, 'admin_messages') }}</a>
                         </div>
                         {% if others is not empty %}
                             <div class="report-others">

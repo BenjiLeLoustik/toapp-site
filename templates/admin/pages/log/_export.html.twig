@@ -49,20 +49,20 @@
     {% block actions %}
         <button type="button" class="btn btn--secondary" data-modal-close data-modal-step-visible="scope">{{ 'form.cancel'|trans({}, 'admin_messages') }}</button>
         <button type="submit" class="btn btn--primary log-export__download" form="log-export-form" data-modal-step-visible="scope">
-            <i data-lucide="download"></i>
+            {{ icon('download') }}
             {{ 'log.export.submit'|trans({}, 'admin_messages') }}
         </button>
         <button type="button" class="btn btn--primary log-export__next" data-modal-step-next data-modal-step-visible="scope">
             {{ 'log.export.next'|trans({}, 'admin_messages') }}
-            <i data-lucide="arrow-right"></i>
+            {{ icon('arrow-right') }}
         </button>
 
         <button type="button" class="btn btn--secondary" data-modal-step-previous data-modal-step-visible="filters" hidden>
-            <i data-lucide="arrow-left"></i>
+            {{ icon('arrow-left') }}
             {{ 'log.export.previous'|trans({}, 'admin_messages') }}
         </button>
         <button type="submit" class="btn btn--primary" form="log-export-form" data-modal-step-visible="filters" hidden>
-            <i data-lucide="download"></i>
+            {{ icon('download') }}
             {{ 'log.export.submit'|trans({}, 'admin_messages') }}
         </button>
     {% endblock %}

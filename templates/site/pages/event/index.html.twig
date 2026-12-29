@@ -65,7 +65,7 @@
                         <a class="btn btn--secondary" href="{{ path('event_index', everywhere) }}">{{ 'event.search.reset'|trans }}</a>
                     {% endif %}
                     <button type="submit" class="btn btn--primary">
-                        <i data-lucide="search"></i>
+                        {{ icon('search') }}
                         {{ 'event.search.submit'|trans }}
                     </button>
                 </div>
@@ -88,7 +88,7 @@
             <nav class="blog-pages" aria-label="{{ 'event.search.pages'|trans }}">
                 {% if result.number > 1 %}
                     <a class="btn btn--secondary" rel="prev" href="{{ path('event_index', result.number > 2 ? links|merge({page: result.number - 1}) : links) }}">
-                        <i data-lucide="arrow-left"></i>
+                        {{ icon('arrow-left') }}
                         {{ 'blog.index.previous'|trans }}
                     </a>
                 {% endif %}
@@ -96,7 +96,7 @@
                 {% if result.number < result.count %}
                     <a class="btn btn--secondary" rel="next" href="{{ path('event_index', links|merge({page: result.number + 1})) }}">
                         {{ 'blog.index.next'|trans }}
-                        <i data-lucide="arrow-right"></i>
+                        {{ icon('arrow-right') }}
                     </a>
                 {% endif %}
             </nav>

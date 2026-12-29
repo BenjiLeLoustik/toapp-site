@@ -76,7 +76,7 @@
                             aria-label="{{ inbox_label }}"
                             title="{{ inbox_label }}"
                             data-dropdown-toggle>
-                        <i data-lucide="bell"></i>
+                        {{ icon('bell') }}
                         {% if inbox.unread %}<span class="site-header__badge" aria-hidden="true">{{ inbox.unread > 9 ? '9+' : inbox.unread }}</span>{% endif %}
                     </button>
 
@@ -90,7 +90,7 @@
                                 </form>
                             {% endif %}
                             <button type="button" class="btn btn--ghost btn--icon site-header__close" aria-label="{{ 'layout.nav.close'|trans }}" data-dropdown-close>
-                                <i data-lucide="x"></i>
+                                {{ icon('x') }}
                             </button>
                         </div>
 
@@ -117,7 +117,7 @@
                             title="{{ user_name }}"
                             data-dropdown-toggle>
                         <span class="site-header__avatar" aria-hidden="true">{{ avatar.content(app.user) }}</span>
-                        <i data-lucide="chevron-down"></i>
+                        {{ icon('chevron-down') }}
                     </button>
 
                     <div class="dropdown__menu" id="account-menu" hidden data-dropdown-menu>
@@ -128,7 +128,7 @@
                             </span>
                             <span class="dropdown__email">{{ app.user.userIdentifier }}</span>
                             <button type="button" class="btn btn--ghost btn--icon site-header__close" aria-label="{{ 'layout.nav.close'|trans }}" data-dropdown-close>
-                                <i data-lucide="x"></i>
+                                {{ icon('x') }}
                             </button>
                         </div>
 
@@ -149,7 +149,7 @@
                             <ul class="dropdown__list">
                                 <li>
                                     <a class="dropdown__item" href="{{ path('admin_dashboard_index') }}">
-                                        <i data-lucide="layout-dashboard"></i>
+                                        {{ icon('layout-dashboard') }}
                                         {{ 'layout.nav.admin'|trans }}
                                     </a>
                                 </li>
@@ -158,7 +158,7 @@
 
                         <form class="dropdown__list" method="post" action="{{ logout_path() }}" data-push-logout>
                             <button type="submit" class="dropdown__item dropdown__item--danger">
-                                <i data-lucide="log-out"></i>
+                                {{ icon('log-out') }}
                                 {{ 'layout.nav.logout'|trans }}
                             </button>
                         </form>
@@ -179,8 +179,8 @@
                     aria-label="{{ 'layout.nav.open'|trans }}"
                     data-label-open="{{ 'layout.nav.open'|trans }}"
                     data-label-close="{{ 'layout.nav.close'|trans }}">
-                <i data-lucide="menu" class="site-header__toggle-open"></i>
-                <i data-lucide="x" class="site-header__toggle-close"></i>
+                {{ icon('menu', {class: 'site-header__toggle-open'}) }}
+                {{ icon('x', {class: 'site-header__toggle-close'}) }}
             </button>
         </div>
     </div>
@@ -192,19 +192,19 @@
                    href="{{ path('home_index') }}"
                    {%- if app.current_route == 'home_index' %} aria-current="page"{% endif %}>
                     {{ 'layout.nav.home'|trans }}
-                    <i data-lucide="chevron-right"></i>
+                    {{ icon('chevron-right') }}
                 </a>
                 <a class="site-menu__link"
                    href="{{ path('category_index') }}"
                    {%- if app.current_route starts with 'category_' %} aria-current="page"{% endif %}>
                     {{ 'layout.nav.categories'|trans }}
-                    <i data-lucide="chevron-right"></i>
+                    {{ icon('chevron-right') }}
                 </a>
                 <a class="site-menu__link"
                    href="{{ path('blog_index') }}"
                    {%- if app.current_route starts with 'blog_' %} aria-current="page"{% endif %}>
                     {{ 'layout.nav.blog'|trans }}
-                    <i data-lucide="chevron-right"></i>
+                    {{ icon('chevron-right') }}
                 </a>
             </nav>
 

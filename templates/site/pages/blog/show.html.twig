@@ -37,7 +37,7 @@
 
         {% if not article.published %}
             <div class="alert article-draft" role="status">
-                <i data-lucide="eye-off"></i>
+                {{ icon('eye-off') }}
                 <p>
                     {{ 'blog.show.draft'|trans }}
                     <a href="{{ path('admin_article_edit', {id: article.id}) }}">{{ 'blog.show.edit'|trans }}</a>
@@ -84,7 +84,7 @@
             <section class="article-related" aria-labelledby="article-related-title">
                 <div class="home-section__head">
                     <h2 id="article-related-title" class="home-section__title">{{ 'blog.show.related'|trans }}</h2>
-                    <a class="btn btn--secondary home-section__more" href="{{ path('blog_index') }}"><span>{{ 'home.latest.all'|trans }}</span><i data-lucide="arrow-right"></i></a>
+                    <a class="btn btn--secondary home-section__more" href="{{ path('blog_index') }}"><span>{{ 'home.latest.all'|trans }}</span>{{ icon('arrow-right') }}</a>
                 </div>
 
                 <ul class="blog-grid">

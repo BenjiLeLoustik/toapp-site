@@ -10,7 +10,7 @@
 {% set remove = removable ? path('admin_page_translation_delete', {id: page.id, locale: locale.code}) : null %}
 
 {% block actions %}
-    <a class="btn btn--secondary" href="{{ path('page_show', {type: page.type.value}) }}"><i data-lucide="eye"></i>{{ 'page.view'|trans({}, 'admin_messages') }}</a>
+    <a class="btn btn--secondary" href="{{ path('page_show', {type: page.type.value}) }}">{{ icon('eye') }}{{ 'page.view'|trans({}, 'admin_messages') }}</a>
     {{ parent() }}
 {% endblock %}
 
@@ -19,7 +19,7 @@
 {% block form %}
     {% if missing is not empty %}
         <div class="alert page-missing" role="status">
-            <i data-lucide="triangle-alert"></i>
+            {{ icon('triangle-alert') }}
             <p>
                 {{ 'page.variables.missing'|trans({}, 'admin_messages') }}
                 {% for name in missing %}<strong>{{ ('page.variables.names.' ~ name)|trans({}, 'admin_messages') }}</strong>{{ loop.last ? '.' : ', ' }}{% endfor %}

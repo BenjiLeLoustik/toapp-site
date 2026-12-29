@@ -72,7 +72,7 @@
                                     <div class="my-event">
                                         {% if received %}
                                             <span class="my-event__cover" aria-hidden="true">
-                                                {% if request.event and request.event.coverPath %}<img src="{{ request.event.coverPath }}" alt="" loading="lazy">{% else %}<i data-lucide="calendar-days"></i>{% endif %}
+                                                {% if request.event and request.event.coverPath %}<img src="{{ request.event.coverPath }}" alt="" loading="lazy">{% else %}{{ icon('calendar-days') }}{% endif %}
                                             </span>
                                         {% else %}
                                             {{ service.logo(request.provider) }}
@@ -103,7 +103,7 @@
             {{ pager.client('service-request-list', requests|length) }}
         {% else %}
             <div class="service-empty">
-                <span class="service-empty__icon" aria-hidden="true"><i data-lucide="handshake"></i></span>
+                <span class="service-empty__icon" aria-hidden="true">{{ icon('handshake') }}</span>
                 <p class="service-empty__title">{{ ('service_request.index.' ~ side ~ '.empty')|trans }}</p>
                 <p>{{ ('service_request.index.' ~ side ~ '.empty_text')|trans }}</p>
                 <a class="btn btn--primary" href="{{ received ? path('settings_provider') : path('my_event_index') }}">{{ (received ? 'layout.account.provider' : 'my_event.index.title')|trans }}</a>

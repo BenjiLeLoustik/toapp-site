@@ -6,7 +6,6 @@ namespace App\Icon;
 
 use App\Entity\WebsiteIcon;
 use App\Helper\StringHelper;
-use App\Icon\Enum\IconPack;
 use App\Repository\WebsiteIconRepository;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\NotFoundException;
@@ -43,16 +42,9 @@ class IconManager
 
     public function create(array $data, ?UploadedFile $file): void
     {
-        $pack = IconPack::tryFrom((string) $data['pack']);
-
-        if ($pack === null || !$pack->isStored()) {
-            throw new BadRequestException('website_icon.invalid_pack');
-        }
-
         $source = $this->source($data, $file) ?? throw new BadRequestException('website_icon.missing');
         $icon = (new WebsiteIcon())
-            ->setPack($pack)
-            ->setSlug($this->slug($pack, (string) $data['name']))
+            ->setSlug($this->slug((string) $data['name']))
             ->setSvg($this->sanitize($source, (bool) $data['colored']));
 
         $this->save($icon, $data);
@@ -118,12 +110,12 @@ class IconManager
             : throw new BadRequestException('website_icon.invalid_svg');
     }
 
-    private function slug(IconPack $pack, string $name): string
+    private function slug(string $name): string
     {
         $base = trim(substr(StringHelper::slug($name), 0, self::SLUG_MAX_LENGTH), '-') ?: self::DEFAULT_SLUG;
         $slug = $base;
 
-        for ($suffix = 2; $this->icons->count(['pack' => $pack, 'slug' => $slug]) > 0; $suffix++) {
+        for ($suffix = 2; $this->icons->count(['slug' => $slug]) > 0; $suffix++) {
             $slug = $base . '-' . $suffix;
         }
 

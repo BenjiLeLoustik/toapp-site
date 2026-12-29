@@ -9,7 +9,7 @@
 {% set tones = {active: 'confirmed', planned: 'pending', finished: 'published', stopped: 'cancelled'} %}
 
 {% block filters %}
-    {% if not open %}<p class="admin-note"><i data-lucide="info"></i>{{ 'boost.index.closed'|trans({}, 'admin_messages') }}</p>{% endif %}
+    {% if not open %}<p class="admin-note">{{ icon('info') }}{{ 'boost.index.closed'|trans({}, 'admin_messages') }}</p>{% endif %}
 
     <dl class="admin-wallet-stats">
         {{ ui.stat('coins', 'boost.index.earned'|trans({}, 'admin_messages'), summary.earned|tiko, null) }}

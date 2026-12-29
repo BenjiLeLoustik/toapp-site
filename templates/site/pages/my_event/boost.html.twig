@@ -37,14 +37,14 @@
 
         {% if event.boosted %}
             <div class="alert alert--success">
-                <i data-lucide="rocket"></i>
+                {{ icon('rocket') }}
                 <p>{{ 'my_event.boost.active'|trans({date: event.boostedUntil|format_datetime(dateStyle: 'full', timeStyle: 'short')}) }}</p>
             </div>
         {% endif %}
 
         {% if not open or not eligible or offers is empty %}
             <div class="service-empty">
-                <span class="service-empty__icon" aria-hidden="true"><i data-lucide="rocket"></i></span>
+                <span class="service-empty__icon" aria-hidden="true">{{ icon('rocket') }}</span>
                 <p class="service-empty__title">{{ ('my_event.boost.' ~ (open and not eligible ? 'not_eligible' : 'closed'))|trans }}</p>
                 <p>{{ ('my_event.boost.' ~ (open and not eligible ? 'not_eligible_text' : 'closed_text'))|trans }}</p>
             </div>
@@ -58,7 +58,7 @@
                         {% set enough = balance >= row.offer.price %}
 
                         <li class="shop-pack{% if not row.available %} boost-offer--disabled{% endif %}">
-                            <div class="shop-pack__head"><span class="boost-offer__icon" aria-hidden="true"><i data-lucide="rocket"></i></span></div>
+                            <div class="shop-pack__head"><span class="boost-offer__icon" aria-hidden="true">{{ icon('rocket') }}</span></div>
                             <h3 class="shop-pack__amount">{{ name }}</h3>
                             <p class="shop-pack__price"><strong><bdi>{{ row.offer.price|tiko(trim: true) }}</bdi></strong></p>
                             <p class="shop-pack__after">{{ row.available ? 'my_event.boost.until'|trans({date: row.endsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short')}) : 'my_event.boost.too_long'|trans }}</p>

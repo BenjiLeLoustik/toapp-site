@@ -20,6 +20,11 @@ class SvgSanitizer
 
     private const PAINTS = ['fill', 'stroke'];
 
+    private const INHERITED = [
+        'fill', 'stroke', 'fill-rule', 'clip-rule', 'fill-opacity', 'stroke-opacity', 'stroke-width', 'stroke-linecap',
+        'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset',
+    ];
+
     private const VALUE_PATTERN = '/^[\w\s.,+\-()%]+$/';
 
     private const PAINT_PATTERN = '/^(?:#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|[a-z]+)$/i';
@@ -47,19 +52,47 @@ class SvgSanitizer
         }
 
         $this->rules = $this->rules($root);
+        $shared = $this->shared($root, $colored);
         $content = $this->children($root, $colored, 0);
 
         if ($content === '') {
             return null;
         }
 
-        $styles = $this->styles($root, $colored);
+        $styles = [...$this->styles($root, $colored), ...$shared];
 
         return sprintf('<svg%s>%s</svg>', HtmlAttributes::render([
             'viewBox' => $this->viewBox($root),
             'fill' => self::CURRENT_COLOR,
             ...$styles,
         ]), $content);
+    }
+
+    private function shared(DOMElement $root, bool $colored): array
+    {
+        $shared = null;
+
+        foreach ($root->childNodes as $node) {
+            if ($node instanceof DOMElement && ($node->localName === 'g' || in_array($node->localName, self::SHAPES, true))) {
+                $styles = array_intersect_key($this->styles($node, $colored), array_flip(self::INHERITED));
+                $shared = $shared === null ? $styles : array_intersect_assoc($shared, $styles);
+            }
+        }
+
+        foreach ($root->childNodes as $node) {
+            if ($node instanceof DOMElement) {
+                $this->strip($node, array_keys($shared ?? []));
+            }
+        }
+
+        return $shared ?? [];
+    }
+
+    private function strip(DOMElement $element, array $names): void
+    {
+        foreach ($names as $name) {
+            $element->removeAttribute($name);
+        }
     }
 
     private function parse(string $source): ?DOMElement

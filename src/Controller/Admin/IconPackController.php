@@ -38,9 +38,9 @@ class IconPackController extends AdminBaseController
             $icons = $builtin === null ? null : $this->get(IconRenderer::class)->builder($pack->getSlug())->search([], self::SAMPLES);
             $rows[] = [
                 'pack' => $pack,
-                'editable' => $builtin?->isStored() ?? false,
-                'total' => $icons === null ? $pack->getTotal() : ($builtin === IconPack::Lucide ? null : $icons['total']),
-                'samples' => $icons === null || $builtin === IconPack::Lucide ? $pack->getSamples() : array_column($icons['icons'], 'value'),
+                'editable' => $builtin !== null,
+                'total' => $icons === null ? $pack->getTotal() : $icons['total'],
+                'samples' => $icons === null ? $pack->getSamples() : array_column($icons['icons'], 'value'),
                 'usage' => $this->get(IconUsage::class)->countPack($pack->getSlug()),
             ];
         }

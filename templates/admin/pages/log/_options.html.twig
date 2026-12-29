@@ -10,7 +10,7 @@
                 <label class="log-export__option">
                     <input type="checkbox" name="{{ field.vars.full_name }}[]" value="{{ choice.value }}" autocomplete="off" {% if choice.value in field.vars.value %}checked{% endif %}>
                     <span class="log-export__name">{{ translated ? choice.label|trans({}, 'admin_messages') : choice.label }}</span>
-                    <span class="log-export__mark" aria-hidden="true"><i data-lucide="check"></i></span>
+                    <span class="log-export__mark" aria-hidden="true">{{ icon('check') }}</span>
                 </label>
             {% endfor %}
         </div>

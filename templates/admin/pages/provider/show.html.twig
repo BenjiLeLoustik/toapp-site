@@ -66,15 +66,15 @@
                 </ul>
 
                 <ul class="admin-meta">
-                    <li><i data-lucide="map-pin"></i>{{ provider.fullAddress }}</li>
-                    <li><i data-lucide="radar"></i>{{ 'provider.show.radius'|trans({radius: provider.radius|distance(rounded: true)}, 'admin_messages') }}</li>
-                    <li><i data-lucide="layers"></i>{{ 'provider.show.capacity'|trans({count: provider.capacity}, 'admin_messages') }}</li>
-                    <li><i data-lucide="send"></i>{{ (provider.createdBy ? 'provider.show.created' : 'establishment.show.submitted')|trans({date: provider.submittedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short'), name: provider.createdBy ? (provider.createdBy.fullName ?: provider.createdBy.email) : ''}, 'admin_messages') }}</li>
+                    <li>{{ icon('map-pin') }}{{ provider.fullAddress }}</li>
+                    <li>{{ icon('radar') }}{{ 'provider.show.radius'|trans({radius: provider.radius|distance(rounded: true)}, 'admin_messages') }}</li>
+                    <li>{{ icon('layers') }}{{ 'provider.show.capacity'|trans({count: provider.capacity}, 'admin_messages') }}</li>
+                    <li>{{ icon('send') }}{{ (provider.createdBy ? 'provider.show.created' : 'establishment.show.submitted')|trans({date: provider.submittedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short'), name: provider.createdBy ? (provider.createdBy.fullName ?: provider.createdBy.email) : ''}, 'admin_messages') }}</li>
                 </ul>
 
                 <div class="admin-head__actions">
                     <a class="btn btn--secondary" href="{{ path('provider_show', {slug: provider.slug}) }}" target="_blank" rel="noopener">
-                        <i data-lucide="eye"></i>
+                        {{ icon('eye') }}
                         {{ 'list.view'|trans({}, 'admin_messages') }}
                     </a>
                     {% if provider.pending or provider.suspended or provider.rejected %}
@@ -119,7 +119,7 @@
                         </dl>
                         <div class="admin-head__actions">
                             <a class="btn btn--secondary btn--sm" href="https://annuaire-entreprises.data.gouv.fr/etablissement/{{ provider.siret }}" target="_blank" rel="noopener noreferrer">
-                                <i data-lucide="search-check"></i>
+                                {{ icon('search-check') }}
                                 {{ 'establishment.show.check_siret'|trans({}, 'admin_messages') }}
                             </a>
                         </div>
@@ -139,7 +139,7 @@
                                 </a>
                             {% endif %}
                             <a class="btn btn--secondary btn--sm" href="{{ path('admin_provider_proof', {id: provider.id}) }}" target="_blank" rel="noopener">
-                                <i data-lucide="file-search"></i>
+                                {{ icon('file-search') }}
                                 {{ 'establishment.show.open_proof'|trans({name: provider.proofName ?? ''}, 'admin_messages') }}
                             </a>
                         {% else %}

@@ -7,13 +7,13 @@
                         <span class="breadcrumb__current" aria-current="page">{{ item.label }}</span>
                     {% elseif item.url is not defined or item.url is empty %}
                         <span class="breadcrumb__text">{{ item.label }}</span>
-                        <i data-lucide="chevron-right" class="breadcrumb__separator" aria-hidden="true"></i>
+                        {{ icon('chevron-right', {class: 'breadcrumb__separator'}) }}
                     {% else %}
                         <a class="breadcrumb__link" href="{{ item.url }}">
-                            {%- if loop.first %}<i data-lucide="house"></i>{% endif -%}
+                            {%- if loop.first %}{{ icon('house') }}{% endif -%}
                             {{ item.label }}
                         </a>
-                        <i data-lucide="chevron-right" class="breadcrumb__separator" aria-hidden="true"></i>
+                        {{ icon('chevron-right', {class: 'breadcrumb__separator'}) }}
                     {% endif %}
                 </li>
             {% endfor %}

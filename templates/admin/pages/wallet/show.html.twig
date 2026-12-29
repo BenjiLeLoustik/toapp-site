@@ -29,7 +29,7 @@
             {% if is_granted('admin.users') %}
                 <div class="admin-head__actions">
                     <a class="btn btn--secondary" href="{{ path('admin_user_show', {id: user.id}) }}">
-                        <i data-lucide="user"></i>
+                        {{ icon('user') }}
                         {{ 'wallet.show.member'|trans({}, 'admin_messages') }}
                     </a>
                 </div>
@@ -88,7 +88,7 @@
                     {{ form_errors(view) }}
                     {{ form_widget(view.reference) }}
                     {{ field.rows(view) }}
-                    <p class="admin-note"><i data-lucide="info"></i>{{ 'wallet.operation.note'|trans({}, 'admin_messages') }}</p>
+                    <p class="admin-note">{{ icon('info') }}{{ 'wallet.operation.note'|trans({}, 'admin_messages') }}</p>
                     <button type="submit" class="btn btn--primary">{{ 'wallet.operation.submit'|trans({}, 'admin_messages') }}</button>
                 {{ form_end(view) }}
             </section>

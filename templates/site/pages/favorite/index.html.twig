@@ -33,7 +33,7 @@
 
         <section class="followed" aria-labelledby="followed-title">
             <div class="followed__head">
-                <h2 id="followed-title" class="followed__title"><i data-lucide="users"></i>{{ 'follow.list.title'|trans }}</h2>
+                <h2 id="followed-title" class="followed__title">{{ icon('users') }}{{ 'follow.list.title'|trans }}</h2>
                 {% if organizers is not empty %}<span class="followed__count">{{ organizers|length|compact }}</span>{% endif %}
             </div>
 

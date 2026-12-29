@@ -21,7 +21,7 @@
             {% if route and is_granted(activity.section.value) %}
                 <div class="admin-head__actions">
                     <a class="btn btn--secondary" href="{{ path(route, {id: activity.subjectId}) }}">
-                        <i data-lucide="arrow-up-right"></i>
+                        {{ icon('arrow-up-right') }}
                         {{ 'activity.show.open'|trans({}, 'admin_messages') }}
                     </a>
                 </div>

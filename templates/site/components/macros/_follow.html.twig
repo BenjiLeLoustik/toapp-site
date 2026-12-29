@@ -10,14 +10,14 @@
         <form method="post" action="{{ path('profile_follow', {publicId: organizer.publicId}) }}" class="follow-form">
             <input type="hidden" name="_token" value="{{ csrf_token('ajax') }}">
             <button type="submit" class="{{ classes }} {{ active ? 'btn--secondary' : 'btn--primary' }}" aria-pressed="{{ active ? 'true' : 'false' }}" title="{{ active ? label_unfollow : label_follow }}">
-                <i data-lucide="user-plus" data-follow-icon="off"></i>
-                <i data-lucide="user-check" data-follow-icon="on"></i>
+                {{ icon('user-plus', {'data-follow-icon': 'off'}) }}
+                {{ icon('user-check', {'data-follow-icon': 'on'}) }}
                 <span>{{ active ? label_following : label_follow }}</span>
             </button>
         </form>
     {% else %}
         <a class="{{ classes }} btn--primary" href="{{ path('security_login') }}" title="{{ 'follow.login'|trans }}">
-            <i data-lucide="user-plus"></i>
+            {{ icon('user-plus') }}
             <span>{{ label_follow }}</span>
         </a>
     {% endif %}

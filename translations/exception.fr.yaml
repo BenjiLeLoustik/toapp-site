@@ -198,14 +198,13 @@ icon_pack:
     unreachable: Le pack n’a pas pu être téléchargé. Vérifiez l’adresse, ou réessayez dans un moment.
     invalid_content: Ce fichier n’est pas un pack d’icônes au format Iconify.
     too_large: Ce pack est trop lourd, 20 Mo maximum.
-    included: Ce pack est déjà inclus dans le site.
+    included: Ce nom de pack est réservé à vos icônes ajoutées une par une.
     already_installed: "Le pack {name} est déjà installé."
     last: Gardez au moins un pack actif.
     in_use: "{count, plural, one {Une icône de ce pack est encore utilisée.} other {Les icônes de ce pack sont encore utilisées # fois.}} Remplacez-les avant de supprimer le pack, ou désactivez-le."
 
 website_icon:
     not_found: Cette icône est introuvable.
-    invalid_pack: Choisissez un pack de la liste.
     missing: Choisissez un fichier SVG ou collez un code SVG.
     invalid_file: Ce fichier n’a pas pu être lu. Choisissez un fichier SVG de 50 Ko maximum.
     invalid_svg: Ce SVG ne contient aucun dessin utilisable, ou il est trop lourd.

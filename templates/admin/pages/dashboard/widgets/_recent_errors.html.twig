@@ -7,7 +7,7 @@
     <ul class="admin-list">
         {% for error in data %}
             <li>
-                <span class="dashboard-item__icon dashboard-item__icon--danger" aria-hidden="true"><i data-lucide="triangle-alert"></i></span>
+                <span class="dashboard-item__icon dashboard-item__icon--danger" aria-hidden="true">{{ icon('triangle-alert') }}</span>
                 <span class="dashboard-item">
                     <a class="dashboard-item__title dashboard-item__title--long" href="{{ path('admin_log_show', {id: error.log.id}) }}" title="{{ error.log.summary }}">{{ error.log.summary }}</a>
                     <span class="dashboard-item__meta">{% if error.log.type %}<span>{{ error.log.type }}</span>{% endif %}<time datetime="{{ error.log.date|date('c') }}">{{ error.log.date|date('d/m H:i') }}</time></span>

@@ -21,9 +21,9 @@
             </td>
             <td data-label="{{ 'columns.kind'|trans({}, 'admin_messages') }}">
                 {% if status.closed %}
-                    <span class="task-kind task-kind--closed"><i data-lucide="circle-check"></i>{{ 'task_status.kind.closed'|trans({}, 'admin_messages') }}</span>
+                    <span class="task-kind task-kind--closed">{{ icon('circle-check') }}{{ 'task_status.kind.closed'|trans({}, 'admin_messages') }}</span>
                 {% else %}
-                    <span class="task-kind"><i data-lucide="circle-dashed"></i>{{ 'task_status.kind.open'|trans({}, 'admin_messages') }}</span>
+                    <span class="task-kind">{{ icon('circle-dashed') }}{{ 'task_status.kind.open'|trans({}, 'admin_messages') }}</span>
                 {% endif %}
             </td>
             <td data-label="{{ 'columns.tasks'|trans({}, 'admin_messages') }}">

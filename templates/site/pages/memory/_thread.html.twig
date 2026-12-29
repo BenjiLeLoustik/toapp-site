@@ -34,7 +34,7 @@
         </ul>
 
         <p class="memory-thread__empty" data-memory-thread-empty {% if count %}hidden{% endif %}>
-            <i data-lucide="message-circle"></i>
+            {{ icon('message-circle') }}
             {{ (media ? 'memory.thread.empty_media' : 'memory.thread.empty')|trans }}
         </p>
     </div>

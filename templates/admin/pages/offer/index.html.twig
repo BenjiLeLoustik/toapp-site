@@ -10,7 +10,7 @@
 {% block actions %}
     {% if is_granted('admin.shop_settings') %}
         <a class="btn btn--secondary" href="{{ path('admin_shop_edit') }}">
-            <i data-lucide="settings-2"></i>
+            {{ icon('settings-2') }}
             {{ 'shop.index.title'|trans({}, 'admin_messages') }}
         </a>
     {% endif %}

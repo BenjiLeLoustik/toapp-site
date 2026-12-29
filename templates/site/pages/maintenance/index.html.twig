@@ -22,7 +22,7 @@
 {% block content %}
     <section class="status-card">
         <span class="status-card__icon status-card__icon--maintenance" aria-hidden="true">
-            <i data-lucide="wrench"></i>
+            {{ icon('wrench') }}
         </span>
 
         <p class="status-card__eyebrow">{{ 'maintenance.eyebrow'|trans }}</p>
@@ -31,7 +31,7 @@
 
         {% if ends_at %}
             <div class="status-card__return">
-                <span class="status-card__return-icon" aria-hidden="true"><i data-lucide="clock"></i></span>
+                <span class="status-card__return-icon" aria-hidden="true">{{ icon('clock') }}</span>
                 <div>
                     <p class="status-card__return-date">{{ 'maintenance.back_at'|trans({date: format_datetime(ends_at)}) }}</p>
                     <p class="status-card__return-delay">{{ ends_at|time_ago }}</p>
@@ -47,7 +47,7 @@
 
         <div class="status-card__actions">
             <a class="btn btn--primary" href="{{ path('home_index') }}">
-                <i data-lucide="rotate-cw"></i>
+                {{ icon('rotate-cw') }}
                 {{ 'maintenance.retry'|trans }}
             </a>
         </div>

@@ -49,7 +49,7 @@
                 </div>
 
                 <button type="submit" class="btn btn--primary home-search__submit">
-                    <i data-lucide="search"></i>
+                    {{ icon('search') }}
                     {{ 'event.search.submit'|trans }}
                 </button>
 
@@ -91,7 +91,7 @@
             <div class="site-container">
                 <div class="home-section__head">
                     <div>
-                        <p class="home-section__eyebrow" title="{{ 'event.card.sponsored_help'|trans }}"><i data-lucide="rocket"></i>{{ 'event.card.sponsored'|trans }}</p>
+                        <p class="home-section__eyebrow" title="{{ 'event.card.sponsored_help'|trans }}">{{ icon('rocket') }}{{ 'event.card.sponsored'|trans }}</p>
                         <h2 id="home-sponsored-title" class="home-section__title">{{ 'home.sponsored.title'|trans }}</h2>
                     </div>
                 </div>
@@ -111,11 +111,11 @@
                 <div class="home-section__head">
                     <div>
                         {% if nearby.found %}
-                            <p class="home-section__eyebrow"><i data-lucide="map-pin"></i>{{ nearby.locality ? 'home.nearby.around'|trans({city: place}) : place }}</p>
+                            <p class="home-section__eyebrow">{{ icon('map-pin') }}{{ nearby.locality ? 'home.nearby.around'|trans({city: place}) : place }}</p>
                         {% endif %}
                         <h2 id="home-events-title" class="home-section__title">{{ 'home.events.title'|trans({period: website().period.current.label}) }}</h2>
                     </div>
-                    <a class="btn btn--secondary home-section__more" href="{{ path('event_index', located) }}"><span>{{ 'home.events.all'|trans }}</span><i data-lucide="arrow-right"></i></a>
+                    <a class="btn btn--secondary home-section__more" href="{{ path('event_index', located) }}"><span>{{ 'home.events.all'|trans }}</span>{{ icon('arrow-right') }}</a>
                 </div>
 
                 {% if nearby.locality %}
@@ -135,12 +135,12 @@
 
                 {% if place and not nearby.found %}
                     <p class="home-nearby-notice">
-                        <i data-lucide="map-pin-off"></i>
+                        {{ icon('map-pin-off') }}
                         <span>{{ nearby.locality ? (widest ? 'home.nearby.empty_city_widest' : 'home.nearby.empty_city')|trans({city: place, distance: nearby.radii[nearby.radius]}) : 'home.nearby.empty_country'|trans({country: place}) }}</span>
                     </p>
                 {% elseif nearby.user and not nearby.locality %}
                     <p class="home-nearby-notice">
-                        <i data-lucide="map-pin-plus"></i>
+                        {{ icon('map-pin-plus') }}
                         <span>{{ (nearby.country ? 'home.nearby.add_city_distance' : 'home.nearby.add_city')|trans }} <a href="{{ path('settings_index') }}">{{ 'home.nearby.settings'|trans }}</a></span>
                     </p>
                 {% endif %}
@@ -154,7 +154,7 @@
                 {% elseif sponsored is not empty %}
                     {% if nearby.found %}
                         <p class="home-nearby-notice">
-                            <i data-lucide="calendar-search"></i>
+                            {{ icon('calendar-search') }}
                             <span>{{ (widest ? 'home.sponsored.only_widest' : 'home.sponsored.only')|trans }}</span>
                         </p>
                     {% endif %}
@@ -170,10 +170,10 @@
             <div class="site-container">
                 <div class="home-section__head">
                     <div>
-                        <p class="home-section__eyebrow"><i data-lucide="party-popper"></i>{{ 'event.search.dates.weekend'|trans }}</p>
+                        <p class="home-section__eyebrow">{{ icon('party-popper') }}{{ 'event.search.dates.weekend'|trans }}</p>
                         <h2 id="home-weekend-title" class="home-section__title">{{ 'home.weekend.title'|trans }}</h2>
                     </div>
-                    <a class="btn btn--secondary home-section__more" href="{{ path('event_index', located|merge({date: 'weekend'})) }}"><span>{{ 'home.weekend.all'|trans }}</span><i data-lucide="arrow-right"></i></a>
+                    <a class="btn btn--secondary home-section__more" href="{{ path('event_index', located|merge({date: 'weekend'})) }}"><span>{{ 'home.weekend.all'|trans }}</span>{{ icon('arrow-right') }}</a>
                 </div>
 
                 <ul class="event-grid">
@@ -190,7 +190,7 @@
             <div class="site-container">
                 <div class="home-section__head">
                     <h2 id="home-categories-title" class="home-section__title">{{ 'home.categories.title'|trans }}</h2>
-                    <a class="btn btn--secondary home-section__more" href="{{ path('category_index') }}"><span>{{ 'home.categories.all'|trans }}</span><i data-lucide="arrow-right"></i></a>
+                    <a class="btn btn--secondary home-section__more" href="{{ path('category_index') }}"><span>{{ 'home.categories.all'|trans }}</span>{{ icon('arrow-right') }}</a>
                 </div>
 
                 <ul class="home-categories">
@@ -203,7 +203,7 @@
                                     <span class="home-category__name">{{ translation.name }}</span>
                                     <span class="home-category__count">{{ 'category.count'|trans({count: categoryCounts[item.id] ?? 0}) }}</span>
                                 </span>
-                                <i data-lucide="arrow-right" class="home-category__arrow"></i>
+                                {{ icon('arrow-right', {class: 'home-category__arrow'}) }}
                             </a>
                         </li>
                     {% endfor %}
@@ -231,19 +231,19 @@
                 </ol>
 
                 <aside class="home-organizer">
-                    <span class="home-organizer__icon" aria-hidden="true"><i data-lucide="calendar-plus"></i></span>
+                    <span class="home-organizer__icon" aria-hidden="true">{{ icon('calendar-plus') }}</span>
                     <h3 class="home-organizer__title">{{ 'home.organizer.title'|trans }}</h3>
                     <p class="home-organizer__text">{{ 'home.organizer.text'|trans({site: website().name}) }}</p>
 
                     <ul class="home-organizer__list">
                         {% for item in ['publish', 'manage', 'scan'] %}
-                            <li><i data-lucide="check"></i>{{ ('home.organizer.points.' ~ item)|trans }}</li>
+                            <li>{{ icon('check') }}{{ ('home.organizer.points.' ~ item)|trans }}</li>
                         {% endfor %}
                     </ul>
 
                     <a class="btn home-organizer__button" href="{{ path('event_create', {step: 1}) }}">
                         {{ 'home.organizer.cta'|trans }}
-                        <i data-lucide="arrow-right"></i>
+                        {{ icon('arrow-right') }}
                     </a>
                 </aside>
             </div>
@@ -255,7 +255,7 @@
             <div class="site-container">
                 <div class="home-section__head">
                     <h2 id="home-cities-title" class="home-section__title">{{ 'home.cities.title'|trans }}</h2>
-                    <a class="btn btn--secondary home-section__more" href="{{ path('city_index') }}"><span>{{ 'home.cities.all'|trans }}</span><i data-lucide="arrow-right"></i></a>
+                    <a class="btn btn--secondary home-section__more" href="{{ path('city_index') }}"><span>{{ 'home.cities.all'|trans }}</span>{{ icon('arrow-right') }}</a>
                 </div>
 
                 <ul class="home-cities__grid">
@@ -272,7 +272,7 @@
             <div class="site-container">
                 <div class="home-section__head">
                     <h2 id="home-latest-title" class="home-section__title">{{ 'home.latest.title'|trans }}</h2>
-                    <a class="btn btn--secondary home-section__more" href="{{ path('blog_index') }}"><span>{{ 'home.latest.all'|trans }}</span><i data-lucide="arrow-right"></i></a>
+                    <a class="btn btn--secondary home-section__more" href="{{ path('blog_index') }}"><span>{{ 'home.latest.all'|trans }}</span>{{ icon('arrow-right') }}</a>
                 </div>
 
                 <div class="home-latest__grid">
@@ -294,7 +294,7 @@
                     <ul class="home-newsletter__benefits">
                         {% for benefit in ['weekly', 'free', 'period'] %}
                             <li>
-                                <i data-lucide="check"></i>
+                                {{ icon('check') }}
                                 {{ ('home.newsletter.benefits.' ~ benefit)|trans }}
                             </li>
                         {% endfor %}
@@ -305,16 +305,16 @@
 
                 {{ form_start(newsletter, {action: path('newsletter_subscribe'), method: 'POST', attr: {class: 'home-newsletter__form'}}) }}
                     {% for message in app.flashes('newsletter_success') %}
-                        <p class="home-newsletter__message" role="status"><i data-lucide="circle-check"></i>{{ message|trans }}</p>
+                        <p class="home-newsletter__message" role="status">{{ icon('circle-check') }}{{ message|trans }}</p>
                     {% endfor %}
                     {% for message in app.flashes('newsletter_danger') %}
-                        <p class="home-newsletter__message" role="alert"><i data-lucide="circle-alert"></i>{{ message }}</p>
+                        <p class="home-newsletter__message" role="alert">{{ icon('circle-alert') }}{{ message }}</p>
                     {% endfor %}
 
                     <label class="home-newsletter__label" for="{{ newsletter.email.vars.id }}">{{ 'home.newsletter.label'|trans }}</label>
 
                     <div class="home-newsletter__field">
-                        <i data-lucide="at-sign"></i>
+                        {{ icon('at-sign') }}
                         <input id="{{ newsletter.email.vars.id }}"
                                class="home-newsletter__input"
                                type="email"
@@ -325,12 +325,12 @@
                                required>
                         <button type="submit" class="btn btn--primary">
                             {{ 'home.newsletter.submit'|trans }}
-                            <i data-lucide="arrow-right"></i>
+                            {{ icon('arrow-right') }}
                         </button>
                     </div>
 
                     <p class="home-newsletter__notice">
-                        <i data-lucide="shield-check"></i>
+                        {{ icon('shield-check') }}
                         {{ 'home.newsletter.notice'|trans }}
                     </p>
 

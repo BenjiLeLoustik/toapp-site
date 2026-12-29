@@ -16,7 +16,7 @@ abstract class AbstractSvgIconBuilder implements IconBuilderInterface
 
     private const CLASS_NAME = 'lucide';
 
-    public function markup(string $svg, array $attributes = []): string
+    public function markup(string $svg, array $attributes = [], string $name = ''): string
     {
         $end = (int) strpos($svg, '>');
         $defaults = [
@@ -31,7 +31,7 @@ abstract class AbstractSvgIconBuilder implements IconBuilderInterface
         }
 
         $attributes = [...$defaults, ...$attributes];
-        $attributes['class'] = trim(self::CLASS_NAME . ' ' . ($attributes['class'] ?? ''));
+        $attributes['class'] = trim(self::CLASS_NAME . ($name === '' ? '' : ' ' . self::CLASS_NAME . '-' . $name) . ' ' . ($attributes['class'] ?? ''));
 
         return self::OPENING . HtmlAttributes::render($attributes) . substr($svg, strlen(self::OPENING));
     }
@@ -58,7 +58,7 @@ abstract class AbstractSvgIconBuilder implements IconBuilderInterface
         return [
             'value' => IconReference::format($this->pack(), $name),
             'label' => $label,
-            'svg' => $this->markup($svg),
+            'svg' => $this->markup($svg, [], $name),
         ];
     }
 }

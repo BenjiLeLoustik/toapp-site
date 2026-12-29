@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Icon;
 
-use App\Icon\Enum\IconPack;
-
 class IconReference
 {
     public const PATTERN = '/^(?:[a-z0-9]+(?:-[a-z0-9]+)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
     public const MAX_LENGTH = 100;
+
+    private const DEFAULT_PACK = 'lucide';
 
     private const SEPARATOR = ':';
 
@@ -29,7 +29,7 @@ class IconReference
         }
 
         if (!str_contains($reference, self::SEPARATOR)) {
-            return new self(IconPack::Lucide->value, $reference);
+            return new self(self::DEFAULT_PACK, $reference);
         }
 
         [$pack, $name] = explode(self::SEPARATOR, $reference, 2);
@@ -39,6 +39,6 @@ class IconReference
 
     public static function format(string $pack, string $name): string
     {
-        return $pack === IconPack::Lucide->value ? $name : $pack . self::SEPARATOR . $name;
+        return $pack === self::DEFAULT_PACK ? $name : $pack . self::SEPARATOR . $name;
     }
 }

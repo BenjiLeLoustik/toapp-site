@@ -51,21 +51,21 @@
 
         {% for message in app.flashes('success') %}
             <div class="alert alert--success event-show__flash" role="status">
-                <i data-lucide="circle-check"></i>
+                {{ icon('circle-check') }}
                 <p>{{ message|trans }}</p>
             </div>
         {% endfor %}
 
         {% for message in app.flashes('danger') %}
             <div class="alert alert--danger event-show__flash" role="alert">
-                <i data-lucide="circle-alert"></i>
+                {{ icon('circle-alert') }}
                 <p>{{ message }}</p>
             </div>
         {% endfor %}
 
         <div class="event-hero">
             <span class="event-hero__placeholder" aria-hidden="true">
-                <i data-lucide="image"></i>
+                {{ icon('image') }}
             </span>
 
             {% if event.coverPath %}
@@ -84,14 +84,14 @@
 
         {% if memories %}
             <a class="memory-banner" href="{{ path('memory_show', {slug: event.slug}) }}">
-                <span class="memory-banner__icon" aria-hidden="true"><i data-lucide="images"></i></span>
+                <span class="memory-banner__icon" aria-hidden="true">{{ icon('images') }}</span>
                 <span class="memory-banner__body">
                     <span class="memory-banner__title">{{ 'memory.banner.title'|trans }}</span>
                     <span class="memory-banner__text">{{ 'memory.banner.text'|trans }}</span>
                 </span>
                 <span class="memory-banner__action">
                     {{ 'memory.banner.action'|trans }}
-                    <i data-lucide="arrow-right"></i>
+                    {{ icon('arrow-right') }}
                 </span>
             </a>
         {% endif %}
@@ -117,7 +117,7 @@
                                 <span class="event-show__avatar event-show__avatar--host" aria-hidden="true">{% if event.host.logoPath %}<img src="{{ event.host.logoPath }}" alt="">{% else %}{{ icon(event.host.type.icon) }}{% endif %}</span>
                                 <span>{{ 'event.show.organizer'|trans({name: event.host.name}) }}</span>
                             </a>
-                            <span class="establishment-verified" title="{{ 'establishment.verified_help'|trans }}"><i data-lucide="badge-check"></i>{{ 'establishment.verified'|trans }}</span>
+                            <span class="establishment-verified" title="{{ 'establishment.verified_help'|trans }}">{{ icon('badge-check') }}{{ 'establishment.verified'|trans }}</span>
                         {% else %}
                             <a class="event-show__organizer" href="{{ path('profile_show', {publicId: event.organizer.publicId}) }}">
                                 <span class="event-show__avatar" aria-hidden="true">{{ avatar.content(event.organizer) }}</span>
@@ -139,7 +139,7 @@
 
                     <div class="event-fact">
                         <dt class="event-fact__label">
-                            <span class="event-fact__icon" aria-hidden="true"><i data-lucide="calendar"></i></span>
+                            <span class="event-fact__icon" aria-hidden="true">{{ icon('calendar') }}</span>
                             {{ 'event.show.date'|trans }}
                         </dt>
                         <dd class="event-fact__value">
@@ -158,7 +158,7 @@
 
                     <div class="event-fact">
                         <dt class="event-fact__label">
-                            <span class="event-fact__icon" aria-hidden="true"><i data-lucide="map-pin"></i></span>
+                            <span class="event-fact__icon" aria-hidden="true">{{ icon('map-pin') }}</span>
                             {{ 'event.show.location'|trans }}
                         </dt>
                         <dd class="event-fact__value">
@@ -173,7 +173,7 @@
 
                     <div class="event-fact">
                         <dt class="event-fact__label">
-                            <span class="event-fact__icon" aria-hidden="true"><i data-lucide="users"></i></span>
+                            <span class="event-fact__icon" aria-hidden="true">{{ icon('users') }}</span>
                             {{ 'event.show.places'|trans }}
                         </dt>
                         <dd class="event-fact__value">
@@ -190,7 +190,7 @@
 
                     <div class="event-fact">
                         <dt class="event-fact__label">
-                            <span class="event-fact__icon" aria-hidden="true"><i data-lucide="ticket"></i></span>
+                            <span class="event-fact__icon" aria-hidden="true">{{ icon('ticket') }}</span>
                             {{ 'event.show.price'|trans }}
                         </dt>
                         <dd class="event-fact__value">
@@ -208,7 +208,7 @@
                     {% if event.minimumAge %}
                         <div class="event-fact">
                             <dt class="event-fact__label">
-                                <span class="event-fact__icon" aria-hidden="true"><i data-lucide="id-card"></i></span>
+                                <span class="event-fact__icon" aria-hidden="true">{{ icon('id-card') }}</span>
                                 {{ 'event.show.age'|trans }}
                             </dt>
                             <dd class="event-fact__value">{{ 'event.show.age_value'|trans({age: event.minimumAge}) }}</dd>
@@ -234,7 +234,7 @@
                             {% for date in dates %}
                                 <li>
                                     <a class="event-date" href="{{ path('event_show', {slug: date.slug}) }}">
-                                        <i data-lucide="calendar"></i>
+                                        {{ icon('calendar') }}
                                         <span>{{ date.startsAt|format_datetime(dateStyle: 'full', timeStyle: 'none') }}</span>
                                         <span class="event-date__time">{{ date.startsAt|format_datetime(dateStyle: 'none', timeStyle: 'short') }}</span>
                                     </a>
@@ -269,7 +269,7 @@
                                         {% endif %}
                                         {% if extra.perParticipant or extra.maxQuantity %}
                                             <p class="event-extra__limit">
-                                                <i data-lucide="info"></i>
+                                                {{ icon('info') }}
                                                 {%- if extra.perParticipant -%}
                                                     {{ 'event.show.extra_per_person'|trans }}
                                                 {%- else -%}
@@ -284,7 +284,7 @@
                                         {% if bookable %}
                                             <div class="stepper">
                                                 <button type="button" class="stepper__button" data-step="-1" aria-label="{{ 'event.reservation.decrease'|trans({name: extra.name}) }}">
-                                                    <i data-lucide="minus"></i>
+                                                    {{ icon('minus') }}
                                                 </button>
                                                 <input class="stepper__value"
                                                        type="number"
@@ -297,7 +297,7 @@
                                                        aria-label="{{ extra.name }}"
                                                        data-reservation-quantity>
                                                 <button type="button" class="stepper__button" data-step="1" aria-label="{{ 'event.reservation.increase'|trans({name: extra.name}) }}">
-                                                    <i data-lucide="plus"></i>
+                                                    {{ icon('plus') }}
                                                 </button>
                                             </div>
                                         {% endif %}
@@ -311,7 +311,7 @@
                 {% if reportForm %}
                     <div class="event-show__report">
                         <button type="button" class="btn btn--link" data-modal-open="report-modal">
-                            <i data-lucide="flag"></i>
+                            {{ icon('flag') }}
                             {{ 'event.report.open'|trans }}
                         </button>
                     </div>
@@ -324,7 +324,7 @@
                         <header class="reservation__head">
                             <h2 id="reservation-title" class="reservation__title">{{ 'event.reservation.title'|trans }}</h2>
                             <span class="reservation__places">
-                                <i data-lucide="users"></i>
+                                {{ icon('users') }}
                                 {%- if event.capacity is null -%}
                                     {{ 'event.show.places_per_reservation'|trans({max: participantLimit}) }}
                                 {%- else -%}
@@ -350,7 +350,7 @@
 
                                     <div class="stepper">
                                         <button type="button" class="stepper__button" data-step="-1" aria-label="{{ 'event.reservation.decrease'|trans({name: ticket.name}) }}">
-                                            <i data-lucide="minus"></i>
+                                            {{ icon('minus') }}
                                         </button>
                                         <input class="stepper__value"
                                                type="number"
@@ -362,7 +362,7 @@
                                                aria-label="{{ ticket.name }}"
                                                data-reservation-quantity>
                                         <button type="button" class="stepper__button" data-step="1" aria-label="{{ 'event.reservation.increase'|trans({name: ticket.name}) }}">
-                                            <i data-lucide="plus"></i>
+                                            {{ icon('plus') }}
                                         </button>
                                     </div>
                                 </div>
@@ -393,12 +393,12 @@
 
                         <button type="submit" class="btn btn--primary reservation__submit">
                             {{ 'event.reservation.submit'|trans }}
-                            <i data-lucide="arrow-right"></i>
+                            {{ icon('arrow-right') }}
                         </button>
 
                         {% if event.hasPaidPrice %}
                             <p class="reservation__payment">
-                                <i data-lucide="wallet"></i>
+                                {{ icon('wallet') }}
                                 {{ ('event.reservation.notes.' ~ payment)|trans }}
                             </p>
                         {% endif %}
@@ -407,7 +407,7 @@
                     <div class="reservation">
                         <h2 class="reservation__title">{{ 'event.show.closed.title'|trans }}</h2>
                         <p class="reservation__note">
-                            <i data-lucide="info"></i>
+                            {{ icon('info') }}
                             {{ ('event.show.closed.' ~ closed_reason)|trans }}
                         </p>
                         {% if closed_reason == 'invitation' and not app.user %}
@@ -417,7 +417,7 @@
                             <div class="waitlist">
                                 {% if waitlist.joined %}
                                     <p class="waitlist__status">
-                                        <i data-lucide="list-ordered"></i>
+                                        {{ icon('list-ordered') }}
                                         {{ 'waitlist.position'|trans({position: waitlist.position}) }}
                                     </p>
                                     <p class="waitlist__hint">{{ 'waitlist.hint_joined'|trans }}</p>
@@ -431,7 +431,7 @@
                                         <form method="post" action="{{ path('event_waitlist_join', {slug: event.slug}) }}">
                                             <input type="hidden" name="_token" value="{{ csrf_token('event_waitlist') }}">
                                             <button type="submit" class="btn btn--primary reservation__submit">
-                                                <i data-lucide="bell-ring"></i>
+                                                {{ icon('bell-ring') }}
                                                 {{ 'waitlist.join'|trans }}
                                             </button>
                                         </form>
@@ -489,15 +489,15 @@
             <button type="button" class="btn btn--secondary" data-modal-close data-modal-step-visible="reason">{{ 'event.report.cancel'|trans }}</button>
             <button type="button" class="btn btn--primary" data-modal-step-next data-modal-step-visible="reason">
                 {{ 'event.report.next'|trans }}
-                <i data-lucide="arrow-right"></i>
+                {{ icon('arrow-right') }}
             </button>
 
             <button type="button" class="btn btn--secondary" data-modal-step-previous data-modal-step-visible="message" hidden>
-                <i data-lucide="arrow-left"></i>
+                {{ icon('arrow-left') }}
                 {{ 'event.report.previous'|trans }}
             </button>
             <button type="submit" class="btn btn--primary" form="report-form" data-modal-step-visible="message" hidden>
-                <i data-lucide="send"></i>
+                {{ icon('send') }}
                 {{ 'event.report.submit'|trans }}
             </button>
         {% endblock %}

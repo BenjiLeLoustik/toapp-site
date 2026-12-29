@@ -27,7 +27,7 @@
 
         <div class="report-submit">
             <p>{{ contactEmail ? 'report.message.reply'|trans({email: contactEmail}, 'admin_messages') : 'report.message.no_reply'|trans({}, 'admin_messages') }}</p>
-            <button type="submit" class="btn btn--primary"><i data-lucide="send"></i>{{ 'report.message.submit'|trans({}, 'admin_messages') }}</button>
+            <button type="submit" class="btn btn--primary">{{ icon('send') }}{{ 'report.message.submit'|trans({}, 'admin_messages') }}</button>
         </div>
     {{ form_end(view) }}
 

@@ -58,7 +58,7 @@
 
                 {% if following > 0 %}
                     <label class="event-form__toggle">
-                        <span class="event-form__toggle-icon" aria-hidden="true"><i data-lucide="repeat"></i></span>
+                        <span class="event-form__toggle-icon" aria-hidden="true">{{ icon('repeat') }}</span>
                         <span class="event-form__toggle-body">
                             <span class="event-form__toggle-label">{{ 'my_event.dates.edit_following'|trans({count: following}) }}</span>
                             <span class="event-form__toggle-help">{{ ('my_event.dates.edit_following_help.' ~ (step == 1 ? 'info' : 'other'))|trans }}</span>
@@ -69,12 +69,12 @@
 
                 <footer class="event-form__actions">
                     <a class="btn btn--secondary" href="{{ path('my_event_index') }}">
-                        <i data-lucide="arrow-left"></i>
+                        {{ icon('arrow-left') }}
                         {{ 'my_event.index.title'|trans }}
                     </a>
 
                     <button type="submit" class="btn btn--primary">
-                        <i data-lucide="check"></i>
+                        {{ icon('check') }}
                         {{ 'my_event.edit.submit'|trans }}
                     </button>
                 </footer>

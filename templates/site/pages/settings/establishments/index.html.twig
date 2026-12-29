@@ -7,7 +7,7 @@
 {% block panel %}
     {% if establishments is empty %}
         <section class="settings-card pro-intro">
-            <span class="pro-intro__icon" aria-hidden="true"><i data-lucide="store"></i></span>
+            <span class="pro-intro__icon" aria-hidden="true">{{ icon('store') }}</span>
             <h3 class="pro-intro__title">{{ 'establishment.intro.title'|trans }}</h3>
             <p class="pro-intro__text">{{ 'establishment.intro.text'|trans({site: website().name}) }}</p>
 
@@ -24,7 +24,7 @@
             </ul>
 
             <a class="btn btn--primary" href="{{ path('settings_establishment_new') }}">
-                <i data-lucide="plus"></i>
+                {{ icon('plus') }}
                 {{ 'establishment.create'|trans }}
             </a>
         </section>
@@ -69,16 +69,16 @@
 
                     <div class="pro-card__actions">
                         <a class="btn btn--primary btn--sm" href="{{ path('settings_establishment_edit', {id: establishment.id, tab: 'presentation'}) }}">
-                            <i data-lucide="pencil"></i>
+                            {{ icon('pencil') }}
                             {{ 'establishment.manage'|trans }}
                         </a>
                         {% if establishment.approved %}
                             <a class="btn btn--secondary btn--sm" href="{{ path('establishment_show', {slug: establishment.slug}) }}">
-                                <i data-lucide="eye"></i>
+                                {{ icon('eye') }}
                                 {{ 'establishment.view'|trans }}
                             </a>
                             <a class="btn btn--secondary btn--sm" href="{{ path('event_create', {step: 1}) }}">
-                                <i data-lucide="calendar-plus"></i>
+                                {{ icon('calendar-plus') }}
                                 {{ 'establishment.new_event'|trans }}
                             </a>
                         {% endif %}
@@ -88,7 +88,7 @@
             {% if canCreate %}
                 <li>
                     <a class="pro-add" href="{{ path('settings_establishment_new') }}">
-                        <span class="pro-add__icon"><i data-lucide="plus"></i></span>
+                        <span class="pro-add__icon">{{ icon('plus') }}</span>
                         <strong class="pro-add__title">{{ 'establishment.add'|trans }}</strong>
                         <span class="pro-add__text">{{ 'establishment.count'|trans({count: establishments|length, max: max}) }}</span>
                     </a>

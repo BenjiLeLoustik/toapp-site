@@ -11,7 +11,7 @@
 {% block actions %}
     {% if is_granted('admin.shop_settings') %}
         <a class="btn btn--secondary" href="{{ path('admin_shop_edit') }}">
-            <i data-lucide="settings-2"></i>
+            {{ icon('settings-2') }}
             {{ 'shop.index.title'|trans({}, 'admin_messages') }}
         </a>
     {% endif %}
@@ -19,7 +19,7 @@
 {% endblock %}
 
 {% block filters %}
-    {% if not payment.configured or not payment.live %}<p class="admin-note"><i data-lucide="info"></i>{{ (payment.configured ? 'tiko_pack.index.test_note' : 'tiko_pack.index.payment_note')|trans({}, 'admin_messages') }}</p>{% endif %}
+    {% if not payment.configured or not payment.live %}<p class="admin-note">{{ icon('info') }}{{ (payment.configured ? 'tiko_pack.index.test_note' : 'tiko_pack.index.payment_note')|trans({}, 'admin_messages') }}</p>{% endif %}
 {% endblock %}
 
 {% block rows %}

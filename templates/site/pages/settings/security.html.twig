@@ -4,7 +4,7 @@
 
 {% block fields %}
     <section class="settings-card settings-account">
-        <span class="settings-account__icon" aria-hidden="true"><i data-lucide="mail"></i></span>
+        <span class="settings-account__icon" aria-hidden="true">{{ icon('mail') }}</span>
         <div class="settings-account__body">
             <h3 class="settings-account__label">{{ 'settings.security.email'|trans }}</h3>
             <p class="settings-account__value">{{ user.email }}</p>
@@ -14,7 +14,7 @@
 
     {% if user.admin %}
         <section class="settings-card settings-account">
-            <span class="settings-account__icon" aria-hidden="true"><i data-lucide="smartphone"></i></span>
+            <span class="settings-account__icon" aria-hidden="true">{{ icon('smartphone') }}</span>
             <div class="settings-account__body">
                 <h3 class="settings-account__label">{{ 'settings.two_factor.label'|trans }}</h3>
                 <p class="settings-account__value">{{ (user.twoFactor ? 'settings.two_factor.on' : 'settings.two_factor.off')|trans }}</p>

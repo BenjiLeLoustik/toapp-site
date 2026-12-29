@@ -42,7 +42,7 @@
             </div>
 
             <details class="chart-data">
-                <summary><i data-lucide="chevron-right"></i>{{ 'dashboard.chart.table'|trans({}, 'admin_messages') }}</summary>
+                <summary>{{ icon('chevron-right') }}{{ 'dashboard.chart.table'|trans({}, 'admin_messages') }}</summary>
                 <dl class="chart-data__list">
                     {% for point in trend.points %}
                         <div class="chart-data__item{{ point.value > 0 ? ' chart-data__item--filled' }}">

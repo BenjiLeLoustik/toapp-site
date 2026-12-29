@@ -9,9 +9,9 @@
             {% if page.count > 1 %}
                 <nav class="pager__nav" aria-label="{{ 'pager.label'|trans }}">
                     {% if page.number > 1 %}
-                        <a class="pager__link pager__link--arrow" rel="prev" href="{{ path(route, parameters|merge({page: page.number - 1})) }}" aria-label="{{ 'pager.previous'|trans }}" title="{{ 'pager.previous'|trans }}"><i data-lucide="chevron-left"></i></a>
+                        <a class="pager__link pager__link--arrow" rel="prev" href="{{ path(route, parameters|merge({page: page.number - 1})) }}" aria-label="{{ 'pager.previous'|trans }}" title="{{ 'pager.previous'|trans }}">{{ icon('chevron-left') }}</a>
                     {% else %}
-                        <span class="pager__link pager__link--arrow is-disabled" aria-hidden="true"><i data-lucide="chevron-left"></i></span>
+                        <span class="pager__link pager__link--arrow is-disabled" aria-hidden="true">{{ icon('chevron-left') }}</span>
                     {% endif %}
 
                     {% for number in page.links %}
@@ -25,9 +25,9 @@
                     {% endfor %}
 
                     {% if page.number < page.count %}
-                        <a class="pager__link pager__link--arrow" rel="next" href="{{ path(route, parameters|merge({page: page.number + 1})) }}" aria-label="{{ 'pager.next'|trans }}" title="{{ 'pager.next'|trans }}"><i data-lucide="chevron-right"></i></a>
+                        <a class="pager__link pager__link--arrow" rel="next" href="{{ path(route, parameters|merge({page: page.number + 1})) }}" aria-label="{{ 'pager.next'|trans }}" title="{{ 'pager.next'|trans }}">{{ icon('chevron-right') }}</a>
                     {% else %}
-                        <span class="pager__link pager__link--arrow is-disabled" aria-hidden="true"><i data-lucide="chevron-right"></i></span>
+                        <span class="pager__link pager__link--arrow is-disabled" aria-hidden="true">{{ icon('chevron-right') }}</span>
                     {% endif %}
                 </nav>
             {% endif %}
@@ -60,9 +60,9 @@
         <p class="pager__summary" role="status" data-pager-summary>{{ 'pager.summary'|trans({from: total ? 1 : 0, to: min(total, constant('App\\Shared\\Pagination\\Paginator::PER_PAGE')), total: total}) }}</p>
 
         <nav class="pager__nav" aria-label="{{ 'pager.label'|trans }}" data-pager-nav hidden>
-            <button type="button" class="pager__link pager__link--arrow" data-pager-previous aria-label="{{ 'pager.previous'|trans }}" title="{{ 'pager.previous'|trans }}"><i data-lucide="chevron-left"></i></button>
+            <button type="button" class="pager__link pager__link--arrow" data-pager-previous aria-label="{{ 'pager.previous'|trans }}" title="{{ 'pager.previous'|trans }}">{{ icon('chevron-left') }}</button>
             <span class="pager__pages" data-pager-pages></span>
-            <button type="button" class="pager__link pager__link--arrow" data-pager-next aria-label="{{ 'pager.next'|trans }}" title="{{ 'pager.next'|trans }}"><i data-lucide="chevron-right"></i></button>
+            <button type="button" class="pager__link pager__link--arrow" data-pager-next aria-label="{{ 'pager.next'|trans }}" title="{{ 'pager.next'|trans }}">{{ icon('chevron-right') }}</button>
         </nav>
 
         <div class="pager__size">{{ _self.size_field(id, constant('App\\Shared\\Pagination\\Paginator::PER_PAGE'), true) }}</div>

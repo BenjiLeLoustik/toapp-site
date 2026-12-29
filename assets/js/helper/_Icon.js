@@ -1,7 +1,5 @@
-import LucideIcon from '@helper/LucideIcon';
-
 export default class Icon {
-    static LUCIDE = 'lucide';
+    static DEFAULT_PACK = 'lucide';
     static SEPARATOR = ':';
 
     static packs = [];
@@ -55,7 +53,7 @@ export default class Icon {
     }
 
     static pack(reference) {
-        return reference.includes(Icon.SEPARATOR) ? reference.split(Icon.SEPARATOR, 1)[0] : Icon.LUCIDE;
+        return reference.includes(Icon.SEPARATOR) ? reference.split(Icon.SEPARATOR, 1)[0] : Icon.DEFAULT_PACK;
     }
 
     static find(reference) {
@@ -63,14 +61,6 @@ export default class Icon {
     }
 
     static create(reference) {
-        if (reference === '') {
-            return null;
-        }
-
-        if (Icon.pack(reference) === Icon.LUCIDE) {
-            return LucideIcon.create(reference);
-        }
-
         const icon = Icon.find(reference);
 
         if (!icon) {

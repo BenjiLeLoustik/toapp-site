@@ -9,7 +9,7 @@
 
 {% block actions %}
     <a class="btn btn--primary" href="{{ path('admin_icon_pack_install') }}">
-        <i data-lucide="cloud-download"></i>
+        {{ icon('cloud-download') }}
         {{ 'icon_pack.index.create'|trans({}, 'admin_messages') }}
     </a>
 {% endblock %}
@@ -48,7 +48,7 @@
                     {% endif %}
                 </div>
             </td>
-            <td data-label="{{ 'columns.icon_total'|trans({}, 'admin_messages') }}">{{ row.total is null ? 'icon_pack.included'|trans({}, 'admin_messages') : row.total|compact }}</td>
+            <td data-label="{{ 'columns.icon_total'|trans({}, 'admin_messages') }}">{{ row.total|compact }}</td>
             <td data-label="{{ 'columns.icon_license'|trans({}, 'admin_messages') }}">
                 {% if pack.licenseUrl %}
                     <a href="{{ pack.licenseUrl }}" target="_blank" rel="noopener noreferrer">{{ pack.license ?? 'columns.icon_license'|trans({}, 'admin_messages') }}</a>
@@ -62,7 +62,7 @@
                 <div class="data-table__actions">
                     {% if row.editable %}
                         <a class="btn btn--secondary btn--sm" href="{{ path('admin_icon_list') }}">
-                            <i data-lucide="shapes"></i>
+                            {{ icon('shapes') }}
                             {{ 'list.manage'|trans({}, 'admin_messages') }}
                         </a>
                     {% elseif pack.installed %}

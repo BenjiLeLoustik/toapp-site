@@ -81,16 +81,16 @@
                         </ul>
 
                         <p class="date-planner__message" data-planner-empty hidden>
-                            <i data-lucide="calendar-x"></i>
+                            {{ icon('calendar-x') }}
                             {{ 'my_event.dates.preview_empty'|trans }}
                         </p>
                         <p class="date-planner__message date-planner__message--limit" data-planner-limit hidden>
-                            <i data-lucide="triangle-alert"></i>
+                            {{ icon('triangle-alert') }}
                             {{ 'my_event.dates.preview_limit'|trans({count: plan.remaining}) }}
                         </p>
 
                         <button type="submit" class="btn btn--primary" data-planner-submit>
-                            <i data-lucide="calendar-plus"></i>
+                            {{ icon('calendar-plus') }}
                             {{ 'my_event.dates.submit'|trans }}
                         </button>
                     </aside>
@@ -130,7 +130,7 @@
                                             <a class="btn btn--secondary btn--sm" href="{{ path('event_attendance_show', {slug: date.slug}) }}">{{ 'my_event.index.manage'|trans }}</a>
                                             {% if not date.cancelled %}
                                                 {% set edit = 'my_event.index.edit'|trans({title: label}) %}
-                                                <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('my_event_edit', {slug: date.slug, step: 1}) }}" aria-label="{{ edit }}" title="{{ edit }}"><i data-lucide="pencil"></i></a>
+                                                <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('my_event_edit', {slug: date.slug, step: 1}) }}" aria-label="{{ edit }}" title="{{ edit }}">{{ icon('pencil') }}</a>
                                             {% endif %}
                                         </div>
                                     </td>

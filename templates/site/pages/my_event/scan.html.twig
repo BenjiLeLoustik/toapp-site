@@ -35,7 +35,7 @@
                     }) }}
 
                     <div class="scanner__overlay">
-                        <span class="scanner__overlay-icon" aria-hidden="true"><i data-lucide="camera"></i></span>
+                        <span class="scanner__overlay-icon" aria-hidden="true">{{ icon('camera') }}</span>
                         <p class="scanner__notice"
                            role="status"
                            data-scanner-notice
@@ -54,14 +54,14 @@
                                     aria-label="{{ 'my_event.scan.torch'|trans }}"
                                     title="{{ 'my_event.scan.torch'|trans }}"
                                     hidden>
-                                <i data-lucide="flashlight"></i>
+                                {{ icon('flashlight') }}
                             </button>
                             <button type="button"
                                     class="scanner__control"
                                     data-scanner-stop
                                     aria-label="{{ 'my_event.scan.stop'|trans }}"
                                     title="{{ 'my_event.scan.stop'|trans }}">
-                                <i data-lucide="camera-off"></i>
+                                {{ icon('camera-off') }}
                             </button>
                         </div>
 
@@ -75,7 +75,7 @@
                      data-state="ready"
                      data-error-title="{{ 'my_event.scan.error.title'|trans }}"
                      data-error-message="{{ 'my_event.scan.error.message'|trans }}">
-                    <span class="scanner-result__icon" aria-hidden="true"><i data-lucide="scan-qr-code"></i></span>
+                    <span class="scanner-result__icon" aria-hidden="true">{{ icon('scan-qr-code') }}</span>
                     <span class="scanner-result__body">
                         <strong class="scanner-result__title" data-scanner-title>{{ 'my_event.scan.ready.title'|trans }}</strong>
                         <span class="scanner-result__message" data-scanner-message>{{ 'my_event.scan.ready.message'|trans }}</span>
@@ -129,6 +129,9 @@
 
                     <p class="field__hint" data-scanner-empty {% if entries is not empty %}hidden{% endif %}>{{ 'my_event.scan.entries.empty'|trans }}</p>
 
+                    {% for state, name in {ready: 'scan-qr-code', valid: 'circle-check', already: 'history', error: 'wifi-off', refused: 'circle-x'} %}
+                        <template data-scanner-icon="{{ state }}">{{ icon(name) }}</template>
+                    {% endfor %}
                     <template data-scanner-template>
                         {% include 'site/pages/my_event/_entry.html.twig' with {entry: {}} only %}
                     </template>

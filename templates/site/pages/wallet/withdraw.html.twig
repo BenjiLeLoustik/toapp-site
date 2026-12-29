@@ -56,21 +56,21 @@
 
         {% if not open %}
             <div class="service-empty">
-                <span class="service-empty__icon" aria-hidden="true"><i data-lucide="landmark"></i></span>
+                <span class="service-empty__icon" aria-hidden="true">{{ icon('landmark') }}</span>
                 <p class="service-empty__title">{{ 'wallet.withdraw.closed_title'|trans }}</p>
                 <p>{{ 'wallet.withdraw.closed_text'|trans }}</p>
             </div>
         {% else %}
             {% if not live %}
                 <div class="alert shop-notice" role="status">
-                    <i data-lucide="flask-conical"></i>
+                    {{ icon('flask-conical') }}
                     <p>{{ 'wallet.withdraw.test'|trans }}</p>
                 </div>
             {% endif %}
 
             {% if earnings.held %}
                 <div class="alert shop-notice" role="status">
-                    <i data-lucide="hourglass"></i>
+                    {{ icon('hourglass') }}
                     <p>{{ 'wallet.withdraw.held'|trans({amount: earnings.held|tiko, date: earnings.releaseAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}) }}</p>
                 </div>
             {% endif %}
@@ -110,7 +110,7 @@
                                 {{ 'wallet.withdraw.limits'|trans({minimum: minimum|tiko(trim: true), available: available|tiko}) }}
                                 {% if rate %}{{ 'wallet.withdraw.fee_note'|trans({rate: rate / 100}) }}{% else %}{{ 'wallet.withdraw.value'|trans({amount: unit|tiko(trim: true), value: unit|money(currency, trim: true)}) }}{% endif %}
                             </p>
-                            <button type="submit" class="btn btn--primary"><i data-lucide="send"></i>{{ 'wallet.withdraw.submit'|trans }}</button>
+                            <button type="submit" class="btn btn--primary">{{ icon('send') }}{{ 'wallet.withdraw.submit'|trans }}</button>
                         {{ form_end(view) }}
                     {% endif %}
                 </section>
@@ -133,7 +133,7 @@
                                 <tr>
                                     <td>
                                         <div class="wallet-operation">
-                                            <span class="wallet-operation__icon" aria-hidden="true"><i data-lucide="landmark"></i></span>
+                                            <span class="wallet-operation__icon" aria-hidden="true">{{ icon('landmark') }}</span>
                                             <div class="wallet-operation__body">
                                                 <strong><bdi>{{ withdrawal.tikos|tiko }}</bdi></strong>
                                                 <span>{{ withdrawal.reference }}{% if withdrawal.note %} · {{ withdrawal.note }}{% endif %}</span>
@@ -159,7 +159,7 @@
         <section class="wallet-rules" aria-labelledby="withdraw-rules-title">
             <h2 id="withdraw-rules-title" class="wallet-rules__title">{{ 'wallet.rules.title'|trans }}</h2>
             <ul>
-                {% if delay %}<li><i data-lucide="hourglass"></i>{{ 'wallet.withdraw.rules.delay'|trans({days: delay}) }}</li>{% endif %}
+                {% if delay %}<li>{{ icon('hourglass') }}{{ 'wallet.withdraw.rules.delay'|trans({days: delay}) }}</li>{% endif %}
                 {% for key, icon in {earnings: 'hand-coins', check: 'shield-check', bank: 'landmark', tax: 'file-text'} %}
                     <li>{{ icon(icon) }}{{ ('wallet.withdraw.rules.' ~ key)|trans }}</li>
                 {% endfor %}

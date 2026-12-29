@@ -24,7 +24,7 @@
 
         {% if not page.enabled %}
             <div class="alert article-draft" role="status">
-                <i data-lucide="eye-off"></i>
+                {{ icon('eye-off') }}
                 <p>{{ 'page.hidden'|trans }} <a href="{{ path('admin_page_edit', {id: page.id}) }}">{{ 'page.edit'|trans }}</a></p>
             </div>
         {% endif %}
@@ -60,7 +60,7 @@
                         <h2 id="info-contact-title" class="info-contact__title">{{ 'page.contact.title'|trans }}</h2>
                         <p>{{ 'page.contact.text'|trans }}</p>
                     </div>
-                    <a class="btn btn--primary" href="{{ path('contact_index') }}"><i data-lucide="mail"></i>{{ 'footer.about.contact'|trans }}</a>
+                    <a class="btn btn--primary" href="{{ path('contact_index') }}">{{ icon('mail') }}{{ 'footer.about.contact'|trans }}</a>
                 </aside>
             </div>
         </div>

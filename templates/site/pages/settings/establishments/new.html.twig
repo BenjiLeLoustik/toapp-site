@@ -9,7 +9,7 @@
     {% set view = form.view %}
 
     <div class="alert alert--info pro-notice">
-        <i data-lucide="shield-check"></i>
+        {{ icon('shield-check') }}
         <p>{{ 'establishment.request.notice'|trans({site: website().name}) }}</p>
     </div>
 
@@ -63,7 +63,7 @@
         <footer class="settings-panel__actions">
             <a class="btn btn--secondary" href="{{ path('settings_establishments') }}">{{ 'settings.back'|trans }}</a>
             <button type="submit" class="btn btn--primary">
-                <i data-lucide="send"></i>
+                {{ icon('send') }}
                 {{ 'settings.sections.establishment_new.submit'|trans }}
             </button>
         </footer>

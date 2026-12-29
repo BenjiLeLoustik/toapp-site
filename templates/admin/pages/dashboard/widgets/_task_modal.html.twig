@@ -27,7 +27,7 @@
     {% block actions %}
         <button type="button" class="btn btn--secondary" data-modal-close>{{ 'form.cancel'|trans({}, 'admin_messages') }}</button>
         <button type="submit" class="btn btn--primary" form="{{ id }}-form">
-            <i data-lucide="plus"></i>
+            {{ icon('plus') }}
             {{ 'task.add'|trans({}, 'admin_messages') }}
         </button>
     {% endblock %}

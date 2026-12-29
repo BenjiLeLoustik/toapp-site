@@ -8,7 +8,7 @@
     <article class="event-card">
         <div class="event-card__media">
             <span class="event-card__placeholder" aria-hidden="true">
-                <i data-lucide="image"></i>
+                {{ icon('image') }}
             </span>
 
             {% if event.coverPath %}
@@ -19,7 +19,7 @@
                 <a class="event-card__organizer event-card__organizer--host" href="{{ path('establishment_show', {slug: event.host.slug}) }}" title="{{ event.host.name }}">
                     <span class="event-card__avatar" aria-hidden="true">{% if event.host.logoPath %}<img src="{{ event.host.logoPath }}" alt="">{% else %}{{ icon(event.host.type.icon) }}{% endif %}</span>
                     <span class="sr-only">{{ event.host.name }}</span>
-                    <span class="event-card__verified" aria-hidden="true"><i data-lucide="badge-check"></i></span>
+                    <span class="event-card__verified" aria-hidden="true">{{ icon('badge-check') }}</span>
                 </a>
             {% else %}
                 <a class="event-card__organizer" href="{{ path('profile_show', {publicId: event.organizer.publicId}) }}" title="{{ organizer_name }}">
@@ -30,7 +30,7 @@
             {% endif %}
 
             {% if event.boosted %}
-                <span class="event-card__sponsored" title="{{ 'event.card.sponsored_help'|trans }}"><i data-lucide="rocket"></i>{{ 'event.card.sponsored'|trans }}</span>
+                <span class="event-card__sponsored" title="{{ 'event.card.sponsored_help'|trans }}">{{ icon('rocket') }}{{ 'event.card.sponsored'|trans }}</span>
             {% endif %}
 
             <span class="event-card__category">{{ event.category.translate.name }}</span>
@@ -46,7 +46,7 @@
             <p class="event-card__description">{{ event.description }}</p>
 
             <p class="event-card__location">
-                <i data-lucide="map-pin"></i>
+                {{ icon('map-pin') }}
                 <span class="event-card__place">
                     {{- event.cityName -}}
                     <span class="event-card__country">, {{ event.countryCode }}</span>
@@ -58,7 +58,7 @@
 
             {% if event.series %}
                 <p class="event-card__dates">
-                    <i data-lucide="repeat"></i>
+                    {{ icon('repeat') }}
                     {{ 'event.card.series'|trans({date: event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'none')}) }}
                 </p>
             {% endif %}

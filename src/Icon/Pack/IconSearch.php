@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Icon\Pack;
 
 use App\Entity\WebsiteIconPack;
-use App\Icon\Enum\IconPack;
 use App\Icon\IconRenderer;
 use App\Repository\WebsiteIconPackRepository;
 use App\Shared\Exception\NotFoundException;
@@ -31,7 +30,6 @@ class IconSearch
         return array_values(array_filter(
             $this->packs->findEnabled(),
             fn (WebsiteIconPack $pack): bool => $pack->isInstalled()
-                || !(IconPack::tryFrom($pack->getSlug())?->isStored() ?? false)
                 || $this->icons->builder($pack->getSlug())->search([], 1)['total'] > 0,
         ));
     }

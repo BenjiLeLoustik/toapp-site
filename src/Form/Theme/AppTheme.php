@@ -4,12 +4,19 @@ declare(strict_types=1);
 
 namespace App\Form\Theme;
 
+use App\Icon\Enum\Icon;
+use App\Icon\IconRenderer;
 use NeoPHP\Component\Form\Model\FormView;
 use NeoPHP\Component\Form\Renderer\FormRenderer;
 use NeoPHP\Component\Form\Theme\DefaultTheme;
 
 class AppTheme extends DefaultTheme
 {
+    public function __construct(
+        private IconRenderer $icons,
+    ) {
+    }
+
     public function formRow(FormView $view, array $vars, FormRenderer $renderer): string
     {
         $widgetVars = $this->rowWidgetVars($vars);
@@ -93,7 +100,7 @@ class AppTheme extends DefaultTheme
         }
 
         if ($view->parent === null) {
-            $html = '<div class="alert alert--danger" role="alert"><i data-lucide="circle-alert"></i><div>';
+            $html = '<div class="alert alert--danger" role="alert">' . $this->icons->render(Icon::CircleAlert) . '<div>';
 
             foreach ($errors as $error) {
                 $html .= '<p>' . $this->e($error) . '</p>';

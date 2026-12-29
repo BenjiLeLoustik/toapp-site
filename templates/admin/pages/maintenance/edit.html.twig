@@ -11,5 +11,5 @@
 {% block fields %}{% include 'admin/pages/maintenance/_settings.html.twig' with {view: view} only %}{% endblock %}
 
 {% block after %}
-    <p class="admin-note"><i data-lucide="network"></i>{{ 'maintenance.client_ip'|trans({ip: clientIp ?? '—'}, 'admin_messages') }}</p>
+    <p class="admin-note">{{ icon('network') }}{{ 'maintenance.client_ip'|trans({ip: clientIp ?? '—'}, 'admin_messages') }}</p>
 {% endblock %}

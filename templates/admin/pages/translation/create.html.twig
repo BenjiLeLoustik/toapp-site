@@ -8,6 +8,6 @@
 {% set back = path('admin_translation_index') %}
 
 {% block fields %}
-    <p class="admin-note"><i data-lucide="languages"></i>{{ 'translation.create.lead'|trans({locale: locale|upper}, 'admin_messages') }}</p>
+    <p class="admin-note">{{ icon('languages') }}{{ 'translation.create.lead'|trans({locale: locale|upper}, 'admin_messages') }}</p>
     {{ field.rows(view) }}
 {% endblock %}

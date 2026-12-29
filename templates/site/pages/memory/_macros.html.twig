@@ -23,7 +23,7 @@
                     aria-label="{{ ('memory.menu.' ~ kind)|trans }}"
                     title="{{ ('memory.menu.' ~ kind)|trans }}"
                     data-dropdown-toggle>
-                <i data-lucide="ellipsis"></i>
+                {{ icon('ellipsis') }}
             </button>
 
             <div class="dropdown__menu memory-menu__panel" id="{{ id }}" hidden data-dropdown-menu>
@@ -31,7 +31,7 @@
                     {% if reportable %}
                         <li>
                             <button type="button" class="dropdown__item" data-modal-open="memory-report-modal" data-modal-field="target" data-modal-value="{{ target }}">
-                                <i data-lucide="flag"></i>
+                                {{ icon('flag') }}
                                 {{ ('memory.menu.report_' ~ kind)|trans }}
                             </button>
                         </li>
@@ -39,7 +39,7 @@
                     {% if removable %}
                         <li>
                             <button type="button" class="dropdown__item dropdown__item--danger" data-modal-open="memory-remove-modal" data-modal-field="target" data-modal-value="{{ target }}">
-                                <i data-lucide="trash-2"></i>
+                                {{ icon('trash-2') }}
                                 {{ ('memory.menu.remove_' ~ kind)|trans }}
                             </button>
                         </li>
@@ -67,7 +67,7 @@
                       aria-label="{{ 'memory.comment.placeholder'|trans }}"
                       data-memory-autogrow></textarea>
             <button type="submit" class="memory-comment-form__send" aria-label="{{ 'memory.comment.send'|trans }}" title="{{ 'memory.comment.send'|trans }}">
-                <i data-lucide="send-horizontal"></i>
+                {{ icon('send-horizontal') }}
             </button>
         </div>
     </form>

@@ -40,14 +40,14 @@
 
         {% if texts.notice and open %}
             <div class="alert shop-notice">
-                <i data-lucide="megaphone"></i>
+                {{ icon('megaphone') }}
                 <p>{{ texts.notice|nl2br }}</p>
             </div>
         {% endif %}
 
         {% if not open %}
             <div class="service-empty">
-                <span class="service-empty__icon" aria-hidden="true"><i data-lucide="store"></i></span>
+                <span class="service-empty__icon" aria-hidden="true">{{ icon('store') }}</span>
                 <p class="service-empty__title">{{ 'wallet.shop.closed_title'|trans }}</p>
                 <p>{{ texts.closed|nl2br }}</p>
             </div>
@@ -97,7 +97,7 @@
             </ul>
         {% else %}
             <div class="service-empty">
-                <span class="service-empty__icon" aria-hidden="true"><i data-lucide="store"></i></span>
+                <span class="service-empty__icon" aria-hidden="true">{{ icon('store') }}</span>
                 <p class="service-empty__title">{{ 'wallet.shop.empty'|trans }}</p>
                 <p>{{ 'wallet.shop.empty_text'|trans }}</p>
             </div>
@@ -106,10 +106,10 @@
         <section class="wallet-rules" aria-labelledby="shop-rules-title">
             <h2 id="shop-rules-title" class="wallet-rules__title">{{ 'wallet.rules.title'|trans }}</h2>
             <ul>
-                <li><i data-lucide="coins"></i>{{ 'wallet.shop.rules.value'|trans({amount: unit|tiko(trim: true), value: unit|money(currency, trim: true)}) }}</li>
-                {% if payable %}<li><i data-lucide="credit-card"></i>{{ 'wallet.shop.rules.payment'|trans }}</li>{% endif %}
-                <li><i data-lucide="ticket"></i>{{ 'wallet.shop.rules.use'|trans }}</li>
-                <li><i data-lucide="lock"></i>{{ 'wallet.rules.personal'|trans }}</li>
+                <li>{{ icon('coins') }}{{ 'wallet.shop.rules.value'|trans({amount: unit|tiko(trim: true), value: unit|money(currency, trim: true)}) }}</li>
+                {% if payable %}<li>{{ icon('credit-card') }}{{ 'wallet.shop.rules.payment'|trans }}</li>{% endif %}
+                <li>{{ icon('ticket') }}{{ 'wallet.shop.rules.use'|trans }}</li>
+                <li>{{ icon('lock') }}{{ 'wallet.rules.personal'|trans }}</li>
             </ul>
         </section>
     </div>

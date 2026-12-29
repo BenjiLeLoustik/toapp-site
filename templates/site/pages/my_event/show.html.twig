@@ -29,25 +29,25 @@
 
             <div class="my-event-actions">
                 <a class="btn btn--secondary" href="{{ path('event_show', {slug: event.slug}) }}">
-                    <i data-lucide="eye"></i>
+                    {{ icon('eye') }}
                     {{ 'my_event.manage.view'|trans }}
                 </a>
                 {% if memberRole.owner %}
                     <form method="post" action="{{ path('my_event_duplicate', {slug: event.slug}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token(duplicateCsrfId) }}">
                         <button type="submit" class="btn btn--secondary" title="{{ 'my_event.manage.duplicate_help'|trans }}">
-                            <i data-lucide="copy"></i>
+                            {{ icon('copy') }}
                             {{ 'my_event.manage.duplicate'|trans }}
                         </button>
                     </form>
                 {% endif %}
                 {% if not event.cancelled %}
                     <a class="btn btn--secondary" href="{{ path('my_event_edit', {slug: event.slug, step: 1}) }}">
-                        <i data-lucide="pencil"></i>
+                        {{ icon('pencil') }}
                         {{ 'my_event.manage.edit'|trans }}
                     </a>
                     <a class="btn btn--primary" href="{{ path('event_attendance_scan', {slug: event.slug}) }}">
-                        <i data-lucide="scan-qr-code"></i>
+                        {{ icon('scan-qr-code') }}
                         {{ 'my_event.manage.scan'|trans }}
                     </a>
                 {% endif %}
@@ -58,7 +58,7 @@
 
         {% if event.cancelled %}
             <div class="alert alert--danger">
-                <i data-lucide="circle-alert"></i>
+                {{ icon('circle-alert') }}
                 <p>{{ 'my_event.manage.cancelled'|trans }}</p>
             </div>
         {% endif %}
@@ -172,7 +172,7 @@
                     <div class="my-event-section__tools">
                         {{ search.field('participant-search', 'participant-list', 'my_event.manage.participants.search'|trans) }}
                         <a class="btn btn--secondary" href="{{ path('event_attendance_export', {slug: event.slug}) }}" download>
-                            <i data-lucide="download"></i>
+                            {{ icon('download') }}
                             {{ 'my_event.manage.export'|trans }}
                         </a>
                     </div>
@@ -224,13 +224,13 @@
 
                                             {% if participant.checkedIn %}
                                                 <span class="my-event-entry__time">
-                                                    <i data-lucide="circle-check"></i>
+                                                    {{ icon('circle-check') }}
                                                     {{ participant.checkedInAt|format_datetime(dateStyle: 'short', timeStyle: 'short') }}
                                                 </span>
                                                 {% if not event.cancelled %}
                                                     {% set label = 'my_event.manage.participants.check_out'|trans({name: participant.fullName}) %}
                                                     <button type="submit" class="btn btn--ghost btn--sm btn--icon" aria-label="{{ label }}" title="{{ label }}">
-                                                        <i data-lucide="undo-2"></i>
+                                                        {{ icon('undo-2') }}
                                                     </button>
                                                 {% endif %}
                                             {% elseif not event.cancelled %}

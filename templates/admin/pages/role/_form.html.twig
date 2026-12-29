@@ -22,7 +22,7 @@
         </div>
 
         {% if view.children.name is defined %}
-            <p class="admin-note"><i data-lucide="languages"></i>{{ 'content.source'|trans({locale: locale.nativeName}, 'admin_messages') }}</p>
+            <p class="admin-note">{{ icon('languages') }}{{ 'content.source'|trans({locale: locale.nativeName}, 'admin_messages') }}</p>
             <div class="role-form__columns">
                 {{ field.row(view.name) }}
                 {{ field.row(view.icon) }}
@@ -37,7 +37,7 @@
             <div class="role-colors">
                 {% for name, value in colors %}
                     {% set label = ('role.colors.' ~ name)|trans({}, 'admin_messages') %}
-                    <button type="button" class="role-color" style="--role-color: {{ value }}" aria-label="{{ label }}" title="{{ label }}" aria-pressed="{{ value == view.color.vars.value ? 'true' : 'false' }}" data-role-color="{{ value }}"><i data-lucide="check"></i></button>
+                    <button type="button" class="role-color" style="--role-color: {{ value }}" aria-label="{{ label }}" title="{{ label }}" aria-pressed="{{ value == view.color.vars.value ? 'true' : 'false' }}" data-role-color="{{ value }}">{{ icon('check') }}</button>
                 {% endfor %}
                 <span class="role-colors__custom">
                     <input id="{{ view.color.vars.id }}" type="color" name="{{ view.color.vars.full_name }}" value="{{ view.color.vars.value }}" autocomplete="off" {% if view.color.vars.errors is not empty %}aria-invalid="true"{% endif %}>
@@ -53,7 +53,7 @@
         <h2 id="role-access-title" class="admin-card__title">{{ 'role.form.access'|trans({}, 'admin_messages') }}</h2>
 
         <label class="role-permission role-permission--full">
-            <span class="role-permission__icon" aria-hidden="true"><i data-lucide="shield-check"></i></span>
+            <span class="role-permission__icon" aria-hidden="true">{{ icon('shield-check') }}</span>
             <span class="role-permission__body">
                 <span class="role-permission__label">{{ 'fields.fullAccess'|trans({}, 'admin_messages') }}</span>
                 <span class="role-permission__description">{{ 'fields.fullAccess_help'|trans({}, 'admin_messages') }}</span>

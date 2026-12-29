@@ -1,4 +1,3 @@
-import LucideIcon from '@helper/LucideIcon';
 import Text from '@helper/Text';
 import Modal from '@core/shared/Modal';
 import ModalSteps from '@core/shared/ModalSteps';
@@ -104,8 +103,6 @@ const COMPONENTS = [
 
 const boot = () => {
     Text.render(document);
-    LucideIcon.render(document);
-    LucideIcon.observe(document.body);
     COMPONENTS.forEach((component) => component.mount(document));
 }
 

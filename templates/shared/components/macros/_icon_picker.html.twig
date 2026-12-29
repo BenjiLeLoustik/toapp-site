@@ -1,5 +1,5 @@
 {% macro control(id, invalid = false, value = null) %}
-    {% if ':' in (value ?? '') and '<' not in value %}<template data-icon-picker-current>{{ icon(value) }}</template>{% endif %}
+    {% if value and '<' not in value %}<template data-icon-picker-current>{{ icon(value) }}</template>{% endif %}
     <div class="search-select">
         <button type="button"
                 id="{{ id }}_toggle"
@@ -14,7 +14,7 @@
                 <span class="icon-picker__preview" data-icon-picker-preview></span>
                 <span id="{{ id }}_value" class="search-select__value" data-search-select-value></span>
             </span>
-            <i data-lucide="chevron-down"></i>
+            {{ icon('chevron-down') }}
         </button>
 
         <div id="{{ id }}_panel" class="search-select__panel" data-search-select-panel hidden>
@@ -24,7 +24,7 @@
             </label>
 
             <div class="search-select__search">
-                <i data-lucide="search"></i>
+                {{ icon('search') }}
                 <input type="text"
                        role="combobox"
                        autocomplete="off"
@@ -59,7 +59,7 @@
     <div class="field" {{ _self.attributes() }} {% if default %}data-default="{{ default }}"{% endif %}>
         {{ form_label(field) }}
         {{ form_widget(field, {attr: {class: 'input', 'data-search-select-native': ''}}) }}
-        {{ _self.control(field.vars.id, field.vars.errors is not empty, field.vars.value) }}
+        {{ _self.control(field.vars.id, field.vars.errors is not empty, field.vars.value ?: default) }}
         {{ form_errors(field) }}
     </div>
 

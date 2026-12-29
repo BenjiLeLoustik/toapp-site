@@ -12,7 +12,7 @@
 
         <form class="search-field admin-search__field" role="search" method="get" action="{{ path('admin_search_index') }}">
             <label class="sr-only" for="admin-search-page">{{ 'search.label'|trans({}, 'admin_messages') }}</label>
-            <i data-lucide="search"></i>
+            {{ icon('search') }}
             <input id="admin-search-page" class="search-field__input" type="search" name="q" value="{{ query }}" placeholder="{{ 'search.placeholder'|trans({}, 'admin_messages') }}" autocomplete="off" autofocus>
         </form>
 

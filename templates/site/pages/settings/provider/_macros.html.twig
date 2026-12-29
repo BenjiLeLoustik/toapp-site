@@ -28,7 +28,7 @@
             <div class="choice-grid__tools">
             {% if choices|length > limit %}
                 <div class="search-field choice-grid__search" data-choice-tools hidden>
-                    <i data-lucide="search"></i>
+                    {{ icon('search') }}
                     <input type="search" class="search-field__input" placeholder="{{ 'provider.fields.categories_search'|trans }}" aria-label="{{ 'provider.fields.categories_search'|trans }}" aria-controls="{{ id }}_choices" autocomplete="off" data-choice-search>
                 </div>
             {% endif %}
@@ -56,8 +56,8 @@
             {% if choices|length > limit %}
                 <p class="choice-grid__empty" role="status" data-choice-empty hidden>{{ 'provider.fields.categories_none'|trans }}</p>
                 <button type="button" class="btn btn--secondary btn--sm choice-grid__toggle" aria-expanded="false" aria-controls="{{ id }}_choices" data-choice-toggle hidden>
-                    <span class="choice-grid__state" data-choice-more>{{ 'provider.fields.categories_more'|trans }} (<span data-choice-count></span>)<i data-lucide="chevron-down"></i></span>
-                    <span class="choice-grid__state" data-choice-less hidden>{{ 'provider.fields.categories_less'|trans }}<i data-lucide="chevron-up"></i></span>
+                    <span class="choice-grid__state" data-choice-more>{{ 'provider.fields.categories_more'|trans }} (<span data-choice-count></span>){{ icon('chevron-down') }}</span>
+                    <span class="choice-grid__state" data-choice-less hidden>{{ 'provider.fields.categories_less'|trans }}{{ icon('chevron-up') }}</span>
                 </button>
             {% endif %}
 

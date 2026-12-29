@@ -8,16 +8,16 @@
 
 {% block actions %}
     <a class="btn btn--secondary" href="{{ path('admin_city_images', {id: city.id}) }}">
-        <i data-lucide="images"></i>
+        {{ icon('images') }}
         {{ 'city.image.search'|trans({}, 'admin_messages') }}
     </a>
 {% endblock %}
 
 {% block fields %}
-    <p class="admin-note"><i data-lucide="map-pin"></i>{{ city.area ? city.area ~ ', ' }}{{ city.countryCode|country_name }}</p>
+    <p class="admin-note">{{ icon('map-pin') }}{{ city.area ? city.area ~ ', ' }}{{ city.countryCode|country_name }}</p>
     {{ field.image(view.image, city.imagePath, view.removeImage) }}
     {% if city.imageSource %}
-        <p class="admin-note"><i data-lucide="copyright"></i><span>{{ 'city.image.credit'|trans({}, 'admin_messages') }} <a href="{{ city.imageSource }}" target="_blank" rel="noopener">{{ [city.imageAuthor, city.imageLicense]|filter(value => value)|join(', ') ?: 'Wikimedia Commons' }}</a></span></p>
+        <p class="admin-note">{{ icon('copyright') }}<span>{{ 'city.image.credit'|trans({}, 'admin_messages') }} <a href="{{ city.imageSource }}" target="_blank" rel="noopener">{{ [city.imageAuthor, city.imageLicense]|filter(value => value)|join(', ') ?: 'Wikimedia Commons' }}</a></span></p>
     {% endif %}
     {{ field.row(view.featured) }}
 {% endblock %}

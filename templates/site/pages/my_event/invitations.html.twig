@@ -30,7 +30,7 @@
 
         {% if event.access.value != 'invitation' %}
             <div class="alert alert--danger">
-                <i data-lucide="circle-alert"></i>
+                {{ icon('circle-alert') }}
                 <p>{{ 'my_event.invitation.other_access'|trans }}</p>
             </div>
         {% endif %}
@@ -43,7 +43,7 @@
                     {{ form_errors(view) }}
                     {{ form_row(view.emails, {attr: {class: 'input--textarea', placeholder: 'my_event.invitation.emails_placeholder'|trans}}) }}
                     <button type="submit" class="btn btn--primary">
-                        <i data-lucide="send"></i>
+                        {{ icon('send') }}
                         {{ 'my_event.invitation.submit'|trans }}
                     </button>
                 {{ form_end(view) }}
@@ -95,7 +95,7 @@
                                                 <form method="post" action="{{ path('event_invitation_remove', {slug: event.slug, id: invitation.id}) }}">
                                                     <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
                                                     <button type="submit" class="btn btn--ghost btn--sm btn--icon my-event__remove" aria-label="{{ label }}" title="{{ label }}">
-                                                        <i data-lucide="trash-2"></i>
+                                                        {{ icon('trash-2') }}
                                                     </button>
                                                 </form>
                                             {% endif %}

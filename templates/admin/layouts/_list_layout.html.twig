@@ -25,7 +25,7 @@
                 {% block actions %}
                     {% if create is defined %}
                         <a class="btn btn--primary" href="{{ path(create) }}">
-                            <i data-lucide="plus"></i>
+                            {{ icon('plus') }}
                             {{ (resource ~ '.index.create')|trans({}, 'admin_messages') }}
                         </a>
                     {% endif %}

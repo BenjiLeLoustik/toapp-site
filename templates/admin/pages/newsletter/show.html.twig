@@ -52,8 +52,8 @@
                      }|json_encode }}">
                 <div class="country-progress__head">
                     <h2 id="sending-title" class="admin-card__title">{{ 'newsletter.sending_state.title'|trans({}, 'admin_messages') }}</h2>
-                    <button type="button" class="btn btn--primary btn--sm" data-sending-start><i data-lucide="play"></i>{{ 'newsletter.sending_state.resume'|trans({}, 'admin_messages') }}</button>
-                    <button type="button" class="btn btn--secondary btn--sm" data-sending-pause hidden><i data-lucide="pause"></i>{{ 'newsletter.sending_state.pause'|trans({}, 'admin_messages') }}</button>
+                    <button type="button" class="btn btn--primary btn--sm" data-sending-start>{{ icon('play') }}{{ 'newsletter.sending_state.resume'|trans({}, 'admin_messages') }}</button>
+                    <button type="button" class="btn btn--secondary btn--sm" data-sending-pause hidden>{{ icon('pause') }}{{ 'newsletter.sending_state.pause'|trans({}, 'admin_messages') }}</button>
                 </div>
                 <progress class="country-progress__bar" value="{{ progress.percent }}" max="100" aria-labelledby="sending-title" data-sending-bar></progress>
                 <p class="country-progress__status">
@@ -139,7 +139,7 @@
                         <form method="post" action="{{ path('admin_newsletter_test', {id: newsletter.id}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
                             <input type="hidden" name="locale" value="{{ locale.code }}">
-                            <button type="submit" class="btn btn--secondary newsletter-action"><i data-lucide="flask-conical"></i>{{ 'newsletter.test.submit'|trans({}, 'admin_messages') }}</button>
+                            <button type="submit" class="btn btn--secondary newsletter-action">{{ icon('flask-conical') }}{{ 'newsletter.test.submit'|trans({}, 'admin_messages') }}</button>
                         </form>
                     </section>
                 </aside>

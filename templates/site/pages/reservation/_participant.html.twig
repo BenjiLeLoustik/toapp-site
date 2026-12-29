@@ -5,7 +5,7 @@
     <article class="booking-participant" data-booking-participant data-booking-index="{{ participant.vars.name }}">
         <header class="booking-participant__head">
             <h3 class="booking-participant__title">
-                <span class="booking-participant__icon" aria-hidden="true"><i data-lucide="user"></i></span>
+                <span class="booking-participant__icon" aria-hidden="true">{{ icon('user') }}</span>
                 <span>{{ 'reservation.participants.label'|trans }} <span data-booking-number>{{ number }}</span></span>
             </h3>
 
@@ -14,7 +14,7 @@
                     data-booking-remove
                     aria-label="{{ 'reservation.participants.remove'|trans }}"
                     title="{{ 'reservation.participants.remove'|trans }}">
-                <i data-lucide="trash-2"></i>
+                {{ icon('trash-2') }}
             </button>
         </header>
 
@@ -42,7 +42,7 @@
                                    value="{{ choice.value }}"
                                    data-booking-extra
                                    {% if choice.value in extras.vars.value %}checked{% endif %}>
-                            <i data-lucide="check" class="booking-chip__check"></i>
+                            {{ icon('check', {class: 'booking-chip__check'}) }}
                             <span>{{ choice.label }}</span>
                             <span class="booking-chip__price">+ {{ prices['option-' ~ choice.value]|event_price(event) }}</span>
                         </label>

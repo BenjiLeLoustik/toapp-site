@@ -132,7 +132,7 @@ class IconPackDownloader
         foreach ($data['icons'] as $name => $icon) {
             $name = (string) $name;
 
-            if (!is_array($icon) || ($icon['hidden'] ?? false) || !$this->accepts($slug, $name)) {
+            if (!is_array($icon) || !$this->accepts($slug, $name)) {
                 continue;
             }
 

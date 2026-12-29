@@ -19,7 +19,7 @@
                  data-enable="{{ 'settings.push.enable'|trans }}"
                  data-disable="{{ 'settings.push.disable'|trans }}"
                  data-failed="{{ 'settings.push.failed'|trans }}">
-                <span class="settings-toggle__icon" aria-hidden="true"><i data-lucide="smartphone"></i></span>
+                <span class="settings-toggle__icon" aria-hidden="true">{{ icon('smartphone') }}</span>
                 <div class="settings-toggle__body" role="status">
                     {% for state in ['on', 'off', 'denied', 'install', 'unsupported'] %}
                         <p data-push-state="{{ state }}" hidden>

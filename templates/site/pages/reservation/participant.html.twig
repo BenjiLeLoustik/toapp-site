@@ -43,12 +43,12 @@
 
                 <footer class="event-form__actions">
                     <a class="btn btn--secondary" href="{{ reservation_url }}">
-                        <i data-lucide="arrow-left"></i>
+                        {{ icon('arrow-left') }}
                         {{ 'reservation.cancel.keep'|trans }}
                     </a>
 
                     <button type="submit" class="btn btn--primary">
-                        <i data-lucide="check"></i>
+                        {{ icon('check') }}
                         {{ 'reservation.participant.submit'|trans }}
                     </button>
                 </footer>

@@ -74,7 +74,7 @@
                             </div>
                         {% endif %}
                         {% if report.hasMemoryContent %}
-                            <a class="btn btn--secondary btn--sm" href="{{ report.memoryUrl }}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>{{ 'member_report.show.memory_open'|trans({}, 'admin_messages') }}</a>
+                            <a class="btn btn--secondary btn--sm" href="{{ report.memoryUrl }}" target="_blank" rel="noopener">{{ icon('external-link') }}{{ 'member_report.show.memory_open'|trans({}, 'admin_messages') }}</a>
                         {% else %}
                             <p class="stat-empty">{{ 'member_report.show.memory_deleted'|trans({}, 'admin_messages') }}</p>
                         {% endif %}
@@ -108,8 +108,8 @@
                             {% endfor %}
 
                             <div class="report-submit">
-                                <button type="submit" class="btn btn--secondary" formaction="{{ path('admin_member_report_dismiss', {id: report.id}) }}"><i data-lucide="x"></i>{{ 'member_report.actions.dismiss'|trans({}, 'admin_messages') }}</button>
-                                <button type="submit" class="btn btn--primary"><i data-lucide="gavel"></i>{{ 'member_report.actions.handle'|trans({}, 'admin_messages') }}</button>
+                                <button type="submit" class="btn btn--secondary" formaction="{{ path('admin_member_report_dismiss', {id: report.id}) }}">{{ icon('x') }}{{ 'member_report.actions.dismiss'|trans({}, 'admin_messages') }}</button>
+                                <button type="submit" class="btn btn--primary">{{ icon('gavel') }}{{ 'member_report.actions.handle'|trans({}, 'admin_messages') }}</button>
                             </div>
                         </form>
                     {% endif %}

@@ -8,32 +8,30 @@ use App\Entity\WebsiteIcon;
 use App\Icon\Enum\IconPack;
 use App\Icon\IconLibrary;
 
-abstract class AbstractStoredIconBuilder extends AbstractSvgIconBuilder
+class CustomIconBuilder extends AbstractSvgIconBuilder
 {
     public function __construct(
         private IconLibrary $library,
     ) {
     }
 
-    abstract protected function source(): IconPack;
-
     public function pack(): string
     {
-        return $this->source()->value;
+        return IconPack::Custom->value;
     }
 
     public function build(string $name, array $attributes = []): ?string
     {
-        $icon = $this->library->find($this->source(), $name);
+        $icon = $this->library->find($name);
 
-        return $icon === null ? null : $this->markup($icon->getSvg(), $attributes);
+        return $icon === null ? null : $this->markup($icon->getSvg(), $attributes, $name);
     }
 
     public function search(array $words, int $limit): array
     {
         return $this->filter(array_map(
             fn (WebsiteIcon $icon): array => $this->entry($icon->getSlug(), $icon->getName(), $icon->getSvg()),
-            $this->library->all($this->source()),
+            $this->library->all(),
         ), $words, $limit);
     }
 }

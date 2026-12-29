@@ -63,7 +63,7 @@
                     <label class="settings-cover__banner" data-component="image-preview">
                         {{ form_widget(view.cover, {attr: {class: 'sr-only', 'data-image-preview-input': '', 'aria-label': 'establishment.fields.cover'|trans}}) }}
                         <img src="{{ establishment.coverPath ?? '' }}" alt="" data-image-preview-image {% if not establishment.coverPath %}hidden{% endif %}>
-                        <span class="settings-cover__change"><i data-lucide="camera"></i>{{ 'establishment.fields.change_cover'|trans }}</span>
+                        <span class="settings-cover__change">{{ icon('camera') }}{{ 'establishment.fields.change_cover'|trans }}</span>
                     </label>
 
                     <div class="settings-cover__body">
@@ -73,7 +73,7 @@
                                 <img src="{{ establishment.logoPath ?? '' }}" alt="" data-image-preview-image {% if not establishment.logoPath %}hidden{% endif %}>
                                 <span data-image-preview-placeholder {% if establishment.logoPath %}hidden{% endif %}>{{ icon(establishment.type.icon) }}</span>
                             </span>
-                            <span class="settings-cover__badge" aria-hidden="true"><i data-lucide="camera"></i></span>
+                            <span class="settings-cover__badge" aria-hidden="true">{{ icon('camera') }}</span>
                         </label>
 
                         <div class="settings-cover__identity">
@@ -88,7 +88,7 @@
                                     {% if path %}
                                         <label class="settings-remove">
                                             {{ form_widget(remove) }}
-                                            <i data-lucide="trash-2"></i>
+                                            {{ icon('trash-2') }}
                                             {{ remove.vars.label|trans }}
                                         </label>
                                     {% endif %}
@@ -228,7 +228,7 @@
                     </div>
 
                     <p class="event-form__empty" data-collection-empty {% if view.hours|length > 0 %}hidden{% endif %}>
-                        <i data-lucide="clock"></i>
+                        {{ icon('clock') }}
                         {{ 'establishment.hours.empty'|trans }}
                     </p>
 
@@ -237,13 +237,13 @@
                     </template>
 
                     <button type="button" class="booking-add" data-collection-add>
-                        <i data-lucide="plus"></i>
+                        {{ icon('plus') }}
                         {{ 'establishment.hours.add'|trans }}
                     </button>
 
                     {% do view.hours.setRendered %}
 
-                    <p class="field__hint pro-section__tip"><i data-lucide="moon"></i>{{ 'establishment.hours.tip'|trans }}</p>
+                    <p class="field__hint pro-section__tip">{{ icon('moon') }}{{ 'establishment.hours.tip'|trans }}</p>
                 </section>
 
                 <section class="settings-card">
@@ -269,7 +269,7 @@
                     </div>
 
                     <p class="event-form__empty" data-collection-empty {% if view.prices|length > 0 %}hidden{% endif %}>
-                        <i data-lucide="receipt"></i>
+                        {{ icon('receipt') }}
                         {{ 'establishment.prices.empty'|trans }}
                     </p>
 
@@ -278,7 +278,7 @@
                     </template>
 
                     <button type="button" class="booking-add" data-collection-add>
-                        <i data-lucide="plus"></i>
+                        {{ icon('plus') }}
                         {{ 'establishment.prices.add'|trans }}
                     </button>
 

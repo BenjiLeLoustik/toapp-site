@@ -1,5 +1,4 @@
 import CookieConsent from '@core/website/CookieConsent';
-import LucideIcon from '@helper/LucideIcon';
 
 export default class EventMap {
     static SELECTOR = '[data-component="event-map"]';
@@ -71,7 +70,6 @@ export default class EventMap {
         }).addTo(this.map);
 
         this.element.classList.add(EventMap.LOADED_CLASS);
-        LucideIcon.render(this.element);
         window.requestAnimationFrame(() => this.map.invalidateSize());
     }
 }

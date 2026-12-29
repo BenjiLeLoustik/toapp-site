@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Icon;
 
 use App\Entity\WebsiteIcon;
-use App\Icon\Enum\IconPack;
 use App\Repository\WebsiteIconRepository;
 
 class IconLibrary
@@ -17,14 +16,14 @@ class IconLibrary
     ) {
     }
 
-    public function find(IconPack $pack, string $slug): ?WebsiteIcon
+    public function find(string $slug): ?WebsiteIcon
     {
-        return $this->load()[$pack->value][$slug] ?? null;
+        return $this->load()[$slug] ?? null;
     }
 
-    public function all(IconPack $pack): array
+    public function all(): array
     {
-        return array_values($this->load()[$pack->value] ?? []);
+        return array_values($this->load());
     }
 
     private function load(): array
@@ -33,7 +32,7 @@ class IconLibrary
             $this->icons = [];
 
             foreach ($this->repository->findAllForAdmin() as $icon) {
-                $this->icons[$icon->getPack()->value][$icon->getSlug()] = $icon;
+                $this->icons[$icon->getSlug()] = $icon;
             }
         }
 

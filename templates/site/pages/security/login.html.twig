@@ -19,14 +19,14 @@
 
             {% for message in app.flashes('success') %}
                 <div class="alert alert--success" role="status">
-                    <i data-lucide="circle-check"></i>
+                    {{ icon('circle-check') }}
                     <p>{{ message|trans }}</p>
                 </div>
             {% endfor %}
 
             {% if error %}
                 <div class="alert alert--danger" role="alert">
-                    <i data-lucide="circle-alert"></i>
+                    {{ icon('circle-alert') }}
                     <p>{{ error }}</p>
                 </div>
             {% endif %}

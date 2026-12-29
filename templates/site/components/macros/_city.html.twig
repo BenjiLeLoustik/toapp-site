@@ -1,7 +1,7 @@
 {% macro card(city, count = null) %}
     <a class="city-card" href="{{ path('city_show', {country: city.countryCode|lower, slug: city.slug}) }}">
         <span class="city-card__placeholder" aria-hidden="true">
-            <i data-lucide="image"></i>
+            {{ icon('image') }}
         </span>
 
         {% if city.imagePath %}

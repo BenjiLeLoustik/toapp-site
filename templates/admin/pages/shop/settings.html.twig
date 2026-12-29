@@ -10,7 +10,7 @@
 {% block actions %}
     {% if is_granted('admin.tiko_packs') %}
         <a class="btn btn--secondary" href="{{ path('admin_tiko_pack_index') }}">
-            <i data-lucide="shopping-bag"></i>
+            {{ icon('shopping-bag') }}
             {{ 'shop.index.packs'|trans({}, 'admin_messages') }}
         </a>
     {% endif %}
@@ -69,14 +69,14 @@
             <code class="wrap-anywhere">{{ events|join(', ') }}</code>
         </div>
 
-        <p class="admin-note"><i data-lucide="info"></i>{{ 'shop.payment.help'|trans({}, 'admin_messages') }}</p>
+        <p class="admin-note">{{ icon('info') }}{{ 'shop.payment.help'|trans({}, 'admin_messages') }}</p>
     </section>
 
     <section class="admin-card" aria-labelledby="shop-boosts-title">
         <h2 id="shop-boosts-title" class="admin-card__title">{{ 'shop.boosts.title'|trans({}, 'admin_messages') }}</h2>
         {{ field.row(view.boostsOpen) }}
         {% if is_granted('admin.boost_offers') %}
-            <p class="admin-note"><i data-lucide="info"></i><span>{{ 'shop.boosts.help'|trans({}, 'admin_messages') }} <a href="{{ path('admin_offer_index') }}">{{ 'offer.index.title'|trans({}, 'admin_messages') }}</a></span></p>
+            <p class="admin-note">{{ icon('info') }}<span>{{ 'shop.boosts.help'|trans({}, 'admin_messages') }} <a href="{{ path('admin_offer_index') }}">{{ 'offer.index.title'|trans({}, 'admin_messages') }}</a></span></p>
         {% endif %}
     </section>
 
@@ -88,6 +88,6 @@
             {{ field.row(view.withdrawalFee) }}
             {{ field.row(view.withdrawalDelay) }}
         </div>
-        <p class="admin-note"><i data-lucide="info"></i>{{ 'shop.withdrawals.help'|trans({}, 'admin_messages') }}</p>
+        <p class="admin-note">{{ icon('info') }}{{ 'shop.withdrawals.help'|trans({}, 'admin_messages') }}</p>
     </section>
 {% endblock %}

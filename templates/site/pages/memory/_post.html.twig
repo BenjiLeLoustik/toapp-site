@@ -11,7 +11,7 @@
     <header class="memory-post__head">
         {{ memory.author(post.author, post.createdAt, anchor) }}
         {% if post.author.id == event.organizer.id %}
-            <span class="memory-post__badge"><i data-lucide="sparkles"></i>{{ 'memory.organizer'|trans }}</span>
+            <span class="memory-post__badge">{{ icon('sparkles') }}{{ 'memory.organizer'|trans }}</span>
         {% endif %}
         {{ memory.menu(anchor ~ '-menu', thread, not mine, mine or event.organizedBy(app.user), 'post') }}
     </header>
@@ -30,7 +30,7 @@
         </button>
 
         <button type="button" class="memory-post__comment" data-memory-comment-focus>
-            <i data-lucide="message-circle"></i>
+            {{ icon('message-circle') }}
             {{ 'memory.comment.action'|trans }}
         </button>
     </div>
@@ -43,7 +43,7 @@
         </ul>
 
         <button type="button" class="memory-post__more" data-memory-sheet="{{ thread_url }}" data-memory-more-comments {% if comment_count <= item.comments|length %}hidden{% endif %}>
-            <i data-lucide="messages-square"></i>
+            {{ icon('messages-square') }}
             {{ 'memory.comments.more'|trans }}
         </button>
 

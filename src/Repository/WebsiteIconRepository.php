@@ -9,7 +9,7 @@ use NeoPHP\Package\Orm\Contract\AbstractRepository;
 
 class WebsiteIconRepository extends AbstractRepository
 {
-    private const ORDER = ['pack' => 'ASC', 'name' => 'ASC', 'id' => 'ASC'];
+    private const ORDER = ['name' => 'ASC', 'id' => 'ASC'];
 
     protected string $entityClass = WebsiteIcon::class;
 

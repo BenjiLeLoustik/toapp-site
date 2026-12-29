@@ -11,16 +11,16 @@
         {% if task.space %}
             <span class="task-space-tag" style="--task-color: {{ task.space.color }}">{{ icon(task.space.icon) }}{{ task.space.name }}</span>
         {% else %}
-            <span class="task-space-tag task-space-tag--none"><i data-lucide="inbox"></i>{{ 'task.no_space'|trans({}, 'admin_messages') }}</span>
+            <span class="task-space-tag task-space-tag--none">{{ icon('inbox') }}{{ 'task.no_space'|trans({}, 'admin_messages') }}</span>
         {% endif %}
         <span class="task-detail__number">#{{ task.id }}</span>
-        {% if task.automatic %}<span class="task-auto"><i data-lucide="zap"></i>{{ 'task.automatic.badge'|trans({}, 'admin_messages') }}</span>{% endif %}
+        {% if task.automatic %}<span class="task-auto">{{ icon('zap') }}{{ 'task.automatic.badge'|trans({}, 'admin_messages') }}</span>{% endif %}
     </div>
 
     <h2 id="task-detail-title" class="sr-only">{{ task.title }}</h2>
 
     <button type="button" class="btn btn--ghost btn--icon modal__close" data-modal-close aria-label="{{ 'modal.close'|trans }}">
-        <i data-lucide="x"></i>
+        {{ icon('x') }}
     </button>
 </header>
 
@@ -39,23 +39,23 @@
 
             <dl class="task-props">
                 <div class="task-prop">
-                    <dt><i data-lucide="circle-dot"></i>{{ 'fields.status'|trans({}, 'admin_messages') }}</dt>
+                    <dt>{{ icon('circle-dot') }}{{ 'fields.status'|trans({}, 'admin_messages') }}</dt>
                     <dd>{{ search_select.row(view.status, null, 'admin_messages') }}</dd>
                 </div>
                 <div class="task-prop">
-                    <dt><i data-lucide="flag"></i>{{ 'fields.priority'|trans({}, 'admin_messages') }}</dt>
+                    <dt>{{ icon('flag') }}{{ 'fields.priority'|trans({}, 'admin_messages') }}</dt>
                     <dd>{{ search_select.row(view.priority, null, 'admin_messages') }}</dd>
                 </div>
                 <div class="task-prop">
-                    <dt><i data-lucide="folder"></i>{{ 'fields.space'|trans({}, 'admin_messages') }}</dt>
+                    <dt>{{ icon('folder') }}{{ 'fields.space'|trans({}, 'admin_messages') }}</dt>
                     <dd>{{ search_select.row(view.space, null, 'admin_messages') }}</dd>
                 </div>
                 <div class="task-prop">
-                    <dt><i data-lucide="calendar"></i>{{ 'fields.dueAt'|trans({}, 'admin_messages') }}</dt>
+                    <dt>{{ icon('calendar') }}{{ 'fields.dueAt'|trans({}, 'admin_messages') }}</dt>
                     <dd>{{ form_row(view.dueAt) }}</dd>
                 </div>
                 <div class="task-prop task-prop--wide">
-                    <dt><i data-lucide="users"></i>{{ 'fields.assignees'|trans({}, 'admin_messages') }}</dt>
+                    <dt>{{ icon('users') }}{{ 'fields.assignees'|trans({}, 'admin_messages') }}</dt>
                     <dd>
                         {% set initials = {} %}
                         {% for choice in view.assignees.vars.choices %}{% set initials = initials|merge({(choice.value): choice.label|initials}) %}{% endfor %}
@@ -68,31 +68,31 @@
 
             <div class="task-detail__save">
                 <button type="submit" class="btn btn--primary">
-                    <i data-lucide="check"></i>
+                    {{ icon('check') }}
                     {{ 'task.save'|trans({}, 'admin_messages') }}
                 </button>
             </div>
         {{ form_end(view) }}
 
         <section class="task-block" aria-labelledby="task-links-title">
-            <h3 id="task-links-title" class="task-block__title"><i data-lucide="link"></i>{{ 'task.links.title'|trans({}, 'admin_messages') }}</h3>
+            <h3 id="task-links-title" class="task-block__title">{{ icon('link') }}{{ 'task.links.title'|trans({}, 'admin_messages') }}</h3>
 
             {% if task.link or task.links is not empty %}
                 <ul class="task-links">
                     {% if task.link %}
                         <li class="task-link">
-                            <a href="{{ task.link }}"><i data-lucide="zap"></i><span>{{ ('task.links.source.' ~ task.source)|trans({}, 'admin_messages') }}</span></a>
+                            <a href="{{ task.link }}">{{ icon('zap') }}<span>{{ ('task.links.source.' ~ task.source)|trans({}, 'admin_messages') }}</span></a>
                         </li>
                     {% endif %}
                     {% for link in task.links %}
                         <li class="task-link">
                             <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">
-                                <i data-lucide="external-link"></i>
+                                {{ icon('external-link') }}
                                 <span>{{ link.label ?: link.url|replace({'https://': '', 'http://': '', 'www.': ''})|trim('/', 'right') }}</span>
                             </a>
                             <form method="post" action="{{ path('admin_task_link_delete', {id: task.id, index: loop.index0, _back: back}) }}">
                                 <input type="hidden" name="_token" value="{{ token }}">
-                                <button type="submit" class="btn btn--ghost btn--icon btn--sm task-link__remove" aria-label="{{ 'task.links.remove'|trans({}, 'admin_messages') }}" title="{{ 'task.links.remove'|trans({}, 'admin_messages') }}"><i data-lucide="x"></i></button>
+                                <button type="submit" class="btn btn--ghost btn--icon btn--sm task-link__remove" aria-label="{{ 'task.links.remove'|trans({}, 'admin_messages') }}" title="{{ 'task.links.remove'|trans({}, 'admin_messages') }}">{{ icon('x') }}</button>
                             </form>
                         </li>
                     {% endfor %}
@@ -105,7 +105,7 @@
                 <input id="{{ link_view.url.vars.id }}" class="input" type="url" name="{{ link_view.url.vars.full_name }}" placeholder="https://" maxlength="500" required>
                 <label class="sr-only" for="{{ link_view.label.vars.id }}">{{ 'fields.label'|trans({}, 'admin_messages') }}</label>
                 <input id="{{ link_view.label.vars.id }}" class="input" type="text" name="{{ link_view.label.vars.full_name }}" placeholder="{{ 'task.links.label_placeholder'|trans({}, 'admin_messages') }}" maxlength="80">
-                <button type="submit" class="btn btn--secondary"><i data-lucide="plus"></i>{{ 'task.add'|trans({}, 'admin_messages') }}</button>
+                <button type="submit" class="btn btn--secondary">{{ icon('plus') }}{{ 'task.add'|trans({}, 'admin_messages') }}</button>
                 {% do link_view.url.setRendered %}
                 {% do link_view.label.setRendered %}
             {{ form_end(link_view) }}
@@ -113,7 +113,7 @@
 
         <section class="task-block" aria-labelledby="task-time-title">
             <div class="task-block__head">
-                <h3 id="task-time-title" class="task-block__title"><i data-lucide="timer"></i>{{ 'task.time.title'|trans({}, 'admin_messages') }}</h3>
+                <h3 id="task-time-title" class="task-block__title">{{ icon('timer') }}{{ 'task.time.title'|trans({}, 'admin_messages') }}</h3>
                 <span class="task-time-total">{{ task.minutesSpent ? tasks.duration(task.minutesSpent) : 'task.time.none'|trans({}, 'admin_messages') }}</span>
             </div>
 
@@ -129,7 +129,7 @@
                 </span>
                 <label class="sr-only" for="{{ time_view.note.vars.id }}">{{ 'fields.note'|trans({}, 'admin_messages') }}</label>
                 <input id="{{ time_view.note.vars.id }}" class="input" type="text" name="{{ time_view.note.vars.full_name }}" placeholder="{{ 'task.time.note_placeholder'|trans({}, 'admin_messages') }}" maxlength="255">
-                <button type="submit" class="btn btn--secondary"><i data-lucide="plus"></i>{{ 'task.add'|trans({}, 'admin_messages') }}</button>
+                <button type="submit" class="btn btn--secondary">{{ icon('plus') }}{{ 'task.add'|trans({}, 'admin_messages') }}</button>
                 {% do time_view.hours.setRendered %}
                 {% do time_view.minutes.setRendered %}
                 {% do time_view.note.setRendered %}
@@ -157,7 +157,7 @@
     </div>
 
     <aside class="task-thread" aria-labelledby="task-thread-title">
-        <h3 id="task-thread-title" class="task-block__title"><i data-lucide="messages-square"></i>{{ 'task.thread.title'|trans({}, 'admin_messages') }}</h3>
+        <h3 id="task-thread-title" class="task-block__title">{{ icon('messages-square') }}{{ 'task.thread.title'|trans({}, 'admin_messages') }}</h3>
 
         <ol class="task-thread__list" data-task-thread>
             {% for activity in activities %}
@@ -170,7 +170,7 @@
             <span class="task-thread__avatar" aria-hidden="true">{{ avatar.content(app.user) }}</span>
             <label class="sr-only" for="{{ comment_view.content.vars.id }}">{{ 'task.thread.label'|trans({}, 'admin_messages') }}</label>
             <textarea id="{{ comment_view.content.vars.id }}" class="input input--textarea" name="{{ comment_view.content.vars.full_name }}" rows="2" maxlength="5000" placeholder="{{ 'task.thread.placeholder'|trans({}, 'admin_messages') }}" required></textarea>
-            <button type="submit" class="btn btn--primary btn--icon" aria-label="{{ 'task.thread.send'|trans({}, 'admin_messages') }}" title="{{ 'task.thread.send'|trans({}, 'admin_messages') }}"><i data-lucide="send"></i></button>
+            <button type="submit" class="btn btn--primary btn--icon" aria-label="{{ 'task.thread.send'|trans({}, 'admin_messages') }}" title="{{ 'task.thread.send'|trans({}, 'admin_messages') }}">{{ icon('send') }}</button>
             {% do comment_view.content.setRendered %}
         {{ form_end(comment_view) }}
     </aside>

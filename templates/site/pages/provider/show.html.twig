@@ -41,7 +41,7 @@
 
         {% if not provider.approved %}
             <div class="alert alert--info place-flash" role="status">
-                <i data-lucide="eye-off"></i>
+                {{ icon('eye-off') }}
                 <p>{{ 'provider.show.preview'|trans }}</p>
             </div>
         {% endif %}
@@ -65,9 +65,9 @@
                         <h1>{{ provider.name }}</h1>
                         {% if provider.approved %}
                             {% if provider.internal %}
-                                <span class="establishment-verified provider-verified--internal" title="{{ 'provider.internal_help'|trans({site: website().name}) }}"><i data-lucide="building"></i>{{ 'provider.internal'|trans({site: website().name}) }}</span>
+                                <span class="establishment-verified provider-verified--internal" title="{{ 'provider.internal_help'|trans({site: website().name}) }}">{{ icon('building') }}{{ 'provider.internal'|trans({site: website().name}) }}</span>
                             {% else %}
-                                <span class="establishment-verified" title="{{ 'provider.verified_help'|trans }}"><i data-lucide="badge-check"></i>{{ 'establishment.verified'|trans }}</span>
+                                <span class="establishment-verified" title="{{ 'provider.verified_help'|trans }}">{{ icon('badge-check') }}{{ 'establishment.verified'|trans }}</span>
                             {% endif %}
                         {% endif %}
                     </div>
@@ -83,34 +83,34 @@
                     {% endif %}
 
                     <ul class="place-hero__meta">
-                        {% if reviews.summary.average %}<li><a class="place-hero__rating" href="#place-reviews"><i data-lucide="star"></i><strong>{{ reviews.summary.average|number_format(1, ',') }}</strong><span>{{ 'establishment.reviews.count'|trans({count: reviews.summary.total}) }}</span></a></li>{% endif %}
-                        <li><i data-lucide="map-pin"></i>{{ provider.cityName }}</li>
-                        <li><i data-lucide="radar"></i>{{ 'provider.show.radius_short'|trans({radius: radius|distance(rounded: true)}) }}</li>
+                        {% if reviews.summary.average %}<li><a class="place-hero__rating" href="#place-reviews">{{ icon('star') }}<strong>{{ reviews.summary.average|number_format(1, ',') }}</strong><span>{{ 'establishment.reviews.count'|trans({count: reviews.summary.total}) }}</span></a></li>{% endif %}
+                        <li>{{ icon('map-pin') }}{{ provider.cityName }}</li>
+                        <li>{{ icon('radar') }}{{ 'provider.show.radius_short'|trans({radius: radius|distance(rounded: true)}) }}</li>
                     </ul>
                 </div>
 
                 <div class="place-hero__actions">
                     {% if own %}
                         <a class="btn btn--primary" href="{{ path('settings_provider_edit', {tab: 'presentation'}) }}">
-                            <i data-lucide="pencil"></i>
+                            {{ icon('pencil') }}
                             {{ 'provider.show.edit'|trans }}
                         </a>
                     {% endif %}
                     {% if provider.approved and not own %}
                         <a class="btn btn--primary" href="{{ path('service_request_create', {slug: provider.slug}) }}">
-                            <i data-lucide="send"></i>
+                            {{ icon('send') }}
                             {{ 'service_request.request'|trans }}
                         </a>
                     {% endif %}
                     {% if provider.phone %}
                         <a class="btn btn--secondary" href="tel:{{ provider.phone|replace({' ': '', '.': '', '-': ''}) }}">
-                            <i data-lucide="phone"></i>
+                            {{ icon('phone') }}
                             {{ 'establishment.show.call'|trans }}
                         </a>
                     {% endif %}
                     {% if provider.email %}
                         <a class="btn btn--secondary" href="mailto:{{ provider.email }}">
-                            <i data-lucide="mail"></i>
+                            {{ icon('mail') }}
                             {{ 'provider.show.write'|trans }}
                         </a>
                     {% endif %}
@@ -155,7 +155,7 @@
                                 </div>
                             {% endfor %}
                         </div>
-                        <p class="place-card__note"><i data-lucide="info"></i>{{ 'provider.show.prices_note'|trans }}</p>
+                        <p class="place-card__note">{{ icon('info') }}{{ 'provider.show.prices_note'|trans }}</p>
                     </section>
                 {% endif %}
 
@@ -172,6 +172,9 @@
                              data-label-next="{{ 'carousel.next'|trans }}"
                              data-label-close="{{ 'modal.close'|trans }}"
                              data-label-counter="{{ 'establishment.show.photo_counter'|trans }}">
+                            <template data-gallery-icon="close">{{ icon('x') }}</template>
+                            <template data-gallery-icon="previous">{{ icon('chevron-left') }}</template>
+                            <template data-gallery-icon="next">{{ icon('chevron-right') }}</template>
                             {% for photo in photos|slice(0, 5) %}
                                 <button type="button" class="place-gallery__item" data-gallery-index="{{ loop.index0 }}" aria-label="{{ 'establishment.show.open_photo'|trans({position: loop.index}) }}">
                                     <img src="{{ image(photo.path, 'medium') }}" alt="" loading="lazy">
@@ -197,7 +200,7 @@
                             <ul class="place-rating__bars">
                                 {% for rating, count in reviews.summary.counts %}
                                     <li>
-                                        <span class="place-rating__label">{{ rating }}<i data-lucide="star"></i></span>
+                                        <span class="place-rating__label">{{ rating }}{{ icon('star') }}</span>
                                         <span class="place-rating__bar"><span style="width: {{ reviews.summary.total ? (count / reviews.summary.total * 100)|round : 0 }}%"></span></span>
                                         <span class="place-rating__count">{{ count }}</span>
                                     </li>
@@ -242,7 +245,7 @@
                                                     {% if reviews.canReply %}
                                                         <details class="place-review__respond">
                                                             <summary class="btn btn--link">
-                                                                <i data-lucide="reply"></i>
+                                                                {{ icon('reply') }}
                                                                 {{ (review.reply ? 'establishment.reviews.reply.edit' : 'establishment.reviews.reply.add')|trans }}
                                                             </summary>
                                                             <form method="post" action="{{ path('provider_review_reply', {slug: provider.slug, id: review.id}) }}" class="place-review__respond-form">
@@ -266,7 +269,7 @@
                             {% if reviews.hasMore %}
                                 <a class="btn btn--secondary place-reviews__more" href="{{ path('provider_show', {slug: provider.slug, reviews: 'all'}) }}#place-reviews">
                                     {{ 'establishment.reviews.more'|trans({count: reviews.summary.total}) }}
-                                    <i data-lucide="chevron-down"></i>
+                                    {{ icon('chevron-down') }}
                                 </a>
                             {% endif %}
                         {% endif %}
@@ -276,7 +279,7 @@
 
             <aside class="place-aside">
                 <section class="place-card" aria-labelledby="provider-zone-title">
-                    <h2 id="provider-zone-title" class="place-card__title"><i data-lucide="radar"></i>{{ 'provider.show.zone'|trans }}</h2>
+                    <h2 id="provider-zone-title" class="place-card__title">{{ icon('radar') }}{{ 'provider.show.zone'|trans }}</h2>
 
                     {% if provider.hasCoordinates %}
                         {% set allowed = cookie_consent().allows('external') %}
@@ -293,10 +296,10 @@
                              data-consent="external">
                             <div class="event-location__canvas" data-map-canvas role="img" aria-label="{{ 'provider.show.map_label'|trans({city: provider.cityName, radius: radius|distance(rounded: true)}) }}"></div>
                             <div class="event-location__consent" data-map-consent {% if allowed %}hidden{% endif %}>
-                                <span class="event-location__consent-icon" aria-hidden="true"><i data-lucide="map"></i></span>
+                                <span class="event-location__consent-icon" aria-hidden="true">{{ icon('map') }}</span>
                                 <p class="event-location__consent-title">{{ 'event.location.consent.title'|trans }}</p>
                                 <button type="button" class="btn btn--primary btn--sm" data-consent-grant="external">
-                                    <i data-lucide="eye"></i>
+                                    {{ icon('eye') }}
                                     {{ 'event.location.consent.show'|trans }}
                                 </button>
                             </div>
@@ -306,7 +309,7 @@
                     <ul class="place-contact">
                         <li>
                             <div class="place-contact__row">
-                                <span class="place-contact__icon" aria-hidden="true"><i data-lucide="map-pin"></i></span>
+                                <span class="place-contact__icon" aria-hidden="true">{{ icon('map-pin') }}</span>
                                 <span class="place-contact__text">
                                     <span class="place-contact__label">{{ 'provider.show.base'|trans }}</span>
                                     <span class="place-contact__value">{{ provider.postalCode }} {{ provider.cityName }}</span>
@@ -315,7 +318,7 @@
                         </li>
                         <li>
                             <div class="place-contact__row">
-                                <span class="place-contact__icon" aria-hidden="true"><i data-lucide="radar"></i></span>
+                                <span class="place-contact__icon" aria-hidden="true">{{ icon('radar') }}</span>
                                 <span class="place-contact__text">
                                     <span class="place-contact__label">{{ 'provider.show.radius_label'|trans }}</span>
                                     <span class="place-contact__value">{{ 'provider.show.radius'|trans({radius: radius|distance(rounded: true), city: provider.cityName}) }}</span>
@@ -324,7 +327,7 @@
                         </li>
                         <li>
                             <div class="place-contact__row">
-                                <span class="place-contact__icon" aria-hidden="true"><i data-lucide="layers"></i></span>
+                                <span class="place-contact__icon" aria-hidden="true">{{ icon('layers') }}</span>
                                 <span class="place-contact__text">
                                     <span class="place-contact__label">{{ 'provider.show.capacity_label'|trans }}</span>
                                     <span class="place-contact__value">{{ 'provider.show.capacity'|trans({count: provider.capacity}) }}</span>
@@ -343,7 +346,7 @@
 
                 {% if rows is not empty or provider.instagram or provider.facebook %}
                     <section class="place-card" aria-labelledby="provider-contact-title">
-                        <h2 id="provider-contact-title" class="place-card__title"><i data-lucide="contact"></i>{{ 'provider.show.contact'|trans }}</h2>
+                        <h2 id="provider-contact-title" class="place-card__title">{{ icon('contact') }}{{ 'provider.show.contact'|trans }}</h2>
 
                         {% if rows is not empty %}
                             <ul class="place-contact">
@@ -364,8 +367,8 @@
 
                         {% if provider.instagram or provider.facebook %}
                             <div class="place-social">
-                                {% if provider.instagram %}<a class="btn btn--secondary btn--sm" href="{{ provider.instagram }}" target="_blank" rel="noopener noreferrer nofollow">{{ icon('brand:instagram') }}Instagram</a>{% endif %}
-                                {% if provider.facebook %}<a class="btn btn--secondary btn--sm" href="{{ provider.facebook }}" target="_blank" rel="noopener noreferrer nofollow">{{ icon('brand:facebook') }}Facebook</a>{% endif %}
+                                {% if provider.instagram %}<a class="btn btn--secondary btn--sm" href="{{ provider.instagram }}" target="_blank" rel="noopener noreferrer nofollow">{{ icon('simple-icons:instagram') }}Instagram</a>{% endif %}
+                                {% if provider.facebook %}<a class="btn btn--secondary btn--sm" href="{{ provider.facebook }}" target="_blank" rel="noopener noreferrer nofollow">{{ icon('simple-icons:facebook') }}Facebook</a>{% endif %}
                             </div>
                         {% endif %}
                     </section>

@@ -20,7 +20,7 @@
             {% if article.coverPath %}
                 <img class="article-card__image" src="{{ article.coverPath }}" alt="" loading="lazy">
             {% else %}
-                <i data-lucide="newspaper"></i>
+                {{ icon('newspaper') }}
             {% endif %}
 
             {% if article.category %}

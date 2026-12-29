@@ -9,13 +9,13 @@
             data-search-select-toggle
             hidden>
         <span id="{{ id }}_value" class="search-select__value" data-search-select-value></span>
-        <i data-lucide="chevron-down"></i>
+        {{ icon('chevron-down') }}
     </button>
 
     <div id="{{ id }}_panel" class="search-select__panel" data-search-select-panel hidden>
         {% if search_label %}
             <div class="search-select__search">
-                <i data-lucide="search"></i>
+                {{ icon('search') }}
                 <input type="text"
                        role="combobox"
                        autocomplete="off"
@@ -37,7 +37,7 @@
                     aria-selected="false"
                     data-search-select-option="{{ choice.value }}">
                     <span class="search-select__label">{% if choice.icon ?? null %}<span class="search-select__icon" aria-hidden="true" data-search-select-icon>{{ icon(choice.icon) }}</span>{% elseif choice.symbol ?? null %}<span class="search-select__icon search-select__icon--symbol" aria-hidden="true" data-search-select-icon>{{ choice.symbol }}</span>{% endif %}<span>{{ choice.label }}</span></span>
-                    <i data-lucide="check"></i>
+                    {{ icon('check') }}
                 </li>
             {% endfor %}
         </ul>
@@ -113,12 +113,12 @@
                     data-search-select-toggle
                     hidden>
                 <span id="{{ id }}_value" class="search-select__value{% if not text %} is-placeholder{% endif %}" data-search-select-value>{{ text ?: options.placeholder }}</span>
-                <i data-lucide="chevron-down"></i>
+                {{ icon('chevron-down') }}
             </button>
 
             <div id="{{ id }}_panel" class="search-select__panel" data-search-select-panel hidden>
                 <div class="search-select__search">
-                    <i data-lucide="search"></i>
+                    {{ icon('search') }}
                     <input type="text"
                            role="combobox"
                            autocomplete="off"
@@ -135,13 +135,14 @@
 
                 <p class="search-select__empty" role="status" data-search-select-empty hidden></p>
 
+                <template data-remote-select-clear-icon>{{ icon('x') }}</template>
                 <template data-remote-select-template>
                     <li class="search-select__option" role="option" aria-selected="false" data-search-select-option>
                         <span class="search-select__body">
                             <span data-remote-select-label></span>
                             <span class="search-select__hint" data-remote-select-hint></span>
                         </span>
-                        <i data-lucide="check"></i>
+                        {{ icon('check') }}
                     </li>
                 </template>
             </div>

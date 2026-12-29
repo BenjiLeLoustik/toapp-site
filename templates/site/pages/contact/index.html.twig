@@ -35,7 +35,7 @@
                     <dl class="contact__list">
                         {% if email %}
                             <div>
-                                <span class="contact__icon" aria-hidden="true"><i data-lucide="mail"></i></span>
+                                <span class="contact__icon" aria-hidden="true">{{ icon('mail') }}</span>
                                 <dt>{{ 'contact.details.email'|trans }}</dt>
                                 <dd><a href="mailto:{{ email }}">{{ email }}</a></dd>
                             </div>
@@ -81,7 +81,7 @@
                                 </div>
                             {% endfor %}
                         </dl>
-                        {% if schedule.note %}<p class="contact__note"><i data-lucide="info"></i>{{ schedule.note }}</p>{% endif %}
+                        {% if schedule.note %}<p class="contact__note">{{ icon('info') }}{{ schedule.note }}</p>{% endif %}
                     </section>
                 {% endif %}
 
@@ -100,7 +100,7 @@
 
             {% if sent is not empty %}
                 <div class="contact__success" role="status">
-                    <span class="contact__check" aria-hidden="true"><i data-lucide="check"></i></span>
+                    <span class="contact__check" aria-hidden="true">{{ icon('check') }}</span>
                     <h2 class="contact__title">{{ 'contact.success.title'|trans }}</h2>
                     <p>{{ 'contact.success.text'|trans }}</p>
                     <div class="contact__actions">
@@ -158,7 +158,7 @@
                             {{ 'contact.form.privacy'|trans }}
                             {% if privacy %}<a href="{{ path('page_show', {type: 'privacy'}) }}">{{ privacy.translate.title }}</a>{% endif %}
                         </p>
-                        <button type="submit" class="btn btn--primary">{{ 'contact.form.submit'|trans }}<i data-lucide="send"></i></button>
+                        <button type="submit" class="btn btn--primary">{{ 'contact.form.submit'|trans }}{{ icon('send') }}</button>
                     </div>
                 {{ form_end(view) }}
             {% endif %}

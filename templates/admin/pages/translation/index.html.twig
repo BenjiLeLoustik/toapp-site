@@ -25,7 +25,7 @@
 
         {% set todo = languages[current].todo %}
         {% if todo is empty %}
-            <p class="admin-todo__done"><i data-lucide="circle-check"></i>{{ 'translation.index.done'|trans({language: languages[current].name}, 'admin_messages') }}</p>
+            <p class="admin-todo__done">{{ icon('circle-check') }}{{ 'translation.index.done'|trans({language: languages[current].name}, 'admin_messages') }}</p>
         {% else %}
             <ul class="admin-todo__list">
                 {% for type, count in todo %}

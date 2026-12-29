@@ -39,21 +39,21 @@
 
         {% for message in app.flashes('success') %}
             <div class="alert alert--success memory-page__flash" role="status">
-                <i data-lucide="circle-check"></i>
+                {{ icon('circle-check') }}
                 <p>{{ message|trans }}</p>
             </div>
         {% endfor %}
 
         {% for message in app.flashes('danger') %}
             <div class="alert alert--danger memory-page__flash" role="alert">
-                <i data-lucide="circle-alert"></i>
+                {{ icon('circle-alert') }}
                 <p>{{ message }}</p>
             </div>
         {% endfor %}
 
         <div class="event-hero memory-hero">
             <span class="event-hero__placeholder" aria-hidden="true">
-                <i data-lucide="image"></i>
+                {{ icon('image') }}
             </span>
 
             {% if event.coverPath %}
@@ -61,7 +61,7 @@
             {% endif %}
 
             <span class="event-hero__category memory-hero__label">
-                <i data-lucide="images"></i>
+                {{ icon('images') }}
                 {{ 'memory.show.label'|trans }}
             </span>
         </div>
@@ -86,35 +86,35 @@
             </div>
 
             <a class="btn btn--secondary memory-head__event" href="{{ path('event_show', {slug: event.slug}) }}">
-                <i data-lucide="calendar-days"></i>
+                {{ icon('calendar-days') }}
                 {{ 'memory.show.event'|trans }}
             </a>
         </header>
 
         <ul class="memory-facts">
             <li class="memory-fact">
-                <span class="memory-fact__icon" aria-hidden="true"><i data-lucide="calendar"></i></span>
+                <span class="memory-fact__icon" aria-hidden="true">{{ icon('calendar') }}</span>
                 <span>
                     <span class="memory-fact__label">{{ 'event.show.date'|trans }}</span>
                     <span class="memory-fact__value">{{ start_day == end_day ? start_day : 'memory.show.date_range'|trans({start: start_day, end: end_day}) }}</span>
                 </span>
             </li>
             <li class="memory-fact">
-                <span class="memory-fact__icon" aria-hidden="true"><i data-lucide="map-pin"></i></span>
+                <span class="memory-fact__icon" aria-hidden="true">{{ icon('map-pin') }}</span>
                 <span>
                     <span class="memory-fact__label">{{ 'event.show.location'|trans }}</span>
                     <span class="memory-fact__value">{{ event.venueName ? event.venueName ~ ', ' : '' }}{{ event.cityName }}</span>
                 </span>
             </li>
             <li class="memory-fact">
-                <span class="memory-fact__icon" aria-hidden="true"><i data-lucide="users"></i></span>
+                <span class="memory-fact__icon" aria-hidden="true">{{ icon('users') }}</span>
                 <span>
                     <span class="memory-fact__label">{{ 'memory.show.members_label'|trans }}</span>
                     <span class="memory-fact__value">{{ 'memory.show.members'|trans({count: members|length}) }}</span>
                 </span>
             </li>
             <li class="memory-fact">
-                <span class="memory-fact__icon" aria-hidden="true"><i data-lucide="images"></i></span>
+                <span class="memory-fact__icon" aria-hidden="true">{{ icon('images') }}</span>
                 <span>
                     <span class="memory-fact__label">{{ 'memory.show.shared_label'|trans }}</span>
                     <span class="memory-fact__value">{{ 'memory.show.shared'|trans({posts: stats.posts, media: stats.media}) }}</span>
@@ -143,7 +143,7 @@
                     <template data-memory-preview-template>
                         <div class="memory-composer__preview">
                             <button type="button" class="memory-composer__remove" aria-label="{{ 'memory.composer.remove'|trans }}" title="{{ 'memory.composer.remove'|trans }}" data-memory-preview-remove>
-                                <i data-lucide="x"></i>
+                                {{ icon('x') }}
                             </button>
                         </div>
                     </template>
@@ -152,17 +152,17 @@
 
                     <div class="memory-composer__foot">
                         <label class="memory-composer__tool">
-                            <i data-lucide="image-plus"></i>
+                            {{ icon('image-plus') }}
                             <span>{{ 'memory.composer.media'|trans }}</span>
                             {{ form_widget(view.media, {attr: {class: 'sr-only', 'data-memory-files': '', 'data-max': maxFiles}}) }}
                         </label>
                         <span class="memory-composer__tool memory-composer__tool--hint">
-                            <i data-lucide="at-sign"></i>
+                            {{ icon('at-sign') }}
                             <span>{{ 'memory.composer.mention'|trans }}</span>
                         </span>
                         <span class="memory-composer__limit">{{ 'memory.composer.limit'|trans({max: maxFiles}) }}</span>
                         <button type="submit" class="btn btn--primary memory-composer__submit" data-memory-submit>
-                            <i data-lucide="send"></i>
+                            {{ icon('send') }}
                             {{ 'memory.composer.submit'|trans }}
                         </button>
                     </div>
@@ -173,19 +173,19 @@
                 </div>
 
                 <div class="memory-empty" data-memory-empty {% if items is not empty %}hidden{% endif %}>
-                    <span class="memory-empty__icon" aria-hidden="true"><i data-lucide="camera"></i></span>
+                    <span class="memory-empty__icon" aria-hidden="true">{{ icon('camera') }}</span>
                     <h2 class="memory-empty__title">{{ 'memory.show.empty_title'|trans }}</h2>
                     <p class="memory-empty__text">{{ 'memory.show.empty_text'|trans }}</p>
                 </div>
 
                 {% if next %}
                     <a class="btn btn--secondary memory-feed__more" href="{{ path('memory_show', {slug: event.slug, before: next}) }}" data-memory-more>
-                        <i data-lucide="chevrons-down"></i>
+                        {{ icon('chevrons-down') }}
                         {{ 'memory.show.more'|trans }}
                     </a>
                 {% elseif before %}
                     <a class="btn btn--ghost memory-feed__more" href="{{ path('memory_show', {slug: event.slug}) }}">
-                        <i data-lucide="arrow-up"></i>
+                        {{ icon('arrow-up') }}
                         {{ 'memory.show.latest'|trans }}
                     </a>
                 {% endif %}
@@ -213,9 +213,9 @@
                 <section class="memory-card memory-card--muted">
                     <h2 class="memory-card__title">{{ 'memory.show.rules_title'|trans }}</h2>
                     <ul class="memory-rules">
-                        <li><i data-lucide="lock"></i>{{ 'memory.show.rules.private'|trans }}</li>
-                        <li><i data-lucide="bell"></i>{{ 'memory.show.rules.notify'|trans }}</li>
-                        <li><i data-lucide="flag"></i>{{ 'memory.show.rules.report'|trans }}</li>
+                        <li>{{ icon('lock') }}{{ 'memory.show.rules.private'|trans }}</li>
+                        <li>{{ icon('bell') }}{{ 'memory.show.rules.notify'|trans }}</li>
+                        <li>{{ icon('flag') }}{{ 'memory.show.rules.report'|trans }}</li>
                     </ul>
                 </section>
             </aside>
@@ -227,10 +227,10 @@
             <div class="memory-viewer__track" data-memory-viewer-track></div>
 
             <button type="button" class="memory-viewer__nav memory-viewer__nav--previous" aria-label="{{ 'memory.viewer.previous'|trans }}" title="{{ 'memory.viewer.previous'|trans }}" data-memory-viewer-previous>
-                <i data-lucide="chevron-left"></i>
+                {{ icon('chevron-left') }}
             </button>
             <button type="button" class="memory-viewer__nav memory-viewer__nav--next" aria-label="{{ 'memory.viewer.next'|trans }}" title="{{ 'memory.viewer.next'|trans }}" data-memory-viewer-next>
-                <i data-lucide="chevron-right"></i>
+                {{ icon('chevron-right') }}
             </button>
 
             <span class="memory-viewer__position" data-memory-viewer-position aria-live="polite"></span>
@@ -239,7 +239,7 @@
 
         <aside class="memory-viewer__side">
             <button type="button" class="btn btn--ghost btn--icon memory-viewer__close" aria-label="{{ 'modal.close'|trans }}" title="{{ 'modal.close'|trans }}" data-memory-viewer-close>
-                <i data-lucide="x"></i>
+                {{ icon('x') }}
             </button>
             <div class="memory-viewer__thread" data-memory-viewer-thread aria-live="polite"></div>
         </aside>
@@ -247,7 +247,7 @@
 
     <dialog class="memory-sheet" id="memory-sheet" aria-label="{{ 'memory.sheet.title'|trans }}" data-memory-sheet-dialog>
         <button type="button" class="btn btn--ghost btn--icon memory-sheet__close" aria-label="{{ 'modal.close'|trans }}" title="{{ 'modal.close'|trans }}" data-memory-sheet-close>
-            <i data-lucide="x"></i>
+            {{ icon('x') }}
         </button>
         <div class="memory-sheet__body" data-memory-sheet-body aria-live="polite"></div>
     </dialog>
@@ -284,7 +284,7 @@
         {% block actions %}
             <button type="button" class="btn btn--secondary" data-modal-close>{{ 'event.report.cancel'|trans }}</button>
             <button type="submit" class="btn btn--primary" form="memory-report-form">
-                <i data-lucide="send"></i>
+                {{ icon('send') }}
                 {{ 'event.report.submit'|trans }}
             </button>
         {% endblock %}
@@ -304,7 +304,7 @@
         {% block actions %}
             <button type="button" class="btn btn--secondary" data-modal-close>{{ 'memory.remove.cancel'|trans }}</button>
             <button type="submit" class="btn btn--danger" form="memory-remove-form">
-                <i data-lucide="trash-2"></i>
+                {{ icon('trash-2') }}
                 {{ 'memory.remove.submit'|trans }}
             </button>
         {% endblock %}

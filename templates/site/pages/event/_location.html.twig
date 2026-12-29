@@ -22,11 +22,11 @@
                 <div class="event-location__canvas" data-map-canvas role="img" aria-label="{{ 'event.location.map_label'|trans({city: event.cityName}) }}"></div>
 
                 <div class="event-location__consent" data-map-consent {% if allowed %}hidden{% endif %}>
-                    <span class="event-location__consent-icon" aria-hidden="true"><i data-lucide="map"></i></span>
+                    <span class="event-location__consent-icon" aria-hidden="true">{{ icon('map') }}</span>
                     <p class="event-location__consent-title">{{ 'event.location.consent.title'|trans }}</p>
                     <p class="event-location__consent-text">{{ 'event.location.consent.text'|trans }}</p>
                     <button type="button" class="btn btn--primary btn--sm" data-consent-grant="external">
-                        <i data-lucide="eye"></i>
+                        {{ icon('eye') }}
                         {{ 'event.location.consent.show'|trans }}
                     </button>
                     <p class="event-location__consent-hint">{{ 'event.location.consent.hint'|trans }}</p>
@@ -37,7 +37,7 @@
         <div class="event-location__details">
             {% if addressVisible and event.postalAddress %}
                 <div class="event-location__place">
-                    <span class="event-location__icon" aria-hidden="true"><i data-lucide="map-pin"></i></span>
+                    <span class="event-location__icon" aria-hidden="true">{{ icon('map-pin') }}</span>
                     <address class="event-location__address">
                         {% if event.venueName %}<strong>{{ event.venueName }}</strong>{% endif %}
                         <span>{{ event.address }}</span>
@@ -48,17 +48,17 @@
 
                 <div class="event-location__actions">
                     <a class="btn btn--primary btn--sm" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ full_address|url_encode }}" target="_blank" rel="noopener noreferrer">
-                        <i data-lucide="navigation"></i>
+                        {{ icon('navigation') }}
                         {{ 'event.location.directions'|trans }}
                     </a>
                     <a class="btn btn--secondary btn--sm" href="https://www.openstreetmap.org/search?query={{ full_address|url_encode }}" target="_blank" rel="noopener noreferrer">
-                        <i data-lucide="external-link"></i>
+                        {{ icon('external-link') }}
                         {{ 'event.location.open_osm'|trans }}
                     </a>
                 </div>
             {% else %}
                 <div class="event-location__place">
-                    <span class="event-location__icon event-location__icon--locked" aria-hidden="true"><i data-lucide="lock"></i></span>
+                    <span class="event-location__icon event-location__icon--locked" aria-hidden="true">{{ icon('lock') }}</span>
                     <div class="event-location__address">
                         <strong>{{ event.cityName }}</strong>
                         <span class="event-location__muted">{{ [event.region, event.countryCode|country_name]|filter(part => part)|join(', ') }}</span>
@@ -68,7 +68,7 @@
             {% endif %}
 
             {% if has_map %}
-                <p class="event-location__hint"><i data-lucide="circle-dashed"></i>{{ 'event.location.approximate'|trans }}</p>
+                <p class="event-location__hint">{{ icon('circle-dashed') }}{{ 'event.location.approximate'|trans }}</p>
             {% endif %}
         </div>
     </div>

@@ -12,7 +12,7 @@
                 <span class="memory-react__emoji" aria-hidden="true">{{ mine.emoji }}</span>
                 {{ mine.label|trans }}
             {% else %}
-                {% if not compact %}<i data-lucide="party-popper"></i>{% endif %}
+                {% if not compact %}{{ icon('party-popper') }}{% endif %}
                 {{ 'memory.react'|trans }}
             {% endif %}
         </button>

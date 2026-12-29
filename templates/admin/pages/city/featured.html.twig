@@ -8,7 +8,7 @@
 
 {% block actions %}
     <a class="btn btn--secondary" href="{{ path('admin_city_index') }}">
-        <i data-lucide="map-pin"></i>
+        {{ icon('map-pin') }}
         {{ 'city_featured.index.back'|trans({}, 'admin_messages') }}
     </a>
 {% endblock %}

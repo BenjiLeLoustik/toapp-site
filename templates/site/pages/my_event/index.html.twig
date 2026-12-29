@@ -26,11 +26,11 @@
 
             <div class="my-event-actions">
                 <a class="btn btn--secondary" href="{{ path('service_request_index') }}">
-                    <i data-lucide="handshake"></i>
+                    {{ icon('handshake') }}
                     {{ 'service_request.index.sent.title'|trans }}
                 </a>
                 <a class="btn btn--primary" href="{{ path('event_create', {step: 1}) }}">
-                    <i data-lucide="plus"></i>
+                    {{ icon('plus') }}
                     {{ 'layout.account.create_event'|trans }}
                 </a>
             </div>
@@ -76,7 +76,7 @@
                                             {% if event.coverPath %}
                                                 <img src="{{ event.coverPath }}" alt="" loading="lazy">
                                             {% else %}
-                                                <i data-lucide="image"></i>
+                                                {{ icon('image') }}
                                             {% endif %}
                                         </span>
                                         <span class="my-event__body">
@@ -98,26 +98,26 @@
                                 <td>
                                     <div class="data-table__actions">
                                         <a class="btn btn--secondary btn--sm" href="{{ manage_url }}">
-                                            <i data-lucide="scan-qr-code"></i>
+                                            {{ icon('scan-qr-code') }}
                                             {{ 'my_event.index.manage'|trans }}
                                         </a>
 
                                         {% if not event.cancelled and not event.past %}
                                             {% set label = 'my_event.index.providers'|trans({title: event.title}) %}
                                             <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('my_event_providers', {slug: event.slug}) }}" aria-label="{{ label }}" title="{{ label }}">
-                                                <i data-lucide="handshake"></i>
+                                                {{ icon('handshake') }}
                                             </a>
                                         {% endif %}
 
                                         {% set label = 'my_event.index.view'|trans({title: event.title}) %}
                                         <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('event_show', {slug: event.slug}) }}" aria-label="{{ label }}" title="{{ label }}">
-                                            <i data-lucide="eye"></i>
+                                            {{ icon('eye') }}
                                         </a>
 
                                         {% if not event.cancelled %}
                                             {% set label = 'my_event.index.edit'|trans({title: event.title}) %}
                                             <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('my_event_edit', {slug: event.slug, step: 1}) }}" aria-label="{{ label }}" title="{{ label }}">
-                                                <i data-lucide="pencil"></i>
+                                                {{ icon('pencil') }}
                                             </a>
                                         {% endif %}
 
@@ -128,7 +128,7 @@
                                                 aria-haspopup="dialog"
                                                 aria-label="{{ label }}"
                                                 title="{{ label }}">
-                                            <i data-lucide="trash-2"></i>
+                                            {{ icon('trash-2') }}
                                         </button>
                                     </div>
                                 </td>
@@ -154,7 +154,7 @@
                             {% endif %}
                             {% if following > 0 %}
                                 <label class="event-form__toggle">
-                                    <span class="event-form__toggle-icon" aria-hidden="true"><i data-lucide="calendar-x"></i></span>
+                                    <span class="event-form__toggle-icon" aria-hidden="true">{{ icon('calendar-x') }}</span>
                                     <span class="event-form__toggle-body">
                                         <span class="event-form__toggle-label">{{ 'my_event.dates.remove_following'|trans({count: following}) }}</span>
                                         <span class="event-form__toggle-help">{{ 'my_event.dates.remove_following_help'|trans }}</span>
@@ -219,11 +219,11 @@
                                     <td>
                                         <div class="data-table__actions">
                                             <a class="btn btn--secondary btn--sm" href="{{ url }}">
-                                                <i data-lucide="scan-qr-code"></i>
+                                                {{ icon('scan-qr-code') }}
                                                 {{ (row.role.canManage ? 'my_event.index.manage' : 'my_event.manage.scan')|trans }}
                                             </a>
                                             {% set label = 'my_event.team.leave'|trans({title: event.title}) %}
-                                            <button type="button" class="btn btn--ghost btn--sm btn--icon my-event__remove" data-modal-open="my-event-leave-{{ event.id }}" aria-haspopup="dialog" aria-label="{{ label }}" title="{{ label }}"><i data-lucide="log-out"></i></button>
+                                            <button type="button" class="btn btn--ghost btn--sm btn--icon my-event__remove" data-modal-open="my-event-leave-{{ event.id }}" aria-haspopup="dialog" aria-label="{{ label }}" title="{{ label }}">{{ icon('log-out') }}</button>
                                         </div>
                                     </td>
                                 </tr>

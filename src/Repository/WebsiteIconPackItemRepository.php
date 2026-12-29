@@ -15,6 +15,11 @@ class WebsiteIconPackItemRepository extends AbstractRepository
 
     protected string $entityClass = WebsiteIconPackItem::class;
 
+    public function hasPack(string $pack): bool
+    {
+        return (bool) $this->orm->getConnection()->fetchOne('SELECT 1 FROM website_icon_pack WHERE slug = ?', [$pack]);
+    }
+
     public function svgs(string $pack, array $names): array
     {
         if ($names === []) {
@@ -49,13 +54,9 @@ class WebsiteIconPackItemRepository extends AbstractRepository
         return $this->orm->getConnection()->fetchFirstColumn($sql . ' ORDER BY i.name', $parameters);
     }
 
-    public function replace(WebsiteIconPack $pack, array $svgs, array $kept): void
+    public function store(WebsiteIconPack $pack, array $svgs): void
     {
         $connection = $this->orm->getConnection();
-        $connection->executeStatement(
-            'DELETE FROM website_icon_pack_item WHERE pack_id = ?' . ($kept === [] ? '' : ' AND name NOT IN (' . $this->marks($kept) . ')'),
-            [$pack->getId(), ...array_values($kept)],
-        );
 
         foreach (array_chunk($svgs, self::BATCH, true) as $chunk) {
             $parameters = [];

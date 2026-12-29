@@ -7,7 +7,7 @@
         {% if country.enabled %}{{ ui.icon_link(path('city_show', {country: city.countryCode|lower, slug: city.slug}), 'eye', 'list.view'|trans({}, 'admin_messages')) }}{% endif %}
     {% elseif country.enabled %}
         <button type="button" class="btn btn--secondary btn--sm" data-city-create="{{ path('admin_city_locality_create', {locality: locality.id}) }}" aria-label="{{ 'country_locality.create_named'|trans({name: locality.name}, 'admin_messages') }}">
-            <i data-lucide="plus"></i>
+            {{ icon('plus') }}
             {{ 'country_locality.create'|trans({}, 'admin_messages') }}
         </button>
     {% endif %}

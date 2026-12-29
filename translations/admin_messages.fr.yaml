@@ -1386,7 +1386,7 @@ role:
         translations: Modifier les textes du site.
         config: Modifier les réglages du site et les informations de l’entreprise.
         social_links: Gérer les réseaux sociaux du pied de page.
-        icons: Installer et activer les packs d’icônes, et ajouter des icônes SVG ou Flaticon.
+        icons: Installer et activer les packs d’icônes, et ajouter des icônes personnalisées.
         maintenances: Fermer le site pendant une intervention.
         roles: Gérer les rôles de l’équipe.
         logs: Consulter et exporter les logs.
@@ -1517,7 +1517,6 @@ icon_pack:
     hidden: Le pack n’est plus proposé. Les icônes déjà choisies restent affichées.
     toggle: "Proposer {name} dans les choix d’icône"
     empty: Aucune icône ajoutée
-    included: Incluses
     filters:
         status: Filtrer par état
         origin: Filtrer par origine
@@ -1525,7 +1524,7 @@ icon_pack:
         active: Actifs
         inactive: Inactifs
         all_origin: Toutes les origines
-        builtin: Inclus dans le site
+        builtin: Personnalisé
         installed: Installés depuis un CDN
     index:
         title: Icônes
@@ -1543,6 +1542,7 @@ icon_pack:
         title: Packs conseillés
         lead: Le pack est téléchargé une seule fois puis enregistré sur le site. L’installation peut prendre quelques secondes.
         install: "Installer {name}"
+        lucide: Les icônes utilisées par le site, à installer en premier
         tabler: Traits fins, très complet
         ph: Six épaisseurs différentes
         material_symbols: Les icônes de Google
@@ -1565,15 +1565,8 @@ website_icon:
     saved: L’icône est enregistrée.
     deleted: L’icône est supprimée.
     usage: "{count, plural, =0 {Pas utilisée} one {# fois} other {# fois}}"
-    packs:
-        flaticon: Flaticon
-        svg: SVG
     filters:
-        pack: Filtrer par pack
         usage: Filtrer par utilisation
-        all_pack: Tous les packs
-        flaticon: Flaticon
-        svg: SVG
         all_usage: Toutes les utilisations
         used: Utilisées
         unused: Pas utilisées
@@ -1585,7 +1578,7 @@ website_icon:
         svg: Ou code SVG
         svg_help: "Collez le code de <svg> à </svg>. Inutile si vous avez choisi un fichier. Pour une icône déjà ajoutée, laissez vide pour garder le dessin actuel."
     index:
-        title: Mes icônes SVG et Flaticon
+        title: Icônes personnalisées
         lead: Les icônes que vous ajoutez une par une, à côté des packs installés.
         create: Ajouter une icône
         search: Rechercher une icône

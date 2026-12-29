@@ -7,7 +7,7 @@
 
 {% block before %}
     <section class="settings-card settings-account">
-        <span class="settings-account__icon" aria-hidden="true"><i data-lucide="file-down"></i></span>
+        <span class="settings-account__icon" aria-hidden="true">{{ icon('file-down') }}</span>
         <div class="settings-account__body">
             <h3 class="settings-account__value">{{ 'settings.data.export'|trans }}</h3>
             <p class="settings-account__label">{{ 'settings.data.export_help'|trans }}</p>
@@ -22,7 +22,7 @@
 
         {% if user.admin %}
             <div class="alert alert--danger">
-                <i data-lucide="circle-alert"></i>
+                {{ icon('circle-alert') }}
                 <p>{{ 'settings.data.admin'|trans }}</p>
             </div>
         {% else %}

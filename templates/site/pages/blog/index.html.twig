@@ -50,7 +50,7 @@
             <nav class="blog-pages" aria-label="{{ 'blog.index.pages'|trans }}">
                 {% if page > 1 %}
                     <a class="btn btn--secondary" rel="prev" href="{{ path('blog_index', page > 2 ? filter|merge({page: page - 1}) : filter) }}">
-                        <i data-lucide="arrow-left"></i>
+                        {{ icon('arrow-left') }}
                         {{ 'blog.index.previous'|trans }}
                     </a>
                 {% endif %}
@@ -58,7 +58,7 @@
                 {% if page < pages %}
                     <a class="btn btn--secondary" rel="next" href="{{ path('blog_index', filter|merge({page: page + 1})) }}">
                         {{ 'blog.index.next'|trans }}
-                        <i data-lucide="arrow-right"></i>
+                        {{ icon('arrow-right') }}
                     </a>
                 {% endif %}
             </nav>

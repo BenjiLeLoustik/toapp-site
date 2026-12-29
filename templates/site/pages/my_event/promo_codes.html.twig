@@ -30,7 +30,7 @@
         {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
 
         {% if not event.hasPaidPrice %}
-            <div class="alert alert--info"><i data-lucide="info"></i><p>{{ 'my_event.promo_codes.free'|trans }}</p></div>
+            <div class="alert alert--info">{{ icon('info') }}<p>{{ 'my_event.promo_codes.free'|trans }}</p></div>
         {% endif %}
 
         <section class="my-event-section">
@@ -67,7 +67,7 @@
 
                 <div class="my-event-panel__actions">
                     <button type="submit" class="btn btn--primary">
-                        <i data-lucide="check"></i>
+                        {{ icon('check') }}
                         {{ (edited ? 'my_event.edit.submit' : 'my_event.promo_codes.submit')|trans }}
                     </button>
                     {% if edited %}<a class="btn btn--secondary" href="{{ path('event_promo_code_index', {slug: event.slug}) }}">{{ 'my_event.index.keep'|trans }}</a>{% endif %}
@@ -115,11 +115,11 @@
                                                 <button type="submit" class="btn btn--secondary btn--sm">{{ (code.enabled ? 'my_event.promo_codes.disable' : 'my_event.promo_codes.enable')|trans }}</button>
                                             </form>
                                             {% set label = 'my_event.promo_codes.edit'|trans({code: code.code}) %}
-                                            <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('event_promo_code_edit', {slug: event.slug, id: code.id}) }}" aria-label="{{ label }}" title="{{ label }}"><i data-lucide="pencil"></i></a>
+                                            <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('event_promo_code_edit', {slug: event.slug, id: code.id}) }}" aria-label="{{ label }}" title="{{ label }}">{{ icon('pencil') }}</a>
                                             {% set label = 'my_event.promo_codes.delete'|trans({code: code.code}) %}
                                             <form method="post" action="{{ path('event_promo_code_delete', {slug: event.slug, id: code.id}) }}">
                                                 <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
-                                                <button type="submit" class="btn btn--ghost btn--sm btn--icon my-event__remove" aria-label="{{ label }}" title="{{ label }}"><i data-lucide="trash-2"></i></button>
+                                                <button type="submit" class="btn btn--ghost btn--sm btn--icon my-event__remove" aria-label="{{ label }}" title="{{ label }}">{{ icon('trash-2') }}</button>
                                             </form>
                                         </div>
                                     </td>

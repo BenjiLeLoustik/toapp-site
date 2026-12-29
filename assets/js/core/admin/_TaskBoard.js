@@ -1,4 +1,3 @@
-import LucideIcon from '@helper/LucideIcon';
 import Modal from '@core/shared/Modal';
 import SearchSelect from '@core/shared/SearchSelect';
 
@@ -105,7 +104,6 @@ export default class TaskBoard {
     }
 
     hydrate() {
-        LucideIcon.render(this.content);
         Modal.mount(this.content);
         SearchSelect.mount(this.content);
         this.resizeTitle();

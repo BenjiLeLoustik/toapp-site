@@ -6,9 +6,7 @@ namespace App\Controller\Admin;
 
 use App\Access\Enum\AdminPermission;
 use App\Controller\AdminBaseController;
-use App\Form\Admin\Icon\IconCreateForm;
-use App\Form\Admin\Icon\IconEditForm;
-use App\Icon\Enum\IconPack;
+use App\Form\Admin\Icon\IconForm;
 use App\Icon\IconManager;
 use App\Icon\IconUsage;
 use App\Repository\WebsiteIconRepository;
@@ -36,7 +34,7 @@ class IconController extends AdminBaseController
     #[Route('/create', name: 'create', methods: ['GET', 'POST'])]
     public function create(Request $request): Response
     {
-        $form = $this->createForm(IconCreateForm::class, ['pack' => IconPack::Svg->value]);
+        $form = $this->createForm(IconForm::class);
 
         if ($this->submit($form, $request, function (array $data, FormInterface $form): void {
             $this->icons()->create($data, $form->get('file')->getData());
@@ -53,7 +51,7 @@ class IconController extends AdminBaseController
     public function edit(Request $request, int $id): Response
     {
         $icon = $this->icons()->find($id);
-        $form = $this->createForm(IconEditForm::class, $this->icons()->data($icon));
+        $form = $this->createForm(IconForm::class, $this->icons()->data($icon));
 
         if ($this->submit($form, $request, function (array $data, FormInterface $form) use ($icon): void {
             $this->icons()->update($icon, $data, $form->get('file')->getData());

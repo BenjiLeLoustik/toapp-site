@@ -18,7 +18,7 @@
                     aria-label="{{ (item.video ? 'memory.gallery.open_video' : 'memory.gallery.open_photo')|trans({position: loop.index, total: count}) }}">
                 {% if item.video %}
                     <video src="{{ upload(item.path) }}#t=0.1" preload="metadata" muted playsinline tabindex="-1"></video>
-                    <span class="memory-gallery__play" aria-hidden="true"><i data-lucide="play"></i></span>
+                    <span class="memory-gallery__play" aria-hidden="true">{{ icon('play') }}</span>
                 {% else %}
                     <img src="{{ image(item.path, 'medium') }}" alt="" loading="lazy">
                 {% endif %}

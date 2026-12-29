@@ -1,4 +1,3 @@
-import LucideIcon from '@helper/LucideIcon';
 import NumberFormat from '@helper/NumberFormat';
 
 export default class TicketScanner {
@@ -9,13 +8,8 @@ export default class TicketScanner {
     static MAX_ENTRIES = 6;
     static RESET_DELAY = 6000;
     static HOLD_DELAY = 5000;
-    static ICONS = {
-        ready: 'scan-qr-code',
-        valid: 'circle-check',
-        already: 'history',
-        error: 'wifi-off',
-    };
-    static DEFAULT_ICON = 'circle-x';
+    static ICON_SELECTOR = '.scanner-result__icon';
+    static DEFAULT_ICON = 'refused';
 
     static instances = new WeakMap();
 
@@ -179,13 +173,17 @@ export default class TicketScanner {
         this.show('error', this.result.dataset.errorTitle, this.result.dataset.errorMessage);
     }
 
+    icon(state) {
+        return this.element.querySelector(`[data-scanner-icon="${state}"]`)?.content.cloneNode(true) ?? null;
+    }
+
     show(state, title, message) {
         window.clearTimeout(this.resetTimer);
 
         this.result.dataset.state = state;
         this.title.textContent = title;
         this.message.textContent = message;
-        LucideIcon.change(this.result.querySelector('[data-lucide]'), TicketScanner.ICONS[state] ?? TicketScanner.DEFAULT_ICON);
+        this.result.querySelector(TicketScanner.ICON_SELECTOR).replaceChildren(this.icon(state) ?? this.icon(TicketScanner.DEFAULT_ICON));
 
         if (state !== 'ready') {
             this.resetTimer = window.setTimeout(() => this.show('ready', this.ready.title, this.ready.message), TicketScanner.RESET_DELAY);

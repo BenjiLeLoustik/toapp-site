@@ -4,7 +4,7 @@
 
         {% set label = 'search.title'|trans({}, 'admin_messages') %}
         <a class="btn btn--ghost btn--icon admin-sidebar__quick" href="{{ path('admin_search_index') }}" aria-label="{{ label }}" title="{{ label }}">
-            <i data-lucide="search"></i>
+            {{ icon('search') }}
         </a>
 
         <button type="button"
@@ -15,28 +15,28 @@
                 aria-label="{{ 'menu.collapse'|trans({}, 'admin_messages') }}"
                 data-label-expand="{{ 'menu.expand'|trans({}, 'admin_messages') }}"
                 data-label-collapse="{{ 'menu.collapse'|trans({}, 'admin_messages') }}">
-            <i data-lucide="menu" class="admin-sidebar__toggle-expand"></i>
-            <i data-lucide="panel-left-close" class="admin-sidebar__toggle-collapse"></i>
-            <i data-lucide="x" class="admin-sidebar__toggle-close"></i>
+            {{ icon('menu', {class: 'admin-sidebar__toggle-expand'}) }}
+            {{ icon('panel-left-close', {class: 'admin-sidebar__toggle-collapse'}) }}
+            {{ icon('x', {class: 'admin-sidebar__toggle-close'}) }}
         </button>
     </div>
 
     <form class="admin-sidebar__search" role="search" method="get" action="{{ path('admin_search_index') }}">
         <label class="sr-only" for="admin-sidebar-search">{{ 'search.label'|trans({}, 'admin_messages') }}</label>
-        <i data-lucide="search"></i>
+        {{ icon('search') }}
         <input id="admin-sidebar-search" type="search" name="q" value="{{ app.current_route == 'admin_search_index' ? app.request.query.get('q') : '' }}" placeholder="{{ 'search.short'|trans({}, 'admin_messages') }}" autocomplete="off">
     </form>
 
     <nav class="admin-sidebar__nav" data-sidebar-nav aria-label="{{ 'menu.label'|trans({}, 'admin_messages') }}">
         {% set label = 'search.title'|trans({}, 'admin_messages') %}
         <a class="admin-sidebar__link admin-sidebar__search-link" href="{{ path('admin_search_index') }}" title="{{ label }}" {% if app.current_route == 'admin_search_index' %}aria-current="page"{% endif %}>
-            <i data-lucide="search"></i>
+            {{ icon('search') }}
             <span class="admin-sidebar__label">{{ label }}</span>
         </a>
 
         {% set label = 'menu.dashboard'|trans({}, 'admin_messages') %}
         <a class="admin-sidebar__link" href="{{ path('admin_dashboard_index') }}" title="{{ label }}" {% if app.current_route == 'admin_dashboard_index' %}aria-current="page"{% endif %}>
-            <i data-lucide="layout-dashboard"></i>
+            {{ icon('layout-dashboard') }}
             <span class="admin-sidebar__label">{{ label }}</span>
         </a>
 
@@ -46,7 +46,7 @@
             {% set count = admin_task_count() %}
             <li>
                 <a class="admin-sidebar__link" href="{{ path('admin_task_index') }}" title="{{ label }}" {% if app.current_route starts with 'admin_task_' %}aria-current="page"{% endif %}>
-                    <i data-lucide="list-todo"></i>
+                    {{ icon('list-todo') }}
                     <span class="admin-sidebar__label">{{ label }}</span>
                     {% if count %}<span class="admin-sidebar__count">{{ count|compact }}<span class="sr-only"> {{ 'menu.tasks_mine'|trans({}, 'admin_messages') }}</span></span>{% endif %}
                 </a>
@@ -76,7 +76,7 @@
     <div class="admin-sidebar__bottom">
         {% set label = 'menu.site'|trans({}, 'admin_messages') %}
         <a class="admin-sidebar__link" href="{{ path('home_index') }}" title="{{ label }}">
-            <i data-lucide="external-link"></i>
+            {{ icon('external-link') }}
             <span class="admin-sidebar__label">{{ label }}</span>
         </a>
     </div>

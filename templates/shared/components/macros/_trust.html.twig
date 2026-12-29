@@ -29,7 +29,7 @@
     {%- if rating -%}
         <span class="rating" role="img" aria-label="{{ 'review.stars'|trans({rating: rating}) }}" title="{{ 'review.stars'|trans({rating: rating}) }}">
             {%- for star in 1..5 -%}
-                <i data-lucide="star"{% if star <= rating %} class="rating__star--full"{% endif %}></i>
+                {{ icon('star', star <= rating ? {class: 'rating__star--full'} : {}) }}
             {%- endfor -%}
         </span>
     {%- endif -%}

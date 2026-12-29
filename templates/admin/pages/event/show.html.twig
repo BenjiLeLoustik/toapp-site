@@ -26,7 +26,7 @@
 
         <header class="admin-event-card">
             <div class="admin-event-card__cover" aria-hidden="true">
-                {% if event.coverPath %}<img src="{{ event.coverPath }}" alt="">{% else %}<i data-lucide="calendar-days"></i>{% endif %}
+                {% if event.coverPath %}<img src="{{ event.coverPath }}" alt="">{% else %}{{ icon('calendar-days') }}{% endif %}
             </div>
 
             <div class="admin-event-card__body">
@@ -36,15 +36,15 @@
                 </div>
 
                 <ul class="admin-meta">
-                    <li><i data-lucide="calendar-days"></i>{{ event.startsAt|format_datetime(dateStyle: 'long', timeStyle: 'short') }}</li>
-                    <li><i data-lucide="map-pin"></i>{{ event.cityName }}, {{ event.countryCode|country_name }}</li>
-                    <li><i data-lucide="tag"></i>{{ event.category.translate.name }}</li>
+                    <li>{{ icon('calendar-days') }}{{ event.startsAt|format_datetime(dateStyle: 'long', timeStyle: 'short') }}</li>
+                    <li>{{ icon('map-pin') }}{{ event.cityName }}, {{ event.countryCode|country_name }}</li>
+                    <li>{{ icon('tag') }}{{ event.category.translate.name }}</li>
                     <li>{{ icon(event.access.value == 'public' ? 'globe' : 'lock') }}{{ event.access.translationKey|trans({}, 'enum') }}</li>
                 </ul>
 
                 <div class="admin-head__actions">
                     <a class="btn btn--secondary" href="{{ path('event_show', {slug: event.slug}) }}">
-                        <i data-lucide="eye"></i>
+                        {{ icon('eye') }}
                         {{ 'list.view'|trans({}, 'admin_messages') }}
                     </a>
                     {% if event.published and not event.past %}
@@ -68,12 +68,12 @@
                         }) }}
                     {% endif %}
                     <a class="btn btn--secondary" href="{{ path('admin_event_memories', {id: event.id}) }}">
-                        <i data-lucide="images"></i>
+                        {{ icon('images') }}
                         {{ 'event.memories.title'|trans({}, 'admin_messages') }}
                     </a>
                     {% if not event.cancelled %}
                         <a class="btn btn--primary" href="{{ path('admin_event_edit', {id: event.id, step: 1}) }}">
-                            <i data-lucide="pencil"></i>
+                            {{ icon('pencil') }}
                             {{ 'list.edit'|trans({}, 'admin_messages') }}
                         </a>
                     {% endif %}

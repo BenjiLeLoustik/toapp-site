@@ -23,7 +23,7 @@
             <td data-label="{{ 'columns.published'|trans({}, 'admin_messages') }}">{{ article.publishedAt ? article.publishedAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') : '—' }}</td>
             <td data-label="{{ 'columns.views'|trans({}, 'admin_messages') }}">
                 <span class="article-views{% if article.views == 0 %} is-empty{% endif %}">
-                    <i data-lucide="eye"></i>
+                    {{ icon('eye') }}
                     {{ 'article.views'|trans({count: article.views}, 'admin_messages') }}
                 </span>
             </td>

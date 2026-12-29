@@ -3,6 +3,7 @@ import Icon from '@helper/Icon';
 export default class SocialLink {
     static SELECTOR = '[data-component="social-link"]';
     static NAMESPACE = 'http://www.w3.org/2000/svg';
+    static BRANDS = 'simple-icons';
     static DEFAULT_VIEW_BOX = '0 0 24 24';
 
     static instances = new WeakMap();
@@ -28,7 +29,7 @@ export default class SocialLink {
         }
 
         const value = event.target.value.trim();
-        const brand = Icon.find(value);
+        const brand = Icon.pack(value) === SocialLink.BRANDS ? Icon.find(value) : null;
 
         if (brand) {
             this.rename(this.element.querySelector('[data-social-name]'), brand);

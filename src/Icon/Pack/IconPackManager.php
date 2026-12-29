@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Icon\Pack;
 
 use App\Entity\WebsiteIconPack;
+use App\Icon\IconCache;
 use App\Icon\IconUsage;
 use App\Repository\WebsiteIconPackItemRepository;
 use App\Repository\WebsiteIconPackRepository;
@@ -15,6 +16,7 @@ use NeoPHP\Package\Orm\Contract\EntityManagerInterface;
 class IconPackManager
 {
     public const SUGGESTIONS = [
+        'lucide' => 'Lucide',
         'tabler' => 'Tabler',
         'ph' => 'Phosphor',
         'material-symbols' => 'Material Symbols',
@@ -33,6 +35,7 @@ class IconPackManager
         private WebsiteIconPackItemRepository $items,
         private IconPackDownloader $downloader,
         private IconUsage $usage,
+        private IconCache $cache,
         private EntityManagerInterface $entityManager,
     ) {
     }
@@ -69,7 +72,7 @@ class IconPackManager
         }
 
         $pack = (new WebsiteIconPack())->setSlug($data['slug'])->setSource($url)->setEnabled(true);
-        $this->store($pack, $data, []);
+        $this->store($pack, $data);
 
         return $pack;
     }
@@ -84,7 +87,7 @@ class IconPackManager
             throw new BadRequestException('icon_pack.invalid_content');
         }
 
-        $this->store($pack, $data, $this->usage->names($pack->getSlug()));
+        $this->store($pack, $data);
     }
 
     public function setEnabled(WebsiteIconPack $pack, bool $enabled): void
@@ -106,6 +109,7 @@ class IconPackManager
         }
 
         $this->packs->delete($pack, true);
+        $this->cache->clear($pack->getSlug());
     }
 
     private function assertInstalled(WebsiteIconPack $pack): void
@@ -115,9 +119,9 @@ class IconPackManager
         }
     }
 
-    private function store(WebsiteIconPack $pack, array $data, array $kept): void
+    private function store(WebsiteIconPack $pack, array $data): void
     {
-        $this->entityManager->getConnection()->transactional(function () use ($pack, $data, $kept): void {
+        $this->entityManager->getConnection()->transactional(function () use ($pack, $data): void {
             $this->packs->save(
                 $pack
                     ->setName($data['name'])
@@ -126,10 +130,12 @@ class IconPackManager
                     ->setLicense($data['license'])
                     ->setLicenseUrl($data['licenseUrl'])
                     ->setSamples($data['samples'])
-                    ->setTotal(count($data['svgs'] + array_flip($kept))),
+                    ->setTotal(max($pack->getTotal(), count($data['svgs']))),
                 true,
             );
-            $this->items->replace($pack, $data['svgs'], $kept);
+            $this->items->store($pack, $data['svgs']);
+            $this->packs->save($pack->setTotal($this->items->count(['pack' => $pack])), true);
         });
+        $this->cache->clear($pack->getSlug());
     }
 }

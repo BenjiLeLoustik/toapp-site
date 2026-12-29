@@ -6,7 +6,7 @@
 {% if step == 1 %}
     {% if form.establishment.vars.choices is not empty %}
         <section class="event-form__host">
-            <span class="event-form__host-icon" aria-hidden="true"><i data-lucide="store"></i></span>
+            <span class="event-form__host-icon" aria-hidden="true">{{ icon('store') }}</span>
             <div class="event-form__host-body">
                 {{ search_select.row(form.establishment) }}
             </div>
@@ -88,7 +88,7 @@
         </template>
 
         <button type="button" class="booking-add" data-collection-add>
-            <i data-lucide="plus"></i>
+            {{ icon('plus') }}
             {{ 'event.create.tickets.add'|trans }}
         </button>
 
@@ -132,7 +132,7 @@
         </div>
 
         <p class="event-form__empty" data-collection-empty {% if form.options|length > 0 %}hidden{% endif %}>
-            <i data-lucide="sparkles"></i>
+            {{ icon('sparkles') }}
             {{ 'event.create.options.empty'|trans }}
         </p>
 
@@ -141,7 +141,7 @@
         </template>
 
         <button type="button" class="booking-add" data-collection-add>
-            <i data-lucide="plus"></i>
+            {{ icon('plus') }}
             {{ 'event.create.options.add'|trans }}
         </button>
 
@@ -157,7 +157,7 @@
     {% endif %}
 
     <label class="event-form__toggle">
-        <span class="event-form__toggle-icon" aria-hidden="true"><i data-lucide="images"></i></span>
+        <span class="event-form__toggle-icon" aria-hidden="true">{{ icon('images') }}</span>
         <span class="event-form__toggle-body">
             <span class="event-form__toggle-label">{{ form.memories.vars.label|trans }}</span>
             <span class="event-form__toggle-help">{{ form.memories.vars.help|trans }}</span>

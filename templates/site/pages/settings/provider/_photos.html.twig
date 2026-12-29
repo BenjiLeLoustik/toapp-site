@@ -12,7 +12,7 @@
             <div class="pro-uploader" data-component="photo-upload" data-max="{{ maxPhotos - photos|length }}" data-label-one="{{ 'establishment.photos.selected_one'|trans }}" data-label-other="{{ 'establishment.photos.selected_other'|trans }}">
                 <label class="pro-upload pro-upload--large" data-photo-upload-zone>
                     {{ form_widget(view.photos, {attr: {class: 'pro-upload__input', 'data-photo-upload-input': ''}}) }}
-                    <span class="pro-upload__icon" aria-hidden="true"><i data-lucide="image-plus"></i></span>
+                    <span class="pro-upload__icon" aria-hidden="true">{{ icon('image-plus') }}</span>
                     <span class="pro-upload__text">
                         <strong>{{ 'establishment.photos.cta'|trans }}</strong>
                         <span>{{ 'establishment.photos.help'|trans }}</span>
@@ -28,7 +28,7 @@
                         <div class="pro-pending__actions">
                             <button type="button" class="btn btn--secondary" data-photo-upload-clear>{{ 'establishment.photos.cancel'|trans }}</button>
                             <button type="submit" class="btn btn--primary">
-                                <i data-lucide="plus"></i>
+                                {{ icon('plus') }}
                                 {{ 'establishment.photos.submit'|trans }}
                             </button>
                         </div>
@@ -37,7 +37,7 @@
                     <template data-photo-upload-template>
                         <li class="pro-pending__item">
                             <img src="" alt="" data-photo-upload-image>
-                            <button type="button" class="pro-photo__button pro-photo__button--danger pro-pending__remove" data-photo-upload-remove aria-label="{{ 'establishment.photos.unselect'|trans }}" title="{{ 'establishment.photos.unselect'|trans }}"><i data-lucide="x"></i></button>
+                            <button type="button" class="pro-photo__button pro-photo__button--danger pro-pending__remove" data-photo-upload-remove aria-label="{{ 'establishment.photos.unselect'|trans }}" title="{{ 'establishment.photos.unselect'|trans }}">{{ icon('x') }}</button>
                         </li>
                     </template>
                 </div>
@@ -46,7 +46,7 @@
     {{ form_end(view) }}
 {% else %}
     <div class="alert alert--info pro-notice">
-        <i data-lucide="images"></i>
+        {{ icon('images') }}
         <p>{{ 'establishment.photos.full'|trans({max: maxPhotos}) }}</p>
     </div>
 {% endif %}
@@ -69,7 +69,7 @@
                     {% endfor %}
                     <form method="post" action="{{ path('settings_provider_photo_delete', {photo: photo.id}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
-                        <button type="submit" class="pro-photo__button pro-photo__button--danger" aria-label="{{ 'establishment.photos.delete'|trans }}" title="{{ 'establishment.photos.delete'|trans }}"><i data-lucide="trash-2"></i></button>
+                        <button type="submit" class="pro-photo__button pro-photo__button--danger" aria-label="{{ 'establishment.photos.delete'|trans }}" title="{{ 'establishment.photos.delete'|trans }}">{{ icon('trash-2') }}</button>
                     </form>
                 </div>
             </li>

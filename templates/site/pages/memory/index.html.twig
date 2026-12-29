@@ -33,11 +33,11 @@
 
         {% if events is empty %}
             <div class="memory-empty memory-empty--page">
-                <span class="memory-empty__icon" aria-hidden="true"><i data-lucide="images"></i></span>
+                <span class="memory-empty__icon" aria-hidden="true">{{ icon('images') }}</span>
                 <h2 class="memory-empty__title">{{ 'memory.index.empty_title'|trans }}</h2>
                 <p class="memory-empty__text">{{ 'memory.index.empty_text'|trans }}</p>
                 <a class="btn btn--primary" href="{{ path('reservation_index') }}">
-                    <i data-lucide="ticket"></i>
+                    {{ icon('ticket') }}
                     {{ 'memory.index.tickets'|trans }}
                 </a>
             </div>
@@ -81,7 +81,7 @@
                                             {% if event.coverPath %}
                                                 <img src="{{ event.coverPath }}" alt="" loading="lazy">
                                             {% else %}
-                                                <i data-lucide="image"></i>
+                                                {{ icon('image') }}
                                             {% endif %}
                                         </span>
                                         <span class="my-event__body">
@@ -107,7 +107,7 @@
                                 <td>
                                     <div class="data-table__actions">
                                         <a class="btn btn--secondary btn--sm" href="{{ url }}">
-                                            <i data-lucide="images"></i>
+                                            {{ icon('images') }}
                                             {{ 'memory.index.open'|trans }}
                                         </a>
                                     </div>

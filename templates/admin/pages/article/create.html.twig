@@ -10,7 +10,7 @@
 
 {% block form %}
     <div class="admin-card">
-        <p class="admin-note"><i data-lucide="languages"></i>{{ 'content.source'|trans({locale: locale.nativeName}, 'admin_messages') }}</p>
+        <p class="admin-note">{{ icon('languages') }}{{ 'content.source'|trans({locale: locale.nativeName}, 'admin_messages') }}</p>
         {% include 'admin/pages/article/_settings.html.twig' with {view: view, cover: null, remove: null} only %}
     </div>
 

@@ -42,7 +42,7 @@
                 {% if view.allDates is defined %}{{ form_row(view.allDates) }}{% endif %}
 
                 <button type="submit" class="btn btn--primary">
-                    <i data-lucide="send"></i>
+                    {{ icon('send') }}
                     {{ 'my_event.team.submit'|trans }}
                 </button>
             {{ form_end(view) }}
@@ -85,7 +85,7 @@
                                             {% set label = 'my_event.team.remove'|trans({name: member.user.fullName ?? member.email}) %}
                                             <form method="post" action="{{ path('event_team_update', {slug: event.slug, id: member.id, action: 'remove'}) }}">
                                                 <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
-                                                <button type="submit" class="btn btn--ghost btn--sm btn--icon my-event__remove" aria-label="{{ label }}" title="{{ label }}"><i data-lucide="trash-2"></i></button>
+                                                <button type="submit" class="btn btn--ghost btn--sm btn--icon my-event__remove" aria-label="{{ label }}" title="{{ label }}">{{ icon('trash-2') }}</button>
                                             </form>
                                         </div>
                                     </td>

@@ -48,7 +48,7 @@
 
             {% for message in app.flashes('danger') %}
                 <div class="alert alert--danger" role="alert">
-                    <i data-lucide="circle-alert"></i>
+                    {{ icon('circle-alert') }}
                     <p>{{ message }}</p>
                 </div>
             {% endfor %}
@@ -73,7 +73,7 @@
                     <div class="event-form__navigation">
                         {% if step > 1 %}
                             <a class="btn btn--secondary" href="{{ path('event_create', {step: step - 1}) }}">
-                                <i data-lucide="arrow-left"></i>
+                                {{ icon('arrow-left') }}
                                 {{ 'event.create.previous'|trans }}
                             </a>
                         {% endif %}
@@ -81,9 +81,9 @@
                         <button type="submit" class="btn btn--primary">
                             {% if step < last_step %}
                                 {{ 'event.create.next'|trans }}
-                                <i data-lucide="arrow-right"></i>
+                                {{ icon('arrow-right') }}
                             {% else %}
-                                <i data-lucide="check"></i>
+                                {{ icon('check') }}
                                 {{ 'event.create.submit'|trans }}
                             {% endif %}
                         </button>

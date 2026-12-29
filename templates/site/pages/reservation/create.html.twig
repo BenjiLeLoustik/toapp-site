@@ -54,7 +54,7 @@
                         </div>
 
                         <span class="booking-section__count">
-                            <i data-lucide="users"></i>
+                            {{ icon('users') }}
                             {%- if event.capacity is null -%}
                                 {{ 'event.show.places_per_reservation'|trans({max: participantLimit}) }}
                             {%- else -%}
@@ -76,7 +76,7 @@
                     </template>
 
                     <button type="button" class="booking-add" data-booking-add>
-                        <i data-lucide="user-plus"></i>
+                        {{ icon('user-plus') }}
                         {{ 'reservation.participants.add'|trans }}
                     </button>
 
@@ -106,7 +106,7 @@
                                             <p class="event-extra__description">{{ extra.description }}</p>
                                         {% endif %}
                                         <p class="event-extra__limit">
-                                            <i data-lucide="info"></i>
+                                            {{ icon('info') }}
                                             {{- 'event.show.extra_limit'|trans({max: max}) -}}
                                         </p>
                                         {{ form_errors(field) }}
@@ -117,7 +117,7 @@
 
                                         <div class="stepper">
                                             <button type="button" class="stepper__button" data-step="-1" aria-label="{{ 'event.reservation.decrease'|trans({name: extra.name}) }}">
-                                                <i data-lucide="minus"></i>
+                                                {{ icon('minus') }}
                                             </button>
                                             <input class="stepper__value"
                                                    type="number"
@@ -131,7 +131,7 @@
                                                    data-booking-quantity
                                                    data-booking-shared="{{ extra.id }}">
                                             <button type="button" class="stepper__button" data-step="1" aria-label="{{ 'event.reservation.increase'|trans({name: extra.name}) }}">
-                                                <i data-lucide="plus"></i>
+                                                {{ icon('plus') }}
                                             </button>
                                         </div>
                                     </div>
@@ -163,7 +163,7 @@
                                            required
                                            data-booking-payment
                                            {% if choice.value == form.payment.vars.value %}checked{% endif %}>
-                                    <span class="choice__icon" aria-hidden="true">{% if choice.value == 'tiko' %}{{ tiko.coin() }}{% else %}<i data-lucide="store"></i>{% endif %}</span>
+                                    <span class="choice__icon" aria-hidden="true">{% if choice.value == 'tiko' %}{{ tiko.coin() }}{% else %}{{ icon('store') }}{% endif %}</span>
                                     <span class="choice__body">
                                         <span class="choice__label">{{ choice.label|trans }}</span>
                                         <span class="choice__description">{{ choice.label|replace({'.label': '.description'})|trans({balance: balance|tiko}) }}</span>
@@ -269,13 +269,13 @@
 
                     <button type="submit" class="btn btn--primary reservation__submit" data-booking-submit>
                         {{ 'reservation.create.submit'|trans }}
-                        <i data-lucide="arrow-right"></i>
+                        {{ icon('arrow-right') }}
                     </button>
 
                     {% if event.hasPaidPrice %}
                         {% for method in choosable ? ['on_site', 'tiko'] : [payment] %}
                             <p class="reservation__payment" {% if choosable %}data-condition="{{ form.payment.vars.full_name }}" data-condition-value="{{ method }}"{% if method != form.payment.vars.value %} hidden{% endif %}{% endif %}>
-                                <i data-lucide="wallet"></i>
+                                {{ icon('wallet') }}
                                 {{ ('event.reservation.notes.' ~ method)|trans }}
                             </p>
                         {% endfor %}

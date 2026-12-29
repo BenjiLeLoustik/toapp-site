@@ -1,6 +1,5 @@
 {% extends 'admin/layouts/_form_layout.html.twig' %}
 
-{% import 'admin/components/_field.html.twig' as field %}
 {% import 'shared/components/macros/_image_input.html.twig' as image_input %}
 
 {% set resource = 'website_icon' %}
@@ -8,7 +7,6 @@
 
 {% block form %}
     <div class="admin-card">
-        {% if view.pack is defined %}{{ field.row(view.pack) }}{% endif %}
         {{ form_row(view.name) }}
 
         <div class="field">

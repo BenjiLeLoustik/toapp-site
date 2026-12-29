@@ -56,14 +56,6 @@ class IconUsage
         return count($this->references($pack));
     }
 
-    public function names(string $pack): array
-    {
-        return array_values(array_unique(array_map(
-            static fn (string $reference): string => (string) IconReference::parse($reference)?->name,
-            $this->references($pack),
-        )));
-    }
-
     public function references(string $pack): array
     {
         $references = [];

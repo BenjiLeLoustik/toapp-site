@@ -42,7 +42,7 @@
                                 <span class="my-event__meta">{{ event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }} · {{ event.cityName }}</span>
                             </span>
                             <a class="btn btn--primary btn--sm" href="{{ path('event_review_index', {slug: event.slug}) }}">
-                                <i data-lucide="star"></i>
+                                {{ icon('star') }}
                                 {{ 'review.invite.submit'|trans }}
                             </a>
                         </li>
@@ -92,7 +92,7 @@
                                             {% if event.coverPath %}
                                                 <img src="{{ event.coverPath }}" alt="" loading="lazy">
                                             {% else %}
-                                                <i data-lucide="image"></i>
+                                                {{ icon('image') }}
                                             {% endif %}
                                         </span>
                                         <span class="my-event__body">
@@ -121,7 +121,7 @@
                                                     aria-haspopup="dialog"
                                                     aria-label="{{ 'reservation.cancel.title'|trans }}"
                                                     title="{{ 'reservation.cancel.title'|trans }}">
-                                                <i data-lucide="trash-2"></i>
+                                                {{ icon('trash-2') }}
                                             </button>
                                         {% endif %}
                                     </div>

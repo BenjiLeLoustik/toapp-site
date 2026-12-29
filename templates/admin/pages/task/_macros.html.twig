@@ -46,21 +46,21 @@
     {% if activity.type.message %}
         {% set mine = activity.writtenBy(app.user) %}
         <li class="task-message{{ mine ? ' task-message--mine' }}{{ type == 'time' ? ' task-message--time' }}">
-            <span class="task-message__avatar" aria-hidden="true">{% if author %}{{ avatar.content(author) }}{% else %}<i data-lucide="bot"></i>{% endif %}</span>
+            <span class="task-message__avatar" aria-hidden="true">{% if author %}{{ avatar.content(author) }}{% else %}{{ icon('bot') }}{% endif %}</span>
             <div class="task-message__body">
                 <p class="task-message__head">
                     <strong>{{ name }}</strong>
                     <time datetime="{{ activity.createdAt|date('c') }}">{{ date }}</time>
                 </p>
                 {% if type == 'time' %}
-                    <p class="task-message__time"><i data-lucide="timer"></i>{{ 'task.activity.time'|trans({duration: tasks.duration(activity.minutes)|trim}, 'admin_messages') }}</p>
+                    <p class="task-message__time">{{ icon('timer') }}{{ 'task.activity.time'|trans({duration: tasks.duration(activity.minutes)|trim}, 'admin_messages') }}</p>
                 {% endif %}
                 {% if activity.content %}<p class="task-message__content">{{ activity.content|nl2br }}</p>{% endif %}
             </div>
             {% if mine %}
                 <form class="task-message__remove" method="post" action="{{ path('admin_task_activity_delete', {id: task.id, activity: activity.id, _back: back}) }}">
                     <input type="hidden" name="_token" value="{{ token }}">
-                    <button type="submit" class="btn btn--ghost btn--icon btn--sm" aria-label="{{ ('task.activity.delete_' ~ type)|trans({}, 'admin_messages') }}" title="{{ ('task.activity.delete_' ~ type)|trans({}, 'admin_messages') }}"><i data-lucide="trash-2"></i></button>
+                    <button type="submit" class="btn btn--ghost btn--icon btn--sm" aria-label="{{ ('task.activity.delete_' ~ type)|trans({}, 'admin_messages') }}" title="{{ ('task.activity.delete_' ~ type)|trans({}, 'admin_messages') }}">{{ icon('trash-2') }}</button>
                 </form>
             {% endif %}
         </li>

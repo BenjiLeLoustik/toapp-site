@@ -22,17 +22,17 @@
             </header>
 
             {% for message in app.flashes('newsletter_success') %}
-                <div class="alert alert--success" role="status"><i data-lucide="circle-check"></i><p>{{ message|trans }}</p></div>
+                <div class="alert alert--success" role="status">{{ icon('circle-check') }}<p>{{ message|trans }}</p></div>
             {% endfor %}
             {% for message in app.flashes('newsletter_danger') %}
-                <div class="alert alert--danger" role="alert"><i data-lucide="circle-alert"></i><p>{{ message }}</p></div>
+                <div class="alert alert--danger" role="alert">{{ icon('circle-alert') }}<p>{{ message }}</p></div>
             {% endfor %}
 
             {% if subscriber.subscribed %}
                 {% set view = localityForm.view %}
 
                 <section class="newsletter-city" aria-labelledby="newsletter-city-title">
-                    <h2 id="newsletter-city-title" class="newsletter-city__title"><i data-lucide="map-pin"></i>{{ 'newsletter.city.title'|trans }}</h2>
+                    <h2 id="newsletter-city-title" class="newsletter-city__title">{{ icon('map-pin') }}{{ 'newsletter.city.title'|trans }}</h2>
                     <p class="newsletter-city__text">{{ 'newsletter.city.text'|trans }}</p>
 
                     {{ form_start(view, {action: path('newsletter_locality', {token: subscriber.token}), method: 'POST', attr: {class: 'newsletter-city__form'}}) }}

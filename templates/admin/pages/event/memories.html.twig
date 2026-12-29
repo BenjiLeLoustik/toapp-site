@@ -24,7 +24,7 @@
 
         <header class="memory-admin-hero">
             <span class="memory-admin-hero__cover" aria-hidden="true">
-                {% if event.coverPath %}<img src="{{ event.coverPath }}" alt="">{% else %}<i data-lucide="images"></i>{% endif %}
+                {% if event.coverPath %}<img src="{{ event.coverPath }}" alt="">{% else %}{{ icon('images') }}{% endif %}
             </span>
 
             <div class="memory-admin-hero__body">
@@ -42,7 +42,7 @@
             <div class="memory-admin-hero__actions">
                 {% if state == 'open' %}
                     <a class="btn btn--secondary" href="{{ public_url }}" target="_blank" rel="noopener">
-                        <i data-lucide="external-link"></i>
+                        {{ icon('external-link') }}
                         {{ 'event.memories.open'|trans({}, 'admin_messages') }}
                     </a>
                 {% endif %}
@@ -123,9 +123,9 @@
                                     <div class="memory-moderation__actions">
                                         {% if post_report %}
                                             {% if can_reports %}
-                                                <a class="memory-moderation__flag" href="{{ path('admin_member_report_show', {id: post_report}) }}"><i data-lucide="flag"></i>{{ 'event.memories.reported'|trans({}, 'admin_messages') }}</a>
+                                                <a class="memory-moderation__flag" href="{{ path('admin_member_report_show', {id: post_report}) }}">{{ icon('flag') }}{{ 'event.memories.reported'|trans({}, 'admin_messages') }}</a>
                                             {% else %}
-                                                <span class="memory-moderation__flag"><i data-lucide="flag"></i>{{ 'event.memories.reported'|trans({}, 'admin_messages') }}</span>
+                                                <span class="memory-moderation__flag">{{ icon('flag') }}{{ 'event.memories.reported'|trans({}, 'admin_messages') }}</span>
                                             {% endif %}
                                         {% endif %}
                                         {{ ui.icon_link(public_url ~ '#memory-post-' ~ post.id, 'external-link', 'event.memories.view_post'|trans({}, 'admin_messages')) }}
@@ -151,7 +151,7 @@
                                             <a href="{{ upload(media.path) }}" target="_blank" rel="noopener" aria-label="{{ (media.video ? 'event.memories.video' : 'event.memories.photo')|trans({position: loop.index}, 'admin_messages') }}">
                                                 {% if media.video %}
                                                     <video src="{{ upload(media.path) }}#t=0.1" preload="metadata" muted></video>
-                                                    <i data-lucide="play"></i>
+                                                    {{ icon('play') }}
                                                 {% else %}
                                                     <img src="{{ image(media.path, 'thumbnail') }}" alt="" loading="lazy">
                                                 {% endif %}
@@ -161,15 +161,15 @@
                                 {% endif %}
 
                                 <ul class="memory-moderation__metrics">
-                                    <li><i data-lucide="party-popper"></i>{{ 'event.memories.stats.reactions'|trans({count: reactions[post.id] ?? 0}, 'admin_messages') }}</li>
-                                    <li><i data-lucide="message-circle"></i>{{ 'event.memories.comments'|trans({count: post_comments|length}, 'admin_messages') }}</li>
-                                    {% if post.media|length %}<li><i data-lucide="image"></i>{{ 'event.memories.stats.media'|trans({count: post.media|length}, 'admin_messages') }}</li>{% endif %}
+                                    <li>{{ icon('party-popper') }}{{ 'event.memories.stats.reactions'|trans({count: reactions[post.id] ?? 0}, 'admin_messages') }}</li>
+                                    <li>{{ icon('message-circle') }}{{ 'event.memories.comments'|trans({count: post_comments|length}, 'admin_messages') }}</li>
+                                    {% if post.media|length %}<li>{{ icon('image') }}{{ 'event.memories.stats.media'|trans({count: post.media|length}, 'admin_messages') }}</li>{% endif %}
                                 </ul>
 
                                 {% if post_comments is not empty %}
                                     <details class="memory-moderation__comments"{% if flagged or query %} open{% endif %}>
                                         <summary>
-                                            <i data-lucide="chevron-right"></i>
+                                            {{ icon('chevron-right') }}
                                             {{ 'event.memories.show_comments'|trans({count: post_comments|length}, 'admin_messages') }}
                                         </summary>
                                         <ul>
@@ -181,16 +181,16 @@
                                                         <p class="memory-moderation__comment-meta">
                                                             {{ _self.person(comment.author) }}
                                                             <span>· {{ comment.createdAt|format_datetime(dateStyle: 'short', timeStyle: 'short') }}</span>
-                                                            {% if comment.media %}<span class="memory-moderation__tag"><i data-lucide="image"></i>{{ 'event.memories.on_photo'|trans({}, 'admin_messages') }}</span>{% endif %}
+                                                            {% if comment.media %}<span class="memory-moderation__tag">{{ icon('image') }}{{ 'event.memories.on_photo'|trans({}, 'admin_messages') }}</span>{% endif %}
                                                         </p>
                                                         <p class="memory-moderation__comment-text">{{ comment.content|memory_text }}</p>
                                                     </div>
                                                     <div class="memory-moderation__actions">
                                                         {% if comment_report %}
                                                             {% if can_reports %}
-                                                                <a class="memory-moderation__flag" href="{{ path('admin_member_report_show', {id: comment_report}) }}"><i data-lucide="flag"></i>{{ 'event.memories.reported'|trans({}, 'admin_messages') }}</a>
+                                                                <a class="memory-moderation__flag" href="{{ path('admin_member_report_show', {id: comment_report}) }}">{{ icon('flag') }}{{ 'event.memories.reported'|trans({}, 'admin_messages') }}</a>
                                                             {% else %}
-                                                                <span class="memory-moderation__flag"><i data-lucide="flag"></i>{{ 'event.memories.reported'|trans({}, 'admin_messages') }}</span>
+                                                                <span class="memory-moderation__flag">{{ icon('flag') }}{{ 'event.memories.reported'|trans({}, 'admin_messages') }}</span>
                                                             {% endif %}
                                                         {% endif %}
                                                         {{ ui.confirm('memory-comment-' ~ comment.id, {
@@ -220,7 +220,7 @@
                 <section class="admin-card" aria-labelledby="memory-reports-title">
                     <h2 id="memory-reports-title" class="admin-card__title">{{ 'event.memories.aside.reports'|trans({}, 'admin_messages') }}</h2>
                     {% if reports.pending is empty %}
-                        <p class="memory-admin-clear"><i data-lucide="shield-check"></i>{{ 'event.memories.aside.reports_empty'|trans({}, 'admin_messages') }}</p>
+                        <p class="memory-admin-clear">{{ icon('shield-check') }}{{ 'event.memories.aside.reports_empty'|trans({}, 'admin_messages') }}</p>
                     {% else %}
                         <ul class="memory-admin-reports">
                             {% for report in reports.pending|slice(0, 6) %}
@@ -240,7 +240,7 @@
                         </ul>
                         {% if filter != 'reported' %}
                             <a class="btn btn--secondary btn--sm" href="{{ path('admin_event_memories', {id: event.id, filter: 'reported'}) }}">
-                                <i data-lucide="flag"></i>
+                                {{ icon('flag') }}
                                 {{ 'event.memories.aside.reports_all'|trans({count: reports.pending|length}, 'admin_messages') }}
                             </a>
                         {% endif %}
@@ -261,7 +261,7 @@
                                         {% if is_granted('admin.users') %}<a href="{{ path('admin_user_show', {id: row.id}) }}">{{ name }}</a>{% else %}<strong>{{ name }}</strong>{% endif %}
                                         <span>{{ 'event.memories.aside.contribution'|trans({posts: row.posts, comments: row.comments}, 'admin_messages') }}</span>
                                     </div>
-                                    <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('admin_event_memories', {id: event.id, q: name}) }}" aria-label="{{ 'event.memories.aside.filter_author'|trans({name: name}, 'admin_messages') }}" title="{{ 'event.memories.aside.filter_author'|trans({name: name}, 'admin_messages') }}"><i data-lucide="search"></i></a>
+                                    <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('admin_event_memories', {id: event.id, q: name}) }}" aria-label="{{ 'event.memories.aside.filter_author'|trans({name: name}, 'admin_messages') }}" title="{{ 'event.memories.aside.filter_author'|trans({name: name}, 'admin_messages') }}">{{ icon('search') }}</a>
                                 </li>
                             {% endfor %}
                         </ol>
@@ -271,9 +271,9 @@
                 <section class="admin-card" aria-labelledby="memory-help-title">
                     <h2 id="memory-help-title" class="admin-card__title">{{ 'event.memories.aside.help'|trans({}, 'admin_messages') }}</h2>
                     <ul class="memory-admin-help">
-                        <li><i data-lucide="ticket-check"></i>{{ 'event.memories.aside.help_access'|trans({}, 'admin_messages') }}</li>
-                        <li><i data-lucide="trash-2"></i>{{ 'event.memories.aside.help_delete'|trans({}, 'admin_messages') }}</li>
-                        <li><i data-lucide="eye-off"></i>{{ 'event.memories.aside.help_disable'|trans({}, 'admin_messages') }}</li>
+                        <li>{{ icon('ticket-check') }}{{ 'event.memories.aside.help_access'|trans({}, 'admin_messages') }}</li>
+                        <li>{{ icon('trash-2') }}{{ 'event.memories.aside.help_delete'|trans({}, 'admin_messages') }}</li>
+                        <li>{{ icon('eye-off') }}{{ 'event.memories.aside.help_disable'|trans({}, 'admin_messages') }}</li>
                     </ul>
                 </section>
             </aside>

@@ -37,18 +37,18 @@
 
                 {% if withdrawal.pending %}
                     <p class="report-text">{{ 'tiko_withdrawal.show.asked'|trans({date: withdrawal.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}, 'admin_messages') }}</p>
-                    <p class="admin-note"><i data-lucide="info"></i>{{ 'tiko_withdrawal.show.note'|trans({}, 'admin_messages') }}</p>
+                    <p class="admin-note">{{ icon('info') }}{{ 'tiko_withdrawal.show.note'|trans({}, 'admin_messages') }}</p>
 
                     {% if balance < 0 %}
-                        <p class="alert alert--danger mb-0" role="status"><i data-lucide="circle-alert"></i>{{ 'tiko_withdrawal.show.debt'|trans({amount: balance|abs|tiko}, 'admin_messages') }}</p>
+                        <p class="alert alert--danger mb-0" role="status">{{ icon('circle-alert') }}{{ 'tiko_withdrawal.show.debt'|trans({amount: balance|abs|tiko}, 'admin_messages') }}</p>
                     {% endif %}
 
                     {% if not funds %}
-                        <p class="admin-note"><i data-lucide="info"></i>{{ 'tiko_withdrawal.funds.unknown'|trans({}, 'admin_messages') }}</p>
+                        <p class="admin-note">{{ icon('info') }}{{ 'tiko_withdrawal.funds.unknown'|trans({}, 'admin_messages') }}</p>
                     {% elseif funds.available < withdrawal.amount %}
-                        <p class="alert alert--danger mb-0" role="status"><i data-lucide="circle-alert"></i>{{ 'tiko_withdrawal.funds.insufficient'|trans({available: funds.available|money(withdrawal.currency), pending: funds.pending|money(withdrawal.currency)}, 'admin_messages') }}</p>
+                        <p class="alert alert--danger mb-0" role="status">{{ icon('circle-alert') }}{{ 'tiko_withdrawal.funds.insufficient'|trans({available: funds.available|money(withdrawal.currency), pending: funds.pending|money(withdrawal.currency)}, 'admin_messages') }}</p>
                     {% else %}
-                        <p class="admin-note"><i data-lucide="circle-check"></i>{{ 'tiko_withdrawal.funds.enough'|trans({available: funds.available|money(withdrawal.currency)}, 'admin_messages') }}</p>
+                        <p class="admin-note">{{ icon('circle-check') }}{{ 'tiko_withdrawal.funds.enough'|trans({available: funds.available|money(withdrawal.currency)}, 'admin_messages') }}</p>
                     {% endif %}
 
                     <div class="admin-head__actions">
@@ -61,7 +61,7 @@
                             primary: true,
                         }) }}
                         <button type="button" class="btn btn--secondary my-event__remove" data-modal-open="withdrawal-reject" aria-haspopup="dialog">
-                            <i data-lucide="x"></i>
+                            {{ icon('x') }}
                             {{ 'tiko_withdrawal.reject.label'|trans({}, 'admin_messages') }}
                         </button>
                     </div>
@@ -74,7 +74,7 @@
                     {% if transferUrl %}
                         <div class="admin-head__actions">
                             <a class="btn btn--secondary btn--sm" href="{{ transferUrl }}" target="_blank" rel="noopener noreferrer">
-                                <i data-lucide="external-link"></i>
+                                {{ icon('external-link') }}
                                 {{ 'tiko_withdrawal.show.transfer'|trans({}, 'admin_messages') }}
                             </a>
                         </div>
@@ -93,12 +93,12 @@
                     <div class="admin-head__actions">
                         {% if is_granted('admin.wallets') %}
                             <a class="btn btn--secondary btn--sm" href="{{ path('admin_wallet_show', {id: user.id}) }}">
-                                <i data-lucide="wallet"></i>
+                                {{ icon('wallet') }}
                                 {{ 'wallet.show.open'|trans({}, 'admin_messages') }}
                             </a>
                         {% endif %}
                         <a class="btn btn--secondary btn--sm" href="{{ accountUrl }}" target="_blank" rel="noopener noreferrer">
-                            <i data-lucide="external-link"></i>
+                            {{ icon('external-link') }}
                             {{ 'tiko_withdrawal.show.account'|trans({}, 'admin_messages') }}
                         </a>
                     </div>

@@ -1,5 +1,3 @@
-import LucideIcon from '@helper/LucideIcon';
-
 export default class EstablishmentGallery {
     static SELECTOR = '[data-component="establishment-gallery"]';
     static ITEM_SELECTOR = '[data-gallery-index]';
@@ -61,9 +59,9 @@ export default class EstablishmentGallery {
             <p class="place-viewer__counter" data-gallery-counter aria-live="polite"></p>
         `;
 
-        this.button(dialog, '[data-gallery-close]', 'x', this.element.dataset.labelClose);
-        this.button(dialog, '[data-gallery-previous]', 'chevron-left', this.element.dataset.labelPrevious);
-        this.button(dialog, '[data-gallery-next]', 'chevron-right', this.element.dataset.labelNext);
+        this.button(dialog, '[data-gallery-close]', 'close', this.element.dataset.labelClose);
+        this.button(dialog, '[data-gallery-previous]', 'previous', this.element.dataset.labelPrevious);
+        this.button(dialog, '[data-gallery-next]', 'next', this.element.dataset.labelNext);
 
         dialog.addEventListener('click', (event) => {
             if (event.target.closest('[data-gallery-close]') || event.target === dialog) {
@@ -94,7 +92,7 @@ export default class EstablishmentGallery {
 
         button.setAttribute('aria-label', label ?? '');
         button.title = label ?? '';
-        button.append(LucideIcon.create(icon));
+        button.append(this.element.querySelector(`[data-gallery-icon="${icon}"]`).content.cloneNode(true));
     }
 
     show(index) {

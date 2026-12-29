@@ -1,6 +1,6 @@
 {% macro back(url, label) %}
     <a class="admin-back" href="{{ url }}">
-        <i data-lucide="arrow-left"></i>
+        {{ icon('arrow-left') }}
         {{ label }}
     </a>
 {% endmacro %}
@@ -13,7 +13,7 @@
 
 {% macro edit(url) %}
     <a class="btn btn--secondary btn--sm" href="{{ url }}">
-        <i data-lucide="pencil"></i>
+        {{ icon('pencil') }}
         {{ 'list.edit'|trans({}, 'admin_messages') }}
     </a>
 {% endmacro %}
@@ -28,7 +28,7 @@
         {% endfor %}
         <div class="search-field">
             <label class="sr-only" for="admin-query">{{ label }}</label>
-            <i data-lucide="search"></i>
+            {{ icon('search') }}
             <input id="admin-query" class="search-field__input" type="search" name="q" value="{{ query }}" placeholder="{{ label }}" autocomplete="off">
         </div>
         <button type="submit" class="btn btn--secondary">{{ 'list.search'|trans({}, 'admin_messages') }}</button>
@@ -43,7 +43,7 @@
             {% if value %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
         {% endfor %}
         <button type="submit" class="btn btn--secondary">
-            <i data-lucide="download"></i>
+            {{ icon('download') }}
             {{ 'list.export'|trans({}, 'admin_messages') }}
         </button>
     </form>
@@ -70,7 +70,7 @@
     {% if total > 1 %}
         {% set label = 'sortable.handle'|trans({name: name}, 'admin_messages') %}
         <button type="button" class="sortable-handle" aria-label="{{ label }}" title="{{ 'sortable.title'|trans({}, 'admin_messages') }}" data-sortable-handle>
-            <i data-lucide="grip-vertical"></i>
+            {{ icon('grip-vertical') }}
         </button>
     {% endif %}
 {% endmacro %}
@@ -112,7 +112,7 @@
         <button type="button" class="admin-languages__toggle{{ missing is empty ? ' admin-languages__toggle--done' }}" popovertarget="{{ id }}" aria-expanded="false" aria-label="{{ label }}" title="{{ label }}">
             <span class="admin-languages__track" aria-hidden="true"><span style="width: {{ (done|length / max(1, total) * 100)|round }}%"></span></span>
             <span class="admin-languages__count">{{ done|length|compact }} / {{ total|compact }}</span>
-            <i data-lucide="chevron-down"></i>
+            {{ icon('chevron-down') }}
         </button>
 
         <div id="{{ id }}" class="admin-languages__panel" popover>
@@ -122,7 +122,7 @@
                     <li><a class="admin-languages__item" href="{{ path(route, {id: entity.id, locale: locale.code}) }}"><span>{{ locale.nativeName }}</span><span class="admin-tab__todo">{{ 'content.todo'|trans({}, 'admin_messages') }}</span></a></li>
                 {% endfor %}
                 {% for locale in done %}
-                    <li><a class="admin-languages__item" href="{{ path(route, {id: entity.id, locale: locale.code}) }}"><span>{{ locale.nativeName }}</span><i data-lucide="check"></i><span class="sr-only">{{ 'content.done'|trans({}, 'admin_messages') }}</span></a></li>
+                    <li><a class="admin-languages__item" href="{{ path(route, {id: entity.id, locale: locale.code}) }}"><span>{{ locale.nativeName }}</span>{{ icon('check') }}<span class="sr-only">{{ 'content.done'|trans({}, 'admin_messages') }}</span></a></li>
                 {% endfor %}
                 {% for locale in disabled %}
                     <li><a class="admin-languages__item" href="{{ path(route, {id: entity.id, locale: locale.code}) }}"><span>{{ locale.nativeName }}</span><span class="admin-tab__off">{{ 'content.disabled'|trans({}, 'admin_messages') }}</span></a></li>

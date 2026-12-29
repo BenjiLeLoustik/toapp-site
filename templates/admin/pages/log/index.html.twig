@@ -10,7 +10,7 @@
 {% block actions %}
     {% if exportForm %}
         <button type="button" class="btn btn--secondary" data-modal-open="log-export" aria-haspopup="dialog">
-            <i data-lucide="download"></i>
+            {{ icon('download') }}
             {{ 'log.export.open'|trans({}, 'admin_messages') }}
         </button>
 

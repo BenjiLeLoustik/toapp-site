@@ -11,7 +11,7 @@
     <form method="post" action="{{ path('admin_currency_refresh') }}">
         <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
         <button type="submit" class="btn btn--secondary">
-            <i data-lucide="refresh-cw"></i>
+            {{ icon('refresh-cw') }}
             {{ 'currency.index.refresh'|trans({}, 'admin_messages') }}
         </button>
     </form>

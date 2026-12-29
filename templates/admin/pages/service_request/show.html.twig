@@ -45,7 +45,7 @@
             {% if request.active %}
                 <div class="admin-head__actions">
                     <button type="button" class="btn btn--secondary my-event__remove" data-modal-open="service-request-cancel" aria-haspopup="dialog">
-                        <i data-lucide="ban"></i>
+                        {{ icon('ban') }}
                         {{ 'service_request.cancel.submit'|trans({}, 'admin_messages') }}
                     </button>
                 </div>

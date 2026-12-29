@@ -38,12 +38,12 @@
         <div class="status-card__actions">
             {% if retry %}
                 <a class="btn btn--primary" href="">
-                    {% if not plain %}<i data-lucide="rotate-cw"></i>{% endif %}
+                    {% if not plain %}{{ icon('rotate-cw') }}{% endif %}
                     {{ 'actions.retry'|trans({}, 'errors') }}
                 </a>
             {% elseif status == 401 %}
                 <a class="btn btn--primary" href="{{ path('security_login') }}">
-                    {% if not plain %}<i data-lucide="log-in"></i>{% endif %}
+                    {% if not plain %}{{ icon('log-in') }}{% endif %}
                     {{ 'actions.login'|trans({}, 'errors') }}
                 </a>
             {% endif %}

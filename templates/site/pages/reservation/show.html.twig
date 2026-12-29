@@ -43,7 +43,7 @@
                     <p class="review-invite__lead">{{ 'review.invite.lead'|trans }}</p>
                 </div>
                 <a class="btn btn--primary" href="{{ path('event_review_index', {slug: event.slug}) }}">
-                    <i data-lucide="star"></i>
+                    {{ icon('star') }}
                     {{ 'review.invite.submit'|trans }}
                 </a>
             </section>
@@ -53,14 +53,14 @@
             {% for message in app.flashes('success') %}
                 {% set parts = message|split('|', 2) %}
                 <div class="alert alert--success" role="status">
-                    <i data-lucide="circle-check"></i>
+                    {{ icon('circle-check') }}
                     <p>{{ parts[0]|trans({email: parts[1] ?? ''}) }}</p>
                 </div>
             {% endfor %}
 
             {% for message in app.flashes('danger') %}
                 <div class="alert alert--danger" role="alert">
-                    <i data-lucide="circle-alert"></i>
+                    {{ icon('circle-alert') }}
                     <p>{{ message }}</p>
                 </div>
             {% endfor %}
@@ -103,7 +103,7 @@
                                                 data-modal-open="ticket-modal-{{ participant.id }}"
                                                 aria-label="{{ 'reservation.show.qr'|trans({name: name}) }}"
                                                 title="{{ 'reservation.show.qr'|trans({name: name}) }}">
-                                            <i data-lucide="qr-code"></i>
+                                            {{ icon('qr-code') }}
                                         </button>
 
                                         <form method="post" action="{{ path('reservation_send', {reference: reservation.reference, participant: participant.id}) }}">
@@ -112,19 +112,19 @@
                                                     class="btn btn--secondary btn--icon"
                                                     aria-label="{{ 'reservation.show.send'|trans({email: participant.email}) }}"
                                                     title="{{ 'reservation.show.send'|trans({email: participant.email}) }}">
-                                                <i data-lucide="mail"></i>
+                                                {{ icon('mail') }}
                                             </button>
                                         </form>
                                     {% elseif state == 'pending' %}
                                         <span class="booking-ticket__status">
-                                            <i data-lucide="hourglass"></i>
+                                            {{ icon('hourglass') }}
                                             {{ 'reservation.show.pending.badge'|trans }}
                                         </span>
                                     {% endif %}
 
                                     {% if participant.checkedIn %}
                                         <span class="booking-ticket__status">
-                                            <i data-lucide="circle-check"></i>
+                                            {{ icon('circle-check') }}
                                             {{ 'reservation.participant.checked_in'|trans }}
                                         </span>
                                     {% elseif active %}
@@ -133,7 +133,7 @@
                                            href="{{ path('reservation_participant_edit', {reference: reservation.reference, participant: participant.id}) }}"
                                            aria-label="{{ label }}"
                                            title="{{ label }}">
-                                            <i data-lucide="pencil"></i>
+                                            {{ icon('pencil') }}
                                         </a>
 
                                         {% if reducible %}
@@ -144,7 +144,7 @@
                                                     aria-haspopup="dialog"
                                                     aria-label="{{ label }}"
                                                     title="{{ label }}">
-                                                <i data-lucide="trash-2"></i>
+                                                {{ icon('trash-2') }}
                                             </button>
                                         {% endif %}
                                     {% endif %}
@@ -228,31 +228,31 @@
 
                     {% if reservation.refunded %}
                         <p class="reservation__payment">
-                            <i data-lucide="undo-2"></i>
+                            {{ icon('undo-2') }}
                             {{ 'reservation.payment.refunded'|trans({date: reservation.refundedAt|format_datetime(dateStyle: 'long', timeStyle: 'short')}) }}
                         </p>
                     {% elseif reservation.paidInTikos %}
                         <p class="reservation__payment">
-                            <i data-lucide="wallet"></i>
+                            {{ icon('wallet') }}
                             {{ (cancellable ? 'reservation.payment.paid_refundable' : 'reservation.payment.paid')|trans }}
                         </p>
                     {% elseif active and reservation.total > 0 %}
                         <p class="reservation__payment">
-                            <i data-lucide="wallet"></i>
+                            {{ icon('wallet') }}
                             {{ 'event.reservation.notes.on_site'|trans }}
                         </p>
                     {% endif %}
 
                     {% if messageForm %}
                         <button type="button" class="btn btn--primary reservation__submit" data-modal-open="organizer-message" aria-haspopup="dialog">
-                            <i data-lucide="message-circle"></i>
+                            {{ icon('message-circle') }}
                             {{ 'reservation.contact.open'|trans }}
                         </button>
                     {% endif %}
 
                     {% if not event.deleted %}
                         <a class="btn btn--secondary reservation__submit" href="{{ path('event_show', {slug: event.slug}) }}">
-                            <i data-lucide="arrow-left"></i>
+                            {{ icon('arrow-left') }}
                             {{ 'reservation.show.back'|trans }}
                         </a>
                     {% endif %}
@@ -286,7 +286,7 @@
                     <form method="post" action="{{ path('reservation_send', {reference: reservation.reference, participant: participant.id}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token(sendCsrfId) }}">
                         <button type="submit" class="btn btn--primary">
-                            <i data-lucide="mail"></i>
+                            {{ icon('mail') }}
                             {{ 'reservation.show.send_short'|trans }}
                         </button>
                     </form>
@@ -308,7 +308,7 @@
             {% block actions %}
                 <button type="button" class="btn btn--secondary" data-modal-close>{{ 'reservation.cancel.keep'|trans }}</button>
                 <button type="submit" class="btn btn--primary" form="organizer-message-form">
-                    <i data-lucide="send"></i>
+                    {{ icon('send') }}
                     {{ 'reservation.contact.submit'|trans }}
                 </button>
             {% endblock %}

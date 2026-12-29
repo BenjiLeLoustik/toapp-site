@@ -63,14 +63,14 @@
 
                 <ul class="admin-meta">
                     <li>{{ icon(establishment.type.icon) }}{{ establishment.type.name }}</li>
-                    <li><i data-lucide="map-pin"></i>{{ establishment.fullAddress }}</li>
-                    <li><i data-lucide="send"></i>{{ 'establishment.show.submitted'|trans({date: establishment.submittedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short')}, 'admin_messages') }}</li>
-                    <li><i data-lucide="calendar-days"></i>{{ 'establishment.show.events'|trans({count: events}, 'admin_messages') }}</li>
+                    <li>{{ icon('map-pin') }}{{ establishment.fullAddress }}</li>
+                    <li>{{ icon('send') }}{{ 'establishment.show.submitted'|trans({date: establishment.submittedAt|format_datetime(dateStyle: 'medium', timeStyle: 'short')}, 'admin_messages') }}</li>
+                    <li>{{ icon('calendar-days') }}{{ 'establishment.show.events'|trans({count: events}, 'admin_messages') }}</li>
                 </ul>
 
                 <div class="admin-head__actions">
                     <a class="btn btn--secondary" href="{{ path('establishment_show', {slug: establishment.slug}) }}" target="_blank" rel="noopener">
-                        <i data-lucide="eye"></i>
+                        {{ icon('eye') }}
                         {{ 'list.view'|trans({}, 'admin_messages') }}
                     </a>
                     {% if establishment.pending or establishment.suspended or establishment.rejected %}
@@ -114,7 +114,7 @@
                     </dl>
                     <div class="admin-head__actions">
                         <a class="btn btn--secondary btn--sm" href="https://annuaire-entreprises.data.gouv.fr/etablissement/{{ establishment.siret }}" target="_blank" rel="noopener noreferrer">
-                            <i data-lucide="search-check"></i>
+                            {{ icon('search-check') }}
                             {{ 'establishment.show.check_siret'|trans({}, 'admin_messages') }}
                         </a>
                     </div>
@@ -130,7 +130,7 @@
                             </a>
                         {% endif %}
                         <a class="btn btn--secondary btn--sm" href="{{ path('admin_establishment_proof', {id: establishment.id}) }}" target="_blank" rel="noopener">
-                            <i data-lucide="file-search"></i>
+                            {{ icon('file-search') }}
                             {{ 'establishment.show.open_proof'|trans({name: establishment.proofName ?? ''}, 'admin_messages') }}
                         </a>
                     {% else %}

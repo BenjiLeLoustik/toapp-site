@@ -9,7 +9,7 @@
     {% set view = form.view %}
 
     <section class="settings-card pro-intro pro-intro--compact">
-        <span class="pro-intro__icon" aria-hidden="true"><i data-lucide="briefcase-business"></i></span>
+        <span class="pro-intro__icon" aria-hidden="true">{{ icon('briefcase-business') }}</span>
         <h3 class="pro-intro__title">{{ 'provider.intro.title'|trans }}</h3>
         <p class="pro-intro__text">{{ 'provider.intro.text'|trans({site: website().name}) }}</p>
 
@@ -65,7 +65,7 @@
 
         <footer class="settings-panel__actions">
             <button type="submit" class="btn btn--primary">
-                <i data-lucide="send"></i>
+                {{ icon('send') }}
                 {{ 'settings.sections.provider_new.submit'|trans }}
             </button>
         </footer>

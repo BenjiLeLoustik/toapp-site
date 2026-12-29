@@ -23,7 +23,7 @@
     {{ form_label(view.proof) }}
     <label class="pro-upload">
         {{ form_widget(view.proof, {attr: {class: 'pro-upload__input'}}) }}
-        <span class="pro-upload__icon" aria-hidden="true"><i data-lucide="file-up"></i></span>
+        <span class="pro-upload__icon" aria-hidden="true">{{ icon('file-up') }}</span>
         <span class="pro-upload__text">
             <strong>{{ 'establishment.fields.proof_cta'|trans }}</strong>
             <span>{{ view.proof.vars.help|trans }}</span>

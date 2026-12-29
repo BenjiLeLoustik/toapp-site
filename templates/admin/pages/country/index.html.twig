@@ -27,7 +27,7 @@
 {% block actions %}
     {% if rows is not empty %}
         <button type="button" class="btn btn--secondary" data-import-all data-import-button>
-            <i data-lucide="cloud-download"></i>
+            {{ icon('cloud-download') }}
             <span data-import-all-label>{{ 'country.index.update_all'|trans({}, 'admin_messages') }}</span>
         </button>
     {% endif %}
@@ -73,7 +73,7 @@
             <td>
                 <div class="data-table__actions">
                     <a class="btn btn--secondary btn--sm" href="{{ path('admin_country_localities', {id: country.id}) }}">
-                        <i data-lucide="map-pin"></i>
+                        {{ icon('map-pin') }}
                         {{ 'country.localities.show'|trans({}, 'admin_messages') }}
                     </a>
                     {{ ui.edit(path('admin_country_edit', {id: country.id})) }}

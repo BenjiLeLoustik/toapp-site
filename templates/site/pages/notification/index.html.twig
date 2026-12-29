@@ -30,7 +30,7 @@
                 <form method="post" action="{{ path('notification_read') }}">
                     <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
                     <button type="submit" class="btn btn--secondary">
-                        <i data-lucide="check-check"></i>
+                        {{ icon('check-check') }}
                         {{ 'notification.read_all'|trans }}
                     </button>
                 </form>
@@ -48,7 +48,7 @@
             <p class="notification-list__note">{{ 'notification.index.kept'|trans }}</p>
         {% else %}
             <div class="search-empty my-event-empty">
-                <span class="notification-empty__icon" aria-hidden="true"><i data-lucide="bell"></i></span>
+                <span class="notification-empty__icon" aria-hidden="true">{{ icon('bell') }}</span>
                 <p>{{ 'notification.index.empty'|trans }}</p>
             </div>
         {% endif %}

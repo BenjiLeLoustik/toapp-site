@@ -47,13 +47,13 @@
                 <div class="data-table__actions">
                     {% if links[purchase.id] is defined %}
                         <a class="btn btn--secondary btn--sm" href="{{ links[purchase.id] }}" target="_blank" rel="noopener noreferrer">
-                            <i data-lucide="external-link"></i>
+                            {{ icon('external-link') }}
                             {{ 'tiko_purchase.index.open'|trans({}, 'admin_messages') }}
                         </a>
                     {% endif %}
                     {% if purchase.paid %}
                         <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('admin_tiko_purchase_receipt', {reference: purchase.reference}) }}" aria-label="{{ 'tiko_purchase.index.receipt'|trans({}, 'admin_messages') }}" title="{{ 'tiko_purchase.index.receipt'|trans({}, 'admin_messages') }}" download>
-                            <i data-lucide="file-down"></i>
+                            {{ icon('file-down') }}
                         </a>
                     {% endif %}
                     {% if is_granted('admin.wallets') %}{{ ui.icon_link(path('admin_wallet_show', {id: purchase.user.id}), 'wallet', 'wallet.show.open'|trans({}, 'admin_messages')) }}{% endif %}

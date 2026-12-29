@@ -21,10 +21,10 @@
             </div>
 
             <div class="admin-head__actions">
-                <a class="btn btn--secondary" href="{{ path('admin_task_status_index') }}"><i data-lucide="circle-dot"></i>{{ 'task.index.statuses'|trans({}, 'admin_messages') }}</a>
-                <a class="btn btn--secondary" href="{{ path('admin_task_space_index') }}"><i data-lucide="folders"></i>{{ 'task.index.spaces'|trans({}, 'admin_messages') }}</a>
+                <a class="btn btn--secondary" href="{{ path('admin_task_status_index') }}">{{ icon('circle-dot') }}{{ 'task.index.statuses'|trans({}, 'admin_messages') }}</a>
+                <a class="btn btn--secondary" href="{{ path('admin_task_space_index') }}">{{ icon('folders') }}{{ 'task.index.spaces'|trans({}, 'admin_messages') }}</a>
                 <button type="button" class="btn btn--primary" data-modal-open="task-new" aria-haspopup="dialog">
-                    <i data-lucide="plus"></i>
+                    {{ icon('plus') }}
                     {{ 'task.create'|trans({}, 'admin_messages') }}
                 </button>
             </div>
@@ -35,7 +35,7 @@
         <div class="task-board">
             <nav class="task-spaces" data-component="scroll-row" aria-label="{{ 'task.index.spaces'|trans({}, 'admin_messages') }}">
                 <a class="task-spaces__link" href="{{ path('admin_task_index', space_query) }}" {% if current_space is null %}aria-current="page"{% endif %}>
-                    <span class="task-spaces__icon" aria-hidden="true"><i data-lucide="layers"></i></span>
+                    <span class="task-spaces__icon" aria-hidden="true">{{ icon('layers') }}</span>
                     <span class="task-spaces__name">{{ 'task.index.all'|trans({}, 'admin_messages') }}</span>
                     {% if all_open %}<span class="task-spaces__count">{{ all_open|compact }}</span>{% endif %}
                 </a>
@@ -53,12 +53,12 @@
                 {% endfor %}
 
                 <a class="task-spaces__link" href="{{ path('admin_task_index', space_query|merge({space: 'none'})) }}" {% if current_space == 'none' %}aria-current="page"{% endif %}>
-                    <span class="task-spaces__icon" aria-hidden="true"><i data-lucide="inbox"></i></span>
+                    <span class="task-spaces__icon" aria-hidden="true">{{ icon('inbox') }}</span>
                     <span class="task-spaces__name">{{ 'task.no_space'|trans({}, 'admin_messages') }}</span>
                     {% if counts[0] ?? 0 %}<span class="task-spaces__count">{{ counts[0]|compact }}</span>{% endif %}
                 </a>
 
-                <a class="task-spaces__manage" href="{{ path('admin_task_space_create') }}"><i data-lucide="folder-plus"></i>{{ 'task.index.new_space'|trans({}, 'admin_messages') }}</a>
+                <a class="task-spaces__manage" href="{{ path('admin_task_space_create') }}">{{ icon('folder-plus') }}{{ 'task.index.new_space'|trans({}, 'admin_messages') }}</a>
             </nav>
 
             <div class="task-board__main">
@@ -113,9 +113,9 @@
                                                     {% if current_space is null and task.space %}
                                                         <span class="task-space-tag" style="--task-color: {{ task.space.color }}">{{ icon(task.space.icon) }}{{ task.space.name }}</span>
                                                     {% endif %}
-                                                    {% if task.automatic %}<span class="task-auto"><i data-lucide="zap"></i>{{ 'task.automatic.badge'|trans({}, 'admin_messages') }}</span>{% endif %}
-                                                    {% if task.links is not empty or task.link %}<span class="task-note" title="{{ 'task.links.title'|trans({}, 'admin_messages') }}"><i data-lucide="link"></i>{{ task.links|length + (task.link ? 1 : 0) }}</span>{% endif %}
-                                                    {% if task.description %}<span class="task-note" title="{{ 'fields.description'|trans({}, 'admin_messages') }}"><i data-lucide="align-left"></i></span>{% endif %}
+                                                    {% if task.automatic %}<span class="task-auto">{{ icon('zap') }}{{ 'task.automatic.badge'|trans({}, 'admin_messages') }}</span>{% endif %}
+                                                    {% if task.links is not empty or task.link %}<span class="task-note" title="{{ 'task.links.title'|trans({}, 'admin_messages') }}">{{ icon('link') }}{{ task.links|length + (task.link ? 1 : 0) }}</span>{% endif %}
+                                                    {% if task.description %}<span class="task-note" title="{{ 'fields.description'|trans({}, 'admin_messages') }}">{{ icon('align-left') }}</span>{% endif %}
                                                 </span>
                                             </div>
                                         </td>
@@ -124,13 +124,13 @@
                                         <td data-label="{{ 'fields.assignees'|trans({}, 'admin_messages') }}">{{ tasks.people(task.assignees) }}</td>
                                         <td data-label="{{ 'fields.dueAt'|trans({}, 'admin_messages') }}">
                                             {% if task.dueAt %}
-                                                <span class="task-due{{ task.overdue ? ' task-due--late' }}"><i data-lucide="calendar"></i>{{ task.dueAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</span>
+                                                <span class="task-due{{ task.overdue ? ' task-due--late' }}">{{ icon('calendar') }}{{ task.dueAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}</span>
                                             {% else %}
                                                 <span class="task-muted">—</span>
                                             {% endif %}
                                         </td>
                                         <td data-label="{{ 'task.time.title'|trans({}, 'admin_messages') }}">
-                                            {% if task.minutesSpent %}<span class="task-time"><i data-lucide="timer"></i>{{ tasks.duration(task.minutesSpent) }}</span>{% else %}<span class="task-muted">—</span>{% endif %}
+                                            {% if task.minutesSpent %}<span class="task-time">{{ icon('timer') }}{{ tasks.duration(task.minutesSpent) }}</span>{% else %}<span class="task-muted">—</span>{% endif %}
                                         </td>
                                     </tr>
                                 {% endfor %}
@@ -157,6 +157,6 @@
                 {% include 'admin/pages/task/_detail.html.twig' with detail|merge({back: back}) only %}
             {% endif %}
         </div>
-        <p class="task-detail__loading" data-task-loading hidden><i data-lucide="loader-circle"></i></p>
+        <p class="task-detail__loading" data-task-loading hidden>{{ icon('loader-circle') }}</p>
     </dialog>
 {% endblock %}

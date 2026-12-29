@@ -3,7 +3,7 @@
         {{ form_widget(field, {attr: {class: 'sr-only', 'data-image-preview-input': '', 'aria-label': texts.label}}) }}
 
         <span class="image-input__thumb" aria-hidden="true">
-            <i data-lucide="image-plus"></i>
+            {{ icon('image-plus') }}
             <img src="{{ path ?? '' }}" alt="" data-image-preview-image {% if not path %}hidden{% endif %}>
         </span>
 

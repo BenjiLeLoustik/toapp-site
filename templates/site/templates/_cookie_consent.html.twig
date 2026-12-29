@@ -12,7 +12,7 @@
      data-lifetime="{{ constant('App\\Website\\Consent\\CookieConsent::LIFETIME') }}">
     <section class="cookie-banner" data-consent-banner aria-labelledby="cookie-banner-title" {% if consent.decided %}hidden{% endif %}>
         <div class="cookie-banner__head">
-            <span class="cookie-banner__icon" aria-hidden="true"><i data-lucide="cookie"></i></span>
+            <span class="cookie-banner__icon" aria-hidden="true">{{ icon('cookie') }}</span>
             <h2 id="cookie-banner-title" class="cookie-banner__title">{{ 'cookies.banner.title'|trans }}</h2>
         </div>
 
@@ -36,7 +36,7 @@
 
             <ul class="cookie-preferences">
                 <li class="cookie-category">
-                    <span class="cookie-category__icon" aria-hidden="true"><i data-lucide="shield-check"></i></span>
+                    <span class="cookie-category__icon" aria-hidden="true">{{ icon('shield-check') }}</span>
                     <span class="cookie-category__body">
                         <span class="cookie-category__label">{{ 'cookies.categories.necessary.label'|trans }}</span>
                         <span class="cookie-category__help">{{ 'cookies.categories.necessary.help'|trans }}</span>
@@ -61,12 +61,12 @@
 
             {% if policy %}
                 <a class="cookie-policy" href="{{ path('page_show', {type: policy.type.value}) }}">
-                    <span class="cookie-policy__icon" aria-hidden="true"><i data-lucide="file-text"></i></span>
+                    <span class="cookie-policy__icon" aria-hidden="true">{{ icon('file-text') }}</span>
                     <span class="cookie-policy__body">
                         <span class="cookie-policy__label">{{ 'cookies.preferences.policy'|trans }}</span>
                         <span class="cookie-policy__help">{{ 'cookies.preferences.policy_help'|trans }}</span>
                     </span>
-                    <i data-lucide="arrow-up-right" class="cookie-policy__arrow" aria-hidden="true"></i>
+                    {{ icon('arrow-up-right', {class: 'cookie-policy__arrow'}) }}
                 </a>
             {% endif %}
         {% endblock %}

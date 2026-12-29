@@ -20,9 +20,9 @@
                 {{ ui.stat('circle-check', 'tiko_withdrawal.funds.available'|trans({}, 'admin_messages'), funds.available|money(currency), null) }}
                 {{ ui.stat('clock', 'tiko_withdrawal.funds.pending'|trans({}, 'admin_messages'), funds.pending|money(currency), null) }}
             </dl>
-            <p class="admin-note"><i data-lucide="info"></i>{{ 'tiko_withdrawal.funds.help'|trans({}, 'admin_messages') }}</p>
+            <p class="admin-note">{{ icon('info') }}{{ 'tiko_withdrawal.funds.help'|trans({}, 'admin_messages') }}</p>
         {% else %}
-            <p class="admin-note"><i data-lucide="info"></i>{{ 'tiko_withdrawal.funds.unknown'|trans({}, 'admin_messages') }}</p>
+            <p class="admin-note">{{ icon('info') }}{{ 'tiko_withdrawal.funds.unknown'|trans({}, 'admin_messages') }}</p>
         {% endif %}
     </section>
 

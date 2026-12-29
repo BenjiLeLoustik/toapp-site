@@ -27,7 +27,7 @@
 
         {% if maintenance %}
             <div class="alert alert--danger" role="status">
-                <i data-lucide="wrench"></i>
+                {{ icon('wrench') }}
                 <p>
                     {{ 'dashboard.maintenance_active'|trans({}, 'admin_messages') }}
                     {{ (maintenance.allows(clientIp) ? 'dashboard.ip_allowed' : 'dashboard.ip_not_allowed')|trans({}, 'admin_messages') }}

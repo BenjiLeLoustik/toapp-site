@@ -12,12 +12,12 @@
             <div><dt>{{ 'establishment.fields.siret'|trans }}</dt><dd class="pro-legal__mono">{{ provider.siret|slice(0, 3) }} {{ provider.siret|slice(3, 3) }} {{ provider.siret|slice(6, 3) }} {{ provider.siret|slice(9, 5) }}</dd></div>
             {% if provider.vatNumber %}<div><dt>{{ 'establishment.fields.vat'|trans }}</dt><dd class="pro-legal__mono">{{ provider.vatNumber }}</dd></div>{% endif %}
             {% if provider.requesterRole %}<div><dt>{{ 'establishment.fields.role'|trans }}</dt><dd>{{ provider.requesterRole.label|trans }}</dd></div>{% endif %}
-            <div><dt>{{ 'establishment.fields.proof'|trans }}</dt><dd><i data-lucide="paperclip"></i>{{ provider.proofName ?? '—' }}</dd></div>
+            <div><dt>{{ 'establishment.fields.proof'|trans }}</dt><dd>{{ icon('paperclip') }}{{ provider.proofName ?? '—' }}</dd></div>
             <div><dt>{{ 'establishment.legal.submitted'|trans }}</dt><dd>{{ provider.submittedAt|format_datetime(dateStyle: 'long', timeStyle: 'short') }}</dd></div>
             <div><dt>{{ 'establishment.legal.status'|trans }}</dt><dd>{{ pro.status(provider) }}</dd></div>
         </dl>
 
-        <p class="field__hint pro-section__tip"><i data-lucide="lock"></i>{{ 'establishment.legal.private'|trans }}</p>
+        <p class="field__hint pro-section__tip">{{ icon('lock') }}{{ 'establishment.legal.private'|trans }}</p>
     </section>
 {% endif %}
 
@@ -38,7 +38,7 @@
         </section>
 
         <footer class="settings-panel__actions">
-            <button type="submit" class="btn btn--primary"><i data-lucide="send"></i>{{ (provider.rejected ? 'establishment.legal.resubmit_submit' : 'provider.legal.complete_submit')|trans }}</button>
+            <button type="submit" class="btn btn--primary">{{ icon('send') }}{{ (provider.rejected ? 'establishment.legal.resubmit_submit' : 'provider.legal.complete_submit')|trans }}</button>
         </footer>
     {{ form_end(view) }}
 {% endif %}

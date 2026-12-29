@@ -21,12 +21,12 @@
 
             <div class="admin-head__actions">
                 <a class="btn btn--secondary" href="{{ path('profile_show', {publicId: user.publicId}) }}">
-                    <i data-lucide="eye"></i>
+                    {{ icon('eye') }}
                     {{ 'list.view'|trans({}, 'admin_messages') }}
                 </a>
                 {% if is_granted('admin.wallets') %}
                     <a class="btn btn--secondary" href="{{ path('admin_wallet_show', {id: user.id}) }}">
-                        <i data-lucide="wallet"></i>
+                        {{ icon('wallet') }}
                         {{ 'wallet.show.open'|trans({}, 'admin_messages') }}
                     </a>
                 {% endif %}
@@ -80,7 +80,7 @@
                 {% endif %}
                 {% if manageable %}
                     <a class="btn btn--primary" href="{{ path('admin_user_edit', {id: user.id}) }}">
-                        <i data-lucide="pencil"></i>
+                        {{ icon('pencil') }}
                         {{ 'list.edit'|trans({}, 'admin_messages') }}
                     </a>
                 {% endif %}
@@ -89,7 +89,7 @@
 
         <div class="not-has-[*]:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
 
-        {% if not manageable %}<p class="admin-note"><i data-lucide="shield"></i>{{ 'user.show.protected'|trans({}, 'admin_messages') }}</p>{% endif %}
+        {% if not manageable %}<p class="admin-note">{{ icon('shield') }}{{ 'user.show.protected'|trans({}, 'admin_messages') }}</p>{% endif %}
 
         <header class="user-card">
             <div class="user-card__banner">{% if user.bannerPath %}<img src="{{ user.bannerPath }}" alt="">{% endif %}</div>
@@ -106,10 +106,10 @@
                         </div>
 
                         <ul class="admin-meta">
-                            <li><i data-lucide="mail"></i><a href="mailto:{{ user.email }}">{{ user.email }}</a></li>
-                            {% if user.location or user.countryCode %}<li><i data-lucide="map-pin"></i>{{ [user.location, user.countryCode|country_name]|filter(part => part)|join(', ') }}</li>{% endif %}
-                            <li><i data-lucide="calendar-days"></i>{{ 'user.show.since'|trans({date: user.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'none')}, 'admin_messages') }}</li>
-                            {% if user.blocked %}<li><i data-lucide="ban"></i>{{ 'user.show.blocked_at'|trans({date: user.blockedAt|format_datetime(dateStyle: 'long', timeStyle: 'none')}, 'admin_messages') }}</li>{% endif %}
+                            <li>{{ icon('mail') }}<a href="mailto:{{ user.email }}">{{ user.email }}</a></li>
+                            {% if user.location or user.countryCode %}<li>{{ icon('map-pin') }}{{ [user.location, user.countryCode|country_name]|filter(part => part)|join(', ') }}</li>{% endif %}
+                            <li>{{ icon('calendar-days') }}{{ 'user.show.since'|trans({date: user.createdAt|format_datetime(dateStyle: 'long', timeStyle: 'none')}, 'admin_messages') }}</li>
+                            {% if user.blocked %}<li>{{ icon('ban') }}{{ 'user.show.blocked_at'|trans({date: user.blockedAt|format_datetime(dateStyle: 'long', timeStyle: 'none')}, 'admin_messages') }}</li>{% endif %}
                         </ul>
                     </div>
                 </div>

@@ -5,14 +5,14 @@
         <h2 id="{{ id }}-title" class="modal__title">{% block title %}{% endblock %}</h2>
 
         <button type="button" class="btn btn--ghost btn--icon modal__close" data-modal-close aria-label="{{ 'modal.close'|trans }}">
-            <i data-lucide="x"></i>
+            {{ icon('x') }}
         </button>
     </header>
 
     {% if search %}
         <div class="modal__search">
             <label class="modal__search-field">
-                <i data-lucide="search"></i>
+                {{ icon('search') }}
                 <input type="search"
                        class="modal__search-input"
                        data-modal-search
