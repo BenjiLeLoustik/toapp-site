@@ -45,7 +45,8 @@ menu:
         activity: Activité
         events: Évènements
         users: Utilisateurs
-        shop: Boutique
+        store: Boutique
+        shop: Tikos
         professionals: Professionnels
         providers: Prestataires
         content: Contenu
@@ -74,7 +75,11 @@ menu:
     tiko_purchases: Achats de Tikos
     tiko_withdrawals: Virements bancaires
     tiko_packs: Packs de Tikos
-    shop_settings: Réglages de la boutique
+    shop_settings: Réglages des Tikos
+    store_orders: Commandes
+    store_products: Articles
+    store_categories: Rayons
+    store_zones: Zones de livraison
     boosts: Mises en avant
     boost_offers: Offres de mise en avant
     reviews: Avis
@@ -116,6 +121,15 @@ state:
     no: "Non"
 
 columns:
+    store_category: Rayon
+    order: Commande
+    product: Article
+    products: Articles
+    stock: Stock
+    zone: Zone
+    countries: Pays
+    rates: Tarifs
+    free_from: Offerte dès
     direction: Sens d’écriture
     access: Accès
     establishment: Établissement
@@ -914,6 +928,11 @@ activity:
         login: Connexion
         logout: Déconnexion
     values:
+        physical: Article à livrer
+        digital: Article numérique
+        preparing: En préparation
+        shipped: Expédiée
+        delivered: Terminée
         empty: Vide
         yes: Oui
         no: Non
@@ -970,6 +989,37 @@ activity:
         manager: Gérant
         employee: Salarié
     fields:
+        storeOpen: Boutique ouverte
+        stock: Stock
+        size: Taille
+        colorName: Couleur
+        colorHex: Teinte
+        sku: Référence interne
+        weight: Poids (g)
+        length: Longueur (mm)
+        width: Largeur (mm)
+        height: Hauteur (mm)
+        maxPerOrder: Maximum par commande
+        variants: Déclinaisons
+        photos: Photos
+        details: Caractéristiques
+        countries: Pays
+        postalPrefixes: Codes postaux livrés
+        excludedPrefixes: Codes postaux exclus
+        freeFrom: Livraison offerte dès
+        delay: Délai
+        rates: Tarifs
+        maxWeight: Poids maximum (g)
+        carrier: Transporteur
+        trackingNumber: Numéro de suivi
+        trackingUrl: Lien de suivi
+        digitalContent: Contenu numérique
+        cancelNote: Motif de l’annulation
+        preparedAt: Préparation commencée le
+        contentSentAt: Contenu envoyé le
+        shippedAt: Expédiée le
+        deliveredAt: Terminée le
+        cancelledAt: Annulée le
         payment: Mode de paiement
         tikoTotal: Total en Tikos
         refundedAt: Remboursée le
@@ -1396,10 +1446,14 @@ role:
         wallets: Voir les soldes en Tikos des membres, et ajouter ou retirer des Tikos.
         tiko_purchases: Voir les achats de Tikos et leurs paiements.
         tiko_withdrawals: Valider ou refuser les virements bancaires demandés par les membres. Cette permission envoie de l’argent réel.
-        tiko_packs: Gérer les packs de Tikos vendus dans la boutique et leurs prix.
+        tiko_packs: Gérer les packs de Tikos en vente et leurs prix.
         boosts: Voir les mises en avant achetées par les organisateurs.
         boost_offers: Gérer les durées et les prix des mises en avant.
-        shop_settings: Ouvrir ou fermer la boutique et modifier ses textes.
+        shop_settings: Ouvrir ou fermer la vente de Tikos et régler le paiement.
+        store_orders: Préparer, expédier, annuler et rembourser les commandes de la boutique. Donne accès aux adresses des membres.
+        store_products: Ouvrir ou fermer la boutique, et gérer les articles, leurs déclinaisons, leurs photos et leurs stocks.
+        store_categories: Gérer les rayons de la boutique.
+        store_zones: Gérer les zones de livraison et leurs tarifs.
         reviews: Voir et supprimer les avis des membres.
         currencies: Gérer les devises et leurs taux.
 
@@ -2320,6 +2374,7 @@ search:
     too_short: Saisissez au moins deux caractères.
     empty: "Aucun résultat pour « {query} »."
     groups:
+        store_orders: Commandes de la boutique
         reservations: Réservations
         users: Membres
         events: Évènements
@@ -2376,7 +2431,7 @@ task_space:
 shop:
     saved: Les réglages de la boutique sont enregistrés.
     index:
-        title: Réglages de la boutique
+        title: Réglages des Tikos
         packs: Packs de Tikos
     payment:
         title: Paiement Stripe
@@ -2571,3 +2626,216 @@ wallet:
         reason_help: Le membre voit ce motif dans son historique et dans l’e-mail reçu.
         note: Une opération ne peut être ni modifiée ni supprimée. Pour corriger une erreur, faites l’opération inverse.
         submit: Enregistrer l’opération
+
+store_category:
+    created: Le rayon est créé. Vous pouvez maintenant le traduire.
+    saved: Le rayon est enregistré.
+    deleted: Le rayon est supprimé.
+    index:
+        title: Rayons de la boutique
+        lead: Ils aident les membres à trouver un article. Un rayon sans article en vente ne s’affiche pas.
+        create: Ajouter un rayon
+        search: Rechercher un rayon
+        empty: Aucun rayon pour le moment.
+    create:
+        title: Nouveau rayon
+        submit: Créer le rayon
+    delete:
+        title: Supprimer le rayon
+        text: "« {name} » et ses traductions seront supprimés définitivement. Ses articles restent en vente, sans rayon."
+
+store_product:
+    created: L’article est créé. Ajoutez maintenant ses tailles et ses couleurs, puis ses photos.
+    saved: L’article est enregistré.
+    deleted: L’article est supprimé.
+    opened: La boutique est ouverte.
+    closed: La boutique est fermée.
+    types:
+        physical: Article à livrer
+        digital: Article numérique
+    open:
+        label: Boutique ouverte
+        "on": La boutique est ouverte
+        "off": La boutique est fermée
+        on_text: Les membres peuvent voir les articles et commander.
+        off_text: Seule l’équipe voit la boutique. Préparez vos articles et vos zones de livraison, puis ouvrez-la.
+    index:
+        title: Articles de la boutique
+        lead: Vêtements, goodies et contenus numériques, payés en Tikos.
+        create: Ajouter un article
+        search: Nom ou référence interne
+        empty: Aucun article pour le moment.
+        all_types: Tous les types
+        all_categories: Tous les rayons
+        variants: "{count, plural, one {# déclinaison} other {# déclinaisons}}"
+        unlimited: Illimité
+        out: Épuisé
+        no_zone: Aucune zone de livraison active, les articles à livrer ne peuvent pas être commandés.
+    create:
+        title: Nouvel article
+        submit: Créer l’article
+        next: Vous ajouterez les tailles, les couleurs et les photos juste après.
+    delete:
+        title: Supprimer l’article
+        text: "« {name} », ses déclinaisons et ses photos seront supprimés définitivement. Les commandes déjà passées sont conservées."
+    form:
+        name: Nom
+        description: Description
+        details: Caractéristiques
+        details_help: Matière, entretien, guide des tailles…
+        sale: Vente
+        parcel: Colis
+        type: Type d’article
+        type_help: Un article numérique n’a pas de livraison. L’équipe envoie le contenu depuis la commande.
+        category: Rayon
+        no_category: Aucun rayon
+        price: Prix en Tikos
+        price_help: Chaque déclinaison peut avoir son propre prix.
+        maxPerOrder: Maximum par commande
+        maxPerOrder_help: Laissez vide pour ne pas fixer de limite particulière.
+        stock: Stock de départ
+        stock_help: Laissez vide pour un stock illimité.
+        weight: Poids en grammes
+        weight_help: Emballage compris. Il sert à calculer le prix de la livraison.
+        length: Longueur en cm
+        width: Largeur en cm
+        height: Hauteur en cm
+        dimensions_help: Les dimensions sont affichées au membre et à l’équipe. Elles ne changent pas le prix de la livraison.
+        featured: Mettre à la une
+        featured_help: L’article s’affiche en premier dans la boutique.
+        enabled: En vente
+        enabled_help: Sinon, seule l’équipe voit l’article.
+    variants:
+        title: Déclinaisons
+        lead: "Une déclinaison par combinaison de taille et de couleur, avec son propre stock. Sans prix, elle coûte {price}."
+        help: Laissez la taille et la couleur vides si l’article n’existe qu’en une version. Un stock vide est illimité, et un poids vide reprend celui de l’article.
+        item: Déclinaison
+        add: Ajouter une déclinaison
+        remove: Retirer cette déclinaison
+        saved: Les déclinaisons sont enregistrées.
+        color: Couleur
+        hex: Teinte
+        size: Taille
+        stock: Stock
+        price: Prix en Tikos
+        weight: Poids en grammes
+        sku: Référence interne
+        enabled: En vente
+    photos:
+        title: Photos
+        todo: À ajouter
+        lead: "{count, plural, =0 {Aucune photo} one {# photo} other {# photos}} sur {max}. La première sert de couverture."
+        added: Les photos sont ajoutées.
+        moved: L’ordre des photos est enregistré.
+        deleted: La photo est supprimée.
+        color: Couleur de la photo
+        color_saved: La couleur de la photo est enregistrée.
+        color_help: Quand un membre choisit une couleur, la photo associée s’affiche.
+        all_colors: Toutes les couleurs
+
+store_zone:
+    created: La zone de livraison est créée.
+    saved: La zone de livraison est enregistrée.
+    deleted: La zone de livraison est supprimée.
+    index:
+        title: Zones de livraison
+        lead: Les pays que vous livrez et le prix selon le poids du colis.
+        create: Ajouter une zone
+        search: Nom, pays ou code postal
+        empty: Aucune zone pour le moment.
+        only: "Seulement : {codes}"
+        except: "Sauf : {codes}"
+    create:
+        title: Nouvelle zone de livraison
+        submit: Créer la zone
+    delete:
+        title: Supprimer la zone
+        text: "« {name} » et ses tarifs seront supprimés définitivement. Les commandes déjà passées ne changent pas."
+    form:
+        area: Où livrez-vous ?
+        name: Nom de la zone
+        name_help: Affiché aux membres, par exemple France métropolitaine.
+        countries: Pays
+        countries_search: Rechercher un pays
+        postalPrefixes: Codes postaux livrés
+        postalPrefixes_help: Début des codes postaux, séparés par des virgules. Laissez vide pour livrer tout le pays.
+        excludedPrefixes: Codes postaux exclus
+        excludedPrefixes_help: Par exemple 20, 97, 98 pour exclure la Corse et l’outre-mer.
+        order_help: Si une adresse correspond à plusieurs zones, la première de la liste est utilisée.
+        rates: Tarifs par poids
+        rates_help: Le premier tarif dont le poids suffit est utilisé. Au-delà du plus grand poids, la commande est refusée.
+        rate_add: Ajouter un tarif
+        rate_remove: Retirer ce tarif
+        maxWeight: Jusqu’à (en grammes)
+        price: Prix en Tikos
+        options: Options
+        freeFrom: Livraison offerte dès (en Tikos)
+        freeFrom_help: Montant des articles à livrer. Laissez vide pour ne jamais l’offrir.
+        delay: Délai de livraison
+        delay_help: Par exemple 3 à 5 jours ouvrés.
+        enabled: Zone active
+        enabled_help: Une zone inactive n’est plus proposée aux membres.
+
+store_order:
+    prepared: La préparation a commencé, le membre est prévenu.
+    shipped: L’expédition est enregistrée, le membre est prévenu.
+    content_sent: Le contenu est envoyé au membre.
+    delivered: La commande est terminée.
+    cancelled: La commande est annulée et le membre est remboursé.
+    index:
+        title: Commandes de la boutique
+        lead: Préparez, expédiez et suivez les commandes des membres.
+        search: Référence, membre ou article
+        empty: Aucune commande pour le moment.
+        pending: À préparer
+        preparing: En préparation
+        shipped: Expédiées
+        amount: Total des ventes
+        no_delivery: Sans livraison
+    show:
+        title: "Commande {reference}"
+        next: Prochaine étape
+        items: Articles
+        parcel: "Colis de {weight}"
+        content_missing: Cette commande contient aussi un article numérique, son contenu n’est pas encore envoyé.
+    next:
+        pending: Le membre peut encore annuler seul. Commencez la préparation pour bloquer l’annulation.
+        preparing: Préparez le colis, puis indiquez qu’il est expédié.
+        digital: Envoyez le contenu numérique au membre pour terminer la commande.
+        shipped: Le colis est en route. Terminez la commande quand il est arrivé.
+        delivered: La commande est terminée, il n’y a plus rien à faire.
+        cancelled: La commande est annulée et le membre a récupéré ses Tikos.
+    prepare:
+        label: Commencer la préparation
+        title: Commencer la préparation ?
+        text: Le membre ne pourra plus annuler seul. Il est prévenu par e-mail.
+    ship:
+        label: Marquer comme expédiée
+        edit: Modifier le suivi
+        title: Expédition du colis
+        text: Ces informations sont facultatives. Le membre les reçoit par e-mail.
+        carrier: Transporteur
+        number: Numéro de suivi
+        url: Lien de suivi
+        submit: Enregistrer l’expédition
+    content:
+        label: Envoyer le contenu
+        edit: Modifier le contenu
+        title: Contenu numérique
+        sent: Contenu envoyé au membre
+        field: Contenu
+        help: Code, lien de téléchargement ou instructions. Le membre le voit sur la page de sa commande.
+        submit: Envoyer au membre
+    deliver:
+        label: Terminer la commande
+        title: Terminer la commande ?
+        text: Confirmez que le membre a bien reçu sa commande.
+    cancel:
+        label: Annuler et rembourser
+        title: Annuler et rembourser la commande
+        text: "{amount} seront remis sur le portefeuille du membre, livraison comprise. Cette action est définitive."
+        note: Motif de l’annulation
+        note_help: Le membre lit ce message.
+        restock: Remettre les articles en stock
+        restock_help: Décochez si les articles sont perdus ou abîmés.
+        submit: Annuler et rembourser

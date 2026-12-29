@@ -1,0 +1,191 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_store.html.twig' as store %}
+
+{% set user = order.user %}
+{% set name = user.fullName ?: user.email %}
+{% set status = order.status.value %}
+{% set heading = 'store_order.show.title'|trans({reference: order.reference}, 'admin_messages') %}
+{% set can_ship = order.hasPhysical and status in ['preparing', 'shipped'] %}
+{% set can_send = order.hasDigital and status in ['preparing', 'shipped', 'delivered'] %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack">
+        {{ ui.back(path('admin_store_order_index'), 'store_order.index.title'|trans({}, 'admin_messages')) }}
+
+        <header class="admin-head">
+            <div class="admin-title">
+                <h1>{{ heading }}</h1>
+                {{ ui.badge(order.status|trans_enum, order.status.tone) }}
+            </div>
+        </header>
+
+        <div class="not-has-[*]:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        <div class="admin-event-layout">
+            <div class="admin-stack">
+                <section class="admin-card" aria-labelledby="order-next-title">
+                    <h2 id="order-next-title" class="admin-card__title">{{ 'store_order.show.next'|trans({}, 'admin_messages') }}</h2>
+                    <p class="report-text">{{ ('store_order.next.' ~ (status == 'preparing' and not order.hasPhysical ? 'digital' : status))|trans({}, 'admin_messages') }}</p>
+                    {% if order.cancelNote %}<blockquote class="report-quote">{{ order.cancelNote|nl2br }}</blockquote>{% endif %}
+                    {% if order.contentMissing and status in ['preparing', 'shipped'] and order.hasPhysical %}
+                        <p class="admin-note">{{ icon('download') }}{{ 'store_order.show.content_missing'|trans({}, 'admin_messages') }}</p>
+                    {% endif %}
+
+                    {% if status != 'cancelled' %}
+                        <div class="admin-head__actions">
+                            {% if status == 'pending' %}
+                                {{ ui.confirm('order-prepare', {
+                                    label: 'store_order.prepare.label'|trans({}, 'admin_messages'),
+                                    title: 'store_order.prepare.title'|trans({}, 'admin_messages'),
+                                    text: 'store_order.prepare.text'|trans({}, 'admin_messages'),
+                                    url: path('admin_store_order_prepare', {id: order.id}),
+                                    icon: 'package',
+                                    primary: true,
+                                }) }}
+                            {% endif %}
+                            {% if can_send %}
+                                <button type="button" class="btn {{ order.contentMissing ? 'btn--primary' : 'btn--secondary' }}" data-modal-open="order-content" aria-haspopup="dialog">{{ icon('send') }}{{ (order.digitalContent ? 'store_order.content.edit' : 'store_order.content.label')|trans({}, 'admin_messages') }}</button>
+                            {% endif %}
+                            {% if can_ship %}
+                                <button type="button" class="btn {{ status == 'preparing' ? 'btn--primary' : 'btn--secondary' }}" data-modal-open="order-ship" aria-haspopup="dialog">{{ icon('truck') }}{{ (status == 'shipped' ? 'store_order.ship.edit' : 'store_order.ship.label')|trans({}, 'admin_messages') }}</button>
+                            {% endif %}
+                            {% if can_ship and not order.contentMissing %}
+                                {{ ui.confirm('order-deliver', {
+                                    label: 'store_order.deliver.label'|trans({}, 'admin_messages'),
+                                    title: 'store_order.deliver.title'|trans({}, 'admin_messages'),
+                                    text: 'store_order.deliver.text'|trans({}, 'admin_messages'),
+                                    url: path('admin_store_order_deliver', {id: order.id}),
+                                    icon: 'circle-check',
+                                    primary: status == 'shipped',
+                                }) }}
+                            {% endif %}
+                            <button type="button" class="btn btn--secondary my-event__remove" data-modal-open="order-cancel" aria-haspopup="dialog">{{ icon('undo-2') }}{{ 'store_order.cancel.label'|trans({}, 'admin_messages') }}</button>
+                        </div>
+                    {% endif %}
+                </section>
+
+                <section class="admin-card" aria-labelledby="order-items-title">
+                    <h2 id="order-items-title" class="admin-card__title">{{ 'store_order.show.items'|trans({}, 'admin_messages') }}</h2>
+                    {{ store.lines(order) }}
+                    {{ store.totals(order.itemsTotal, order.shippingPrice, order.total, order.hasPhysical) }}
+                </section>
+
+                {% if order.hasPhysical %}
+                    <section class="admin-card" aria-labelledby="order-parcel-title">
+                        <h2 id="order-parcel-title" class="admin-card__title">{{ 'store_order.show.parcel'|trans({weight: store.weight(order.weight)}, 'admin_messages') }}</h2>
+                        <ul class="report-facts">
+                            {% for item in order.items|filter(item => item.physical) %}
+                                <li>{{ [item.quantity ~ ' × ' ~ item.name, item.options, item.sku, store.weight(item.weight), item.product and item.product.hasDimensions ? store.dimensions(item.product) : null]|filter(part => part)|join(' · ') }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% if order.carrier or order.trackingNumber %}
+                            <p class="admin-note">{{ icon('truck') }}<span>{{ [order.carrier, order.trackingNumber]|filter(part => part)|join(' · ') }}</span></p>
+                        {% endif %}
+                    </section>
+                {% endif %}
+
+                {% if order.digitalContent %}
+                    <section class="admin-card" aria-labelledby="order-content-title">
+                        <h2 id="order-content-title" class="admin-card__title">{{ 'store_order.content.sent'|trans({}, 'admin_messages') }}</h2>
+                        <blockquote class="report-quote">{{ order.digitalContent|nl2br }}</blockquote>
+                    </section>
+                {% endif %}
+            </div>
+
+            <aside class="admin-stack">
+                <section class="admin-card" aria-labelledby="order-member-title">
+                    <h2 id="order-member-title" class="admin-card__title">{{ 'columns.user'|trans({}, 'admin_messages') }}</h2>
+                    {{ ui.thumb(user.avatarPath, 'user', name, user.email, is_granted('admin.users') and not user.deleted ? path('admin_user_show', {id: user.id}) : null) }}
+                    {% if order.comment %}<blockquote class="report-quote">{{ order.comment|nl2br }}</blockquote>{% endif %}
+                </section>
+
+                {% if order.hasPhysical %}
+                    <section class="admin-card" aria-labelledby="order-address-title">
+                        <h2 id="order-address-title" class="admin-card__title">{{ 'store.order.address'|trans }}</h2>
+                        {{ store.address(order) }}
+                        <p class="report-facts">{{ [order.zoneName, order.delay]|filter(part => part)|join(' · ') }}</p>
+                    </section>
+                {% endif %}
+
+                <section class="admin-card" aria-labelledby="order-timeline-title">
+                    <h2 id="order-timeline-title" class="admin-card__title">{{ 'store.order.timeline'|trans }}</h2>
+                    {{ store.timeline(order) }}
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    {% if can_ship %}
+        {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'order-ship', order: order} only %}
+            {% block title %}{{ 'store_order.ship.title'|trans({}, 'admin_messages') }}{% endblock %}
+            {% block content %}
+                <form id="order-ship-form" class="admin-stack" method="post" action="{{ path('admin_store_order_ship', {id: order.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                    <p class="my-event-remove">{{ 'store_order.ship.text'|trans({}, 'admin_messages') }}</p>
+                    {% for field, value in {carrier: order.carrier, number: order.trackingNumber, url: order.trackingUrl} %}
+                        <div class="field">
+                            <label class="field__label" for="order-ship-{{ field }}">{{ ('store_order.ship.' ~ field)|trans({}, 'admin_messages') }}</label>
+                            <input id="order-ship-{{ field }}" class="input" type="{{ field == 'url' ? 'url' : 'text' }}" name="{{ field }}" value="{{ value }}" maxlength="{{ field == 'url' ? 480 : 100 }}" autocomplete="off">
+                        </div>
+                    {% endfor %}
+                </form>
+            {% endblock %}
+            {% block actions %}
+                <button type="button" class="btn btn--secondary" data-modal-close>{{ 'form.cancel'|trans({}, 'admin_messages') }}</button>
+                <button type="submit" class="btn btn--primary" form="order-ship-form">{{ 'store_order.ship.submit'|trans({}, 'admin_messages') }}</button>
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
+
+    {% if can_send %}
+        {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'order-content', order: order} only %}
+            {% block title %}{{ 'store_order.content.title'|trans({}, 'admin_messages') }}{% endblock %}
+            {% block content %}
+                <form id="order-content-form" class="admin-stack" method="post" action="{{ path('admin_store_order_content', {id: order.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                    <div class="field">
+                        <label class="field__label" for="order-content-text">{{ 'store_order.content.field'|trans({}, 'admin_messages') }}</label>
+                        <textarea id="order-content-text" class="input input--textarea" name="content" rows="7" maxlength="5000" required>{{ order.digitalContent }}</textarea>
+                        <p class="field__hint">{{ 'store_order.content.help'|trans({}, 'admin_messages') }}</p>
+                    </div>
+                </form>
+            {% endblock %}
+            {% block actions %}
+                <button type="button" class="btn btn--secondary" data-modal-close>{{ 'form.cancel'|trans({}, 'admin_messages') }}</button>
+                <button type="submit" class="btn btn--primary" form="order-content-form">{{ 'store_order.content.submit'|trans({}, 'admin_messages') }}</button>
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
+
+    {% if status != 'cancelled' %}
+        {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'order-cancel', order: order} only %}
+            {% block title %}{{ 'store_order.cancel.title'|trans({}, 'admin_messages') }}{% endblock %}
+            {% block content %}
+                <form id="order-cancel-form" class="admin-stack" method="post" action="{{ path('admin_store_order_cancel', {id: order.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                    <p class="my-event-remove">{{ 'store_order.cancel.text'|trans({amount: order.total|tiko}, 'admin_messages') }}</p>
+                    <div class="field">
+                        <label class="field__label" for="order-cancel-note">{{ 'store_order.cancel.note'|trans({}, 'admin_messages') }}</label>
+                        <textarea id="order-cancel-note" class="input input--textarea" name="note" rows="4" maxlength="1000" required></textarea>
+                        <p class="field__hint">{{ 'store_order.cancel.note_help'|trans({}, 'admin_messages') }}</p>
+                    </div>
+                    <div class="checkbox-field">
+                        <label class="checkbox"><input class="switch" type="checkbox" name="restock" value="1" {% if order.status.value in ['pending', 'preparing'] %}checked{% endif %}><span>{{ 'store_order.cancel.restock'|trans({}, 'admin_messages') }}</span></label>
+                        <p class="field__hint">{{ 'store_order.cancel.restock_help'|trans({}, 'admin_messages') }}</p>
+                    </div>
+                </form>
+            {% endblock %}
+            {% block actions %}
+                <button type="button" class="btn btn--secondary" data-modal-close>{{ 'form.cancel'|trans({}, 'admin_messages') }}</button>
+                <button type="submit" class="btn btn--danger" form="order-cancel-form">{{ 'store_order.cancel.submit'|trans({}, 'admin_messages') }}</button>
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
+{% endblock %}

@@ -17,6 +17,8 @@ use App\Entity\EventWaitlist;
 use App\Entity\Provider;
 use App\Entity\ProviderReview;
 use App\Entity\ServiceRequest;
+use App\Entity\StoreOrder;
+use App\Entity\StoreOrderItem;
 use App\Entity\TikoPurchase;
 use App\Entity\TikoWithdrawal;
 use App\Entity\User;
@@ -619,6 +621,80 @@ class NotificationManager
             null,
             $refused ? [['quote' => $withdrawal->getNote()]] : [],
         );
+    }
+
+    public function storeOrderPlaced(StoreOrder $order): void
+    {
+        $this->storeOrderChanged($order, 'store_order_placed');
+        $contact = (string) $this->website->contactEmail();
+
+        if ($contact === '') {
+            return;
+        }
+
+        $this->deliver($this->format->forRecipient(null, function () use ($order, $contact): Email {
+            $user = $order->getUser();
+            $values = [
+                'reference' => $order->getReference(),
+                'name' => $user->getFullName() ?: (string) $user->getEmail(),
+                'total' => $this->tikos->format($order->getTotal()),
+            ];
+
+            return $this->compose(
+                $contact,
+                '',
+                $this->translator->translate('email.store_order.subject', $values),
+                $this->translator->translate('email.store_order.content', $values),
+                $this->translator->translate('email.store_order.action'),
+                $this->routing->generate('admin_store_order_show', ['id' => $order->getId()], true),
+                blocks: [['text' => $this->orderLines($order)]],
+            );
+        }));
+    }
+
+    public function storeOrderChanged(StoreOrder $order, string $key): bool
+    {
+        $user = $order->getUser();
+
+        if ($user->isDeleted()) {
+            return false;
+        }
+
+        $blocks = match ($key) {
+            'store_order_placed' => [['text' => $this->orderLines($order)]],
+            'store_order_shipped', 'store_order_tracking' => array_filter([
+                ['text' => implode(' · ', array_filter([$order->getCarrier(), $order->getTrackingNumber()]))],
+            ], static fn (array $block): bool => $block['text'] !== ''),
+            'store_order_cancelled' => $order->getCancelNote() === null ? [] : [['quote' => $order->getCancelNote()]],
+            default => [],
+        };
+
+        return $this->send(
+            (string) $user->getEmail(),
+            $user->getFirstName(),
+            $user,
+            $key,
+            fn (): array => [
+                'reference' => $order->getReference(),
+                'total' => $this->tikos->format($order->getTotal()),
+            ],
+            $this->routing->generate('store_order', ['reference' => $order->getReference()], true),
+            null,
+            array_values($blocks),
+        );
+    }
+
+    private function orderLines(StoreOrder $order): string
+    {
+        return implode("\n", array_map(
+            fn (StoreOrderItem $item): string => sprintf(
+                '%d × %s — %s',
+                $item->getQuantity(),
+                implode(' · ', array_filter([$item->getName(), $item->getOptions()])),
+                $this->tikos->format($item->getTotal()),
+            ),
+            iterator_to_array($order->getItems(), false),
+        ));
     }
 
     public function passwordReset(User $user, string $url, int $minutes): bool

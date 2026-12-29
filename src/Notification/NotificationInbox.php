@@ -75,6 +75,13 @@ class NotificationInbox
         'wallet_restored' => Icon::Undo2,
         'wallet_refunded' => Icon::Undo2,
         'wallet_sale' => Icon::HandCoins,
+        'store_order_placed' => Icon::ShoppingCart,
+        'store_order_preparing' => Icon::Package,
+        'store_order_shipped' => Icon::Truck,
+        'store_order_tracking' => Icon::Truck,
+        'store_order_content' => Icon::Download,
+        'store_order_delivered' => Icon::CircleCheck,
+        'store_order_cancelled' => Icon::Undo2,
         'withdrawal_sent' => Icon::Landmark,
         'withdrawal_refused' => Icon::CircleX,
     ];

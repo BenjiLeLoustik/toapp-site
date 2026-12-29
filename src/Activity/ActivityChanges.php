@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Activity;
 
 use App\Entity\BoostOffer;
+use App\Entity\Product;
+use App\Entity\ProductVariant;
+use App\Entity\ShippingRate;
+use App\Entity\ShippingZone;
 use App\Entity\ShopSettings;
 use App\Entity\TikoPack;
 use App\Entity\User;
@@ -26,13 +30,17 @@ class ActivityChanges
 
     private const VALUELESS_FIELDS = [
         'password', 'totpSecret', 'backupCodes', 'content', 'message', 'bio', 'periods', 'hours', 'replyMessage', 'preferences',
-        'coverPath', 'imagePath', 'avatarPath', 'bannerPath', 'logoPath', 'faviconPath', 'proofPath', 'svg',
+        'coverPath', 'imagePath', 'avatarPath', 'bannerPath', 'logoPath', 'faviconPath', 'proofPath', 'svg', 'digitalContent', 'firstName', 'lastName', 'address', 'addressExtra', 'phone',
     ];
 
     private const AMOUNTS = [
         BoostOffer::class => ['price'],
         TikoPack::class => ['tikos', 'price', 'discount'],
         ShopSettings::class => ['withdrawalMinimum', 'withdrawalFee'],
+        Product::class => ['price'],
+        ProductVariant::class => ['price'],
+        ShippingRate::class => ['price'],
+        ShippingZone::class => ['freeFrom'],
     ];
 
     private const USER_FIELDS = ['adminRole', 'blockedAt'];

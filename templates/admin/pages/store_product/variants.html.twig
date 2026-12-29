@@ -1,0 +1,40 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/pages/store_product/_tabs.html.twig' as product_ui %}
+{% import 'admin/pages/store_product/_variant.html.twig' as variant_ui %}
+
+{% set resource = 'store_product' %}
+{% set heading = product.name %}
+{% set back = path('admin_store_product_index') %}
+
+{% block actions %}{{ product_ui.view(product) }}{% endblock %}
+
+{% block tabs %}{{ product_ui.tabs(product, locales, 'variants') }}{% endblock %}
+
+{% block form %}
+    <section class="admin-card" data-component="collection" data-min="1" data-max="{{ maxItems }}" aria-labelledby="variants-title">
+        <div>
+            <h2 id="variants-title" class="admin-card__title">{{ 'store_product.variants.title'|trans({}, 'admin_messages') }}</h2>
+            <p class="admin-head__lead">{{ 'store_product.variants.lead'|trans({price: product.price|tiko}, 'admin_messages') }}</p>
+        </div>
+
+        {{ form_errors(view.variants) }}
+
+        <div class="event-form__options" data-collection-list>
+            {% for variant in view.variants %}{{ variant_ui.card(variant, product.physical) }}{% endfor %}
+        </div>
+
+        <template data-collection-template data-prototype-name="{{ view.variants.vars.prototype_name }}">
+            {{ variant_ui.card(view.variants.vars.prototype, product.physical, true) }}
+        </template>
+
+        <button type="button" class="booking-add" data-collection-add>
+            {{ icon('plus') }}
+            {{ 'store_product.variants.add'|trans({}, 'admin_messages') }}
+        </button>
+
+        {% do view.variants.setRendered %}
+
+        <p class="admin-note">{{ icon('info') }}{{ 'store_product.variants.help'|trans({}, 'admin_messages') }}</p>
+    </section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+
+{% set resource = 'store_product' %}
+{% set submit = 'store_product.create.submit' %}
+{% set heading = 'store_product.create.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_store_product_index') %}
+
+{% block form %}
+    <section class="admin-card">
+        <p class="admin-note">{{ icon('languages') }}{{ 'content.source'|trans({locale: locale.nativeName}, 'admin_messages') }}</p>
+        {{ field.row(view.name) }}
+        {{ field.row(view.description) }}
+        {{ field.row(view.details) }}
+    </section>
+
+    {{ include('admin/pages/store_product/_settings.html.twig') }}
+
+    <p class="admin-note">{{ icon('info') }}{{ 'store_product.create.next'|trans({}, 'admin_messages') }}</p>
+{% endblock %}

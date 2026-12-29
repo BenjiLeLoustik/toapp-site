@@ -1,0 +1,76 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/store/_macros.html.twig' as store %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% block page_class %}site-page page-store{% endblock %}
+
+{% block page_title %}{{ 'store.title'|trans }}{% endblock %}
+
+{% block description %}{{ 'store.lead'|trans }}{% endblock %}
+
+{% set searching = query or type or category or size %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([{label: 'layout.nav.home'|trans, url: path('home_index')}, {label: 'store.title'|trans}]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'store.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'store.lead'|trans }}</p>
+            </div>
+            {% if app.user %}{{ store.wallet(store_menu().balance) }}{% endif %}
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+        {% if not open %}{{ store.preview() }}{% endif %}
+
+        {% if page.total or searching %}
+            <form class="search-bar search-bar--server" role="search" method="get" action="{{ path('store_index') }}" data-component="auto-submit">
+                <div class="search-field">
+                    <label class="sr-only" for="store-search">{{ 'store.search'|trans }}</label>
+                    {{ icon('search') }}
+                    <input id="store-search" class="search-field__input" type="search" name="q" value="{{ query }}" placeholder="{{ 'store.search'|trans }}" autocomplete="off" enterkeyhint="search">
+                </div>
+                {% if categories is not empty %}
+                    {% set choices = [{value: '', label: 'store.filters.all_categories'|trans}] %}
+                    {% for item in categories %}{% set choices = choices|merge([{value: item.id, label: item.name, icon: item.icon}]) %}{% endfor %}
+                    {{ search_select.filter('store-category', 'store.filters.category'|trans, choices, {name: 'category', value: category}) }}
+                {% endif %}
+                {% if sizes is not empty %}
+                    {% set choices = [{value: '', label: 'store.filters.all_sizes'|trans}] %}
+                    {% for item in sizes %}{% set choices = choices|merge([{value: item, label: item}]) %}{% endfor %}
+                    {{ search_select.filter('store-size', 'store.product.size'|trans, choices, {name: 'size', value: size}) }}
+                {% endif %}
+                {% set choices = [{value: '', label: 'store.filters.all_types'|trans}] %}
+                {% for item in types %}{% set choices = choices|merge([{value: item.value, label: item|trans_enum}]) %}{% endfor %}
+                {{ search_select.filter('store-type', 'store.filters.type'|trans, choices, {name: 'type', value: type}) }}
+                {% set choices = [] %}
+                {% for item in sorts %}{% set choices = choices|merge([{value: item.value, label: item|trans_enum}]) %}{% endfor %}
+                {{ search_select.filter('store-sort', 'store.filters.sort'|trans, choices, {name: 'sort', value: sort}) }}
+                <button type="submit" class="sr-only">{{ 'store.search'|trans }}</button>
+            </form>
+        {% endif %}
+
+        {% if page.total %}
+            <ul class="store-grid">
+                {% for product in page.items %}<li>{{ store.card(product) }}</li>{% endfor %}
+            </ul>
+            {{ pager.server('store_index', page, {q: query, type: type, category: category, size: size, sort: sort}) }}
+        {% elseif searching %}
+            <p class="search-empty mt-8" role="status">{{ 'category.search.empty'|trans }}</p>
+        {% else %}
+            {{ store.empty('shopping-bag', 'store.empty'|trans, 'store.empty_text'|trans) }}
+        {% endif %}
+
+        <ul class="store-perks">
+            <li>{{ icon('coins') }}<span>{{ 'store.perks.payment'|trans }}</span></li>
+            <li>{{ icon('truck') }}<span>{{ 'store.perks.delivery'|trans }} <a href="{{ path('store_delivery') }}">{{ 'store.delivery.see'|trans }}</a></span></li>
+            <li>{{ icon('undo-2') }}<span>{{ 'store.perks.cancel'|trans }}</span></li>
+        </ul>
+    </div>
+{% endblock %}

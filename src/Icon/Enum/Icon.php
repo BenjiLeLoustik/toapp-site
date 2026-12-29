@@ -37,6 +37,7 @@ enum Icon: string
     case Copy = 'copy';
     case CreditCard = 'credit-card';
     case Crown = 'crown';
+    case Download = 'download';
     case Ellipsis = 'ellipsis';
     case Equal = 'equal';
     case EyeOff = 'eye-off';
@@ -72,6 +73,7 @@ enum Icon: string
     case Minus = 'minus';
     case Newspaper = 'newspaper';
     case NotebookPen = 'notebook-pen';
+    case Package = 'package';
     case Pencil = 'pencil';
     case Phone = 'phone';
     case Plus = 'plus';
@@ -91,6 +93,7 @@ enum Icon: string
     case ShieldCheck = 'shield-check';
     case ShieldHalf = 'shield-half';
     case ShoppingBag = 'shopping-bag';
+    case ShoppingCart = 'shopping-cart';
     case Siren = 'siren';
     case Sparkles = 'sparkles';
     case Star = 'star';
@@ -102,6 +105,7 @@ enum Icon: string
     case Timer = 'timer';
     case TriangleAlert = 'triangle-alert';
     case Trophy = 'trophy';
+    case Truck = 'truck';
     case Undo2 = 'undo-2';
     case UserCog = 'user-cog';
     case UserMinus = 'user-minus';

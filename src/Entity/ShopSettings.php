@@ -40,6 +40,21 @@ class ShopSettings implements TranslatableInterface
     #[ORM\Column]
     private bool $boostsOpen = false;
 
+    #[ORM\Column]
+    private bool $storeOpen = false;
+
+    public function isStoreOpen(): bool
+    {
+        return $this->storeOpen;
+    }
+
+    public function setStoreOpen(bool $storeOpen): static
+    {
+        $this->storeOpen = $storeOpen;
+
+        return $this;
+    }
+
     public function isBoostsOpen(): bool
     {
         return $this->boostsOpen;

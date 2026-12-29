@@ -1,0 +1,174 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/store/_macros.html.twig' as store %}
+{% import 'shared/components/macros/_store.html.twig' as store_ui %}
+
+{% block page_class %}site-page page-store-show{% endblock %}
+
+{% block page_title %}{{ product.name }}{% endblock %}
+
+{% set translation = product.translate %}
+{% set photos = product.photos %}
+{% set variants = product.enabledVariants %}
+{% set selected = variants|filter(variant => variant.inStock)|first ?: variants|first %}
+{% set colors = [] %}
+{% set sizes = [] %}
+{% for variant in variants %}
+    {% if variant.colorName and variant.colorName not in colors|map(color => color.name) %}{% set colors = colors|merge([{name: variant.colorName, hex: variant.colorHex}]) %}{% endif %}
+    {% if variant.size and variant.size not in sizes %}{% set sizes = sizes|merge([variant.size]) %}{% endif %}
+{% endfor %}
+{% set photo_colors = photos|map(photo => photo.colorName) %}
+{% set cover = selected ? product.coverPath(selected.colorName) : product.coverPath %}
+
+{% block description %}{{ translation.description ? translation.description|striptags|slice(0, 160) : parent() }}{% endblock %}
+
+{% macro stock(variant) %}
+    {%- if not variant.inStock -%}{{ 'store.product.out'|trans }}{%- elseif variant.stock is not null and variant.stock <= 5 -%}{{ 'store.product.low'|trans({count: variant.stock}) }}{%- else -%}{{ 'store.product.available'|trans }}{%- endif -%}
+{% endmacro %}
+
+{% block content %}
+    {% set data = [] %}
+    {% for variant in variants %}
+        {% set data = data|merge([{
+            id: variant.id,
+            color: variant.colorName ?? '',
+            size: variant.size ?? '',
+            price: variant.finalPrice|tiko,
+            stock: _self.stock(variant)|trim,
+            available: variant.inStock,
+            limit: min(variant.stock ?? 20, product.maxPerOrder ?? 20, 20),
+        }]) %}
+    {% endfor %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([{label: 'layout.nav.home'|trans, url: path('home_index')}, {label: 'store.title'|trans, url: path('store_index')}, {label: product.name}]) }}
+
+        <div class="store-messages">
+            {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+            {% if not open or not product.enabled %}{{ store.preview() }}{% endif %}
+        </div>
+
+        <div class="store-product" data-component="store-product" data-variants="{{ data|json_encode }}">
+            <div class="store-gallery">
+                <div class="store-gallery__main">
+                    {% if cover %}<img src="{{ image(cover, 'medium') }}" alt="{{ product.name }}" data-store-image>{% else %}{{ icon(product.type.icon) }}{% endif %}
+                </div>
+                {% if photos|length > 1 %}
+                    <ul class="store-gallery__thumbs">
+                        {% for photo in photos %}
+                            <li><button type="button" class="store-gallery__thumb" data-store-photo="{{ image(photo.path, 'medium') }}" data-color="{{ photo.colorName }}" aria-pressed="{{ photo.path == cover ? 'true' : 'false' }}" aria-label="{{ 'establishment.show.open_photo'|trans({position: loop.index}) }}"><img src="{{ image(photo.path, 'thumbnail') }}" alt="" loading="lazy"></button></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="store-product__side">
+                <div class="store-product__head">
+                    {% if product.category %}<a class="store-card__category" href="{{ path('store_index', {category: product.category.id}) }}">{{ product.category.name }}</a>{% endif %}
+                    <h1 class="store-product__name">{{ product.name }}</h1>
+                    <p class="store-product__price"><bdi data-store-price>{{ (selected ? selected.finalPrice : product.price)|tiko }}</bdi></p>
+                </div>
+
+                {% if selected %}
+                    <form class="store-buy" method="post" action="{{ path('store_cart_add') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                        <input type="hidden" name="product" value="{{ product.slug }}">
+
+                        {% if variants|length > 1 %}
+                            <div class="field" data-store-fallback>
+                                <label class="field__label" for="store-variant">{{ 'store.product.variant'|trans }}</label>
+                                <select id="store-variant" class="input input--select" name="variant" data-store-variant>
+                                    {% for variant in variants %}<option value="{{ variant.id }}" {% if variant.id == selected.id %}selected{% endif %}>{{ [variant.label ?: product.name, variant.finalPrice|tiko, _self.stock(variant)|trim]|join(' · ') }}</option>{% endfor %}
+                                </select>
+                            </div>
+                        {% else %}
+                            <input type="hidden" name="variant" value="{{ selected.id }}" data-store-variant>
+                        {% endif %}
+
+                        {% if colors is not empty %}
+                            <fieldset class="store-options" data-store-options="color" {% if variants|length > 1 %}hidden{% endif %}>
+                                <legend class="field__label">{{ 'store.product.color'|trans }} <span class="store-options__value" data-store-color-name>{{ selected.colorName }}</span></legend>
+                                <div class="store-options__list">
+                                    {% for color in colors %}
+                                        <label class="store-color" title="{{ color.name }}" style="--swatch: {{ color.hex }}">
+                                            <input class="sr-only" type="radio" form="store-choice" name="color" value="{{ color.name }}" {% if color.name == selected.colorName %}checked{% endif %}>
+                                            <span class="store-color__dot" aria-hidden="true"></span>
+                                            <span class="sr-only">{{ color.name }}</span>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            </fieldset>
+                        {% endif %}
+
+                        {% if sizes is not empty %}
+                            <fieldset class="store-options" data-store-options="size" {% if variants|length > 1 %}hidden{% endif %}>
+                                <legend class="field__label">{{ 'store.product.size'|trans }}</legend>
+                                <div class="store-options__list">
+                                    {% for size in sizes %}
+                                        <label class="store-size">
+                                            <input class="sr-only" type="radio" form="store-choice" name="size" value="{{ size }}" {% if size == selected.size %}checked{% endif %}>
+                                            <span>{{ size }}</span>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            </fieldset>
+                        {% endif %}
+
+                        <p class="store-stock{% if not selected.inStock %} store-stock--out{% endif %}" data-store-stock role="status">{{ _self.stock(selected)|trim }}</p>
+
+                        <div class="store-buy__actions">
+                            {% if app.user %}
+                                <div class="stepper">
+                                    <button type="button" class="stepper__button" data-store-step="-1" aria-label="{{ 'store.product.less'|trans }}">{{ icon('minus') }}</button>
+                                    <input class="stepper__value" type="number" name="quantity" value="1" min="1" max="{{ max(1, min(selected.stock ?? 20, product.maxPerOrder ?? 20, 20)) }}" aria-label="{{ 'store.product.quantity'|trans }}" data-store-quantity>
+                                    <button type="button" class="stepper__button" data-store-step="1" aria-label="{{ 'store.product.more'|trans }}">{{ icon('plus') }}</button>
+                                </div>
+                                <button type="submit" class="btn btn--primary store-buy__submit" data-store-submit {% if not selected.inStock or not product.enabled %}disabled{% endif %}{% if not product.enabled %} data-locked{% endif %}>{{ icon('shopping-cart') }}{{ 'store.product.add'|trans }}</button>
+                            {% else %}
+                                <a class="btn btn--primary store-buy__submit" href="{{ path('security_login') }}">{{ 'store.product.login'|trans }}</a>
+                            {% endif %}
+                        </div>
+                    </form>
+                    <form id="store-choice" hidden></form>
+                {% else %}
+                    <p class="store-stock store-stock--out">{{ 'store.product.out'|trans }}</p>
+                {% endif %}
+
+                <ul class="store-facts">
+                    {% if product.physical %}
+                        <li>{{ icon('truck') }}<span>{{ 'store.product.shipping'|trans }} <a href="{{ path('store_delivery') }}">{{ 'store.delivery.see'|trans }}</a></span></li>
+                    {% else %}
+                        <li>{{ icon('download') }}<span>{{ 'store.product.digital'|trans }}</span></li>
+                    {% endif %}
+                    <li>{{ icon('coins') }}<span>{{ 'store.perks.payment'|trans }}</span></li>
+                    {% if product.maxPerOrder %}<li>{{ icon('info') }}<span>{{ 'store.product.max'|trans({count: product.maxPerOrder}) }}</span></li>{% endif %}
+                </ul>
+
+                {% if app.user %}{{ store.wallet(store_menu().balance) }}{% endif %}
+            </div>
+        </div>
+
+        <div class="store-texts">
+            {% if translation.description %}
+                <section aria-labelledby="store-description-title">
+                    <h2 id="store-description-title" class="store-texts__title">{{ 'store.product.description'|trans }}</h2>
+                    <p class="store-texts__text">{{ translation.description|nl2br }}</p>
+                </section>
+            {% endif %}
+            {% if translation.details or (product.physical and product.weight) %}
+                <section aria-labelledby="store-details-title">
+                    <h2 id="store-details-title" class="store-texts__title">{{ 'store.product.details'|trans }}</h2>
+                    {% if translation.details %}<p class="store-texts__text">{{ translation.details|nl2br }}</p>{% endif %}
+                    {% if product.physical %}
+                        <dl class="store-specs">
+                            {% if product.hasDimensions %}<div><dt>{{ icon('ruler') }}{{ 'store.product.dimensions'|trans }}</dt><dd>{{ store_ui.dimensions(product) }}</dd></div>{% endif %}
+                            {% if product.weight %}<div><dt>{{ icon('weight') }}{{ 'store.product.weight'|trans }}</dt><dd>{{ store_ui.weight(product.weight) }}</dd></div>{% endif %}
+                        </dl>
+                    {% endif %}
+                </section>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

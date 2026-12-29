@@ -172,6 +172,18 @@ settings:
         blank: Merci de choisir une devise.
 
 admin:
+    store_amount: Indiquez un prix entre 0 et 10 000.
+    store_number: "Indiquez un nombre entre {{ min }} et {{ max }}."
+    phone: Ce numéro de téléphone n’est pas valide.
+    product_weight_required: Indiquez le poids, il sert à calculer la livraison.
+    product_dimensions: Remplissez les trois dimensions, ou aucune.
+    variant_required: Gardez au moins une déclinaison.
+    variant_too_many: "{{ limit }} déclinaisons maximum."
+    variant_duplicate: Deux déclinaisons ont la même taille et la même couleur.
+    zone_countries: Choisissez au moins un pays.
+    rate_required: Ajoutez au moins un tarif.
+    rate_too_many: "{{ limit }} tarifs maximum."
+    rate_duplicate: Deux tarifs ont le même poids maximum.
     blank: Ce champ est obligatoire.
     too_long: "{{ limit }} caractères maximum."
     color: Cette couleur n’est pas valide.

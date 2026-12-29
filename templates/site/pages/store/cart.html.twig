@@ -1,0 +1,77 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/store/_macros.html.twig' as store %}
+{% import 'shared/components/macros/_store.html.twig' as store_ui %}
+
+{% block page_class %}site-page page-store-cart{% endblock %}
+
+{% block page_title %}{{ 'store.cart.title'|trans }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([{label: 'layout.nav.home'|trans, url: path('home_index')}, {label: 'store.title'|trans, url: path('store_index')}, {label: 'store.cart.title'|trans}]) }}
+
+        <header class="site-page__head"><h1 class="site-page__title">{{ 'store.cart.title'|trans }}</h1></header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {% if cart.lines is empty %}
+            {{ store.empty('shopping-cart', 'store.cart.empty'|trans, 'store.cart.empty_text'|trans, path('store_index'), 'store.cart.browse'|trans) }}
+        {% else %}
+            <div class="store-checkout">
+                <section class="store-panel" aria-label="{{ 'store.cart.title'|trans }}">
+                    <ul class="store-lines">
+                        {% for line in cart.lines %}
+                            <li class="store-line">
+                                {{ store_ui.thumb(line.product.coverPath(line.variant.colorName), line.product.physical) }}
+                                <div class="store-line__body">
+                                    <a class="store-line__name" href="{{ path('store_show', {slug: line.product.slug}) }}">{{ line.product.name }}</a>
+                                    {% if line.variant.label %}<span>{{ line.variant.label }}</span>{% endif %}
+                                    <span><bdi>{{ line.price|tiko }}</bdi></span>
+                                    {% if line.problem %}<span class="store-line__problem">{{ ('store.' ~ line.problem.key)|trans(line.problem.values, 'exception') }}</span>{% endif %}
+                                </div>
+                                <div class="store-line__actions">
+                                    {% if line.limit > 0 %}
+                                        <form method="post" action="{{ path('store_cart_update', {id: line.item.id}) }}" data-component="auto-submit">
+                                            <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                                            <label class="sr-only" for="cart-quantity-{{ line.item.id }}">{{ 'store.product.quantity'|trans }}</label>
+                                            <select id="cart-quantity-{{ line.item.id }}" class="input input--select store-line__quantity" name="quantity">
+                                                {% for number in 1..max(line.limit, line.quantity) %}<option value="{{ number }}" {% if number == line.quantity %}selected{% endif %} {% if number > line.limit %}disabled{% endif %}>{{ number }}</option>{% endfor %}
+                                            </select>
+                                            <noscript><button type="submit" class="btn btn--secondary btn--sm">{{ 'pager.apply'|trans }}</button></noscript>
+                                        </form>
+                                    {% endif %}
+                                    <strong class="store-line__total"><bdi>{{ line.total|tiko }}</bdi></strong>
+                                    <form method="post" action="{{ path('store_cart_remove', {id: line.item.id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                                        <button type="submit" class="btn btn--ghost btn--icon btn--sm" aria-label="{{ 'store.cart.remove'|trans({name: line.product.name}) }}" title="{{ 'store.cart.remove'|trans({name: line.product.name}) }}">{{ icon('trash-2') }}</button>
+                                    </form>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+
+                <aside class="store-panel store-summary">
+                    <h2 class="store-panel__title">{{ 'store.checkout.summary'|trans }}</h2>
+                    {{ store_ui.totals(cart.total, null, cart.total, cart.physical) }}
+                    {% if cart.physical %}<p class="field__hint">{{ 'store.cart.shipping_next'|trans }}</p>{% endif %}
+                    {% if cart.valid and visible %}
+                        <a class="btn btn--primary" href="{{ path(cart.physical ? 'store_address' : 'store_checkout') }}">{{ 'store.cart.continue'|trans }}{{ icon('arrow-right') }}</a>
+                    {% else %}
+                        <p class="field__error">{{ (visible ? 'store.cart.fix' : 'store.closed_title')|trans }}</p>
+                    {% endif %}
+                    <a class="btn btn--secondary" href="{{ path('store_index') }}">{{ 'store.cart.browse'|trans }}</a>
+                    {{ store.wallet(balance, cart.total) }}
+                </aside>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

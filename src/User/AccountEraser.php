@@ -24,6 +24,7 @@ use App\Reservation\ReservationManager;
 use App\Service\ImageStorage;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\RuntimeException;
+use App\Store\StoreOrderManager;
 use App\Wallet\Purchase\TikoPurchaseManager;
 use App\Wallet\WalletManager;
 use App\Wallet\Withdrawal\PayoutAccountManager;
@@ -52,6 +53,7 @@ class AccountEraser
         private EventCanceller $canceller,
         private ReservationManager $reservationManager,
         private ServiceRequestManager $serviceRequests,
+        private StoreOrderManager $storeOrders,
         private WalletManager $wallets,
         private TikoPurchaseManager $purchases,
         private PayoutAccountManager $payoutAccounts,
@@ -85,6 +87,7 @@ class AccountEraser
         $this->closeEvents($user);
         $this->closeReservations($user, $name);
         $this->serviceRequests->accountClosed($user);
+        $this->storeOrders->closeAccount($user, $name);
         $this->purchases->close($user);
         $this->wallets->close($user);
         $this->payoutAccounts->forget($user);
@@ -95,7 +98,8 @@ class AccountEraser
         $kept = $this->events->count(['organizer' => $user]) > 0
             || $this->reservations->count(['user' => $user]) > 0
             || $this->wallets->hasHistory($user)
-            || $this->purchases->hasPurchases($user);
+            || $this->purchases->hasPurchases($user)
+            || $this->storeOrders->hasOrders($user);
 
         if ($kept) {
             $this->users->save($user->anonymize(

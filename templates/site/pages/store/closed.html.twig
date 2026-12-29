@@ -1,0 +1,22 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/store/_macros.html.twig' as store %}
+
+{% block page_class %}site-page page-store-closed{% endblock %}
+
+{% block page_title %}{{ 'store.title'|trans }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([{label: 'layout.nav.home'|trans, url: path('home_index')}, {label: 'store.title'|trans}]) }}
+        <h1 class="site-page__title mt-8 mb-10">{{ 'store.title'|trans }}</h1>
+        {{ store.empty('store', 'store.closed_title'|trans, 'store.closed_text'|trans) }}
+    </div>
+{% endblock %}

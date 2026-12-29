@@ -438,3 +438,29 @@ wallet:
     invalid: Cette opération n’est pas valide.
     insufficient: "Le solde est insuffisant : {balance} disponibles."
     already_recorded: Une autre opération a déjà été enregistrée depuis ce formulaire. Rechargez la page avant de recommencer.
+
+store:
+    category_not_found: Ce rayon n’existe pas.
+    product_not_found: Cet article n’existe pas ou n’est plus en vente.
+    zone_not_found: Cette zone de livraison n’existe pas.
+    order_not_found: Cette commande n’existe pas.
+    cart_item_not_found: Cet article n’est plus dans votre panier.
+    unavailable: Cet article n’est plus en vente.
+    out_of_stock: Cet article est épuisé.
+    low_stock: "{count, plural, one {Il ne reste qu’un exemplaire.} other {Il ne reste que # exemplaires.}}"
+    too_many: "{count, plural, one {Un seul exemplaire par commande.} other {# exemplaires maximum par commande.}}"
+    too_heavy: "Votre colis pèse {weight, number} kg. Nous livrons {max, number} kg maximum à cette adresse, commandez en plusieurs fois."
+    zone_unavailable: Nous ne livrons pas encore à cette adresse.
+    closed: La boutique est fermée pour le moment.
+    cart_empty: Votre panier est vide.
+    cart_changed: Un article de votre panier n’est plus disponible. Vérifiez votre panier.
+    address_missing: Indiquez votre adresse de livraison.
+    price_changed: Le total de la commande a changé. Vérifiez-le avant de payer.
+    not_cancellable: Votre commande est déjà en préparation. Contactez-nous pour l’annuler.
+    already_cancelled: Cette commande est déjà annulée.
+    note_required: Expliquez au membre pourquoi sa commande est annulée.
+    tracking_url: Le lien de suivi n’est pas valide, il doit commencer par https://.
+    nothing_to_ship: Cette commande ne contient aucun article à expédier.
+    content_required: Écrivez le contenu à envoyer au membre.
+    status_changed: Le statut de cette commande a changé entre-temps. Vérifiez-la avant de continuer.
+    content_missing: Envoyez d’abord le contenu numérique de cette commande.

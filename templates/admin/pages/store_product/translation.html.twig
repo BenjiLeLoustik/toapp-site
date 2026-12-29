@@ -1,0 +1,10 @@
+{% extends 'admin/layouts/_translation_layout.html.twig' %}
+
+{% import 'admin/pages/store_product/_tabs.html.twig' as product_ui %}
+
+{% set resource = 'store_product' %}
+{% set heading = product.name %}
+{% set back = path('admin_store_product_index') %}
+{% set remove = removable ? path('admin_store_product_translation_delete', {id: product.id, locale: locale.code}) : null %}
+
+{% block tabs %}{{ product_ui.tabs(product, locales, locale.code) }}{% endblock %}

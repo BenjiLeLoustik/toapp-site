@@ -1,0 +1,63 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'store_product' %}
+{% set create = 'admin_store_product_create' %}
+{% set columns = ['product', 'store_category', 'price', 'stock', 'languages', 'visible'] %}
+{% set searching = query or type or category or state %}
+
+{% block filters %}
+    <section class="admin-card store-open" aria-labelledby="store-open-title">
+        <div>
+            <h2 id="store-open-title" class="admin-card__title">{{ (open ? 'store_product.open.on' : 'store_product.open.off')|trans({}, 'admin_messages') }}</h2>
+            <p class="admin-head__lead">{{ (open ? 'store_product.open.on_text' : 'store_product.open.off_text')|trans({}, 'admin_messages') }}</p>
+        </div>
+        {{ ui.toggle(path('admin_store_product_open'), open, 'store_product.open.label'|trans({}, 'admin_messages')) }}
+    </section>
+
+    {% if zones == 0 %}
+        <p class="admin-note">{{ icon('truck') }}<span>{{ 'store_product.index.no_zone'|trans({}, 'admin_messages') }}{% if is_granted('admin.store_zones') %} <a href="{{ path('admin_store_zone_create') }}">{{ 'store_zone.index.create'|trans({}, 'admin_messages') }}</a>{% endif %}</span></p>
+    {% endif %}
+
+    {% set type_choices = [{value: '', label: 'store_product.index.all_types'|trans({}, 'admin_messages')}] %}
+    {% for item in types %}{% set type_choices = type_choices|merge([{value: item.value, label: item|trans_enum}]) %}{% endfor %}
+    {% set category_choices = [{value: '', label: 'store_product.index.all_categories'|trans({}, 'admin_messages')}] %}
+    {% for item in categories %}{% set category_choices = category_choices|merge([{value: item.id, label: item.name}]) %}{% endfor %}
+
+    {{ ui.search(query, 'store_product.index.search'|trans({}, 'admin_messages'), {}, [
+        {name: 'type', value: type, label: 'store_product.form.type'|trans({}, 'admin_messages'), choices: type_choices},
+        {name: 'category', value: category, label: 'columns.store_category'|trans({}, 'admin_messages'), choices: category_choices},
+        {name: 'state', value: state, label: 'columns.visible'|trans({}, 'admin_messages'), choices: [
+            {value: '', label: 'list.all_statuses'|trans({}, 'admin_messages')},
+            {value: 'enabled', label: 'state.enabled'|trans({}, 'admin_messages')},
+            {value: 'disabled', label: 'state.disabled'|trans({}, 'admin_messages')},
+        ]},
+    ]) }}
+{% endblock %}
+
+{% block rows %}
+    {% for product in rows %}
+        {% set cover = product.coverPath %}
+        {% set stock = product.stock %}
+        {% set url = path('admin_store_product_edit', {id: product.id}) %}
+
+        <tr>
+            <td>{{ ui.thumb(cover ? image(cover, 'thumbnail') : null, product.type.icon, product.name, [product.type|trans_enum, 'store_product.index.variants'|trans({count: product.variants|length}, 'admin_messages')]|join(' · '), url) }}</td>
+            <td data-label="{{ 'columns.store_category'|trans({}, 'admin_messages') }}">{{ product.category ? product.category.name : '—' }}</td>
+            <td data-label="{{ 'columns.price'|trans({}, 'admin_messages') }}"><bdi>{{ product.minimumPrice|tiko }}</bdi>{% if product.maximumPrice > product.minimumPrice %} – <bdi>{{ product.maximumPrice|tiko }}</bdi>{% endif %}</td>
+            <td data-label="{{ 'columns.stock'|trans({}, 'admin_messages') }}">{% if stock is null %}{{ 'store_product.index.unlimited'|trans({}, 'admin_messages') }}{% elseif stock == 0 %}{{ ui.badge('store_product.index.out'|trans({}, 'admin_messages'), 'cancelled') }}{% else %}{{ stock|compact }}{% endif %}</td>
+            <td data-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">{{ ui.languages(product, locales, 'admin_store_product_translation_edit') }}</td>
+            <td data-label="{{ 'columns.visible'|trans({}, 'admin_messages') }}">{{ ui.toggle(path('admin_store_product_toggle', {id: product.id}), product.enabled, product.name) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(url) }}
+                    {{ ui.icon_link(path('store_show', {slug: product.slug}), 'external-link', 'list.view'|trans({}, 'admin_messages')) }}
+                    {{ ui.remove('delete-' ~ product.id, path('admin_store_product_delete', {id: product.id}), 'store_product.delete.title'|trans({}, 'admin_messages'), 'store_product.delete.text'|trans({name: product.name}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_store_product_index', page, {q: query, type: type, category: category, state: state}) }}{% endblock %}

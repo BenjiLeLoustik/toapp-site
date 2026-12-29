@@ -1,0 +1,24 @@
+{% macro tabs(product, locales, current) %}
+    <nav class="admin-tabs" data-component="scroll-row" aria-label="{{ 'content.tabs'|trans({}, 'admin_messages') }}">
+        {% for name, item in {edit: {icon: 'sliders-horizontal', label: 'content.settings'}, variants: {icon: 'shirt', label: 'store_product.variants.title'}, photos: {icon: 'images', label: 'store_product.photos.title'}} %}
+            <a class="admin-tab" href="{{ path('admin_store_product_' ~ name, {id: product.id}) }}" {% if current == name %}aria-current="page"{% endif %}>
+                {{ icon(item.icon) }}
+                {{ item.label|trans({}, 'admin_messages') }}
+                {% if name == 'photos' and product.photos is empty %}<span class="admin-tab__todo">{{ 'store_product.photos.todo'|trans({}, 'admin_messages') }}</span>{% endif %}
+            </a>
+        {% endfor %}
+        {% for locale in locales %}
+            <a class="admin-tab" href="{{ path('admin_store_product_translation_edit', {id: product.id, locale: locale.code}) }}" {% if current == locale.code %}aria-current="page"{% endif %}>
+                {{ locale.nativeName }}
+                {% if not locale.enabled %}<span class="admin-tab__off">{{ 'content.disabled'|trans({}, 'admin_messages') }}</span>{% elseif product.translation(locale.code) is null %}<span class="admin-tab__todo">{{ 'content.todo'|trans({}, 'admin_messages') }}</span>{% endif %}
+            </a>
+        {% endfor %}
+    </nav>
+{% endmacro %}
+
+{% macro view(product) %}
+    <a class="btn btn--secondary" href="{{ path('store_show', {slug: product.slug}) }}">
+        {{ icon('external-link') }}
+        {{ 'list.view'|trans({}, 'admin_messages') }}
+    </a>
+{% endmacro %}

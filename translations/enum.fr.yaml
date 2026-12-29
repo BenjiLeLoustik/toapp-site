@@ -66,6 +66,8 @@ history_period:
     year: 12 derniers mois
 
 wallet_transaction_type:
+    order: Achat en boutique
+    order_refund: Commande remboursée
     credit: Tikos ajoutés
     debit: Tikos retirés
     topup: Achat de Tikos
@@ -79,3 +81,20 @@ wallet_transaction_type:
     boost: Mise en avant
     boost_refund: Mise en avant remboursée
     closure: Compte fermé
+
+product_type:
+    physical: Article à livrer
+    digital: Article numérique
+
+product_sort:
+    featured: À la une
+    newest: Nouveautés
+    price_asc: Prix croissant
+    price_desc: Prix décroissant
+
+store_order_status:
+    pending: À préparer
+    preparing: En préparation
+    shipped: Expédiée
+    delivered: Terminée
+    cancelled: Annulée

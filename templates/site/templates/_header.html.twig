@@ -1,8 +1,11 @@
 {% import 'site/components/macros/_avatar.html.twig' as avatar %}
 {% import 'shared/components/macros/_role.html.twig' as role %}
 {% import 'site/components/macros/_notification.html.twig' as notification %}
+{% import 'shared/components/macros/_tiko.html.twig' as tiko %}
 
 {% set period = website().period %}
+{% set store = store_menu() %}
+{% set in_store = app.current_route starts with 'store_' %}
 {% set next_period = period.isNight ? 'day' : 'night' %}
 
 <header class="site-header">
@@ -46,9 +49,32 @@
                    {%- if app.current_route starts with 'blog_' %} aria-current="page"{% endif %}>
                     {{ 'layout.nav.blog'|trans }}
                 </a>
+                {% if store.visible %}
+                    <a class="btn btn--ghost"
+                       href="{{ path('store_index') }}"
+                       {%- if in_store %} aria-current="page"{% endif %}>
+                        {{ 'layout.nav.store'|trans }}
+                    </a>
+                {% endif %}
             </nav>
 
             {% if app.user %}
+                {% if store.tikos %}
+                    <a class="site-header__tikos" href="{{ path('wallet_shop') }}" title="{{ 'store.wallet.buy'|trans }}">
+                        {{ tiko.coin() }}
+                        <bdi>{{ store.balance|tiko(trim: true) }}</bdi>
+                        {{ icon('plus') }}
+                        <span class="sr-only">{{ 'store.wallet.buy'|trans }}</span>
+                    </a>
+                {% endif %}
+                {% if store.visible %}
+                    {% set cart_label = 'store.cart.open'|trans({count: store.cart}) %}
+                    <a class="btn btn--ghost btn--icon site-header__cart" href="{{ path('store_cart') }}" aria-label="{{ cart_label }}" title="{{ cart_label }}">
+                        {{ icon('shopping-cart') }}
+                        {% if store.cart %}<span class="site-header__badge" aria-hidden="true">{{ store.cart > 9 ? '9+' : store.cart }}</span>{% endif %}
+                    </a>
+                {% endif %}
+
                 {% set user_name = app.user.fullName ?? '' ?: app.user.userIdentifier %}
                 {% set provider_links = app.user.provider ? [
                     {label: 'layout.account.provider', icon: 'briefcase-business', href: path('settings_provider')},
@@ -60,6 +86,7 @@
                     {label: 'layout.account.events', icon: 'calendar-days', href: path('my_event_index')},
                     {label: 'layout.account.tickets', icon: 'ticket', href: path('reservation_index')},
                     {label: 'layout.account.wallet', icon: 'wallet', href: path('wallet_index')},
+                    {label: 'layout.account.orders', icon: 'package', href: path('store_orders')},
                     {label: 'layout.account.memories', icon: 'images', href: path('memory_index')},
                     {label: 'layout.account.favorites', icon: 'heart', href: path('favorite_index')},
                     {label: 'layout.account.settings', icon: 'settings', href: path('settings_index')},
@@ -206,7 +233,23 @@
                     {{ 'layout.nav.blog'|trans }}
                     {{ icon('chevron-right') }}
                 </a>
+                {% if store.visible %}
+                    <a class="site-menu__link"
+                       href="{{ path('store_index') }}"
+                       {%- if in_store %} aria-current="page"{% endif %}>
+                        {{ 'layout.nav.store'|trans }}
+                        {{ icon('chevron-right') }}
+                    </a>
+                {% endif %}
             </nav>
+
+            {% if app.user and store.tikos %}
+                <a class="site-menu__tikos" href="{{ path('wallet_shop') }}">
+                    {{ tiko.coin() }}
+                    <span><strong><bdi>{{ store.balance|tiko }}</bdi></strong>{{ 'store.wallet.buy'|trans }}</span>
+                    {{ icon('plus') }}
+                </a>
+            {% endif %}
 
             {% if not app.user %}
                 <div class="site-menu__auth">

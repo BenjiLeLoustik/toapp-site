@@ -1,0 +1,111 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/pages/store_product/_tabs.html.twig' as product_ui %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% set photos = product.photos %}
+{% set colors = product.colors %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+    {% set view = form.view %}
+
+    <div class="admin-container admin-stack">
+        {{ ui.back(path('admin_store_product_index'), 'store_product.index.title'|trans({}, 'admin_messages')) }}
+
+        <header class="admin-head">
+            <h1>{{ product.name }}</h1>
+            <div class="admin-head__actions">{{ product_ui.view(product) }}</div>
+        </header>
+
+        {{ product_ui.tabs(product, locales, 'photos') }}
+
+        <div class="not-has-[*]:hidden">{{ flash.messages(app.flashes('success'), app.flashes('danger'), 'admin_messages') }}</div>
+
+        <section class="admin-card" aria-labelledby="product-photos-title">
+            <div>
+                <h2 id="product-photos-title" class="admin-card__title">{{ 'store_product.photos.title'|trans({}, 'admin_messages') }}</h2>
+                <p class="admin-head__lead">{{ 'store_product.photos.lead'|trans({count: photos|length, max: maxPhotos}, 'admin_messages') }}</p>
+            </div>
+
+            {% if photos|length < maxPhotos %}
+                {{ form_start(view, {attr: {novalidate: true}}) }}
+                    {{ form_errors(view) }}
+                    <div class="pro-uploader" data-component="photo-upload" data-max="{{ maxPhotos - photos|length }}" data-label-one="{{ 'establishment.photos.selected_one'|trans }}" data-label-other="{{ 'establishment.photos.selected_other'|trans }}">
+                        <label class="pro-upload pro-upload--large" data-photo-upload-zone>
+                            {{ form_widget(view.photos, {attr: {class: 'pro-upload__input', 'data-photo-upload-input': ''}}) }}
+                            <span class="pro-upload__icon" aria-hidden="true">{{ icon('image-plus') }}</span>
+                            <span class="pro-upload__text">
+                                <strong>{{ 'establishment.photos.cta'|trans }}</strong>
+                                <span>{{ 'establishment.photos.help'|trans }}</span>
+                            </span>
+                        </label>
+                        {{ form_errors(view.photos) }}
+
+                        <div class="pro-pending" data-photo-upload-pending hidden>
+                            <ul class="pro-pending__list" data-photo-upload-list></ul>
+
+                            <div class="pro-pending__bar">
+                                <p class="pro-pending__count" data-photo-upload-count aria-live="polite"></p>
+                                <div class="pro-pending__actions">
+                                    <button type="button" class="btn btn--secondary" data-photo-upload-clear>{{ 'establishment.photos.cancel'|trans }}</button>
+                                    <button type="submit" class="btn btn--primary">{{ icon('plus') }}{{ 'establishment.photos.submit'|trans }}</button>
+                                </div>
+                            </div>
+
+                            <template data-photo-upload-template>
+                                <li class="pro-pending__item">
+                                    <img src="" alt="" data-photo-upload-image>
+                                    <button type="button" class="pro-photo__button pro-photo__button--danger pro-pending__remove" data-photo-upload-remove aria-label="{{ 'establishment.photos.unselect'|trans }}" title="{{ 'establishment.photos.unselect'|trans }}">{{ icon('x') }}</button>
+                                </li>
+                            </template>
+                        </div>
+                    </div>
+                {{ form_end(view) }}
+            {% endif %}
+
+            {% if photos is not empty %}
+                <ul class="pro-photos">
+                    {% for photo in photos %}
+                        <li class="store-photo">
+                            <div class="pro-photo">
+                                <img src="{{ image(photo.path, 'medium') }}" alt="" loading="lazy">
+                                {% if loop.first %}<span class="pro-photo__badge">{{ 'establishment.photos.first'|trans }}</span>{% endif %}
+                                <div class="pro-photo__actions">
+                                    {% for direction, arrow in {up: 'arrow-left', down: 'arrow-right'} %}
+                                        {% if (direction == 'up' and not loop.parent.loop.first) or (direction == 'down' and not loop.parent.loop.last) %}
+                                            <form method="post" action="{{ path('admin_store_product_photo_move', {id: product.id, photo: photo.id}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                                                <input type="hidden" name="direction" value="{{ direction }}">
+                                                <button type="submit" class="pro-photo__button" aria-label="{{ ('establishment.photos.move_' ~ direction)|trans }}" title="{{ ('establishment.photos.move_' ~ direction)|trans }}">{{ icon(arrow) }}</button>
+                                            </form>
+                                        {% endif %}
+                                    {% endfor %}
+                                    <form method="post" action="{{ path('admin_store_product_photo_delete', {id: product.id, photo: photo.id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                                        <button type="submit" class="pro-photo__button pro-photo__button--danger" aria-label="{{ 'establishment.photos.delete'|trans }}" title="{{ 'establishment.photos.delete'|trans }}">{{ icon('trash-2') }}</button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            {% if colors is not empty %}
+                                {% set choices = [{value: '', label: 'store_product.photos.all_colors'|trans({}, 'admin_messages')}] %}
+                                {% for color, hex in colors %}{% set choices = choices|merge([{value: color, label: color}]) %}{% endfor %}
+                                <form method="post" action="{{ path('admin_store_product_photo_color', {id: product.id, photo: photo.id}) }}" data-component="auto-submit">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                                    {{ search_select.filter('photo-color-' ~ photo.id, 'store_product.photos.color'|trans({}, 'admin_messages'), choices, {name: 'color', value: photo.colorName}) }}
+                                </form>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% if colors is not empty %}<p class="admin-note">{{ icon('palette') }}{{ 'store_product.photos.color_help'|trans({}, 'admin_messages') }}</p>{% endif %}
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

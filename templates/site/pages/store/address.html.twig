@@ -1,0 +1,58 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/store/_macros.html.twig' as store %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% block page_class %}site-page page-store-address{% endblock %}
+
+{% block page_title %}{{ 'store.checkout.steps.address'|trans }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block content %}
+    {% set view = form.view %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([{label: 'layout.nav.home'|trans, url: path('home_index')}, {label: 'store.cart.title'|trans, url: path('store_cart')}, {label: 'store.checkout.steps.address'|trans}]) }}
+
+        <div class="event-create">
+            {{ store.steps('address') }}
+            <header class="event-create__head">
+                <h1 class="site-page__title">{{ 'store.address.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'store.address.lead'|trans }}</p>
+            </header>
+
+            {% if view.countryCode.vars.choices is empty %}
+                {{ store.empty('truck', 'store.delivery.empty'|trans, 'store.delivery.empty_text'|trans, path('store_cart'), 'store.checkout.back_cart'|trans) }}
+            {% else %}
+                {{ form_start(view, {attr: {class: 'event-form', novalidate: true}}) }}
+                    <div class="event-form__card">
+                        {{ form_errors(view) }}
+                        <div class="store-fields">
+                            {{ form_row(view.firstName) }}
+                            {{ form_row(view.lastName) }}
+                        </div>
+                        {{ form_row(view.address) }}
+                        {{ form_row(view.addressExtra) }}
+                        <div class="store-fields">
+                            {{ form_row(view.postalCode) }}
+                            {{ form_row(view.cityName) }}
+                        </div>
+                        {{ search_select.row(view.countryCode, view.countryCode.vars.choices|length > 6 ? 'store.address.search'|trans : null) }}
+                        {{ form_row(view.phone) }}
+                        <p class="field__hint">{{ 'store.address.phone_help'|trans }}</p>
+                    </div>
+                    <footer class="event-form__actions">
+                        <a class="btn btn--secondary" href="{{ path('store_cart') }}">{{ icon('arrow-left') }}{{ 'store.checkout.back_cart'|trans }}</a>
+                        <button type="submit" class="btn btn--primary">{{ 'store.cart.continue'|trans }}{{ icon('arrow-right') }}</button>
+                    </footer>
+                {{ form_end(view) }}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

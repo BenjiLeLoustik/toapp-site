@@ -1,0 +1,101 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/store/_macros.html.twig' as store %}
+{% import 'shared/components/macros/_store.html.twig' as store_ui %}
+
+{% block page_class %}site-page page-store-order{% endblock %}
+
+{% block page_title %}{{ 'store.order.title'|trans({reference: order.reference}) }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([{label: 'layout.nav.home'|trans, url: path('home_index')}, {label: 'store.orders.title'|trans, url: path('store_orders')}, {label: order.reference}]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <span class="my-event-badge my-event-badge--{{ order.status.tone }} self-start">{{ order.status|trans_enum }}</span>
+                <h1 class="site-page__title">{{ 'store.order.title'|trans({reference: order.reference}) }}</h1>
+                <p class="site-page__lead">{{ ('store.order.help.' ~ order.status.value)|trans }}</p>
+            </div>
+
+            {% if order.pending %}
+                <button type="button" class="btn btn--secondary my-event__remove" data-modal-open="order-cancel" aria-haspopup="dialog">{{ icon('undo-2') }}{{ 'store.order.cancel'|trans }}</button>
+            {% endif %}
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        <div class="store-checkout">
+            <div class="store-checkout__main">
+                {% if order.cancelNote %}
+                    <section class="store-panel" aria-labelledby="order-note-title">
+                        <h2 id="order-note-title" class="store-panel__title">{{ 'store.order.reason'|trans }}</h2>
+                        <p class="store-texts__text">{{ order.cancelNote|nl2br }}</p>
+                    </section>
+                {% endif %}
+
+                {% if order.hasDigital and not order.cancelled %}
+                    <section class="store-panel" aria-labelledby="order-content-title">
+                        <h2 id="order-content-title" class="store-panel__title">{{ 'store.order.content'|trans }}</h2>
+                        {% if order.digitalContent %}
+                            <p class="store-content">{{ order.digitalContent|nl2br }}</p>
+                        {% else %}
+                            <p class="field__hint">{{ 'store.order.content_waiting'|trans }}</p>
+                        {% endif %}
+                    </section>
+                {% endif %}
+
+                <section class="store-panel" aria-labelledby="order-items-title">
+                    <h2 id="order-items-title" class="store-panel__title">{{ 'store.checkout.items'|trans({count: order.quantity}) }}</h2>
+                    {{ store_ui.lines(order) }}
+                    {{ store_ui.totals(order.itemsTotal, order.shippingPrice, order.total, order.hasPhysical) }}
+                </section>
+            </div>
+
+            <aside class="store-checkout__main">
+                <section class="store-panel" aria-labelledby="order-timeline-title">
+                    <h2 id="order-timeline-title" class="store-panel__title">{{ 'store.order.timeline'|trans }}</h2>
+                    {{ store_ui.timeline(order) }}
+                </section>
+
+                {% if order.hasPhysical %}
+                    <section class="store-panel" aria-labelledby="order-address-title">
+                        <h2 id="order-address-title" class="store-panel__title">{{ 'store.order.address'|trans }}</h2>
+                        {{ store_ui.address(order) }}
+                        <p class="store-zones__note">{{ icon('truck') }}{{ [order.zoneName, order.delay]|filter(part => part)|join(' · ') }}</p>
+                        {% if order.carrier or order.trackingNumber %}
+                            <dl class="store-totals">
+                                {% if order.carrier %}<div><dt>{{ 'store.order.carrier'|trans }}</dt><dd>{{ order.carrier }}</dd></div>{% endif %}
+                                {% if order.trackingNumber %}<div><dt>{{ 'store.order.tracking'|trans }}</dt><dd><bdi>{{ order.trackingNumber }}</bdi></dd></div>{% endif %}
+                            </dl>
+                        {% endif %}
+                        {% if order.trackingUrl %}<a class="btn btn--primary" href="{{ order.trackingUrl }}" target="_blank" rel="noopener noreferrer">{{ icon('external-link') }}{{ 'store.order.track'|trans }}</a>{% endif %}
+                    </section>
+                {% endif %}
+
+                <a class="btn btn--secondary" href="{{ path('contact_index') }}">{{ icon('message-circle') }}{{ 'store.order.contact'|trans }}</a>
+            </aside>
+        </div>
+    </div>
+
+    {% if order.pending %}
+        {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'order-cancel', order: order, csrfId: csrfId} only %}
+            {% block title %}{{ 'store.order.cancel_title'|trans }}{% endblock %}
+            {% block content %}<p class="my-event-remove">{{ 'store.order.cancel_text'|trans({amount: order.total|tiko}) }}</p>{% endblock %}
+            {% block actions %}
+                <button type="button" class="btn btn--secondary" data-modal-close>{{ 'store.order.keep'|trans }}</button>
+                <form method="post" action="{{ path('store_order_cancel', {reference: order.reference}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                    <button type="submit" class="btn btn--danger">{{ 'store.order.cancel'|trans }}</button>
+                </form>
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
+{% endblock %}

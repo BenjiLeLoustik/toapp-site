@@ -7,6 +7,8 @@ namespace App\User;
 use App\Entity\Event;
 use App\Entity\EventReservation;
 use App\Entity\EventReservationParticipant;
+use App\Entity\StoreOrder;
+use App\Entity\StoreOrderItem;
 use App\Entity\TikoPurchase;
 use App\Entity\TikoWithdrawal;
 use App\Entity\User;
@@ -15,10 +17,12 @@ use App\Entity\WalletTransaction;
 use App\Repository\EventRepository;
 use App\Repository\EventReservationRepository;
 use App\Repository\NewsletterSubscriberRepository;
+use App\Repository\StoreOrderRepository;
 use App\Repository\TikoPurchaseRepository;
 use App\Repository\TikoWithdrawalRepository;
 use App\Repository\UserVoteRepository;
 use App\Repository\WalletTransactionRepository;
+use App\Store\ShippingAddressManager;
 use App\Wallet\WalletManager;
 use DateTimeInterface;
 use NeoPHP\Component\Http\Response\Response;
@@ -36,6 +40,8 @@ class AccountExport
         private WalletTransactionRepository $transactions,
         private TikoPurchaseRepository $purchases,
         private TikoWithdrawalRepository $withdrawals,
+        private StoreOrderRepository $orders,
+        private ShippingAddressManager $addresses,
     ) {
     }
 
@@ -76,6 +82,10 @@ class AccountExport
                 'transactions' => array_map($this->transaction(...), $this->transactions->createHistoryQuery($user)->getResult()),
                 'purchases' => array_map($this->purchase(...), $this->purchases->findBy(['user' => $user], ['id' => 'DESC'])),
                 'withdrawals' => array_map($this->withdrawal(...), $this->withdrawals->findBy(['user' => $user], ['id' => 'DESC'])),
+            ],
+            'store' => [
+                'address' => $this->addresses->get($user) === null ? null : $this->addresses->data($user),
+                'orders' => array_map($this->order(...), $this->orders->findBy(['user' => $user], ['id' => 'DESC'])),
             ],
             'reviewsWritten' => array_map(
                 fn (UserVote $vote): array => $this->vote($vote, $vote->getTarget()),
@@ -166,6 +176,33 @@ class AccountExport
             'note' => $withdrawal->getNote(),
             'createdAt' => $this->date($withdrawal->getCreatedAt()),
             'decidedAt' => $this->date($withdrawal->getDecidedAt()),
+        ];
+    }
+
+    private function order(StoreOrder $order): array
+    {
+        return [
+            'reference' => $order->getReference(),
+            'status' => $order->getStatus()->value,
+            'items' => array_map(static fn (StoreOrderItem $item): array => [
+                'name' => $item->getName(),
+                'options' => $item->getOptions(),
+                'quantity' => $item->getQuantity(),
+                'unitPrice' => $item->getUnitPrice(),
+            ], iterator_to_array($order->getItems(), false)),
+            'shippingPrice' => $order->getShippingPrice(),
+            'total' => $order->getTotal(),
+            'recipient' => $order->getAddressLines(),
+            'country' => $order->getCountryCode(),
+            'phone' => $order->getPhone(),
+            'comment' => $order->getComment(),
+            'carrier' => $order->getCarrier(),
+            'trackingNumber' => $order->getTrackingNumber(),
+            'digitalContent' => $order->getDigitalContent(),
+            'createdAt' => $this->date($order->getCreatedAt()),
+            'shippedAt' => $this->date($order->getShippedAt()),
+            'deliveredAt' => $this->date($order->getDeliveredAt()),
+            'cancelledAt' => $this->date($order->getCancelledAt()),
         ];
     }
 

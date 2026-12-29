@@ -1,0 +1,43 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/store/_macros.html.twig' as store %}
+{% import 'shared/components/macros/_store.html.twig' as store_ui %}
+
+{% block page_class %}site-page page-store-delivery{% endblock %}
+
+{% block page_title %}{{ 'store.delivery.title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([{label: 'layout.nav.home'|trans, url: path('home_index')}, {label: 'store.title'|trans, url: path('store_index')}, {label: 'store.delivery.title'|trans}]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'store.delivery.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'store.delivery.lead'|trans }}</p>
+            </div>
+        </header>
+
+        {% if zones is empty %}
+            {{ store.empty('truck', 'store.delivery.empty'|trans, 'store.delivery.empty_text'|trans) }}
+        {% else %}
+            <ul class="store-zones">
+                {% for zone in zones %}
+                    <li class="store-panel">
+                        <h2 class="store-panel__title">{{ zone.name }}</h2>
+                        <p class="store-zones__countries">{{ zone.countries|map(code => code|country_name)|join(', ') }}</p>
+                        {% if zone.postalPrefixes is not empty %}<p class="field__hint">{{ 'store.delivery.only'|trans({codes: zone.postalPrefixes|join(', ')}) }}</p>{% endif %}
+                        {% if zone.excludedPrefixes is not empty %}<p class="field__hint">{{ 'store.delivery.except'|trans({codes: zone.excludedPrefixes|join(', ')}) }}</p>{% endif %}
+                        <dl class="store-totals">
+                            {% for rate in zone.rates %}<div><dt>{{ 'store.delivery.up_to'|trans({weight: store_ui.weight(rate.maxWeight)}) }}</dt><dd>{% if rate.price %}<bdi>{{ rate.price|tiko }}</bdi>{% else %}{{ 'store.totals.free'|trans }}{% endif %}</dd></div>{% endfor %}
+                        </dl>
+                        {% if zone.freeFrom is not null %}<p class="store-zones__note">{{ icon('gift') }}{{ 'store.delivery.free_from'|trans({amount: zone.freeFrom|tiko}) }}</p>{% endif %}
+                        {% if zone.delay %}<p class="store-zones__note">{{ icon('clock') }}{{ zone.delay }}</p>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+{% endblock %}

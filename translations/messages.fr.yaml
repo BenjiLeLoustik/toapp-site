@@ -1227,6 +1227,10 @@ settings:
             final: La suppression est définitive, votre compte ne pourra pas être récupéré.
 
 email:
+    store_order:
+        subject: "Nouvelle commande {reference}"
+        content: "{name} a passé une commande de {total} dans la boutique."
+        action: Voir la commande
     footer:
         automatic: Cet e-mail vous a été envoyé automatiquement, merci de ne pas y répondre.
     register:
@@ -1251,6 +1255,34 @@ email:
         payment: Le paiement de votre billet et de vos options se fait sur place.
         payment_tiko: Votre billet et vos options sont déjà payés en Tikos, vous n’avez rien à régler sur place.
     notification:
+        store_order_placed:
+            subject: "Votre commande {reference} est confirmée"
+            content: "Merci pour votre commande ! {total} ont été débités de votre portefeuille.\n\nVous pouvez encore l’annuler tant que sa préparation n’a pas commencé."
+            action: Voir ma commande
+        store_order_preparing:
+            subject: "Votre commande {reference} est en préparation"
+            content: Notre équipe prépare votre commande. Vous recevrez un message à la prochaine étape.
+            action: Voir ma commande
+        store_order_shipped:
+            subject: "Votre commande {reference} est expédiée"
+            content: Votre colis est en route.
+            action: Suivre ma commande
+        store_order_tracking:
+            subject: "Suivi mis à jour pour la commande {reference}"
+            content: Les informations de suivi de votre colis ont changé.
+            action: Suivre ma commande
+        store_order_content:
+            subject: "Votre contenu est disponible, commande {reference}"
+            content: Le contenu numérique de votre commande vous attend sur la page de la commande.
+            action: Voir mon contenu
+        store_order_delivered:
+            subject: "Votre commande {reference} est terminée"
+            content: Votre commande est terminée. Un problème ? Écrivez-nous depuis la page de la commande.
+            action: Voir ma commande
+        store_order_cancelled:
+            subject: "Votre commande {reference} est annulée"
+            content: "Votre commande est annulée. {total} ont été remis sur votre portefeuille."
+            action: Voir ma commande
         settings: Gérer mes notifications
         new_reservation:
             subject: "Nouvelle réservation pour {event}"
@@ -1630,6 +1662,7 @@ layout:
     period_auto: Auto
     period_switch: "Passer en {period}"
     nav:
+        store: Boutique
         label: Navigation principale
         home: Accueil
         categories: Catégorie
@@ -1642,6 +1675,7 @@ layout:
         close: Fermer le menu
         events: Évènements
     account:
+        orders: Mes commandes
         open: Ouvrir le menu du compte
         create_event: Créer un évènement
         profile: Profil
@@ -2636,3 +2670,150 @@ wallet:
             value: "{amount} vaut toujours {value}. Les prix dans une autre devise sont indicatifs."
             use: Les Tikos servent à payer les évènements qui acceptent le paiement en ligne.
             payment: Le paiement se fait sur la page sécurisée de Stripe. Le site ne voit jamais votre numéro de carte.
+
+store:
+    title: Boutique
+    lead: Vêtements, goodies et cadeaux, à payer avec vos Tikos.
+    search: Rechercher un article
+    preview: Vous voyez cette page en avant-première. Les visiteurs n’y ont pas encore accès.
+    closed_title: La boutique est fermée pour le moment
+    closed_text: Revenez bientôt, nous préparons la suite.
+    empty: Aucun article pour le moment
+    empty_text: Les premiers articles arrivent bientôt.
+    units:
+        grams: "{value, number} g"
+        kilograms: "{value, number} kg"
+        dimensions: "{length, number} × {width, number} × {height, number} cm"
+    filters:
+        category: Rayon
+        all_categories: Tous les rayons
+        all_sizes: Toutes les tailles
+        type: Type d’article
+        all_types: Tous les types
+        sort: Trier par
+    perks:
+        payment: Paiement en Tikos, directement depuis votre portefeuille.
+        delivery: Livraison à domicile selon votre adresse et le poids du colis.
+        cancel: Annulation gratuite tant que la préparation n’a pas commencé.
+    product:
+        from: Dès
+        out: Épuisé
+        featured: À la une
+        low: "{count, plural, one {Plus qu’un exemplaire} other {Plus que # exemplaires}}"
+        available: En stock
+        variant: Modèle
+        color: Couleur
+        size: Taille
+        quantity: Quantité
+        less: Diminuer la quantité
+        more: Augmenter la quantité
+        add: Ajouter au panier
+        login: Se connecter pour acheter
+        shipping: Livré chez vous. Le prix dépend de votre adresse et du poids.
+        digital: Article numérique, le contenu vous est envoyé par notre équipe sur la page de votre commande.
+        max: "{count, plural, one {Un seul exemplaire par commande.} other {# exemplaires maximum par commande.}}"
+        description: Description
+        details: Caractéristiques
+        dimensions: "Dimensions (L × l × H)"
+        weight: Poids
+    wallet:
+        buy: Acheter des Tikos
+        missing: "Il vous manque {amount}"
+        after: "{amount} après l’achat"
+    delivery:
+        see: Voir les tarifs
+        title: Livraison
+        lead: Les pays livrés et le prix selon le poids du colis.
+        empty: Aucune livraison pour le moment
+        empty_text: Les zones de livraison seront bientôt disponibles.
+        only: "Seulement les codes postaux qui commencent par : {codes}"
+        except: "Sauf les codes postaux qui commencent par : {codes}"
+        up_to: "Jusqu’à {weight}"
+        free_from: "Livraison offerte dès {amount} d’articles à livrer"
+    totals:
+        items: Articles
+        shipping: Livraison
+        free: Offerte
+        total: Total
+    cart:
+        title: Mon panier
+        open: "{count, plural, =0 {Mon panier, vide} one {Mon panier, # article} other {Mon panier, # articles}}"
+        added: L’article est dans votre panier.
+        updated: Votre panier est à jour.
+        removed: L’article est retiré du panier.
+        remove: "Retirer {name} du panier"
+        empty: Votre panier est vide
+        empty_text: Parcourez la boutique pour trouver votre bonheur.
+        browse: Voir la boutique
+        continue: Continuer
+        fix: Corrigez les articles signalés pour continuer.
+        shipping_next: La livraison est calculée à l’étape suivante.
+    address:
+        title: Où livrer votre commande ?
+        lead: Nous gardons cette adresse pour vos prochaines commandes.
+        firstName: Prénom
+        lastName: Nom
+        address: Adresse
+        addressExtra: Complément d’adresse
+        postalCode: Code postal
+        cityName: Ville
+        countryCode: Pays
+        phone: Téléphone
+        phone_help: Facultatif, utile au livreur en cas de problème.
+        search: Rechercher un pays
+    checkout:
+        title: Vérifier et payer
+        steps:
+            cart: Panier
+            address: Livraison
+            checkout: Paiement
+        summary: Récapitulatif
+        items: "{count, plural, one {# article} other {# articles}}"
+        change: Modifier
+        back_cart: Retour au panier
+        free_missing: "Plus que {amount} d’articles à livrer pour la livraison offerte."
+        comment: Un message pour l’équipe (facultatif)
+        pay: "Payer {amount}"
+    orders:
+        title: Mes commandes
+        lead: Suivez vos achats dans la boutique.
+        search: Référence ou article
+        all_statuses: Tous les statuts
+        order: Commande
+        date: Date
+        articles: Articles
+        total: Total
+        status: Statut
+        open: Voir
+        empty: Aucune commande pour le moment
+        empty_text: Vos achats dans la boutique s’afficheront ici.
+    order:
+        title: "Commande {reference}"
+        placed: Votre commande est confirmée, merci !
+        cancelled: Votre commande est annulée et vos Tikos sont de retour dans votre portefeuille.
+        address: Adresse de livraison
+        timeline: Suivi
+        reason: Motif de l’annulation
+        content: Votre contenu numérique
+        content_waiting: Notre équipe vous enverra le contenu ici. Vous recevrez un e-mail dès qu’il est prêt.
+        carrier: Transporteur
+        tracking: Numéro de suivi
+        track: Suivre le colis
+        contact: Nous contacter
+        cancel: Annuler la commande
+        cancel_title: Annuler cette commande ?
+        cancel_text: "{amount} seront remis tout de suite sur votre portefeuille."
+        keep: Garder la commande
+        help:
+            pending: Notre équipe va bientôt préparer votre commande. Vous pouvez encore l’annuler.
+            preparing: Votre commande est en cours de préparation.
+            shipped: Votre colis est en route.
+            delivered: Votre commande est terminée.
+            cancelled: Cette commande est annulée et vos Tikos vous ont été rendus.
+    steps:
+        pending: Commande payée
+        preparing: Préparation commencée
+        content: Contenu numérique envoyé
+        shipped: Colis expédié
+        delivered: Commande terminée
+        cancelled: Commande annulée

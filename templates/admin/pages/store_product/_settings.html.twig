@@ -1,0 +1,25 @@
+{% import 'admin/components/_field.html.twig' as field %}
+
+<section class="admin-card" aria-labelledby="product-sale-title">
+    <h2 id="product-sale-title" class="admin-card__title">{{ 'store_product.form.sale'|trans({}, 'admin_messages') }}</h2>
+    <div class="pack-form">
+        {{ field.row(view.type) }}
+        {{ field.row(view.category) }}
+        {{ field.row(view.price) }}
+        {{ field.row(view.maxPerOrder) }}
+        {% if view.stock is defined %}{{ field.row(view.stock) }}{% endif %}
+    </div>
+    {{ field.row(view.featured) }}
+    {{ field.row(view.enabled) }}
+</section>
+
+<section class="admin-card" aria-labelledby="product-parcel-title" data-condition="{{ view.type.vars.full_name }}" data-condition-value="physical">
+    <h2 id="product-parcel-title" class="admin-card__title">{{ 'store_product.form.parcel'|trans({}, 'admin_messages') }}</h2>
+    {{ field.row(view.weight) }}
+    <div class="store-dimensions">
+        {{ field.row(view.length) }}
+        {{ field.row(view.width) }}
+        {{ field.row(view.height) }}
+    </div>
+    <p class="admin-note">{{ icon('ruler') }}{{ 'store_product.form.dimensions_help'|trans({}, 'admin_messages') }}</p>
+</section>

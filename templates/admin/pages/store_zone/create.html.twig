@@ -1,0 +1,8 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% set resource = 'store_zone' %}
+{% set submit = 'store_zone.create.submit' %}
+{% set heading = 'store_zone.create.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_store_zone_index') %}
+
+{% block form %}{{ include('admin/pages/store_zone/_form.html.twig') }}{% endblock %}

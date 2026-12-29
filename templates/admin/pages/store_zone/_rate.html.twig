@@ -1,0 +1,7 @@
+{% macro row(rate) %}
+    <div class="store-rate" data-collection-item>
+        {{ form_row(rate.maxWeight) }}
+        {{ form_row(rate.price) }}
+        <button type="button" class="btn btn--ghost btn--icon event-form__option-remove" data-collection-remove aria-label="{{ 'store_zone.form.rate_remove'|trans({}, 'admin_messages') }}" title="{{ 'store_zone.form.rate_remove'|trans({}, 'admin_messages') }}">{{ icon('trash-2') }}</button>
+    </div>
+{% endmacro %}

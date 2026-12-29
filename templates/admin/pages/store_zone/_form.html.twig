@@ -1,0 +1,44 @@
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'admin/pages/store_zone/_rate.html.twig' as rate_ui %}
+
+<section class="admin-card" aria-labelledby="zone-area-title">
+    <h2 id="zone-area-title" class="admin-card__title">{{ 'store_zone.form.area'|trans({}, 'admin_messages') }}</h2>
+    {{ field.row(view.name) }}
+    {{ field.row(view.countries, 'store_zone.form.countries_search'|trans({}, 'admin_messages')) }}
+    <div class="pack-form">
+        {{ field.row(view.postalPrefixes) }}
+        {{ field.row(view.excludedPrefixes) }}
+    </div>
+    <p class="admin-note">{{ icon('map-pin') }}{{ 'store_zone.form.order_help'|trans({}, 'admin_messages') }}</p>
+</section>
+
+<section class="admin-card" data-component="collection" data-min="1" data-max="{{ maxRates }}" aria-labelledby="zone-rates-title">
+    <div>
+        <h2 id="zone-rates-title" class="admin-card__title">{{ 'store_zone.form.rates'|trans({}, 'admin_messages') }}</h2>
+        <p class="admin-head__lead">{{ 'store_zone.form.rates_help'|trans({}, 'admin_messages') }}</p>
+    </div>
+
+    {{ form_errors(view.rates) }}
+
+    <div class="event-form__options" data-collection-list>
+        {% for rate in view.rates %}{{ rate_ui.row(rate) }}{% endfor %}
+    </div>
+
+    <template data-collection-template data-prototype-name="{{ view.rates.vars.prototype_name }}">{{ rate_ui.row(view.rates.vars.prototype) }}</template>
+
+    <button type="button" class="booking-add" data-collection-add>
+        {{ icon('plus') }}
+        {{ 'store_zone.form.rate_add'|trans({}, 'admin_messages') }}
+    </button>
+
+    {% do view.rates.setRendered %}
+</section>
+
+<section class="admin-card" aria-labelledby="zone-options-title">
+    <h2 id="zone-options-title" class="admin-card__title">{{ 'store_zone.form.options'|trans({}, 'admin_messages') }}</h2>
+    <div class="pack-form">
+        {{ field.row(view.freeFrom) }}
+        {{ field.row(view.delay) }}
+    </div>
+    {{ field.row(view.enabled) }}
+</section>

@@ -9,6 +9,8 @@ use App\Repository\ArticleRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\CityRepository;
 use App\Repository\EventRepository;
+use App\Repository\ProductRepository;
+use App\Store\StoreSettings;
 use DateTimeImmutable;
 use NeoPHP\Component\Routing\RoutingManagerInterface;
 
@@ -20,6 +22,8 @@ class Sitemap
 
     private const ARTICLES_LIMIT = 5000;
 
+    private const PRODUCTS_LIMIT = 5000;
+
     public function __construct(
         private RoutingManagerInterface $routing,
         private WebsiteContext $website,
@@ -27,6 +31,8 @@ class Sitemap
         private CategoryRepository $categories,
         private CityRepository $cities,
         private ArticleRepository $articles,
+        private ProductRepository $products,
+        private StoreSettings $store,
     ) {
     }
 
@@ -54,6 +60,14 @@ class Sitemap
 
         foreach ($this->articles->findPublished(null, self::ARTICLES_LIMIT, 0) as $article) {
             $entries[] = $this->entry('blog_show', ['slug' => $article->translate()->getSlug()], $article->getUpdatedAt() ?? $article->getPublishedAt());
+        }
+
+        if ($this->store->isOpen()) {
+            $entries[] = $this->entry('store_index');
+
+            foreach ($this->products->findEnabled(self::PRODUCTS_LIMIT) as $product) {
+                $entries[] = $this->entry('store_show', ['slug' => $product->getSlug()], $product->getUpdatedAt() ?? $product->getCreatedAt());
+            }
         }
 
         foreach ($this->events->findPublicSlugs(self::EVENTS_LIMIT) as $row) {

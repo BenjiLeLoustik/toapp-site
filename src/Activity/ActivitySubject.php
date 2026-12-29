@@ -23,10 +23,14 @@ use App\Entity\EventReport;
 use App\Entity\EventReservation;
 use App\Entity\Newsletter;
 use App\Entity\NewsletterSubscriber;
+use App\Entity\Product;
+use App\Entity\ProductCategory;
 use App\Entity\Provider;
 use App\Entity\ProviderCategory;
 use App\Entity\ProviderReview;
 use App\Entity\ServiceRequest;
+use App\Entity\ShippingZone;
+use App\Entity\StoreOrder;
 use App\Entity\TikoPack;
 use App\Entity\TikoWithdrawal;
 use App\Entity\User;
@@ -84,6 +88,10 @@ class ActivitySubject
             AdminPermission::ServiceRequests => ServiceRequest::class,
             AdminPermission::ProviderReviews => ProviderReview::class,
             AdminPermission::Users, AdminPermission::Wallets => User::class,
+            AdminPermission::StoreOrders => StoreOrder::class,
+            AdminPermission::StoreProducts => Product::class,
+            AdminPermission::StoreCategories => ProductCategory::class,
+            AdminPermission::StoreZones => ShippingZone::class,
             AdminPermission::TikoPacks => TikoPack::class,
             AdminPermission::BoostOffers => BoostOffer::class,
             AdminPermission::TikoWithdrawals => TikoWithdrawal::class,
@@ -103,7 +111,7 @@ class ActivitySubject
     public function route(AdminPermission $section): ?string
     {
         return match ($section) {
-            AdminPermission::Events, AdminPermission::Establishments, AdminPermission::Reservations, AdminPermission::Reports, AdminPermission::MemberReports, AdminPermission::Contacts, AdminPermission::Users, AdminPermission::Newsletters, AdminPermission::Providers, AdminPermission::ServiceRequests, AdminPermission::Wallets, AdminPermission::TikoWithdrawals => $section->section() . 'show',
+            AdminPermission::Events, AdminPermission::Establishments, AdminPermission::Reservations, AdminPermission::Reports, AdminPermission::MemberReports, AdminPermission::Contacts, AdminPermission::Users, AdminPermission::Newsletters, AdminPermission::Providers, AdminPermission::ServiceRequests, AdminPermission::Wallets, AdminPermission::TikoWithdrawals, AdminPermission::StoreOrders => $section->section() . 'show',
             AdminPermission::Subscribers, AdminPermission::Reviews, AdminPermission::EstablishmentReviews, AdminPermission::ProviderReviews => null,
             default => $this->entityClass($section) === null ? null : $section->section() . 'edit',
         };
@@ -114,12 +122,12 @@ class ActivitySubject
         $name = match (true) {
             $entity instanceof Event => $entity->getTitle(),
             $entity instanceof EventReport => $entity->getEventTitle(),
-            $entity instanceof EventReservation, $entity instanceof TikoWithdrawal => $entity->getReference(),
+            $entity instanceof EventReservation, $entity instanceof TikoWithdrawal, $entity instanceof StoreOrder => $entity->getReference(),
             $entity instanceof ProviderReview => $entity->getProvider()?->getName(),
             $entity instanceof ServiceRequest => $entity->getProviderName() . ' · ' . $entity->getEventTitle(),
             $entity instanceof UserReport => $entity->getTargetName(),
             $entity instanceof UserVote => $entity->getTarget()?->getFullName(),
-            $entity instanceof Establishment, $entity instanceof Provider => $entity->getName(),
+            $entity instanceof Establishment, $entity instanceof Provider, $entity instanceof Product, $entity instanceof ProductCategory, $entity instanceof ShippingZone => $entity->getName(),
             $entity instanceof EstablishmentReview => $entity->getEstablishment()?->getName(),
             $entity instanceof User => $entity->getFullName() ?: $entity->getEmail(),
             $entity instanceof Article, $entity instanceof WebsiteMaintenance, $entity instanceof WebsitePage => $entity->translate()?->getTitle(),

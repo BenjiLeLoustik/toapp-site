@@ -1,0 +1,48 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+{% import 'shared/components/macros/_store.html.twig' as store %}
+
+{% set resource = 'store_zone' %}
+{% set create = 'admin_store_zone_create' %}
+{% set reorder = 'admin_store_zone_reorder' %}
+{% set columns = ['zone', 'countries', 'rates', 'free_from', 'status'] %}
+
+{% block filters %}{{ search.field('admin-search', 'admin-list', 'store_zone.index.search'|trans({}, 'admin_messages')) }}{% endblock %}
+
+{% block rows %}
+    {% for zone in rows %}
+        {% set url = path('admin_store_zone_edit', {id: zone.id}) %}
+        {% set names = zone.countries|map(code => code|country_name) %}
+
+        <tr data-sortable-item="{{ zone.id }}" data-name="{{ zone.name }}" data-list-item data-search="{{ zone.name }} {{ names|join(' ') }} {{ zone.postalPrefixes|join(' ') }}">
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(zone.name, rows|length) }}
+                    {{ ui.thumb(null, 'truck', zone.name, zone.delay, url) }}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.countries'|trans({}, 'admin_messages') }}">
+                <div class="purchase-state">
+                    {{ names|slice(0, 3)|join(', ') }}{% if names|length > 3 %} +{{ names|length - 3 }}{% endif %}
+                    {% if zone.postalPrefixes is not empty %}<small>{{ 'store_zone.index.only'|trans({codes: zone.postalPrefixes|join(', ')}, 'admin_messages') }}</small>{% endif %}
+                    {% if zone.excludedPrefixes is not empty %}<small>{{ 'store_zone.index.except'|trans({codes: zone.excludedPrefixes|join(', ')}, 'admin_messages') }}</small>{% endif %}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.rates'|trans({}, 'admin_messages') }}">
+                <ul class="store-rates">
+                    {% for rate in zone.rates %}<li><span>≤ {{ store.weight(rate.maxWeight) }}</span> <strong><bdi>{{ rate.price|tiko }}</bdi></strong></li>{% endfor %}
+                </ul>
+            </td>
+            <td data-label="{{ 'columns.free_from'|trans({}, 'admin_messages') }}">{{ zone.freeFrom is null ? '—' : zone.freeFrom|tiko }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.enabled(zone.enabled) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(url) }}
+                    {{ ui.remove('delete-' ~ zone.id, path('admin_store_zone_delete', {id: zone.id}), 'store_zone.delete.title'|trans({}, 'admin_messages'), 'store_zone.delete.text'|trans({name: zone.name}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

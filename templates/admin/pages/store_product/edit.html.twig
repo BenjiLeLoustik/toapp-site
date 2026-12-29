@@ -1,0 +1,13 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/pages/store_product/_tabs.html.twig' as product_ui %}
+
+{% set resource = 'store_product' %}
+{% set heading = product.name %}
+{% set back = path('admin_store_product_index') %}
+
+{% block actions %}{{ product_ui.view(product) }}{% endblock %}
+
+{% block tabs %}{{ product_ui.tabs(product, locales, 'edit') }}{% endblock %}
+
+{% block form %}{{ include('admin/pages/store_product/_settings.html.twig') }}{% endblock %}

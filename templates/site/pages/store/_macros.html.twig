@@ -1,0 +1,80 @@
+{% macro price(product) %}
+    {%- if product.maximumPrice > product.minimumPrice -%}
+        <span class="store-price__from">{{ 'store.product.from'|trans }}</span> <bdi>{{ product.minimumPrice|tiko }}</bdi>
+    {%- else -%}
+        <bdi>{{ product.minimumPrice|tiko }}</bdi>
+    {%- endif -%}
+{% endmacro %}
+
+{% macro card(product) %}
+    {% set cover = product.coverPath %}
+    {% set colors = product.colors %}
+    {% set available = product.inStock %}
+
+    <article class="store-card{% if not available %} store-card--out{% endif %}">
+        <div class="store-card__media">
+            {% if cover %}<img src="{{ image(cover, 'medium') }}" alt="" loading="lazy">{% else %}{{ icon(product.type.icon) }}{% endif %}
+            {% if not available %}
+                <span class="store-card__tag">{{ 'store.product.out'|trans }}</span>
+            {% elseif product.featured %}
+                <span class="store-card__tag store-card__tag--featured">{{ 'store.product.featured'|trans }}</span>
+            {% endif %}
+        </div>
+        <div class="store-card__body">
+            {% if product.category %}<span class="store-card__category">{{ product.category.name }}</span>{% endif %}
+            <h2 class="store-card__name"><a href="{{ path('store_show', {slug: product.slug}) }}">{{ product.name }}</a></h2>
+            <div class="store-card__foot">
+                <span class="store-price">{{ _self.price(product) }}</span>
+                {% if colors|length > 1 %}
+                    <span class="store-swatches" title="{{ colors|keys|join(', ') }}">
+                        {% for name, hex in colors|slice(0, 5) %}<span class="store-swatch" style="--swatch: {{ hex }}"><span class="sr-only">{{ name }}</span></span>{% endfor %}
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+{% endmacro %}
+
+{% macro wallet(balance, total = null) %}
+    {% import 'shared/components/macros/_tiko.html.twig' as tiko %}
+    {% set missing = total is null ? 0 : max(0, total - balance) %}
+    {% set menu = store_menu() %}
+
+    <div class="store-wallet{% if missing > 0 %} store-wallet--missing{% endif %}">
+        {{ tiko.coin() }}
+        <div class="store-wallet__body">
+            <span>{{ 'wallet.index.balance'|trans }}</span>
+            <strong><bdi>{{ balance|tiko }}</bdi></strong>
+            {% if missing > 0 %}
+                <span class="store-wallet__missing">{{ 'store.wallet.missing'|trans({amount: missing|tiko}) }}</span>
+            {% elseif total is not null %}
+                <span>{{ 'store.wallet.after'|trans({amount: (balance - total)|tiko}) }}</span>
+            {% endif %}
+        </div>
+        {% if menu.tikos %}<a class="btn {{ missing > 0 ? 'btn--primary' : 'btn--secondary' }} btn--sm" href="{{ path('wallet_shop') }}">{{ icon('plus') }}{{ 'store.wallet.buy'|trans }}</a>{% endif %}
+    </div>
+{% endmacro %}
+
+{% macro empty(icon, title, text, url = null, label = null) %}
+    <div class="service-empty">
+        <span class="service-empty__icon" aria-hidden="true">{{ icon(icon) }}</span>
+        <p class="service-empty__title">{{ title }}</p>
+        <p>{{ text }}</p>
+        {% if url %}<a class="btn btn--primary" href="{{ url }}">{{ label }}</a>{% endif %}
+    </div>
+{% endmacro %}
+
+{% macro preview() %}
+    <div class="alert shop-notice">
+        {{ icon('lock') }}
+        <p>{{ 'store.preview'|trans }}</p>
+    </div>
+{% endmacro %}
+
+{% macro steps(current) %}
+    <ol class="store-steps">
+        {% for step in ['cart', 'address', 'checkout'] %}
+            <li class="store-steps__item{% if step == current %} is-current{% endif %}"{% if step == current %} aria-current="step"{% endif %}><span>{{ loop.index }}</span>{{ ('store.checkout.steps.' ~ step)|trans }}</li>
+        {% endfor %}
+    </ol>
+{% endmacro %}

@@ -48,6 +48,7 @@ import Memory from '@core/website/Memory';
 import DatePlanner from '@core/website/DatePlanner';
 import InstallApp from '@core/website/InstallApp';
 import PushDevice from '@core/website/PushDevice';
+import StoreProduct from '@core/website/StoreProduct';
 
 const COMPONENTS = [
     Modal,
@@ -99,6 +100,7 @@ const COMPONENTS = [
     DatePlanner,
     InstallApp,
     PushDevice,
+    StoreProduct,
 ];
 
 const boot = () => {

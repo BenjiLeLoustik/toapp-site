@@ -16,6 +16,10 @@ enum AdminPermission: string
     case Users = 'admin.users';
     case MemberReports = 'admin.member_reports';
     case Wallets = 'admin.wallets';
+    case StoreOrders = 'admin.store_orders';
+    case StoreProducts = 'admin.store_products';
+    case StoreCategories = 'admin.store_categories';
+    case StoreZones = 'admin.store_zones';
     case TikoPurchases = 'admin.tiko_purchases';
     case TikoWithdrawals = 'admin.tiko_withdrawals';
     case TikoPacks = 'admin.tiko_packs';
@@ -52,7 +56,7 @@ enum AdminPermission: string
     case Maintenances = 'admin.maintenances';
     case Config = 'admin.config';
 
-    public const GROUPS = ['events', 'users', 'shop', 'professionals', 'providers', 'content', 'newsletters', 'contact', 'places', 'languages', 'administration', 'website'];
+    public const GROUPS = ['events', 'users', 'store', 'shop', 'professionals', 'providers', 'content', 'newsletters', 'contact', 'places', 'languages', 'administration', 'website'];
 
     public static function grantable(): array
     {
@@ -90,6 +94,7 @@ enum AdminPermission: string
         return match ($this) {
             self::Events, self::Categories, self::Reservations, self::Reports, self::Reviews => 'events',
             self::Users, self::MemberReports, self::Wallets => 'users',
+            self::StoreOrders, self::StoreProducts, self::StoreCategories, self::StoreZones => 'store',
             self::TikoPurchases, self::TikoWithdrawals, self::TikoPacks, self::Boosts, self::BoostOffers, self::ShopSettings => 'shop',
             self::Establishments, self::EstablishmentTypes, self::EstablishmentAmenities, self::EstablishmentReviews => 'professionals',
             self::Providers, self::ProviderCategories, self::ServiceRequests, self::ProviderReviews => 'providers',
@@ -112,6 +117,10 @@ enum AdminPermission: string
             self::Reports => Icon::Siren,
             self::MemberReports => Icon::UserX,
             self::Wallets => Icon::Wallet,
+            self::StoreOrders => Icon::ShoppingCart,
+            self::StoreProducts => Icon::Package,
+            self::StoreCategories => Icon::Tags,
+            self::StoreZones => Icon::Truck,
             self::TikoPurchases => Icon::Receipt,
             self::TikoWithdrawals => Icon::Landmark,
             self::TikoPacks => Icon::ShoppingBag,
@@ -168,6 +177,10 @@ enum AdminPermission: string
             self::Reports => 'admin_report_index',
             self::MemberReports => 'admin_member_report_index',
             self::Wallets => 'admin_wallet_index',
+            self::StoreOrders => 'admin_store_order_index',
+            self::StoreProducts => 'admin_store_product_index',
+            self::StoreCategories => 'admin_store_category_index',
+            self::StoreZones => 'admin_store_zone_index',
             self::TikoPurchases => 'admin_tiko_purchase_index',
             self::TikoWithdrawals => 'admin_tiko_withdrawal_index',
             self::TikoPacks => 'admin_tiko_pack_index',

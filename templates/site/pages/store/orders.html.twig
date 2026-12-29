@@ -1,0 +1,81 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/store/_macros.html.twig' as store %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
+
+{% block page_class %}site-page page-store-orders{% endblock %}
+
+{% block page_title %}{{ 'store.orders.title'|trans }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% set searching = query or status or period %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([{label: 'layout.nav.home'|trans, url: path('home_index')}, {label: 'store.title'|trans, url: path('store_index')}, {label: 'store.orders.title'|trans}]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'store.orders.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'store.orders.lead'|trans }}</p>
+            </div>
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {% if page.total or searching %}
+            <div class="mb-5">
+                {{ search.server(query, 'store.orders.search'|trans, [
+                    {name: 'status', value: status, cases: statuses, label: 'store.orders.status'|trans, all: 'store.orders.all_statuses'|trans},
+                    {name: 'period', value: period, cases: periods, label: 'tiko_history.period'|trans, all: 'tiko_history.all_periods'|trans},
+                ]) }}
+            </div>
+        {% endif %}
+
+        {% if page.total %}
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            {% for column in ['order', 'date', 'articles', 'total', 'status'] %}<th scope="col">{{ ('store.orders.' ~ column)|trans }}</th>{% endfor %}
+                            <th scope="col"><span class="sr-only">{{ 'store.orders.open'|trans }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in page.items %}
+                            {% set url = path('store_order', {reference: order.reference}) %}
+                            <tr>
+                                <td>
+                                    <div class="wallet-operation">
+                                        <span class="wallet-operation__icon" aria-hidden="true">{{ icon(order.status.icon) }}</span>
+                                        <div class="wallet-operation__body">
+                                            <strong>{{ order.items|map(item => item.name)|join(', ')|truncate(60) }}</strong>
+                                            <span>{{ order.reference }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td data-label="{{ 'store.orders.date'|trans }}">{{ order.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+                                <td data-label="{{ 'store.orders.articles'|trans }}">{{ order.quantity }}</td>
+                                <td data-label="{{ 'store.orders.total'|trans }}"><bdi>{{ order.total|tiko }}</bdi></td>
+                                <td data-label="{{ 'store.orders.status'|trans }}"><span class="my-event-badge my-event-badge--{{ order.status.tone }}">{{ order.status|trans_enum }}</span></td>
+                                <td><div class="data-table__actions"><a class="btn btn--secondary btn--sm" href="{{ url }}">{{ 'store.orders.open'|trans }}<span class="sr-only"> {{ order.reference }}</span></a></div></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {{ pager.server('store_orders', page, {q: query, status: status, period: period}) }}
+        {% elseif searching %}
+            <p class="search-empty" role="status">{{ 'category.search.empty'|trans }}</p>
+        {% else %}
+            {{ store.empty('package', 'store.orders.empty'|trans, 'store.orders.empty_text'|trans, store_menu().visible ? path('store_index') : null, 'store.cart.browse'|trans) }}
+        {% endif %}
+    </div>
+{% endblock %}

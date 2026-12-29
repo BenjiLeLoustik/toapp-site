@@ -9,12 +9,14 @@ use App\Entity\ContactMessage;
 use App\Entity\Event;
 use App\Entity\EventReport;
 use App\Entity\EventReservation;
+use App\Entity\StoreOrder;
 use App\Entity\User;
 use App\Entity\UserReport;
 use App\Repository\ContactMessageRepository;
 use App\Repository\EventReportRepository;
 use App\Repository\EventRepository;
 use App\Repository\EventReservationRepository;
+use App\Repository\StoreOrderRepository;
 use App\Repository\UserReportRepository;
 use App\Repository\UserRepository;
 use App\Service\FormatContext;
@@ -34,6 +36,7 @@ class AdminSearch
         private EventReportRepository $reports,
         private UserReportRepository $memberReports,
         private ContactMessageRepository $contacts,
+        private StoreOrderRepository $orders,
         private SecurityManagerInterface $security,
         private FormatContext $format,
     ) {
@@ -49,6 +52,7 @@ class AdminSearch
 
         $groups = [
             'reservations' => [AdminPermission::Reservations, fn (): QueryBuilder => $this->reservations->createSearchQuery($query, null), $this->reservation(...)],
+            'store_orders' => [AdminPermission::StoreOrders, fn (): QueryBuilder => $this->orders->createSearchQuery($query, null), $this->order(...)],
             'users' => [AdminPermission::Users, fn (): QueryBuilder => $this->users->createSearchQuery($query, ''), $this->user(...)],
             'events' => [AdminPermission::Events, fn (): QueryBuilder => $this->events->createSearchQuery($query, null), $this->event(...)],
             'reports' => [AdminPermission::Reports, fn (): QueryBuilder => $this->reports->createSearchQuery($query, null), $this->report(...)],
@@ -87,6 +91,16 @@ class AdminSearch
             'meta' => implode(' · ', array_filter([$reservation->getEvent()?->getTitle(), $this->name($reservation->getUser())])),
             'route' => 'admin_reservation_show',
             'id' => $reservation->getId(),
+        ];
+    }
+
+    private function order(StoreOrder $order): array
+    {
+        return [
+            'label' => $order->getReference(),
+            'meta' => $this->name($order->getUser()),
+            'route' => 'admin_store_order_show',
+            'id' => $order->getId(),
         ];
     }
 

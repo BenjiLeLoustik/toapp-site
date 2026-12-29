@@ -1,0 +1,65 @@
+{% macro weight(grams) %}
+    {%- if grams >= 1000 -%}{{ 'store.units.kilograms'|trans({value: grams / 1000}) }}{%- else -%}{{ 'store.units.grams'|trans({value: grams}) }}{%- endif -%}
+{% endmacro %}
+
+{% macro dimensions(product) %}
+    {{- 'store.units.dimensions'|trans({length: product.length / 10, width: product.width / 10, height: product.height / 10}) -}}
+{% endmacro %}
+
+{% macro thumb(path, physical) %}
+    <span class="store-thumb" aria-hidden="true">
+        {% if path %}<img src="{{ image(path, 'thumbnail') }}" alt="" loading="lazy">{% else %}{{ icon(physical ? 'package' : 'download') }}{% endif %}
+    </span>
+{% endmacro %}
+
+{% macro address(order) %}
+    <address class="store-address">
+        {% for line in order.addressLines %}<span>{{ line }}</span>{% endfor %}
+        {% if order.countryCode %}<span>{{ order.countryCode|country_name }}</span>{% endif %}
+        {% if order.phone %}<bdi>{{ order.phone }}</bdi>{% endif %}
+    </address>
+{% endmacro %}
+
+{% macro lines(order) %}
+    <ul class="store-lines">
+        {% for item in order.items %}
+            <li class="store-line">
+                {{ _self.thumb(item.coverPath, item.physical) }}
+                <div class="store-line__body">
+                    {% if item.product and item.product.enabled %}<a class="store-line__name" href="{{ path('store_show', {slug: item.product.slug}) }}">{{ item.name }}</a>{% else %}<strong class="store-line__name">{{ item.name }}</strong>{% endif %}
+                    {% if item.options %}<span>{{ item.options }}</span>{% endif %}
+                    <span>{{ item.quantity }} × <bdi>{{ item.unitPrice|tiko }}</bdi></span>
+                </div>
+                <strong class="store-line__total"><bdi>{{ item.total|tiko }}</bdi></strong>
+            </li>
+        {% endfor %}
+    </ul>
+{% endmacro %}
+
+{% macro totals(items, shipping, total, physical) %}
+    <dl class="store-totals">
+        <div><dt>{{ 'store.totals.items'|trans }}</dt><dd><bdi>{{ items|tiko }}</bdi></dd></div>
+        {% if physical %}<div><dt>{{ 'store.totals.shipping'|trans }}</dt><dd>{% if shipping is null %}—{% elseif shipping == 0 %}{{ 'store.totals.free'|trans }}{% else %}<bdi>{{ shipping|tiko }}</bdi>{% endif %}</dd></div>{% endif %}
+        <div class="store-totals__total"><dt>{{ 'store.totals.total'|trans }}</dt><dd><bdi>{{ total|tiko }}</bdi></dd></div>
+    </dl>
+{% endmacro %}
+
+{% macro timeline(order) %}
+    {% set steps = [{key: 'pending', icon: 'receipt', date: order.createdAt}] %}
+    {% if order.preparedAt %}{% set steps = steps|merge([{key: 'preparing', icon: 'package', date: order.preparedAt}]) %}{% endif %}
+    {% if order.contentSentAt %}{% set steps = steps|merge([{key: 'content', icon: 'download', date: order.contentSentAt}]) %}{% endif %}
+    {% if order.shippedAt %}{% set steps = steps|merge([{key: 'shipped', icon: 'truck', date: order.shippedAt}]) %}{% endif %}
+    {% if order.deliveredAt %}{% set steps = steps|merge([{key: 'delivered', icon: 'circle-check', date: order.deliveredAt}]) %}{% endif %}
+    {% if order.cancelledAt %}{% set steps = steps|merge([{key: 'cancelled', icon: 'circle-x', date: order.cancelledAt}]) %}{% endif %}
+    <ol class="service-timeline">
+        {% for step in steps|sort((a, b) => a.date <=> b.date) %}
+            <li class="service-timeline__item">
+                <span class="service-timeline__icon service-timeline__icon--{{ step.key == 'cancelled' ? 'danger' : 'success' }}" aria-hidden="true">{{ icon(step.icon) }}</span>
+                <div class="service-timeline__body">
+                    <span class="service-timeline__title">{{ ('store.steps.' ~ step.key)|trans }}</span>
+                    <time class="service-timeline__date" datetime="{{ step.date|date('c') }}">{{ step.date|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</time>
+                </div>
+            </li>
+        {% endfor %}
+    </ol>
+{% endmacro %}

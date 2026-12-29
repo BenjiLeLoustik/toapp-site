@@ -1,0 +1,88 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/pages/store/_macros.html.twig' as store %}
+{% import 'shared/components/macros/_store.html.twig' as store_ui %}
+
+{% block page_class %}site-page page-store-checkout{% endblock %}
+
+{% block page_title %}{{ 'store.checkout.title'|trans }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block content %}
+    {% set enough = balance >= total %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([{label: 'layout.nav.home'|trans, url: path('home_index')}, {label: 'store.cart.title'|trans, url: path('store_cart')}, {label: 'store.checkout.title'|trans}]) }}
+
+        <header class="site-page__head">
+            <h1 class="site-page__title">{{ 'store.checkout.title'|trans }}</h1>
+            {% if cart.physical %}{{ store.steps('checkout') }}{% endif %}
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        <div class="store-checkout">
+            <div class="store-checkout__main">
+                {% if cart.physical %}
+                    <section class="store-panel" aria-labelledby="checkout-address-title">
+                        <div class="store-panel__head">
+                            <h2 id="checkout-address-title" class="store-panel__title">{{ 'store.order.address'|trans }}</h2>
+                            <a class="btn btn--secondary btn--sm" href="{{ path('store_address') }}">{{ icon('pencil') }}{{ 'store.checkout.change'|trans }}</a>
+                        </div>
+                        {{ store_ui.address(address) }}
+                        {% if error %}
+                            <p class="alert alert--danger mb-0" role="alert">{{ icon('circle-alert') }}<span>{{ error }}</span></p>
+                        {% else %}
+                            <p class="store-zones__note">{{ icon('truck') }}{{ [quote.zone.name, quote.zone.delay]|filter(part => part)|join(' · ') }}</p>
+                            {% if quote.missing > 0 %}<p class="store-zones__note">{{ icon('gift') }}{{ 'store.checkout.free_missing'|trans({amount: quote.missing|tiko}) }}</p>{% endif %}
+                        {% endif %}
+                    </section>
+                {% endif %}
+
+                <section class="store-panel" aria-labelledby="checkout-items-title">
+                    <div class="store-panel__head">
+                        <h2 id="checkout-items-title" class="store-panel__title">{{ 'store.checkout.items'|trans({count: cart.quantity}) }}</h2>
+                        <a class="btn btn--secondary btn--sm" href="{{ path('store_cart') }}">{{ icon('pencil') }}{{ 'store.checkout.change'|trans }}</a>
+                    </div>
+                    <ul class="store-lines">
+                        {% for line in cart.lines %}
+                            <li class="store-line">
+                                {{ store_ui.thumb(line.product.coverPath(line.variant.colorName), line.product.physical) }}
+                                <div class="store-line__body">
+                                    <strong class="store-line__name">{{ line.product.name }}</strong>
+                                    {% if line.variant.label %}<span>{{ line.variant.label }}</span>{% endif %}
+                                    <span>{{ line.quantity }} × <bdi>{{ line.price|tiko }}</bdi></span>
+                                </div>
+                                <strong class="store-line__total"><bdi>{{ line.total|tiko }}</bdi></strong>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    {% if cart.digital %}<p class="store-zones__note">{{ icon('download') }}{{ 'store.product.digital'|trans }}</p>{% endif %}
+                </section>
+            </div>
+
+            <aside class="store-panel store-summary">
+                <h2 class="store-panel__title">{{ 'store.checkout.summary'|trans }}</h2>
+                {{ store_ui.totals(cart.total, quote ? quote.price : null, total, cart.physical) }}
+                {{ store.wallet(balance, total) }}
+
+                <form class="store-summary__form" method="post" action="{{ path('store_checkout') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                    <input type="hidden" name="total" value="{{ total }}">
+                    <div class="field">
+                        <label class="field__label" for="checkout-comment">{{ 'store.checkout.comment'|trans }}</label>
+                        <textarea id="checkout-comment" class="input input--textarea" name="comment" rows="2" maxlength="500"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn--primary" {% if not enough or error %}disabled{% endif %}>{{ icon('coins') }}{{ 'store.checkout.pay'|trans({amount: total|tiko}) }}</button>
+                </form>
+                <p class="field__hint">{{ 'store.perks.cancel'|trans }}</p>
+            </aside>
+        </div>
+    </div>
+{% endblock %}
