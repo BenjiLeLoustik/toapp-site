@@ -58,11 +58,15 @@
     <section class="settings-group" aria-labelledby="settings-required">
         <h3 id="settings-required" class="settings-group__title">{{ 'settings.notifications.groups.required'|trans }}</h3>
 
-        <ul class="settings-required">
+        <ul class="settings-card settings-card--list">
             {% for type, icon in {tickets: 'qr-code', event_updated: 'calendar-clock', event_reminder: 'bell-ring', event_cancelled: 'calendar-x'} %}
-                <li>
-                    {{ icon(icon) }}
-                    {{ ('settings.notifications.required.' ~ type)|trans }}
+                <li class="settings-toggle settings-toggle--locked">
+                    <span class="settings-toggle__icon" aria-hidden="true">{{ icon(icon) }}</span>
+                    <span class="settings-toggle__body">
+                        <span class="settings-toggle__label">{{ ('settings.notifications.required.' ~ type ~ '.label')|trans }}</span>
+                        <span class="settings-toggle__help">{{ ('settings.notifications.required.' ~ type ~ '.help')|trans }}</span>
+                    </span>
+                    <span class="settings-toggle__lock" title="{{ 'settings.notifications.required.locked'|trans }}">{{ icon('lock') }}<span class="sr-only">{{ 'settings.notifications.required.locked'|trans }}</span></span>
                 </li>
             {% endfor %}
         </ul>

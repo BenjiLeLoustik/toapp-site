@@ -1166,10 +1166,19 @@ settings:
             label: Organisateurs suivis
             help: Quand un organisateur que vous suivez publie un nouvel évènement.
         required:
-            tickets: Vos billets
-            event_cancelled: L’annulation d’un évènement auquel vous participez
-            event_updated: Les changements de date ou de lieu
-            event_reminder: Le rappel avant un évènement
+            locked: Toujours envoyé, ne peut pas être désactivé
+            tickets:
+                label: Vos billets
+                help: Quand votre réservation est confirmée.
+            event_cancelled:
+                label: Évènement annulé
+                help: Quand un évènement auquel vous participez est annulé.
+            event_updated:
+                label: Changement de date ou de lieu
+                help: Quand l’organisateur modifie un évènement auquel vous participez.
+            event_reminder:
+                label: Rappel
+                help: Dans les 24 heures avant un évènement auquel vous participez.
     security:
         email: Adresse de connexion
         current_password: Mot de passe actuel

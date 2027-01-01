@@ -374,6 +374,22 @@
         @apply col-span-full text-sm/relaxed text-muted;
     }
 
+    .settings-toggle--locked {
+        @apply cursor-default;
+
+        & .settings-toggle__icon {
+            @apply bg-primary/10 text-primary;
+        }
+    }
+
+    .settings-toggle__lock {
+        @apply relative col-start-3 row-start-1 flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-muted text-muted;
+
+        & .lucide {
+            @apply size-4;
+        }
+    }
+
     .settings-device {
         @apply flex flex-wrap items-start gap-x-3 gap-y-4 p-5 sm:items-center sm:gap-4 sm:p-7;
 
@@ -384,18 +400,6 @@
 
     .settings-device__error {
         @apply mt-1 text-sm text-danger;
-    }
-
-    .settings-required {
-        @apply flex flex-col gap-3 rounded-3xl bg-surface-muted p-5 text-sm text-foreground sm:px-7;
-
-        & li {
-            @apply flex items-center gap-3;
-        }
-
-        & .lucide {
-            @apply size-5 shrink-0 text-muted;
-        }
     }
 
     .settings-account {
