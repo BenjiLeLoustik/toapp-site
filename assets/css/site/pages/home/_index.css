@@ -30,7 +30,7 @@
     }
 
     .home-hero__inner {
-        @apply py-14 sm:py-20 lg:py-24;
+        @apply pt-14 pb-4 sm:pt-20 lg:pt-24 lg:pb-6;
     }
 
     .home-hero__title {
@@ -139,6 +139,10 @@
 
     .home-section {
         @apply pt-16 lg:pt-24;
+
+        .home-hero + & {
+            @apply pt-10 lg:pt-14;
+        }
 
         &:last-child {
             @apply pb-16 lg:pb-24;

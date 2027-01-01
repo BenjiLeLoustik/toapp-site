@@ -5,7 +5,7 @@
             {% for item in items %}
                 <li class="wallet-rules__item">
                     <span class="wallet-rules__icon" aria-hidden="true">{{ icon(item.icon) }}</span>
-                    <p class="wallet-rules__text"><strong>{{ item.title }}</strong>{{ item.text }}</p>
+                    <p class="wallet-rules__text"><strong>{{ item.title }}</strong>{{ item.text }}{% if item.link is defined %}<a class="wallet-rules__link" href="{{ item.link.url }}">{{ item.link.label }}{{ icon('arrow-right') }}</a>{% endif %}</p>
                 </li>
             {% endfor %}
         </ul>

@@ -2750,6 +2750,10 @@ store:
         all_types: Tous les types
         sort: Trier par
     perks:
+        title: Bon à savoir
+        payment_title: Simple à payer
+        delivery_title: Livré chez vous
+        cancel_title: Vous pouvez changer d’avis
         payment: Paiement en Tikos, directement depuis votre portefeuille.
         delivery: Livraison à domicile selon votre adresse et le poids du colis.
         cancel: Annulation gratuite tant que la préparation n’a pas commencé.

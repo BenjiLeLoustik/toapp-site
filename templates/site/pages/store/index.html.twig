@@ -2,6 +2,7 @@
 
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/components/macros/_rules.html.twig' as rules_ui %}
 {% import 'site/pages/store/_macros.html.twig' as store %}
 {% import 'shared/components/macros/_pager.html.twig' as pager %}
 {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
@@ -67,10 +68,10 @@
             {{ store.empty('shopping-bag', 'store.empty'|trans, 'store.empty_text'|trans) }}
         {% endif %}
 
-        <ul class="store-perks">
-            <li>{{ icon('coins') }}<span>{{ 'store.perks.payment'|trans }}</span></li>
-            <li>{{ icon('truck') }}<span>{{ 'store.perks.delivery'|trans }} <a href="{{ path('store_delivery') }}">{{ 'store.delivery.see'|trans }}</a></span></li>
-            <li>{{ icon('undo-2') }}<span>{{ 'store.perks.cancel'|trans }}</span></li>
-        </ul>
+        {{ rules_ui.section('store-perks-title', 'store.perks.title'|trans, [
+            {icon: 'coins', title: 'store.perks.payment_title'|trans, text: 'store.perks.payment'|trans},
+            {icon: 'truck', title: 'store.perks.delivery_title'|trans, text: 'store.perks.delivery'|trans, link: {label: 'store.delivery.see'|trans, url: path('store_delivery')}},
+            {icon: 'undo-2', title: 'store.perks.cancel_title'|trans, text: 'store.perks.cancel'|trans},
+        ]) }}
     </div>
 {% endblock %}
