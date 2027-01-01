@@ -74,9 +74,9 @@
 {% endmacro %}
 
 {% macro filter(id, label, choices, options = {}) %}
-    <div class="search-select search-bar__select" data-component="search-select">
+    <div class="search-select {{ options.class ?? 'search-bar__select' }}" data-component="search-select">
         <label class="sr-only" for="{{ id }}">{{ label }}</label>
-        <select id="{{ id }}" class="input input--select" autocomplete="off" {% if options.name is defined %}name="{{ options.name }}"{% endif %} data-search-select-native>
+        <select id="{{ id }}" class="input input--select" autocomplete="off" {% if options.name is defined %}name="{{ options.name }}"{% endif %} {{ options.hook ?? '' }} data-search-select-native>
             {% for choice in choices %}<option value="{{ choice.value }}" {% if choice.value == (options.value ?? '') %}selected{% endif %}>{{ choice.label }}</option>{% endfor %}
         </select>
         {{ _self.control(id, label, choices, options.search ?? null) }}

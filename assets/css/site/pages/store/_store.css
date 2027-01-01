@@ -422,7 +422,7 @@
     }
 
     .store-line__quantity {
-        @apply w-22;
+        @apply w-24;
     }
 
     .store-line__total {

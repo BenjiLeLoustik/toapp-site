@@ -15,7 +15,7 @@
             {{ pro.logo(establishment, 'pro-head__logo') }}
             <div class="pro-head__identity">
                 <h3 class="pro-head__name">{{ establishment.name }}</h3>
-                <p class="pro-card__meta">{{ icon(establishment.type.icon) }}{{ establishment.type.name }} · {{ establishment.cityName }}</p>
+                {{ pro.meta(establishment) }}
             </div>
             <div class="pro-head__actions">
                 {{ pro.status(establishment) }}

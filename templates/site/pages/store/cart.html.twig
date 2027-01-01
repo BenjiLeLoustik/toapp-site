@@ -1,5 +1,6 @@
 {% extends 'site/layouts/_base_layout.html.twig' %}
 
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
 {% import 'site/pages/store/_macros.html.twig' as store %}
@@ -41,10 +42,10 @@
                                     {% if line.limit > 0 %}
                                         <form method="post" action="{{ path('store_cart_update', {id: line.item.id}) }}" data-component="auto-submit">
                                             <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
-                                            <label class="sr-only" for="cart-quantity-{{ line.item.id }}">{{ 'store.product.quantity'|trans }}</label>
-                                            <select id="cart-quantity-{{ line.item.id }}" class="input input--select store-line__quantity" name="quantity">
-                                                {% for number in 1..max(line.limit, line.quantity) %}<option value="{{ number }}" {% if number == line.quantity %}selected{% endif %} {% if number > line.limit %}disabled{% endif %}>{{ number }}</option>{% endfor %}
-                                            </select>
+                                            {% set quantities = [] %}
+                                            {% for number in 1..line.limit %}{% set quantities = quantities|merge([{value: number, label: number}]) %}{% endfor %}
+                                            {% if line.quantity > line.limit %}{% set quantities = quantities|merge([{value: line.quantity, label: line.quantity}]) %}{% endif %}
+                                            {{ search_select.filter('cart-quantity-' ~ line.item.id, 'store.product.quantity'|trans, quantities, {name: 'quantity', value: line.quantity, class: 'store-line__quantity'}) }}
                                             <noscript><button type="submit" class="btn btn--secondary btn--sm">{{ 'pager.apply'|trans }}</button></noscript>
                                         </form>
                                     {% endif %}

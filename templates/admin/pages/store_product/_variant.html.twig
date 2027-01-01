@@ -53,8 +53,10 @@
 {% endmacro %}
 
 {% macro discount(view) %}
+    {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
     <div class="store-discount__fields">
-        {{ form_row(view.discountType, {attr: {class: 'input--select'}}) }}
+        {{ search_select.row(view.discountType, null, 'admin_messages') }}
         {% for name in ['discountValue', 'discountStartsAt', 'discountEndsAt'] %}
             <div data-condition="{{ view.discountType.vars.full_name }}" data-condition-value="percent amount">{{ form_row(view[name]) }}</div>
         {% endfor %}

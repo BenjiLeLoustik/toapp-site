@@ -15,9 +15,18 @@
     </span>
 {% endmacro %}
 
+{% macro meta(establishment) %}
+    <ul class="pro-card__meta">
+        <li>{{ icon(establishment.type.icon) }}<span>{{ establishment.type.name }}</span></li>
+        {% if establishment.cityName %}<li>{{ icon('map-pin') }}<span>{{ establishment.cityName }}</span></li>{% endif %}
+    </ul>
+{% endmacro %}
+
 {% macro hour_row(hour) %}
+    {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
     <div class="establishment-hour" data-collection-item>
-        <div class="establishment-hour__day">{{ form_row(hour.day, {attr: {class: 'input input--select'}}) }}</div>
+        <div class="establishment-hour__day">{{ search_select.row(hour.day) }}</div>
         <div class="establishment-hour__time">{{ form_row(hour.opensAt) }}</div>
         <span class="establishment-hour__arrow" aria-hidden="true">{{ icon('arrow-right') }}</span>
         <div class="establishment-hour__time">{{ form_row(hour.closesAt) }}</div>

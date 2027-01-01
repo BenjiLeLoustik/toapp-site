@@ -73,10 +73,10 @@
 {% endmacro %}
 
 {% macro size_field(id, current, client = false) %}
-    <label class="pager__size-label" for="{{ id }}">{{ 'pager.size'|trans }}</label>
-    <select id="{{ id }}" class="input input--select pager__select" {% if client %}data-pager-size{% else %}name="limit"{% endif %}>
-        {% for size in constant('App\\Shared\\Pagination\\Paginator::SIZES') %}
-            <option value="{{ size }}"{% if size == current %} selected{% endif %}>{{ size }}</option>
-        {% endfor %}
-    </select>
+    {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+    {% set choices = [] %}
+    {% for size in constant('App\\Shared\\Pagination\\Paginator::SIZES') %}{% set choices = choices|merge([{value: size, label: size}]) %}{% endfor %}
+
+    <span class="pager__size-label" aria-hidden="true">{{ 'pager.size'|trans }}</span>
+    {{ search_select.filter(id, 'pager.size'|trans, choices, {value: current, class: 'search-select--compact'}|merge(client ? {hook: 'data-pager-size'} : {name: 'limit'})) }}
 {% endmacro %}

@@ -56,14 +56,11 @@
 
                         <div class="pro-card__identity">
                             <h3 class="pro-card__name">{{ establishment.name }}</h3>
-                            <p class="pro-card__meta">
-                                {{ icon(establishment.type.icon) }}
-                                {{ establishment.type.name }} · {{ establishment.cityName }}
-                            </p>
+                            {{ pro.meta(establishment) }}
                         </div>
-
-                        {{ pro.status(establishment) }}
                     </div>
+
+                    <div class="pro-card__status">{{ pro.status(establishment) }}</div>
 
                     <p class="pro-card__hint">{{ ('establishment.hints.' ~ establishment.status.value)|trans }}</p>
 

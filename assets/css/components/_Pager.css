@@ -59,8 +59,4 @@
     .pager__size-label {
         @apply whitespace-nowrap;
     }
-
-    .pager__select {
-        @apply h-9 w-auto pe-10 ps-4 bg-position-[right_0.75rem_center] rtl:bg-position-[left_0.75rem_center];
-    }
 }

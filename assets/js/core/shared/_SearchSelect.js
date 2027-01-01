@@ -21,11 +21,23 @@ export default class SearchSelect {
     static VISIBLE_LABELS = 2;
 
     static instances = new WeakMap();
+    static bound = false;
 
     static mount(root = document) {
+        SearchSelect.bind();
+
         return [...root.querySelectorAll(SearchSelect.SELECTOR)].map((element) => (
             SearchSelect.instances.get(element) ?? new SearchSelect(element)
         ));
+    }
+
+    static bind() {
+        if (SearchSelect.bound) {
+            return;
+        }
+
+        SearchSelect.bound = true;
+        document.addEventListener('collection:change', (event) => SearchSelect.mount(event.target));
     }
 
     constructor(element) {

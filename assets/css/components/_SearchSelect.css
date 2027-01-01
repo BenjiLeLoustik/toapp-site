@@ -3,6 +3,22 @@
         @apply relative;
     }
 
+    .search-select--compact {
+        @apply w-22;
+
+        & .input {
+            @apply h-9 ps-4;
+        }
+
+        & .search-select__toggle {
+            @apply gap-2 pe-3;
+        }
+
+        & .search-select__panel {
+            @apply start-auto min-w-28;
+        }
+    }
+
     .search-select__toggle {
         @apply flex cursor-pointer items-center justify-between gap-3 pe-4 text-start;
 

@@ -7,7 +7,7 @@ export default class Collection {
     static REMOVE_SELECTOR = '[data-collection-remove]';
     static NUMBER_SELECTOR = '[data-collection-number]';
     static EMPTY_SELECTOR = '[data-collection-empty]';
-    static FOCUS_SELECTOR = 'input:not([type="hidden"]), select, textarea';
+    static FOCUS_SELECTOR = 'input:not([type="hidden"], [hidden]), select:not([hidden]), textarea, [data-search-select-toggle]:not([hidden])';
     static INDEX_PATTERN = /\[(\d+)\]/g;
 
     static instances = new WeakMap();
@@ -69,8 +69,8 @@ export default class Collection {
         this.nextIndex++;
         this.list.append(fragment);
         this.update();
-        item?.querySelector(Collection.FOCUS_SELECTOR)?.focus();
         this.element.dispatchEvent(new CustomEvent('collection:change', { bubbles: true }));
+        item?.querySelector(Collection.FOCUS_SELECTOR)?.focus();
     }
 
     remove(item) {
