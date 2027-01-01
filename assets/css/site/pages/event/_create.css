@@ -16,7 +16,7 @@
     }
 
     .event-steps__link {
-        @apply flex h-full flex-col gap-3 border-t-4 border-border pt-3 text-muted no-underline transition-colors hover:no-underline sm:flex-row sm:items-center;
+        @apply flex h-full flex-col items-center gap-2.5 border-b-4 border-border pb-3 text-center text-muted no-underline transition-colors hover:no-underline;
 
         .event-steps__item--current & {
             @apply border-primary text-foreground;
@@ -28,7 +28,7 @@
     }
 
     .event-steps__marker {
-        @apply flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-muted text-muted;
+        @apply flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-muted;
 
         & .lucide {
             @apply size-4;
@@ -44,7 +44,7 @@
     }
 
     .event-steps__text {
-        @apply hidden min-w-0 flex-col sm:flex;
+        @apply hidden w-full min-w-0 flex-col sm:flex;
     }
 
     .event-steps__count {
