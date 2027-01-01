@@ -140,7 +140,7 @@
                     </table>
                 </div>
 
-                {{ pager.server('wallet_index', page, {q: query, type: type, period: period}) }}
+                {{ pager.server('wallet_index', page, {q: query, type: type, period: period}, 'wallet-history-title') }}
             {% elseif searching %}
                 <p class="search-empty" role="status">{{ 'category.search.empty'|trans }}</p>
             {% else %}

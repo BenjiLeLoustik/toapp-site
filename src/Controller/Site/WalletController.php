@@ -31,6 +31,8 @@ class WalletController extends BaseController
 {
     public const CSRF_ID = 'wallet_shop';
 
+    private const HISTORY_SIZE = 10;
+
     #[Route('/wallet', name: 'wallet_index', methods: ['GET'])]
     public function index(Request $request): Response
     {
@@ -40,7 +42,7 @@ class WalletController extends BaseController
         return $this->renderPage('wallet/index.html.twig', [
             'balance' => $this->get(WalletManager::class)->balance($user),
             'totals' => $this->get(WalletTransactionRepository::class)->totals($user),
-            ...$this->get(WalletHistory::class)->view($user, $request),
+            ...$this->get(WalletHistory::class)->view($user, $request, self::HISTORY_SIZE),
             'unit' => TikoFormatter::VALUE,
             'currency' => TikoFormatter::VALUE_CURRENCY,
             'shopOpen' => $this->get(ShopSettingsManager::class)->isOpen(),

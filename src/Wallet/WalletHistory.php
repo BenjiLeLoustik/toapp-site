@@ -22,7 +22,7 @@ class WalletHistory
     ) {
     }
 
-    public function view(User $user, Request $request): array
+    public function view(User $user, Request $request, int $perPage = Paginator::PER_PAGE): array
     {
         $query = trim($request->query->getString('q'));
         $type = WalletTransactionType::tryFrom($request->query->getString('type'));
@@ -32,7 +32,7 @@ class WalletHistory
             'page' => $this->paginator->paginate(
                 $this->transactions->createFilteredQuery($user, $query, $this->matches($query), $type, $period?->since()),
                 (int) $request->query->getString('page', '1'),
-                Paginator::size($request),
+                Paginator::size($request, $perPage),
             ),
             'query' => $query,
             'type' => $type?->value ?? '',

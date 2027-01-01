@@ -1,7 +1,8 @@
-{% macro server(route, page, query = {}) %}
+{% macro server(route, page, query = {}, anchor = null) %}
     {% if page.total > 0 %}
         {% set parameters = query|filter(v => v is not null and v != '') %}
-        {% if page.resizable and page.perPage != constant('App\\Shared\\Pagination\\Paginator::PER_PAGE') %}{% set parameters = parameters|merge({limit: page.perPage}) %}{% endif %}
+        {% set fragment = anchor ? '#' ~ anchor : '' %}
+        {% if page.resizable and app.request.query.get('limit') %}{% set parameters = parameters|merge({limit: page.perPage}) %}{% endif %}
 
         <div class="pager">
             <p class="pager__summary" role="status">{{ 'pager.summary'|trans({from: page.from, to: page.to, total: page.total}) }}</p>
@@ -9,7 +10,7 @@
             {% if page.count > 1 %}
                 <nav class="pager__nav" aria-label="{{ 'pager.label'|trans }}">
                     {% if page.number > 1 %}
-                        <a class="pager__link pager__link--arrow" rel="prev" href="{{ path(route, parameters|merge({page: page.number - 1})) }}" aria-label="{{ 'pager.previous'|trans }}" title="{{ 'pager.previous'|trans }}">{{ icon('chevron-left') }}</a>
+                        <a class="pager__link pager__link--arrow" rel="prev" href="{{ path(route, parameters|merge({page: page.number - 1})) }}{{ fragment }}" aria-label="{{ 'pager.previous'|trans }}" title="{{ 'pager.previous'|trans }}">{{ icon('chevron-left') }}</a>
                     {% else %}
                         <span class="pager__link pager__link--arrow is-disabled" aria-hidden="true">{{ icon('chevron-left') }}</span>
                     {% endif %}
@@ -20,12 +21,12 @@
                         {% elseif number == page.number %}
                             <span class="pager__link is-current" aria-current="page">{{ number }}</span>
                         {% else %}
-                            <a class="pager__link" href="{{ path(route, parameters|merge({page: number})) }}" aria-label="{{ 'pager.page'|trans({page: number}) }}">{{ number }}</a>
+                            <a class="pager__link" href="{{ path(route, parameters|merge({page: number})) }}{{ fragment }}" aria-label="{{ 'pager.page'|trans({page: number}) }}">{{ number }}</a>
                         {% endif %}
                     {% endfor %}
 
                     {% if page.number < page.count %}
-                        <a class="pager__link pager__link--arrow" rel="next" href="{{ path(route, parameters|merge({page: page.number + 1})) }}" aria-label="{{ 'pager.next'|trans }}" title="{{ 'pager.next'|trans }}">{{ icon('chevron-right') }}</a>
+                        <a class="pager__link pager__link--arrow" rel="next" href="{{ path(route, parameters|merge({page: page.number + 1})) }}{{ fragment }}" aria-label="{{ 'pager.next'|trans }}" title="{{ 'pager.next'|trans }}">{{ icon('chevron-right') }}</a>
                     {% else %}
                         <span class="pager__link pager__link--arrow is-disabled" aria-hidden="true">{{ icon('chevron-right') }}</span>
                     {% endif %}
@@ -34,7 +35,7 @@
 
             {% if page.resizable %}
                 {% set id = 'pager-size-' ~ random() %}
-                <form class="pager__size" method="get" action="{{ app.request.requestPath }}" data-component="auto-submit">
+                <form class="pager__size" method="get" action="{{ app.request.requestPath }}{{ fragment }}" data-component="auto-submit">
                     {% for name, value in app.request.query.all %}
                         {% if name not in ['page', 'limit'] %}
                             {% if value is iterable %}
