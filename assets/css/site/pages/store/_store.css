@@ -306,14 +306,22 @@
     }
 
     .store-facts {
-        @apply flex flex-col gap-3 text-sm/relaxed text-muted;
+        @apply flex flex-col text-sm/relaxed text-muted max-sm:divide-y max-sm:divide-border max-sm:rounded-3xl max-sm:border max-sm:border-border max-sm:bg-surface max-sm:px-4 max-sm:text-sm/snug sm:gap-3;
 
         & li {
-            @apply flex items-start gap-3;
+            @apply flex items-center gap-3 max-sm:py-3.5 sm:items-start;
+        }
+
+        & span {
+            @apply min-w-0 flex-1;
+        }
+
+        & a {
+            @apply max-sm:mt-1.5 max-sm:block max-sm:w-fit max-sm:font-semibold;
         }
 
         & .lucide {
-            @apply mt-0.5 size-5 shrink-0 text-primary;
+            @apply size-10 shrink-0 rounded-2xl bg-primary/10 p-2.5 text-primary sm:mt-0.5 sm:size-5 sm:rounded-none sm:bg-transparent sm:p-0;
         }
     }
 
@@ -461,8 +469,84 @@
         @apply grid gap-6 md:grid-cols-2 lg:grid-cols-3;
     }
 
-    .store-zones__countries {
-        @apply -mt-3 text-sm/relaxed text-muted;
+    .zone-card {
+        @apply flex min-w-0 flex-col gap-5 rounded-3xl border border-border bg-surface p-5 sm:p-6;
+    }
+
+    .zone-card__head {
+        @apply flex items-center gap-4;
+    }
+
+    .zone-card__icon {
+        @apply flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground;
+
+        & .lucide {
+            @apply size-6;
+        }
+    }
+
+    .zone-card__intro {
+        @apply flex min-w-0 flex-col gap-1;
+    }
+
+    .zone-card__title {
+        @apply font-heading text-xl/tight font-bold wrap-anywhere text-foreground;
+    }
+
+    .zone-card__text {
+        @apply text-sm/snug wrap-anywhere text-muted;
+    }
+
+    .zone-card__rates {
+        @apply w-full border-collapse text-sm;
+
+        & th {
+            @apply pb-2 text-start text-xs font-semibold text-muted;
+        }
+
+        & td {
+            @apply border-t border-border py-3 text-foreground;
+        }
+
+        & :is(th, td):last-child {
+            @apply ps-4 text-end whitespace-nowrap;
+        }
+
+        & td:last-child {
+            @apply font-heading text-base font-bold tabular-nums;
+        }
+
+        & tbody tr:last-child td {
+            @apply border-b;
+        }
+    }
+
+    .zone-card__notes {
+        @apply mt-auto grid gap-2;
+
+        & li {
+            @apply flex items-center gap-3 rounded-2xl bg-surface-muted px-4 py-3 text-xs text-muted;
+        }
+
+        & .lucide {
+            @apply size-5 shrink-0;
+        }
+
+        & span {
+            @apply flex min-w-0 flex-col gap-0.5;
+        }
+
+        & strong {
+            @apply text-sm/snug font-semibold wrap-anywhere text-foreground;
+        }
+
+        & .zone-card__free {
+            @apply bg-primary/10;
+
+            & .lucide {
+                @apply text-primary;
+            }
+        }
     }
 
     .store-zones__note {

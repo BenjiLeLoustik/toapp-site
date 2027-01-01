@@ -25,16 +25,45 @@
         {% else %}
             <ul class="store-zones">
                 {% for zone in zones %}
-                    <li class="store-panel">
-                        <h2 class="store-panel__title">{{ zone.name }}</h2>
-                        <p class="store-zones__countries">{{ zone.countries|map(code => code|country_name)|join(', ') }}</p>
-                        {% if zone.postalPrefixes is not empty %}<p class="field__hint">{{ 'store.delivery.only'|trans({codes: zone.postalPrefixes|join(', ')}) }}</p>{% endif %}
-                        {% if zone.excludedPrefixes is not empty %}<p class="field__hint">{{ 'store.delivery.except'|trans({codes: zone.excludedPrefixes|join(', ')}) }}</p>{% endif %}
-                        <dl class="store-totals">
-                            {% for rate in zone.rates %}<div><dt>{{ 'store.delivery.up_to'|trans({weight: store_ui.weight(rate.maxWeight)}) }}</dt><dd>{% if rate.price %}<bdi>{{ rate.price|tiko }}</bdi>{% else %}{{ 'store.totals.free'|trans }}{% endif %}</dd></div>{% endfor %}
-                        </dl>
-                        {% if zone.freeFrom is not null %}<p class="store-zones__note">{{ icon('gift') }}{{ 'store.delivery.free_from'|trans({amount: zone.freeFrom|tiko}) }}</p>{% endif %}
-                        {% if zone.delay %}<p class="store-zones__note">{{ icon('clock') }}{{ zone.delay }}</p>{% endif %}
+                    {% set countries = zone.countries|map(code => code|country_name)|join(', ') %}
+                    <li class="zone-card">
+                        <div class="zone-card__head">
+                            <span class="zone-card__icon" aria-hidden="true">{{ icon('truck') }}</span>
+                            <div class="zone-card__intro">
+                                <h2 class="zone-card__title">{{ zone.name }}</h2>
+                                {% if countries|lower != zone.name|trim|lower %}<p class="zone-card__text">{{ countries }}</p>{% endif %}
+                                {% if zone.postalPrefixes is not empty %}<p class="zone-card__text">{{ 'store.delivery.only'|trans({codes: zone.postalPrefixes|join(', ')}) }}</p>{% endif %}
+                                {% if zone.excludedPrefixes is not empty %}<p class="zone-card__text">{{ 'store.delivery.except'|trans({codes: zone.excludedPrefixes|join(', ')}) }}</p>{% endif %}
+                            </div>
+                        </div>
+
+                        <table class="zone-card__rates">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{ 'store.delivery.weight'|trans }}</th>
+                                    <th scope="col">{{ 'store.delivery.price'|trans }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for rate in zone.rates %}
+                                    <tr>
+                                        <td>{{ 'store.delivery.up_to'|trans({weight: store_ui.weight(rate.maxWeight)}) }}</td>
+                                        <td>{% if rate.price %}<bdi>{{ rate.price|tiko }}</bdi>{% else %}{{ 'store.totals.free'|trans }}{% endif %}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+
+                        {% if zone.delay or zone.freeFrom is not null %}
+                            <ul class="zone-card__notes">
+                                {% if zone.delay %}
+                                    <li>{{ icon('clock') }}<span>{{ 'store.delivery.delay'|trans }}<strong>{{ zone.delay }}</strong></span></li>
+                                {% endif %}
+                                {% if zone.freeFrom is not null %}
+                                    <li class="zone-card__free">{{ icon('gift') }}<span>{{ 'store.delivery.free'|trans }}<strong>{{ 'store.delivery.free_from'|trans({amount: zone.freeFrom|tiko}) }}</strong></span></li>
+                                {% endif %}
+                            </ul>
+                        {% endif %}
                     </li>
                 {% endfor %}
             </ul>

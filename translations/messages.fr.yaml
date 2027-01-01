@@ -2761,7 +2761,11 @@ store:
         only: "Seulement les codes postaux qui commencent par : {codes}"
         except: "Sauf les codes postaux qui commencent par : {codes}"
         up_to: "Jusqu’à {weight}"
-        free_from: "Livraison offerte dès {amount} d’articles à livrer"
+        weight: Poids du colis
+        price: Prix
+        delay: Délai de livraison
+        free: Livraison offerte
+        free_from: "Dès {amount} d’articles à livrer"
     totals:
         coupon: "Code {code}"
         free_shipping: Livraison offerte
