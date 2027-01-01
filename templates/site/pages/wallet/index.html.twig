@@ -2,6 +2,7 @@
 
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/components/macros/_rules.html.twig' as rules_ui %}
 {% import 'shared/components/macros/_pager.html.twig' as pager %}
 {% import 'shared/components/macros/_search.html.twig' as search %}
 {% import 'shared/components/macros/_tiko.html.twig' as tiko %}
@@ -151,14 +152,10 @@
             {% endif %}
         </section>
 
-        <section class="wallet-rules" aria-labelledby="wallet-rules-title">
-            <h2 id="wallet-rules-title" class="wallet-rules__title">{{ 'wallet.rules.title'|trans }}</h2>
-            <ul>
-                {% if converted %}<li>{{ icon('coins') }}{{ 'wallet.rules.value'|trans({amount: unit|tiko(trim: true), value: reference}) }}</li>{% endif %}
-                {% for key, icon in {personal: 'lock', history: 'scroll-text', site: 'store'} %}
-                    <li>{{ icon(icon) }}{{ ('wallet.rules.' ~ key)|trans({site: website().name}) }}</li>
-                {% endfor %}
-            </ul>
-        </section>
+        {% set rules = converted ? [{icon: 'coins', title: 'wallet.rules.value_title'|trans, text: 'wallet.rules.value'|trans({amount: unit|tiko(trim: true), value: reference})}] : [] %}
+        {% for key, icon in {personal: 'lock', history: 'scroll-text', site: 'store'} %}
+            {% set rules = rules|merge([{icon: icon, title: ('wallet.rules.' ~ key ~ '_title')|trans, text: ('wallet.rules.' ~ key)|trans({site: website().name})}]) %}
+        {% endfor %}
+        {{ rules_ui.section('wallet-rules-title', 'wallet.rules.title'|trans, rules) }}
     </div>
 {% endblock %}

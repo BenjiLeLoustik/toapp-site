@@ -1,0 +1,13 @@
+{% macro section(id, title, items) %}
+    <section class="wallet-rules" aria-labelledby="{{ id }}">
+        <h2 id="{{ id }}" class="wallet-rules__title">{{ title }}</h2>
+        <ul class="wallet-rules__list">
+            {% for item in items %}
+                <li class="wallet-rules__item">
+                    <span class="wallet-rules__icon" aria-hidden="true">{{ icon(item.icon) }}</span>
+                    <p class="wallet-rules__text"><strong>{{ item.title }}</strong>{{ item.text }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endmacro %}

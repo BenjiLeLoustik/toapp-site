@@ -447,6 +447,10 @@ my_event:
             badge: La mention « Sponsorisé » est affichée sur sa carte, pour que tout le monde soit informé.
             rotation: Jusqu’à 4 évènements remontent en même temps. S’il y en a plus, ils passent à tour de rôle.
             cancelled: Si vous annulez l’évènement, les jours non utilisés vous sont rendus en Tikos.
+            place_title: Plus visible
+            badge_title: Mention « Sponsorisé »
+            rotation_title: À tour de rôle
+            cancelled_title: Annulation remboursée
     team:
         title: Équipe
         lead: "Les personnes qui vous aident pour « {title} »."
@@ -2572,6 +2576,10 @@ wallet:
         personal: Vos Tikos sont personnels, ils ne peuvent pas être envoyés à un autre membre.
         history: Chaque opération est gardée dans l’historique et ne peut pas être modifiée.
         site: "Le Tiko existe uniquement sur {site}."
+        value_title: Une valeur fixe
+        personal_title: Rien qu’à vous
+        history_title: Tout est gardé
+        site_title: Réservé au site
     withdraw:
         title: Virement bancaire
         open: Retirer
@@ -2624,6 +2632,11 @@ wallet:
             check: Chaque demande est vérifiée par l’équipe avant l’envoi.
             bank: Une fois la demande validée, l’argent arrive sur votre compte en quelques jours ouvrés.
             tax: Vos gains peuvent être à déclarer aux impôts, selon votre situation.
+            earnings_title: Vos gains seulement
+            delay_title: Un délai d’attente
+            check_title: Une demande vérifiée
+            bank_title: Quelques jours ouvrés
+            tax_title: Pensez aux impôts
     receipt:
         title: Reçu de paiement
         file: "recu-{reference}"
@@ -2670,6 +2683,9 @@ wallet:
             value: "{amount} vaut toujours {value}. Les prix dans une autre devise sont indicatifs."
             use: Les Tikos servent à payer les évènements qui acceptent le paiement en ligne.
             payment: Le paiement se fait sur la page sécurisée de Stripe. Le site ne voit jamais votre numéro de carte.
+            use_store: Les Tikos servent à payer les évènements qui acceptent le paiement en ligne et les articles de la boutique.
+            use_title: À dépenser sur le site
+            payment_title: Paiement sécurisé
 
 store:
     coupon:

@@ -2,6 +2,7 @@
 
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/components/macros/_rules.html.twig' as rules_ui %}
 {% import 'shared/components/macros/_pager.html.twig' as pager %}
 {% import 'shared/components/macros/_tiko.html.twig' as tiko %}
 
@@ -98,14 +99,11 @@
             {% endfor %}
         {% endif %}
 
-        <section class="wallet-rules" aria-labelledby="boost-rules-title">
-            <h2 id="boost-rules-title" class="wallet-rules__title">{{ 'my_event.boost.rules.title'|trans }}</h2>
-            <ul>
-                {% for rule, icon in {place: 'arrow-up', badge: 'badge-check', rotation: 'shuffle', cancelled: 'undo-2'} %}
-                    <li>{{ icon(icon) }}{{ ('my_event.boost.rules.' ~ rule)|trans }}</li>
-                {% endfor %}
-            </ul>
-        </section>
+        {% set rules = [] %}
+        {% for key, icon in {place: 'arrow-up', badge: 'badge-check', rotation: 'shuffle', cancelled: 'undo-2'} %}
+            {% set rules = rules|merge([{icon: icon, title: ('my_event.boost.rules.' ~ key ~ '_title')|trans, text: ('my_event.boost.rules.' ~ key)|trans}]) %}
+        {% endfor %}
+        {{ rules_ui.section('boost-rules-title', 'my_event.boost.rules.title'|trans, rules) }}
 
         {% if history is not empty %}
             <section class="my-event-section" aria-labelledby="boost-history-title">

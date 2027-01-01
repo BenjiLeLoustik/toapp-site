@@ -3,6 +3,7 @@
 {% import 'admin/components/_ui.html.twig' as ui %}
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/components/macros/_rules.html.twig' as rules_ui %}
 {% import 'shared/components/macros/_pager.html.twig' as pager %}
 {% import 'shared/components/macros/_search.html.twig' as search %}
 {% import 'shared/components/macros/_tiko.html.twig' as tiko %}
@@ -168,14 +169,10 @@
             </section>
         {% endif %}
 
-        <section class="wallet-rules" aria-labelledby="withdraw-rules-title">
-            <h2 id="withdraw-rules-title" class="wallet-rules__title">{{ 'wallet.rules.title'|trans }}</h2>
-            <ul>
-                {% if delay %}<li>{{ icon('hourglass') }}{{ 'wallet.withdraw.rules.delay'|trans({days: delay}) }}</li>{% endif %}
-                {% for key, icon in {earnings: 'hand-coins', check: 'shield-check', bank: 'landmark', tax: 'file-text'} %}
-                    <li>{{ icon(icon) }}{{ ('wallet.withdraw.rules.' ~ key)|trans }}</li>
-                {% endfor %}
-            </ul>
-        </section>
+        {% set rules = delay ? [{icon: 'hourglass', title: 'wallet.withdraw.rules.delay_title'|trans, text: 'wallet.withdraw.rules.delay'|trans({days: delay})}] : [] %}
+        {% for key, icon in {earnings: 'hand-coins', check: 'shield-check', bank: 'landmark', tax: 'file-text'} %}
+            {% set rules = rules|merge([{icon: icon, title: ('wallet.withdraw.rules.' ~ key ~ '_title')|trans, text: ('wallet.withdraw.rules.' ~ key)|trans}]) %}
+        {% endfor %}
+        {{ rules_ui.section('withdraw-rules-title', 'wallet.rules.title'|trans, rules) }}
     </div>
 {% endblock %}

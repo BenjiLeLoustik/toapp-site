@@ -2,6 +2,7 @@
 
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/components/macros/_rules.html.twig' as rules_ui %}
 {% import 'shared/components/macros/_tiko.html.twig' as tiko %}
 
 {% block page_class %}site-page page-wallet-shop{% endblock %}
@@ -103,14 +104,12 @@
             </div>
         {% endif %}
 
-        <section class="wallet-rules" aria-labelledby="shop-rules-title">
-            <h2 id="shop-rules-title" class="wallet-rules__title">{{ 'wallet.rules.title'|trans }}</h2>
-            <ul>
-                <li>{{ icon('coins') }}{{ 'wallet.shop.rules.value'|trans({amount: unit|tiko(trim: true), value: unit|money(currency, trim: true)}) }}</li>
-                {% if payable %}<li>{{ icon('credit-card') }}{{ 'wallet.shop.rules.payment'|trans }}</li>{% endif %}
-                <li>{{ icon('ticket') }}{{ 'wallet.shop.rules.use'|trans }}</li>
-                <li>{{ icon('lock') }}{{ 'wallet.rules.personal'|trans }}</li>
-            </ul>
-        </section>
+        {% set rules = [{icon: 'coins', title: 'wallet.rules.value_title'|trans, text: 'wallet.shop.rules.value'|trans({amount: unit|tiko(trim: true), value: unit|money(currency, trim: true)})}] %}
+        {% if payable %}{% set rules = rules|merge([{icon: 'credit-card', title: 'wallet.shop.rules.payment_title'|trans, text: 'wallet.shop.rules.payment'|trans}]) %}{% endif %}
+        {% set rules = rules|merge([
+            {icon: 'ticket', title: 'wallet.shop.rules.use_title'|trans, text: (store_menu().visible ? 'wallet.shop.rules.use_store' : 'wallet.shop.rules.use')|trans},
+            {icon: 'lock', title: 'wallet.rules.personal_title'|trans, text: 'wallet.rules.personal'|trans},
+        ]) %}
+        {{ rules_ui.section('shop-rules-title', 'wallet.rules.title'|trans, rules) }}
     </div>
 {% endblock %}
