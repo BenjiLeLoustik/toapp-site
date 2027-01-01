@@ -45,8 +45,10 @@
                     <li><a href="{{ path('event_index') }}">{{ 'layout.nav.events'|trans }}</a></li>
                     <li><a href="{{ path('category_index') }}">{{ 'layout.nav.categories'|trans }}</a></li>
                     <li><a href="{{ path('blog_index') }}">{{ 'layout.nav.blog'|trans }}</a></li>
-                    <li><a href="{{ path('security_login') }}">{{ 'layout.nav.login'|trans }}</a></li>
-                    <li><a href="{{ path('security_register') }}">{{ 'layout.nav.register'|trans }}</a></li>
+                    {% if not app.user %}
+                        <li><a href="{{ path('security_login') }}">{{ 'layout.nav.login'|trans }}</a></li>
+                        <li><a href="{{ path('security_register') }}">{{ 'layout.nav.register'|trans }}</a></li>
+                    {% endif %}
                 </ul>
             </nav>
 
