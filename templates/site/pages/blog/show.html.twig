@@ -62,7 +62,7 @@
                     {{ card.meta(article, true) }}
                 </header>
 
-                <div class="article-content">{{ translation.content|markdown }}</div>
+                <div class="article-content">{{ translation.content|article }}</div>
 
                 {% if author %}
                     <footer class="article-author">

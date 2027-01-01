@@ -6,11 +6,11 @@ namespace App\Controller\Admin;
 
 use App\Controller\AdminBaseController;
 use App\Controller\AjaxController;
+use App\Markdown\ArticleRenderer;
 use NeoPHP\Component\Csrf\Attribute\Csrf;
 use NeoPHP\Component\Http\Request\Request;
 use NeoPHP\Component\Http\Response\Response;
 use NeoPHP\Component\Routing\Attribute\Route;
-use NeoPHP\Package\Markdown\MarkdownManagerInterface;
 
 #[Route('/markdown', name: 'markdown_')]
 class MarkdownController extends AdminBaseController
@@ -24,7 +24,7 @@ class MarkdownController extends AdminBaseController
         $content = mb_substr($request->request->getString('content'), 0, self::PREVIEW_MAX_LENGTH);
 
         return $this->json([
-            'html' => $this->get(MarkdownManagerInterface::class)->toSafeHtml($content),
+            'html' => $this->get(ArticleRenderer::class)->render($content),
         ]);
     }
 }

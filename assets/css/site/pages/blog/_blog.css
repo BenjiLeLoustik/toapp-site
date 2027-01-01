@@ -159,12 +159,49 @@
             }
         }
 
+    }
+
+    .article-table {
+        @apply text-sm/relaxed sm:overflow-x-auto sm:rounded-2xl sm:border sm:border-border;
+
         & table {
-            @apply block w-full overflow-x-auto border-collapse text-start text-base;
+            @apply w-full border-collapse max-sm:block;
         }
 
-        & :is(th, td) {
-            @apply border-b border-border px-3 py-2.5 sm:px-4 sm:py-3;
+        & thead {
+            @apply bg-surface-muted max-sm:sr-only;
+        }
+
+        & tbody {
+            @apply max-sm:grid max-sm:gap-3;
+        }
+
+        & tbody tr {
+            @apply max-sm:flex max-sm:flex-col max-sm:gap-3 max-sm:rounded-2xl max-sm:border max-sm:border-border max-sm:p-4 sm:border-t sm:border-border;
+        }
+
+        & th {
+            @apply px-4 py-3 font-semibold text-foreground;
+
+            &:not([align]) {
+                @apply text-start;
+            }
+        }
+
+        & td {
+            @apply text-foreground max-sm:block max-sm:text-start! sm:min-w-32 sm:px-4 sm:py-3 sm:align-top;
+
+            &:first-child {
+                @apply font-semibold max-sm:text-base/snug;
+            }
+
+            &:empty {
+                @apply max-sm:hidden;
+            }
+
+            &[data-label]:not(:first-child)::before {
+                @apply block text-xs text-muted content-[attr(data-label)] sm:hidden;
+            }
         }
     }
 }

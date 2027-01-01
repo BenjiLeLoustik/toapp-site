@@ -29,10 +29,6 @@
         & > h3 {
             @apply mt-8 text-lg/snug;
         }
-
-        & table {
-            @apply text-sm;
-        }
     }
 
     .info-nav {

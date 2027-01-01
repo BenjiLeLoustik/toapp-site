@@ -53,7 +53,7 @@
                     {% if legal %}<p class="info-page__date">{{ 'page.updated'|trans({date: translation.lastModifiedAt|format_datetime(dateStyle: 'long', timeStyle: 'none')}) }}</p>{% endif %}
                 </header>
 
-                <article class="info-page__sheet article-content">{{ content|markdown }}</article>
+                <article class="info-page__sheet article-content">{{ content|article }}</article>
 
                 <aside class="info-contact" aria-labelledby="info-contact-title">
                     <div>

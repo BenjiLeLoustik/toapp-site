@@ -439,22 +439,22 @@
     }
 
     .settings-qr {
-        @apply flex flex-col items-start gap-5 sm:flex-row sm:items-center;
+        @apply flex flex-col items-center gap-5 sm:flex-row;
     }
 
     .settings-qr__code {
-        @apply shrink-0 rounded-2xl bg-white p-3;
+        @apply shrink-0 rounded-2xl bg-white p-3 max-sm:border max-sm:border-border;
 
         & svg {
-            @apply block size-44;
+            @apply block size-52 sm:size-44;
         }
     }
 
     .settings-qr__text {
-        @apply flex min-w-0 flex-col gap-2 text-sm/relaxed text-muted;
+        @apply flex min-w-0 flex-col gap-2 text-sm/relaxed text-muted max-sm:w-full max-sm:text-center;
 
         & code {
-            @apply font-mono text-sm wrap-anywhere text-foreground;
+            @apply font-mono text-sm wrap-anywhere text-foreground max-sm:rounded-2xl max-sm:bg-surface-muted max-sm:px-4 max-sm:py-3;
         }
     }
 
