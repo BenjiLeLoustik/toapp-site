@@ -24,6 +24,10 @@
 
 {% block description %}{{ translation.description ? translation.description|striptags|slice(0, 160) : parent() }}{% endblock %}
 
+{% macro state(variant) %}
+    {%- if not variant.inStock -%}out{%- elseif variant.stock is not null and variant.stock <= 5 -%}low{%- else -%}available{%- endif -%}
+{% endmacro %}
+
 {% macro stock(variant) %}
     {%- if not variant.inStock -%}{{ 'store.product.out'|trans }}{%- elseif variant.stock is not null and variant.stock <= 5 -%}{{ 'store.product.low'|trans({count: variant.stock}) }}{%- else -%}{{ 'store.product.available'|trans }}{%- endif -%}
 {% endmacro %}
@@ -36,7 +40,10 @@
             color: variant.colorName ?? '',
             size: variant.size ?? '',
             price: variant.finalPrice|tiko,
+            original: variant.discounted ? variant.basePrice|tiko : '',
+            rate: variant.discounted ? '−' ~ variant.discountRate ~ ' %' : '',
             stock: _self.stock(variant)|trim,
+            state: _self.state(variant)|trim,
             available: variant.inStock,
             limit: min(variant.stock ?? 20, product.maxPerOrder ?? 20, 20),
         }]) %}
@@ -68,7 +75,14 @@
                 <div class="store-product__head">
                     {% if product.category %}<a class="store-card__category" href="{{ path('store_index', {category: product.category.id}) }}">{{ product.category.name }}</a>{% endif %}
                     <h1 class="store-product__name">{{ product.name }}</h1>
-                    <p class="store-product__price"><bdi data-store-price>{{ (selected ? selected.finalPrice : product.price)|tiko }}</bdi></p>
+                    <p class="store-product__price">
+                        <bdi data-store-price>{{ (selected ? selected.finalPrice : product.price)|tiko }}</bdi>
+                        {% set discounted = selected and selected.discounted %}
+                        <span class="store-product__discount" data-store-discount {% if not discounted %}hidden{% endif %}>
+                            <s class="store-price__original"><span class="sr-only">{{ 'store.product.original'|trans }}</span> <bdi data-store-original>{{ discounted ? selected.basePrice|tiko }}</bdi></s>
+                            <span class="store-product__rate" data-store-rate>{{ discounted ? '−' ~ selected.discountRate ~ ' %' }}</span>
+                        </span>
+                    </p>
                 </div>
 
                 {% if selected %}
@@ -116,7 +130,7 @@
                             </fieldset>
                         {% endif %}
 
-                        <p class="store-stock{% if not selected.inStock %} store-stock--out{% endif %}" data-store-stock role="status">{{ _self.stock(selected)|trim }}</p>
+                        <p class="store-stock store-stock--{{ _self.state(selected)|trim }}" data-store-stock role="status">{{ _self.stock(selected)|trim }}</p>
 
                         <div class="store-buy__actions">
                             {% if app.user %}

@@ -53,7 +53,7 @@ trait ProductSettingsFields
         ]);
         $this->amount($builder, 'price', 'store_product.form.price', 'store_product.form.price_help');
         $this->whole($builder, 'maxPerOrder', 'store_product.form.maxPerOrder', 1, CartManager::MAX_QUANTITY, 'store_product.form.maxPerOrder_help');
-        $this->whole($builder, 'weight', 'store_product.form.weight', 1, 100000, 'store_product.form.weight_help');
+        $this->kilograms($builder, 'weight', 'store_product.form.weight', 100, 'store_product.form.weight_help');
 
         foreach (['length', 'width', 'height'] as $name) {
             $builder->add($name, NumberType::class, [
@@ -66,6 +66,7 @@ trait ProductSettingsFields
             ]);
         }
 
+        $this->discount($builder);
         $builder
             ->add('featured', CheckboxType::class, [
                 'label' => 'store_product.form.featured',

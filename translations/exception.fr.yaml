@@ -440,6 +440,15 @@ wallet:
     already_recorded: Une autre opération a déjà été enregistrée depuis ce formulaire. Rechargez la page avant de recommencer.
 
 store:
+    coupon_not_found: Ce coupon n’existe pas.
+    coupon_invalid: Ce code n’est pas valable.
+    coupon_expired: Ce code a expiré.
+    coupon_exhausted: Ce code n’est plus disponible.
+    coupon_used: Vous avez déjà utilisé ce code.
+    coupon_minimum: "Ce code est valable à partir de {amount} d’articles."
+    coupon_not_eligible: Ce code ne concerne aucun article de votre panier.
+    coupon_discounted: Ce code ne s’applique pas aux articles déjà en réduction.
+    coupon_no_shipping: Ce code offre la livraison, mais votre panier ne contient aucun article à livrer.
     category_not_found: Ce rayon n’existe pas.
     product_not_found: Cet article n’existe pas ou n’est plus en vente.
     zone_not_found: Cette zone de livraison n’existe pas.

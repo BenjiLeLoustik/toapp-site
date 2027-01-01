@@ -172,6 +172,13 @@ settings:
         blank: Merci de choisir une devise.
 
 admin:
+    color_code: Indiquez un code couleur comme #1A1A1A.
+    discount_value: Indiquez la valeur de la réduction.
+    discount_rate: Indiquez un pourcentage entier entre 1 et 100.
+    discount_end: La date de fin doit être après la date de début.
+    coupon_code: "Utilisez 3 à 30 caractères : lettres sans accent, chiffres et tirets."
+    coupon_exists: Un autre coupon utilise déjà ce code.
+    coupon_targets: Choisissez au moins un article.
     expense_amount: Indiquez un montant entre 0,01 et 1 000 000.
     expense_end: La date de fin doit être après la date de début.
     rate: Indiquez un taux entre 0 et 100 %.

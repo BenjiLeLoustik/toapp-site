@@ -34,7 +34,7 @@
                                 <div class="store-line__body">
                                     <a class="store-line__name" href="{{ path('store_show', {slug: line.product.slug}) }}">{{ line.product.name }}</a>
                                     {% if line.variant.label %}<span>{{ line.variant.label }}</span>{% endif %}
-                                    <span><bdi>{{ line.price|tiko }}</bdi></span>
+                                    <span><bdi>{{ line.price|tiko }}</bdi>{% if line.original %} {{ store_ui.original(line.original) }}{% endif %}</span>
                                     {% if line.problem %}<span class="store-line__problem">{{ ('store.' ~ line.problem.key)|trans(line.problem.values, 'exception') }}</span>{% endif %}
                                 </div>
                                 <div class="store-line__actions">
@@ -59,9 +59,11 @@
                     </ul>
                 </section>
 
+                {% set total = cart.total - coupon.discount %}
                 <aside class="store-panel store-summary">
                     <h2 class="store-panel__title">{{ 'store.checkout.summary'|trans }}</h2>
-                    {{ store_ui.totals(cart.total, null, cart.total, cart.physical) }}
+                    {{ store.coupon(coupon, csrfId, 'cart') }}
+                    {{ store_ui.totals(cart.total, null, total, cart.physical, coupon.discount, coupon.code) }}
                     {% if cart.physical %}<p class="field__hint">{{ 'store.cart.shipping_next'|trans }}</p>{% endif %}
                     {% if cart.valid and visible %}
                         <a class="btn btn--primary" href="{{ path(cart.physical ? 'store_address' : 'store_checkout') }}">{{ 'store.cart.continue'|trans }}{{ icon('arrow-right') }}</a>
@@ -69,7 +71,7 @@
                         <p class="field__error">{{ (visible ? 'store.cart.fix' : 'store.closed_title')|trans }}</p>
                     {% endif %}
                     <a class="btn btn--secondary" href="{{ path('store_index') }}">{{ 'store.cart.browse'|trans }}</a>
-                    {{ store.wallet(balance, cart.total) }}
+                    {{ store.wallet(balance, total) }}
                 </aside>
             </div>
         {% endif %}

@@ -1,4 +1,6 @@
-{% macro card(variant, physical, prototype = false) %}
+{% macro card(variant, physical, prototype = false, coupons = []) %}
+    {% set id = variant.id.vars.value ?? '' %}
+
     <article class="event-form__option" data-collection-item>
         <header class="event-form__option-head">
             <h3 class="event-form__option-title">
@@ -16,8 +18,14 @@
         {{ form_widget(variant.known) }}
 
         <div class="store-variant">
-            {{ form_row(variant.colorName) }}
-            <div class="store-variant__color" data-condition="{{ variant.colorName.vars.full_name }}" data-condition-value="filled">{{ form_row(variant.colorHex) }}</div>
+            <div class="field">
+                {{ form_label(variant.colorHex) }}
+                <div class="color-code">
+                    <span class="color-code__preview is-empty" aria-hidden="true" data-color-code-preview></span>
+                    {{ form_widget(variant.colorHex) }}
+                </div>
+                {{ form_errors(variant.colorHex) }}
+            </div>
             {{ form_row(variant.size) }}
             {{ form_row(variant.stock) }}
             {{ form_row(variant.price) }}
@@ -25,10 +33,30 @@
             {{ form_row(variant.sku) }}
         </div>
 
+        <fieldset class="store-discount">
+            <legend class="store-discount__title">{{ icon('tag') }}{{ 'store_product.discount.title'|trans({}, 'admin_messages') }}</legend>
+            {{ _self.discount(variant) }}
+            {% if not prototype and id and is_granted('admin.store_coupons') %}
+                <p class="store-discount__codes">
+                    {% for coupon in coupons %}<a class="my-event-badge" href="{{ path('admin_store_coupon_edit', {id: coupon.id}) }}">{{ coupon.code }}</a>{% endfor %}
+                    <a href="{{ path('admin_store_coupon_create', {target: 'v' ~ id}) }}">{{ icon('ticket') }}{{ 'store_product.discount.add_code'|trans({}, 'admin_messages') }}</a>
+                </p>
+            {% endif %}
+        </fieldset>
+
         {% if prototype %}
             {{ form_row(variant.enabled, {attr: {checked: true}}) }}
         {% else %}
             {{ form_row(variant.enabled) }}
         {% endif %}
     </article>
+{% endmacro %}
+
+{% macro discount(view) %}
+    <div class="store-discount__fields">
+        {{ form_row(view.discountType, {attr: {class: 'input--select'}}) }}
+        {% for name in ['discountValue', 'discountStartsAt', 'discountEndsAt'] %}
+            <div data-condition="{{ view.discountType.vars.full_name }}" data-condition-value="percent amount">{{ form_row(view[name]) }}</div>
+        {% endfor %}
+    </div>
 {% endmacro %}

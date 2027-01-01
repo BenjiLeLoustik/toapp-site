@@ -40,6 +40,9 @@ class StoreOrderItem
     #[ORM\Column]
     private int $unitPrice = 0;
 
+    #[ORM\Column(nullable: true)]
+    private ?int $originalPrice = null;
+
     #[ORM\Column]
     private int $weight = 0;
 
@@ -57,6 +60,7 @@ class StoreOrderItem
         $this->colorName = $variant->getColorName();
         $this->physical = $product->isPhysical();
         $this->unitPrice = $variant->getFinalPrice();
+        $this->originalPrice = $variant->isDiscounted() ? $variant->getBasePrice() : null;
         $this->weight = $variant->getFinalWeight();
         $this->quantity = max(1, $quantity);
     }
@@ -111,6 +115,11 @@ class StoreOrderItem
     public function getUnitPrice(): int
     {
         return $this->unitPrice;
+    }
+
+    public function getOriginalPrice(): ?int
+    {
+        return $this->originalPrice;
     }
 
     public function getWeight(): int

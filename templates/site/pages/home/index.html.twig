@@ -75,9 +75,22 @@
 
             {% if stats.events > 0 %}
                 <ul class="home-hero__stats">
-                    <li><strong>{{ stats.events|compact }}</strong> {{ 'home.hero.stats.events'|trans({count: stats.events}) }}</li>
-                    <li><strong>{{ stats.cities|compact }}</strong> {{ 'home.hero.stats.cities'|trans({count: stats.cities}) }}</li>
-                    <li><strong>{{ categories|length|compact }}</strong> {{ 'home.hero.stats.categories'|trans({count: categories|length}) }}</li>
+                    {% for stat in [
+                        {key: 'events', count: stats.events, icon: 'calendar-days', href: path('event_index')},
+                        {key: 'cities', count: stats.cities, icon: 'map-pin', href: null},
+                        {key: 'categories', count: categories|length, icon: 'shapes', href: path('category_index')},
+                    ] %}
+                        <li class="home-stat">
+                            <span class="home-stat__icon" aria-hidden="true">{{ icon(stat.icon) }}</span>
+                            {% set label = ('home.hero.stats.' ~ stat.key)|trans({count: stat.count}) %}
+                            {% if stat.href %}
+                                <a class="home-stat__body" href="{{ stat.href }}"><strong>{{ stat.count|compact }}</strong> {{ label }}</a>
+                                {{ icon('chevron-right', {class: 'home-stat__arrow'}) }}
+                            {% else %}
+                                <span class="home-stat__body"><strong>{{ stat.count|compact }}</strong> {{ label }}</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
                 </ul>
             {% endif %}
         </div>

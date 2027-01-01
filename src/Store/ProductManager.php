@@ -6,12 +6,14 @@ namespace App\Store;
 
 use App\Entity\Product;
 use App\Entity\ProductVariant;
+use App\Helper\WeightHelper;
 use App\Repository\ProductCategoryRepository;
 use App\Repository\ProductRepository;
 use App\Repository\ProductVariantRepository;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\NotFoundException;
 use App\Shared\Translation\ContentLocales;
+use App\Store\Discount\DiscountEditor;
 use App\Store\Enum\ProductType;
 use App\Wallet\TikoFormatter;
 use NeoPHP\Package\Orm\Contract\EntityManagerInterface;
@@ -28,6 +30,8 @@ class ProductManager
         private ProductPhotoManager $photos,
         private ContentLocales $locales,
         private TikoFormatter $formatter,
+        private DiscountEditor $discounts,
+        private ColorNamer $colors,
     ) {
     }
 
@@ -70,7 +74,8 @@ class ProductManager
             'type' => $product->getType()->value,
             'category' => $product->getCategory()?->getId(),
             'price' => $this->decimal($product->getPrice(), 100),
-            'weight' => $product->getWeight(),
+            ...$this->discounts->data($product),
+            'weight' => WeightHelper::toKilograms($product->getWeight()),
             'length' => $this->decimal($product->getLength(), self::MILLIMETERS),
             'width' => $this->decimal($product->getWidth(), self::MILLIMETERS),
             'height' => $this->decimal($product->getHeight(), self::MILLIMETERS),
@@ -128,13 +133,13 @@ class ProductManager
                 'id' => (string) $variant->getId(),
                 'known' => $variant->getStock() === null ? '' : (string) $variant->getStock(),
                 'size' => $variant->getSize(),
-                'colorName' => $variant->getColorName(),
-                'colorHex' => $variant->getColorHex() ?? '#000000',
+                'colorHex' => ColorNamer::normalize($variant->getColorHex()),
                 'sku' => $variant->getSku(),
                 'price' => $this->decimal($variant->getPrice(), 100),
-                'weight' => $variant->getWeight(),
+                'weight' => WeightHelper::toKilograms($variant->getWeight()),
                 'stock' => $variant->getStock(),
                 'enabled' => $variant->isEnabled(),
+                ...$this->discounts->data($variant),
             ];
         }
 
@@ -143,8 +148,19 @@ class ProductManager
 
     public function updateVariants(Product $product, array $data): array
     {
-        $rows = array_values((array) ($data['variants'] ?? []));
-        $labels = array_map(fn (array $row): string => mb_strtolower($this->text($row['colorName'] ?? null) . '|' . $this->text($row['size'] ?? null)), $rows);
+        $rows = (array) ($data['variants'] ?? []);
+        $labels = array_map(fn (array $row): string => mb_strtolower(ColorNamer::normalize($row['colorHex'] ?? null) . '|' . $this->text($row['size'] ?? null)), $rows);
+        $errors = [];
+
+        foreach ($rows as $key => $row) {
+            foreach ($this->discounts->errors($row) as $field => $message) {
+                $errors[sprintf('variants.%s.%s', $key, $field)] = $message;
+            }
+        }
+
+        if ($errors !== []) {
+            return $errors;
+        }
 
         if (count(array_unique($labels)) !== count($labels)) {
             return ['variants' => 'admin.variant_duplicate'];
@@ -159,21 +175,30 @@ class ProductManager
 
             $this->variants->lock(array_keys($existing));
 
-            foreach ($rows as $position => $row) {
+            $names = $this->colorNames($existing, $rows);
+            $renamed = [];
+
+            foreach (array_values($rows) as $position => $row) {
                 $id = (int) ($row['id'] ?? 0);
                 $variant = $existing[$id] ?? new ProductVariant();
-                $color = $this->text($row['colorName'] ?? null);
+                $hex = ColorNamer::normalize($row['colorHex'] ?? null);
+                $color = $hex === null ? null : $names[$hex];
+
+                if ($variant->getColorName() !== null) {
+                    $renamed[$variant->getColorName()] ??= $color;
+                }
 
                 $variant
                     ->setSize($this->text($row['size'] ?? null))
                     ->setColorName($color)
-                    ->setColorHex($color === null ? null : (string) $row['colorHex'])
+                    ->setColorHex($hex)
                     ->setSku($this->text($row['sku'] ?? null))
                     ->setPrice(($row['price'] ?? null) === null ? null : $this->formatter->toMinor($row['price']))
-                    ->setWeight($product->isPhysical() ? $this->integer($row['weight'] ?? null) : null)
+                    ->setWeight($product->isPhysical() ? WeightHelper::toGrams($row['weight'] ?? null) : null)
                     ->setStock($this->stock($variant, $row))
                     ->setEnabled((bool) $row['enabled'])
                     ->setPosition($position);
+                $this->discounts->apply($variant, $row);
 
                 if (isset($existing[$id])) {
                     unset($existing[$id]);
@@ -184,6 +209,12 @@ class ProductManager
 
             foreach ($existing as $variant) {
                 $product->removeVariant($variant);
+            }
+
+            foreach ($product->getPhotos() as $photo) {
+                if ($photo->getColorName() !== null && !in_array($photo->getColorName(), $names, true)) {
+                    $photo->setColorName($renamed[$photo->getColorName()] ?? null);
+                }
             }
 
             $this->products->save($product, true);
@@ -204,6 +235,27 @@ class ProductManager
         $this->photos->forget($paths);
     }
 
+    private function colorNames(array $variants, array $rows): array
+    {
+        $colors = array_filter(array_map(static fn (array $row): ?string => ColorNamer::normalize($row['colorHex'] ?? null), $rows));
+        $names = [];
+
+        foreach ($variants as $variant) {
+            $hex = ColorNamer::normalize($variant->getColorHex());
+            $name = $variant->getColorName();
+
+            if ($name !== null && in_array($hex, $colors, true) && !isset($names[$hex]) && !in_array($name, $names, true)) {
+                $names[$hex] = $name;
+            }
+        }
+
+        foreach ($colors as $hex) {
+            $names[$hex] ??= $this->colors->name($hex, $names);
+        }
+
+        return $names;
+    }
+
     private function stock(ProductVariant $variant, array $row): ?int
     {
         $stock = $this->integer($row['stock'] ?? null);
@@ -219,11 +271,16 @@ class ProductManager
 
     private function validate(array $data): array
     {
+        return [...$this->parcelErrors($data), ...$this->discounts->errors($data)];
+    }
+
+    private function parcelErrors(array $data): array
+    {
         if ($data['type'] !== ProductType::Physical->value) {
             return [];
         }
 
-        if ($this->integer($data['weight'] ?? null) === null) {
+        if (($data['weight'] ?? null) === null || $data['weight'] === '') {
             return ['weight' => 'admin.product_weight_required'];
         }
 
@@ -254,13 +311,14 @@ class ProductManager
             ->setType($type)
             ->setCategory($category === null ? null : $this->categories->find($category))
             ->setPrice($this->formatter->toMinor($data['price']))
-            ->setWeight($physical ? $this->integer($data['weight']) : null)
+            ->setWeight($physical ? WeightHelper::toGrams($data['weight']) : null)
             ->setLength($physical ? $this->millimeters($data['length'] ?? null) : null)
             ->setWidth($physical ? $this->millimeters($data['width'] ?? null) : null)
             ->setHeight($physical ? $this->millimeters($data['height'] ?? null) : null)
             ->setMaxPerOrder($this->integer($data['maxPerOrder'] ?? null))
             ->setFeatured((bool) $data['featured'])
             ->setEnabled((bool) $data['enabled']);
+        $this->discounts->apply($product, $data);
     }
 
     private function millimeters(mixed $value): ?int

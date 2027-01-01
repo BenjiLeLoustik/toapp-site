@@ -83,7 +83,7 @@ class AdminBaseController extends AbstractController
         }
 
         foreach ($errors as $field => $message) {
-            $form->get($field)->addError(new FormError($message));
+            array_reduce(explode('.', $field), static fn (FormInterface $target, string $name): FormInterface => $target->get($name), $form)->addError(new FormError($message));
         }
 
         return $errors === [];

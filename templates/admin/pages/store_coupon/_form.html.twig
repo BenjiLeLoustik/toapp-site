@@ -1,0 +1,39 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+
+{% set resource = 'store_coupon' %}
+{% set back = path('admin_store_coupon_index') %}
+
+{% block form %}
+    <section class="admin-card" aria-labelledby="coupon-discount-title">
+        <h2 id="coupon-discount-title" class="admin-card__title">{{ 'store_coupon.form.discount'|trans({}, 'admin_messages') }}</h2>
+        {{ field.row(view.code) }}
+        <div class="pack-form">
+            {{ field.row(view.type) }}
+            <div data-condition="{{ view.type.vars.full_name }}" data-condition-value="percent amount">{{ field.row(view.discountValue) }}</div>
+        </div>
+        {{ field.row(view.enabled) }}
+    </section>
+
+    <section class="admin-card" aria-labelledby="coupon-scope-title">
+        <h2 id="coupon-scope-title" class="admin-card__title">{{ 'store_coupon.form.articles'|trans({}, 'admin_messages') }}</h2>
+        {{ field.row(view.scope) }}
+        <div class="store-coupon-targets" data-condition="{{ view.scope.vars.full_name }}" data-condition-value="selection">
+            {{ field.row(view.targets, 'store_coupon.form.targets_search'|trans({}, 'admin_messages')) }}
+            <p class="admin-note">{{ icon('info') }}{{ 'store_coupon.form.targets_help'|trans({}, 'admin_messages') }}</p>
+        </div>
+        {{ field.row(view.combinable) }}
+    </section>
+
+    <section class="admin-card" aria-labelledby="coupon-limits-title">
+        <h2 id="coupon-limits-title" class="admin-card__title">{{ 'store_coupon.form.limits'|trans({}, 'admin_messages') }}</h2>
+        {{ field.row(view.minimumAmount) }}
+        <div class="pack-form">
+            {{ field.row(view.startsAt) }}
+            {{ field.row(view.expiresAt) }}
+            {{ field.row(view.maxUses) }}
+            {{ field.row(view.maxPerUser) }}
+        </div>
+    </section>
+{% endblock %}

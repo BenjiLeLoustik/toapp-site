@@ -1,0 +1,62 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'store_coupon' %}
+{% set create = 'admin_store_coupon_create' %}
+{% set columns = ['coupon', 'articles', 'uses', 'validity', 'status', 'enabled'] %}
+{% set searching = query or type or state %}
+
+{% block filters %}
+    <dl class="admin-wallet-stats">
+        {{ ui.stat('ticket', 'store_coupon.index.uses'|trans({}, 'admin_messages'), summary.uses, null) }}
+        {{ ui.stat('tag', 'store_coupon.index.given'|trans({}, 'admin_messages'), summary.amount|tiko, null) }}
+    </dl>
+
+    {% set type_choices = [{value: '', label: 'store_coupon.index.all_types'|trans({}, 'admin_messages')}] %}
+    {% for item in types %}{% set type_choices = type_choices|merge([{value: item.value, label: item|trans_enum}]) %}{% endfor %}
+    {% set state_choices = [{value: '', label: 'list.all_statuses'|trans({}, 'admin_messages')}] %}
+    {% for item in states %}{% set state_choices = state_choices|merge([{value: item.value, label: item|trans_enum}]) %}{% endfor %}
+
+    {{ ui.search(query, 'store_coupon.index.search'|trans({}, 'admin_messages'), {}, [
+        {name: 'type', value: type, label: 'store_coupon.form.type'|trans({}, 'admin_messages'), choices: type_choices},
+        {name: 'state', value: state, label: 'columns.status'|trans({}, 'admin_messages'), choices: state_choices},
+    ]) }}
+{% endblock %}
+
+{% block rows %}
+    {% for row in rows %}
+        {% set coupon = row.coupon %}
+        {% set url = path('admin_store_coupon_edit', {id: coupon.id}) %}
+        {% set discount = coupon.type.value == 'percent' ? '−' ~ coupon.discountValue ~ ' %' : (coupon.type.value == 'amount' ? '−' ~ coupon.discountValue|tiko : coupon.type|trans_enum) %}
+        {% set names = (coupon.targets ?? [])|map(target => targets[target] ?? null)|filter(name => name) %}
+
+        <tr>
+            <td>{{ ui.thumb(null, 'ticket', coupon.code, discount, url) }}</td>
+            <td data-label="{{ 'columns.articles'|trans({}, 'admin_messages') }}">
+                <div class="purchase-state">
+                    {% if coupon.targets is null %}{{ 'store_coupon.scopes.all'|trans({}, 'admin_messages') }}{% elseif names is empty %}—{% else %}{{ names|slice(0, 2)|join(', ') }}{% if names|length > 2 %} +{{ names|length - 2 }}{% endif %}{% endif %}
+                    {% if coupon.minimumAmount %}<small>{{ 'store_coupon.index.minimum'|trans({amount: coupon.minimumAmount|tiko}, 'admin_messages') }}</small>{% endif %}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.uses'|trans({}, 'admin_messages') }}">{{ row.uses }}{% if coupon.maxUses %} / {{ coupon.maxUses }}{% endif %}</td>
+            <td data-label="{{ 'columns.validity'|trans({}, 'admin_messages') }}">
+                <div class="purchase-state">
+                    {% if coupon.startsAt %}<span>{{ 'store_coupon.index.from'|trans({date: coupon.startsAt|format_date}, 'admin_messages') }}</span>{% endif %}
+                    {% if coupon.expiresAt %}<span>{{ 'store_coupon.index.until'|trans({date: coupon.expiresAt|format_date}, 'admin_messages') }}</span>{% endif %}
+                    {% if not coupon.startsAt and not coupon.expiresAt %}{{ 'store_coupon.index.unlimited'|trans({}, 'admin_messages') }}{% endif %}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.badge(row.state|trans_enum, row.state.tone) }}</td>
+            <td data-label="{{ 'columns.enabled'|trans({}, 'admin_messages') }}">{{ ui.toggle(path('admin_store_coupon_toggle', {id: coupon.id}), coupon.enabled, coupon.code) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(url) }}
+                    {{ ui.remove('delete-' ~ coupon.id, path('admin_store_coupon_delete', {id: coupon.id}), 'store_coupon.delete.title'|trans({}, 'admin_messages'), 'store_coupon.delete.text'|trans({code: coupon.code}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_store_coupon_index', page, {q: query, type: type, state: state}) }}{% endblock %}

@@ -74,7 +74,7 @@
                 <section class="admin-card" aria-labelledby="order-items-title">
                     <h2 id="order-items-title" class="admin-card__title">{{ 'store_order.show.items'|trans({}, 'admin_messages') }}</h2>
                     {{ store.lines(order) }}
-                    {{ store.totals(order.itemsTotal, order.shippingPrice, order.total, order.hasPhysical) }}
+                    {{ store.totals(order.itemsTotal, order.shippingPrice, order.total, order.hasPhysical, order.discount, order.couponCode) }}
                 </section>
 
                 {% if order.hasPhysical %}

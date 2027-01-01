@@ -44,7 +44,7 @@ class StoreOrderRepository extends AbstractRepository
                 'SELECT DISTINCT `order_id` FROM `store_order_item` WHERE `name` LIKE :name OR `sku` LIKE :sku',
                 ['name' => $like, 'sku' => $like],
             );
-            $fields = 'o.reference LIKE :query OR o.trackingNumber LIKE :query OR o.id IN (:orders)';
+            $fields = 'o.reference LIKE :query OR o.couponCode LIKE :query OR o.trackingNumber LIKE :query OR o.id IN (:orders)';
 
             if ($user === null) {
                 $fields .= " OR u.email LIKE :query OR CONCAT(u.firstName, ' ', u.lastName) LIKE :query OR CONCAT(o.firstName, ' ', o.lastName) LIKE :query OR o.cityName LIKE :query";
@@ -70,7 +70,7 @@ class StoreOrderRepository extends AbstractRepository
     public function summary(): array
     {
         $rows = $this->orm->getConnection()->fetchAllAssociative(
-            'SELECT `status`, COUNT(*) AS total, SUM(`items_total` + `shipping_price`) AS amount FROM `store_order` GROUP BY `status`',
+            'SELECT `status`, COUNT(*) AS total, SUM(`items_total` - `discount` + `shipping_price`) AS amount FROM `store_order` GROUP BY `status`',
         );
         $counts = array_map('intval', array_column($rows, 'total', 'status'));
         $amounts = array_map('intval', array_column($rows, 'amount', 'status'));

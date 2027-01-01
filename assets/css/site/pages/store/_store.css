@@ -71,6 +71,14 @@
         @apply bg-primary text-primary-foreground;
     }
 
+    .store-card__tag--out {
+        @apply text-danger;
+    }
+
+    .store-card__tag--discount {
+        @apply bg-danger text-white;
+    }
+
     .store-card__body {
         @apply flex flex-1 flex-col gap-1.5 p-4 sm:p-5;
     }
@@ -97,6 +105,10 @@
 
     .store-price__from {
         @apply font-sans text-xs font-normal text-muted;
+    }
+
+    .store-price__original {
+        @apply font-sans text-sm font-normal tabular-nums text-muted line-through;
     }
 
     .store-swatches {
@@ -193,7 +205,43 @@
     }
 
     .store-product__price {
-        @apply font-heading text-3xl font-bold tabular-nums text-primary;
+        @apply flex flex-wrap items-center gap-x-3 gap-y-1 font-heading text-3xl font-bold tabular-nums text-primary;
+    }
+
+    .store-product__discount {
+        @apply flex items-center gap-3;
+
+        &[hidden] {
+            @apply hidden;
+        }
+
+        & .store-price__original {
+            @apply text-lg;
+        }
+    }
+
+    .store-product__rate {
+        @apply rounded-full bg-danger/10 px-3 py-1.5 font-sans text-sm leading-none font-semibold text-danger;
+    }
+
+    .store-coupon {
+        @apply flex flex-wrap items-center gap-2;
+
+        & .input {
+            @apply min-w-0 flex-1;
+        }
+
+        & .field__error {
+            @apply w-full;
+        }
+    }
+
+    .store-coupon__applied {
+        @apply me-auto flex min-w-0 items-center gap-2 font-semibold wrap-anywhere text-foreground;
+
+        & .lucide {
+            @apply size-5 shrink-0 text-primary;
+        }
     }
 
     .store-buy {
@@ -247,6 +295,10 @@
 
     .store-stock {
         @apply flex items-center gap-2 text-sm font-semibold text-success before:size-2 before:rounded-full before:bg-current before:content-[''];
+    }
+
+    .store-stock--low {
+        @apply text-warning before:bg-orange-500;
     }
 
     .store-stock--out {
@@ -379,6 +431,10 @@
         & dd {
             @apply text-end font-semibold wrap-anywhere tabular-nums text-foreground;
         }
+    }
+
+    .store-totals__discount dd {
+        @apply text-success;
     }
 
     .store-totals__total {

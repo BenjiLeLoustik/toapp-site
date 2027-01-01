@@ -1,4 +1,5 @@
 {% import 'admin/components/_field.html.twig' as field %}
+{% import 'admin/pages/store_product/_variant.html.twig' as variant_ui %}
 
 <section class="admin-card" aria-labelledby="product-sale-title">
     <h2 id="product-sale-title" class="admin-card__title">{{ 'store_product.form.sale'|trans({}, 'admin_messages') }}</h2>
@@ -11,6 +12,14 @@
     </div>
     {{ field.row(view.featured) }}
     {{ field.row(view.enabled) }}
+</section>
+
+<section class="admin-card" aria-labelledby="product-discount-title">
+    <div>
+        <h2 id="product-discount-title" class="admin-card__title">{{ 'store_product.discount.title'|trans({}, 'admin_messages') }}</h2>
+        <p class="admin-head__lead">{{ 'store_product.discount.lead'|trans({}, 'admin_messages') }}</p>
+    </div>
+    {{ variant_ui.discount(view) }}
 </section>
 
 <section class="admin-card" aria-labelledby="product-parcel-title" data-condition="{{ view.type.vars.full_name }}" data-condition-value="physical">

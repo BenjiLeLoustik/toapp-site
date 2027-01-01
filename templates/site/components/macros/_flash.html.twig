@@ -1,8 +1,9 @@
 {% macro messages(success, danger, domain = null) %}
     {% for message in success %}
+        {% set text = message|trans({}, domain) %}
         <div class="alert alert--success" role="status">
             {{ icon('circle-check') }}
-            <p>{{ message|trans({}, domain) }}</p>
+            <p>{{ text == message ? message|trans({}, domain == 'admin_messages' ? 'messages' : 'admin_messages') : text }}</p>
         </div>
     {% endfor %}
 

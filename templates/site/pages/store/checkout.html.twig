@@ -57,7 +57,7 @@
                                 <div class="store-line__body">
                                     <strong class="store-line__name">{{ line.product.name }}</strong>
                                     {% if line.variant.label %}<span>{{ line.variant.label }}</span>{% endif %}
-                                    <span>{{ line.quantity }} × <bdi>{{ line.price|tiko }}</bdi></span>
+                                    <span>{{ line.quantity }} × <bdi>{{ line.price|tiko }}</bdi>{% if line.original %} {{ store_ui.original(line.original) }}{% endif %}</span>
                                 </div>
                                 <strong class="store-line__total"><bdi>{{ line.total|tiko }}</bdi></strong>
                             </li>
@@ -69,7 +69,8 @@
 
             <aside class="store-panel store-summary">
                 <h2 class="store-panel__title">{{ 'store.checkout.summary'|trans }}</h2>
-                {{ store_ui.totals(cart.total, quote ? quote.price : null, total, cart.physical) }}
+                {{ store.coupon(coupon, csrfId, 'checkout') }}
+                {{ store_ui.totals(cart.total, quote ? quote.price : null, total, cart.physical, coupon.discount, coupon.code) }}
                 {{ store.wallet(balance, total) }}
 
                 <form class="store-summary__form" method="post" action="{{ path('store_checkout') }}">

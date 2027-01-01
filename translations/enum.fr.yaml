@@ -111,3 +111,19 @@ expense_recurrence:
     once: Une seule fois
     monthly: Tous les mois
     yearly: Tous les ans
+
+store_discount_type:
+    percent: Pourcentage
+    amount: Montant en Tikos
+
+store_coupon_type:
+    percent: Pourcentage
+    amount: Montant en Tikos
+    shipping: Livraison offerte
+
+store_coupon_state:
+    active: Actif
+    scheduled: Programmé
+    expired: Expiré
+    exhausted: Épuisé
+    disabled: Désactivé

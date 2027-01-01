@@ -31,6 +31,7 @@ use App\Entity\ProviderCategory;
 use App\Entity\ProviderReview;
 use App\Entity\ServiceRequest;
 use App\Entity\ShippingZone;
+use App\Entity\StoreCoupon;
 use App\Entity\StoreOrder;
 use App\Entity\TikoPack;
 use App\Entity\TikoWithdrawal;
@@ -92,6 +93,7 @@ class ActivitySubject
             AdminPermission::Expenses => Expense::class,
             AdminPermission::StoreOrders => StoreOrder::class,
             AdminPermission::StoreProducts => Product::class,
+            AdminPermission::StoreCoupons => StoreCoupon::class,
             AdminPermission::StoreCategories => ProductCategory::class,
             AdminPermission::StoreZones => ShippingZone::class,
             AdminPermission::TikoPacks => TikoPack::class,
@@ -139,7 +141,7 @@ class ActivitySubject
             $entity instanceof City, $entity instanceof WebsiteSocialLink, $entity instanceof WebsiteIcon => $entity->getName(),
             $entity instanceof WebsiteCountry => $entity->getName($this->locales->source()),
             $entity instanceof WebsiteLocale => $entity->getNativeName(),
-            $entity instanceof WebsiteCurrency => $entity->getCode(),
+            $entity instanceof WebsiteCurrency, $entity instanceof StoreCoupon => $entity->getCode(),
             $entity instanceof TikoPack => MoneyHelper::fromMinor($entity->getTikos(), TikoFormatter::DECIMALS) . ' ' . TikoFormatter::SYMBOL,
             $entity instanceof BoostOffer => MoneyHelper::fromMinor($entity->getPrice(), TikoFormatter::DECIMALS) . ' ' . TikoFormatter::SYMBOL,
             default => null,

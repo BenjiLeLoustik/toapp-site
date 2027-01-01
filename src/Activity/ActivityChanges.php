@@ -11,6 +11,7 @@ use App\Entity\ProductVariant;
 use App\Entity\ShippingRate;
 use App\Entity\ShippingZone;
 use App\Entity\ShopSettings;
+use App\Entity\StoreCoupon;
 use App\Entity\TikoPack;
 use App\Entity\User;
 use App\Helper\MoneyHelper;
@@ -31,7 +32,7 @@ class ActivityChanges
 
     private const VALUELESS_FIELDS = [
         'password', 'totpSecret', 'backupCodes', 'content', 'message', 'bio', 'periods', 'hours', 'replyMessage', 'preferences',
-        'coverPath', 'imagePath', 'avatarPath', 'bannerPath', 'logoPath', 'faviconPath', 'proofPath', 'svg', 'digitalContent', 'firstName', 'lastName', 'address', 'addressExtra', 'phone',
+        'coverPath', 'imagePath', 'avatarPath', 'bannerPath', 'logoPath', 'faviconPath', 'proofPath', 'svg', 'discountValue', 'targets', 'digitalContent', 'firstName', 'lastName', 'address', 'addressExtra', 'phone',
     ];
 
     private const AMOUNTS = [
@@ -43,6 +44,7 @@ class ActivityChanges
         ProductVariant::class => ['price'],
         ShippingRate::class => ['price'],
         ShippingZone::class => ['freeFrom'],
+        StoreCoupon::class => ['minimumAmount'],
     ];
 
     private const USER_FIELDS = ['adminRole', 'blockedAt'];

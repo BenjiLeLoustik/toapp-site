@@ -13,7 +13,7 @@ class ShippingRateForm extends AbstractAdminForm
 
     public function buildForm(FormBuilder $builder, array $options): void
     {
-        $this->whole($builder, 'maxWeight', 'store_zone.form.maxWeight', 1, 1000000, null, true);
+        $this->kilograms($builder, 'maxWeight', 'store_zone.form.maxWeight', 1000, null, true);
         $this->amount($builder, 'price', 'store_zone.form.price');
     }
 

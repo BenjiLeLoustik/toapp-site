@@ -32,6 +32,7 @@ import RoleForm from '@core/admin/RoleForm';
 import PhoneInput from '@core/admin/PhoneInput';
 import EmailInput from '@core/admin/EmailInput';
 import ColorField from '@core/admin/ColorField';
+import ColorCode from '@core/admin/ColorCode';
 import TikoPackForm from '@core/admin/TikoPackForm';
 import TaskBoard from '@core/admin/TaskBoard';
 import CookieConsent from '@core/website/CookieConsent';
@@ -84,6 +85,7 @@ const COMPONENTS = [
     PhoneInput,
     EmailInput,
     ColorField,
+    ColorCode,
     TikoPackForm,
     TaskBoard,
     CookieConsent,

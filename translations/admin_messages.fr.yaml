@@ -1,6 +1,7 @@
 title: Administration
 
 menu:
+    store_coupons: Coupons
     expenses: Dépenses
     label: Menu d’administration
     dashboard: Tableau de bord
@@ -122,6 +123,10 @@ state:
     no: "Non"
 
 columns:
+    coupon: Coupon
+    uses: Utilisations
+    validity: Validité
+    enabled: Activé
     expense: Dépense
     recurrence: Répétition
     store_category: Rayon
@@ -996,6 +1001,16 @@ activity:
         manager: Gérant
         employee: Salarié
     fields:
+        discountValue: Valeur de la réduction
+        discountStartsAt: Début de la réduction
+        discountEndsAt: Fin de la réduction
+        ownDiscount: Réduction propre à la déclinaison
+        targets: Articles concernés
+        minimumAmount: Montant minimum
+        expiresAt: Fin
+        maxUses: Utilisations maximum
+        maxPerUser: Utilisations par membre
+        combinable: Cumul avec les réductions
         vatRate: TVA (%)
         taxRate: Impôts et cotisations (%)
         recurrence: Répétition
@@ -1421,6 +1436,7 @@ role:
         gray: Gris
         custom: Personnalisé
     access:
+        store_coupons: Créer, modifier et supprimer les coupons de réduction de la boutique.
         expenses: Ajouter, modifier et supprimer les dépenses du site.
         events: Voir, modifier, annuler et supprimer les évènements.
         establishments: Vérifier les demandes de pages professionnelles, les valider, les refuser ou les suspendre.
@@ -2690,6 +2706,19 @@ store_category:
         text: "« {name} » et ses traductions seront supprimés définitivement. Ses articles restent en vente, sans rayon."
 
 store_product:
+    discount:
+        title: Réduction
+        lead: Elle s’applique à toutes les déclinaisons. Chacune peut aussi avoir la sienne dans l’onglet Déclinaisons.
+        type: Type de réduction
+        types:
+            product: Comme l’article
+            none: Aucune réduction
+            percent: Pourcentage
+            amount: Montant en Tikos
+        value: Valeur
+        starts_at: Début (facultatif)
+        ends_at: Fin (facultatif)
+        add_code: Créer un code pour cette déclinaison
     created: L’article est créé. Ajoutez maintenant ses tailles et ses couleurs, puis ses photos.
     saved: L’article est enregistré.
     deleted: L’article est supprimé.
@@ -2740,7 +2769,7 @@ store_product:
         maxPerOrder_help: Laissez vide pour ne pas fixer de limite particulière.
         stock: Stock de départ
         stock_help: Laissez vide pour un stock illimité.
-        weight: Poids en grammes
+        weight: Poids en kg
         weight_help: Emballage compris. Il sert à calculer le prix de la livraison.
         length: Longueur en cm
         width: Largeur en cm
@@ -2753,17 +2782,16 @@ store_product:
     variants:
         title: Déclinaisons
         lead: "Une déclinaison par combinaison de taille et de couleur, avec son propre stock. Sans prix, elle coûte {price}."
-        help: Laissez la taille et la couleur vides si l’article n’existe qu’en une version. Un stock vide est illimité, et un poids vide reprend celui de l’article.
+        help: Laissez la taille et la couleur vides si l’article n’existe qu’en une version. Un stock vide est illimité, et un poids vide reprend celui de l’article. Le nom de la couleur affiché aux membres est trouvé automatiquement à partir du code.
         item: Déclinaison
         add: Ajouter une déclinaison
         remove: Retirer cette déclinaison
         saved: Les déclinaisons sont enregistrées.
-        color: Couleur
-        hex: Teinte
+        color: Couleur (code hexadécimal)
         size: Taille
         stock: Stock
         price: Prix en Tikos
-        weight: Poids en grammes
+        weight: Poids en kg
         sku: Référence interne
         enabled: En vente
     photos:
@@ -2811,7 +2839,7 @@ store_zone:
         rates_help: Le premier tarif dont le poids suffit est utilisé. Au-delà du plus grand poids, la commande est refusée.
         rate_add: Ajouter un tarif
         rate_remove: Retirer ce tarif
-        maxWeight: Jusqu’à (en grammes)
+        maxWeight: Jusqu’à (en kg)
         price: Prix en Tikos
         options: Options
         freeFrom: Livraison offerte dès (en Tikos)
@@ -2928,3 +2956,61 @@ expense:
     delete:
         title: Supprimer la dépense
         text: "« {name} » sera supprimée, et tous ses paiements seront retirés des calculs. Pour arrêter une dépense répétée, indiquez plutôt une date de fin." 
+
+store_coupon:
+    created: Le coupon est créé.
+    saved: Le coupon est enregistré.
+    deleted: Le coupon est supprimé.
+    types:
+        percent: Pourcentage
+        amount: Montant en Tikos
+        shipping: Livraison offerte
+    scopes:
+        all: Toute la boutique
+        selection: Certains articles ou déclinaisons
+    index:
+        title: Coupons de réduction
+        lead: Les codes que les membres saisissent dans leur panier. Un seul code par commande.
+        create: Ajouter un coupon
+        search: Rechercher un code
+        empty: Aucun coupon pour le moment.
+        uses: Commandes avec un coupon
+        given: Réductions accordées
+        all_types: Tous les types
+        minimum: "Dès {amount} d’articles"
+        from: "Dès le {date}"
+        until: "Jusqu’au {date}"
+        unlimited: Sans limite de date
+    create:
+        title: Nouveau coupon
+        submit: Créer le coupon
+    delete:
+        title: Supprimer le coupon
+        text: "Le code « {code} » ne fonctionnera plus. Les commandes déjà passées ne changent pas."
+    form:
+        discount: Réduction
+        code: Code
+        code_help: Lettres sans accent, chiffres et tirets, par exemple ETE20.
+        type: Type de réduction
+        discountValue: Valeur
+        discountValue_help: Un nombre entier pour un pourcentage, ou un montant en Tikos retiré du total des articles.
+        enabled: Coupon actif
+        enabled_help: Sinon, le code est refusé.
+        articles: Articles concernés
+        scope: Où le code fonctionne
+        targets: Articles et déclinaisons
+        targets_search: Rechercher un article
+        targets_help: Le nom d’un article seul comprend toutes ses déclinaisons, même celles ajoutées plus tard.
+        combinable: Valable sur les articles déjà en réduction
+        combinable_help: Sinon, ces articles sont ignorés dans le calcul.
+        limits: Conditions
+        minimumAmount: Montant minimum d’articles en Tikos
+        minimumAmount_help: Laissez vide pour ne pas fixer de minimum.
+        startsAt: Début
+        startsAt_help: Laissez vide pour commencer tout de suite.
+        expiresAt: Fin
+        expiresAt_help: Dernier jour compris. Laissez vide pour ne pas fixer de fin.
+        maxUses: Utilisations au total
+        maxUses_help: Laissez vide pour ne pas limiter.
+        maxPerUser: Utilisations par membre
+        maxPerUser_help: Laissez vide pour ne pas limiter.

@@ -15,6 +15,7 @@ use App\Repository\WalletRepository;
 use App\Shared\Exception\AppException;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\NotFoundException;
+use App\Store\Coupon\StoreCouponManager;
 use App\Store\Enum\StoreOrderStatus;
 use App\Wallet\Enum\WalletTransactionType;
 use App\Wallet\WalletManager;
@@ -50,6 +51,7 @@ class StoreOrderManager
         private ShippingAddressManager $addresses,
         private ShippingCalculator $shipping,
         private StoreSettings $settings,
+        private StoreCouponManager $coupons,
         private NotificationManager $notifications,
     ) {
     }
@@ -64,9 +66,10 @@ class StoreOrderManager
         return $this->orders->findOneBy(['reference' => $reference, 'user' => $user]) ?? throw new NotFoundException('store.order_not_found');
     }
 
-    public function summary(User $user): array
+    public function summary(User $user, ?string $code = null): array
     {
         $cart = $this->cart->view($user);
+        $coupon = $this->coupons->evaluate($code, $user, $cart);
         $address = $this->addresses->get($user);
         $quote = null;
         $error = null;
@@ -79,19 +82,25 @@ class StoreOrderManager
             }
         }
 
+        if ($quote !== null && $coupon['shipping']) {
+            $quote = [...$quote, 'price' => 0, 'missing' => 0];
+        }
+
         return [
             'cart' => $cart,
+            'coupon' => $coupon,
             'address' => $address,
             'quote' => $quote,
             'error' => $error,
-            'total' => $cart['total'] + ($quote['price'] ?? 0),
+            'total' => $cart['total'] - $coupon['discount'] + ($quote['price'] ?? 0),
         ];
     }
 
-    public function place(User $user, int $expectedTotal, string $comment): StoreOrder
+    public function place(User $user, int $expectedTotal, string $comment, ?string $code = null): StoreOrder
     {
-        $order = $this->entityManager->transactional(function () use ($user, $expectedTotal, $comment): StoreOrder {
+        $order = $this->entityManager->transactional(function () use ($user, $expectedTotal, $comment, $code): StoreOrder {
             $this->walletLocks->lockUser($user);
+            $this->coupons->lock($code);
 
             if (!$this->settings->isVisible()) {
                 throw new BadRequestException('store.closed');
@@ -105,7 +114,7 @@ class StoreOrderManager
                 $this->entityManager->refresh($item->getVariant()->getProduct());
             }
 
-            $summary = $this->summary($user);
+            $summary = $this->summary($user, $code);
             $cart = $summary['cart'];
 
             if ($cart['lines'] === []) {
@@ -124,6 +133,10 @@ class StoreOrderManager
                 throw new BadRequestException('store.address_missing');
             }
 
+            if ($summary['coupon']['error'] !== null) {
+                throw $summary['coupon']['error'];
+            }
+
             if ($summary['total'] !== $expectedTotal) {
                 throw new BadRequestException('store.price_changed');
             }
@@ -132,6 +145,10 @@ class StoreOrderManager
 
             foreach ($cart['lines'] as $line) {
                 $order->addItem(new StoreOrderItem($line['variant'], $line['quantity']));
+            }
+
+            if ($summary['coupon']['coupon'] !== null) {
+                $order->applyCoupon($summary['coupon']['coupon'], $summary['coupon']['discount']);
             }
 
             if ($cart['physical']) {

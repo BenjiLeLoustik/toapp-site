@@ -6,6 +6,7 @@ namespace App\Store;
 
 use App\Entity\ShippingRate;
 use App\Entity\ShippingZone;
+use App\Helper\WeightHelper;
 use App\Repository\ShippingZoneRepository;
 use App\Shared\Exception\NotFoundException;
 use App\Shared\Ordering\PositionSorter;
@@ -37,7 +38,7 @@ class ShippingZoneManager
         $rates = [];
 
         foreach ($zone->getRates() as $rate) {
-            $rates[] = ['maxWeight' => $rate->getMaxWeight(), 'price' => $rate->getPrice() / self::TIKO];
+            $rates[] = ['maxWeight' => WeightHelper::toKilograms($rate->getMaxWeight()), 'price' => $rate->getPrice() / self::TIKO];
         }
 
         return [
@@ -57,7 +58,7 @@ class ShippingZoneManager
         $prices = [];
 
         foreach ((array) ($data['rates'] ?? []) as $row) {
-            $weight = (int) $row['maxWeight'];
+            $weight = (int) WeightHelper::toGrams($row['maxWeight']);
 
             if (isset($prices[$weight])) {
                 return ['rates' => 'admin.rate_duplicate'];

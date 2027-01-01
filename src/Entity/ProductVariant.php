@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Entity\Trait\DiscountTrait;
 use App\Entity\Trait\EnabledTrait;
 use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\PositionTrait;
@@ -16,6 +17,7 @@ class ProductVariant
     use IdTrait;
     use PositionTrait;
     use EnabledTrait;
+    use DiscountTrait;
 
     #[ORM\ManyToOne(Product::class, inversedBy: 'variants', nullable: false, onDelete: 'CASCADE')]
     private ?Product $product = null;
@@ -40,6 +42,9 @@ class ProductVariant
 
     #[ORM\Column(nullable: true)]
     private ?int $stock = null;
+
+    #[ORM\Column]
+    private bool $ownDiscount = false;
 
     public function getProduct(): ?Product
     {
@@ -137,9 +142,38 @@ class ProductVariant
         return $this;
     }
 
-    public function getFinalPrice(): int
+    public function hasOwnDiscount(): bool
+    {
+        return $this->ownDiscount;
+    }
+
+    public function setOwnDiscount(bool $ownDiscount): static
+    {
+        $this->ownDiscount = $ownDiscount;
+
+        return $this;
+    }
+
+    public function getBasePrice(): int
     {
         return $this->price ?? $this->product->getPrice();
+    }
+
+    public function getFinalPrice(): int
+    {
+        $price = $this->getBasePrice();
+
+        return $price - ($this->ownDiscount ? $this->reductionOn($price) : $this->product->reductionOn($price));
+    }
+
+    public function isDiscounted(): bool
+    {
+        return $this->getFinalPrice() < $this->getBasePrice();
+    }
+
+    public function getDiscountRate(): int
+    {
+        return $this->isDiscounted() ? max(1, (int) floor(100 - $this->getFinalPrice() * 100 / $this->getBasePrice())) : 0;
     }
 
     public function getFinalWeight(): int

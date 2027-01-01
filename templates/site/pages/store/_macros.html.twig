@@ -4,6 +4,30 @@
     {%- else -%}
         <bdi>{{ product.minimumPrice|tiko }}</bdi>
     {%- endif -%}
+    {%- set cheapest = product.cheapestVariant -%}
+    {%- if cheapest and cheapest.discounted %} {{ _self.original(cheapest.basePrice) }}{% endif -%}
+{% endmacro %}
+
+{% macro original(amount) %}
+    {%- import 'shared/components/macros/_store.html.twig' as store_ui -%}
+    {{- store_ui.original(amount) -}}
+{% endmacro %}
+
+{% macro coupon(coupon, csrfId, back) %}
+    <form class="store-coupon" method="post" action="{{ path('store_coupon') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+        <input type="hidden" name="back" value="{{ back }}">
+        {% if coupon.code %}
+            <input type="hidden" name="code" value="">
+            <p class="store-coupon__applied">{{ icon('ticket') }}<bdi>{{ coupon.code }}</bdi></p>
+            <button type="submit" class="btn btn--ghost btn--sm">{{ 'store.coupon.remove'|trans }}</button>
+        {% else %}
+            <label class="sr-only" for="store-coupon-code">{{ 'store.coupon.label'|trans }}</label>
+            <input id="store-coupon-code" class="input" type="text" name="code" maxlength="30" placeholder="{{ 'store.coupon.label'|trans }}" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+            <button type="submit" class="btn btn--secondary">{{ 'store.coupon.apply'|trans }}</button>
+            {% if coupon.error %}<p class="field__error" role="alert">{{ coupon.error }}</p>{% endif %}
+        {% endif %}
+    </form>
 {% endmacro %}
 
 {% macro card(product) %}
@@ -15,7 +39,9 @@
         <div class="store-card__media">
             {% if cover %}<img src="{{ image(cover, 'medium') }}" alt="" loading="lazy">{% else %}{{ icon(product.type.icon) }}{% endif %}
             {% if not available %}
-                <span class="store-card__tag">{{ 'store.product.out'|trans }}</span>
+                <span class="store-card__tag store-card__tag--out">{{ 'store.product.out'|trans }}</span>
+            {% elseif product.discountRate > 0 %}
+                <span class="store-card__tag store-card__tag--discount">−{{ product.discountRate }} %</span>
             {% elseif product.featured %}
                 <span class="store-card__tag store-card__tag--featured">{{ 'store.product.featured'|trans }}</span>
             {% endif %}

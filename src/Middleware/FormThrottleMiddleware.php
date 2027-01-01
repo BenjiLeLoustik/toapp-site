@@ -38,6 +38,7 @@ class FormThrottleMiddleware implements MiddlewareInterface
         'service_request_create' => ['service_request', false],
         'service_request_message' => ['service_request_message', false],
         'service_request_offer' => ['service_request_message', false],
+        'store_coupon' => ['promo_code', false],
         'wallet_buy' => ['shop', false],
         'wallet_withdraw' => ['withdrawal', false],
         'wallet_payout_start' => ['withdrawal', false],

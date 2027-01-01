@@ -21,7 +21,7 @@
         {{ form_errors(view.variants) }}
 
         <div class="event-form__options" data-collection-list>
-            {% for variant in view.variants %}{{ variant_ui.card(variant, product.physical) }}{% endfor %}
+            {% for variant in view.variants %}{{ variant_ui.card(variant, product.physical, false, coupons[variant.id.vars.value] ?? []) }}{% endfor %}
         </div>
 
         <template data-collection-template data-prototype-name="{{ view.variants.vars.prototype_name }}">

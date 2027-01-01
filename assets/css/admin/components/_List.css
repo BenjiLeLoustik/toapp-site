@@ -52,7 +52,7 @@
             & .search-select {
                 @apply min-w-0 sm:ms-auto sm:w-64;
 
-                &:last-of-type:nth-of-type(even) {
+                &:nth-child(odd of .search-select):not(:has(~ .search-select)) {
                     @apply max-sm:col-span-2;
                 }
             }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Entity\Trait\DiscountTrait;
 use App\Entity\Trait\EnabledTrait;
 use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\SlugTrait;
@@ -24,6 +25,7 @@ class Product implements TranslatableInterface
     use IdTrait;
     use TimestampableTrait;
     use EnabledTrait;
+    use DiscountTrait;
     use SlugTrait;
     use TranslatableTrait;
 
@@ -245,9 +247,20 @@ class Product implements TranslatableInterface
 
     public function getMinimumPrice(): int
     {
-        $prices = array_map(static fn (ProductVariant $variant): int => $variant->getFinalPrice(), $this->getEnabledVariants());
+        return $this->getCheapestVariant()?->getFinalPrice() ?? $this->price;
+    }
 
-        return $prices === [] ? $this->price : min($prices);
+    public function getCheapestVariant(): ?ProductVariant
+    {
+        $variants = $this->getEnabledVariants();
+        usort($variants, static fn (ProductVariant $a, ProductVariant $b): int => $a->getFinalPrice() <=> $b->getFinalPrice());
+
+        return $variants[0] ?? null;
+    }
+
+    public function getDiscountRate(): int
+    {
+        return max([0, ...array_map(static fn (ProductVariant $variant): int => $variant->getDiscountRate(), $this->getEnabledVariants())]);
     }
 
     public function getMaximumPrice(): int

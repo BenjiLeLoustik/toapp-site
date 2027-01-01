@@ -15,6 +15,8 @@ use App\Repository\ProductCategoryRepository;
 use App\Repository\ProductRepository;
 use App\Repository\ShippingZoneRepository;
 use App\Shared\Pagination\Paginator;
+use App\Store\Coupon\StoreCouponManager;
+use App\Store\Discount\DiscountEditor;
 use App\Store\Enum\ProductType;
 use App\Store\ProductManager;
 use App\Store\ProductPhotoManager;
@@ -74,7 +76,7 @@ class StoreProductController extends AdminBaseController
     #[Route('/create', name: 'create', methods: ['GET', 'POST'])]
     public function create(Request $request): Response
     {
-        $form = $this->createForm(ProductCreateForm::class, ['type' => ProductType::Physical->value, 'enabled' => false, 'featured' => false]);
+        $form = $this->createForm(ProductCreateForm::class, ['type' => ProductType::Physical->value, 'enabled' => false, 'featured' => false, 'discountType' => DiscountEditor::NONE]);
         $product = null;
 
         if ($this->submit($form, $request, function (array $data) use (&$product): array {
@@ -129,6 +131,7 @@ class StoreProductController extends AdminBaseController
             'form' => $form,
             'locales' => $this->locales()->all(),
             'maxItems' => ProductVariantsForm::MAX_ITEMS,
+            'coupons' => $this->get(StoreCouponManager::class)->forVariants($product),
         ]);
     }
 

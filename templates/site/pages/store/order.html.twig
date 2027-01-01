@@ -55,7 +55,7 @@
                 <section class="store-panel" aria-labelledby="order-items-title">
                     <h2 id="order-items-title" class="store-panel__title">{{ 'store.checkout.items'|trans({count: order.quantity}) }}</h2>
                     {{ store_ui.lines(order) }}
-                    {{ store_ui.totals(order.itemsTotal, order.shippingPrice, order.total, order.hasPhysical) }}
+                    {{ store_ui.totals(order.itemsTotal, order.shippingPrice, order.total, order.hasPhysical, order.discount, order.couponCode) }}
                 </section>
             </div>
 

@@ -2672,6 +2672,38 @@ wallet:
             payment: Le paiement se fait sur la page sécurisée de Stripe. Le site ne voit jamais votre numéro de carte.
 
 store:
+    coupon:
+        label: Code de réduction
+        apply: Appliquer
+        remove: Retirer
+        applied: Votre code de réduction est appliqué.
+        removed: Le code de réduction est retiré.
+    colors:
+        black: Noir
+        dark_grey: Gris foncé
+        grey: Gris
+        light_grey: Gris clair
+        white: Blanc
+        beige: Beige
+        brown: Marron
+        burgundy: Bordeaux
+        red: Rouge
+        coral: Corail
+        orange: Orange
+        mustard: Moutarde
+        yellow: Jaune
+        khaki: Kaki
+        light_green: Vert clair
+        green: Vert
+        dark_green: Vert foncé
+        turquoise: Turquoise
+        sky: Bleu ciel
+        blue: Bleu
+        navy: Bleu marine
+        purple: Violet
+        lilac: Lilas
+        fuchsia: Fuchsia
+        pink: Rose
     title: Boutique
     lead: Vêtements, goodies et cadeaux, à payer avec vos Tikos.
     search: Rechercher un article
@@ -2681,7 +2713,6 @@ store:
     empty: Aucun article pour le moment
     empty_text: Les premiers articles arrivent bientôt.
     units:
-        grams: "{value, number} g"
         kilograms: "{value, number} kg"
         dimensions: "{length, number} × {width, number} × {height, number} cm"
     filters:
@@ -2697,7 +2728,8 @@ store:
         cancel: Annulation gratuite tant que la préparation n’a pas commencé.
     product:
         from: Dès
-        out: Épuisé
+        out: Rupture de stock
+        original: Prix avant réduction
         featured: À la une
         low: "{count, plural, one {Plus qu’un exemplaire} other {Plus que # exemplaires}}"
         available: En stock
@@ -2731,6 +2763,8 @@ store:
         up_to: "Jusqu’à {weight}"
         free_from: "Livraison offerte dès {amount} d’articles à livrer"
     totals:
+        coupon: "Code {code}"
+        free_shipping: Livraison offerte
         items: Articles
         shipping: Livraison
         free: Offerte

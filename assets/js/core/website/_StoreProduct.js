@@ -4,6 +4,9 @@ export default class StoreProduct {
     static OPTIONS_SELECTOR = '[data-store-options]';
     static VARIANT_SELECTOR = '[data-store-variant]';
     static PRICE_SELECTOR = '[data-store-price]';
+    static DISCOUNT_SELECTOR = '[data-store-discount]';
+    static ORIGINAL_SELECTOR = '[data-store-original]';
+    static RATE_SELECTOR = '[data-store-rate]';
     static STOCK_SELECTOR = '[data-store-stock]';
     static COLOR_NAME_SELECTOR = '[data-store-color-name]';
     static QUANTITY_SELECTOR = '[data-store-quantity]';
@@ -11,7 +14,7 @@ export default class StoreProduct {
     static SUBMIT_SELECTOR = '[data-store-submit]';
     static IMAGE_SELECTOR = '[data-store-image]';
     static PHOTO_SELECTOR = '[data-store-photo]';
-    static OUT_CLASS = 'store-stock--out';
+    static STOCK_CLASSES = { out: 'store-stock--out', low: 'store-stock--low' };
     static UNAVAILABLE_CLASS = 'is-out';
 
     static instances = new WeakMap();
@@ -115,7 +118,10 @@ export default class StoreProduct {
         this.field.value = String(current.id);
         this.element.querySelector(StoreProduct.PRICE_SELECTOR).textContent = current.price;
         stock.textContent = current.stock;
-        stock.classList.toggle(StoreProduct.OUT_CLASS, !current.available);
+        Object.entries(StoreProduct.STOCK_CLASSES).forEach(([state, name]) => stock.classList.toggle(name, current.state === state));
+        this.element.querySelector(StoreProduct.DISCOUNT_SELECTOR).hidden = current.original === '';
+        this.element.querySelector(StoreProduct.ORIGINAL_SELECTOR).textContent = current.original;
+        this.element.querySelector(StoreProduct.RATE_SELECTOR).textContent = current.rate;
 
         if (colorName) {
             colorName.textContent = current.color;

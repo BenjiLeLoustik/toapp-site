@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Controller\Site;
 
 use App\Controller\BaseController;
+use App\Entity\StoreCoupon;
 use App\Form\Store\ShippingAddressForm;
 use App\Shared\Exception\AppException;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Translation\ExceptionTranslator;
 use App\Store\CartManager;
+use App\Store\Coupon\StoreCouponManager;
 use App\Store\ShippingAddressManager;
 use App\Store\ShippingCalculator;
 use App\Store\StoreOrderManager;
@@ -19,6 +21,7 @@ use Closure;
 use NeoPHP\Component\Http\Request\Request;
 use NeoPHP\Component\Http\Response\Response;
 use NeoPHP\Component\Routing\Attribute\Route;
+use NeoPHP\Component\Session\SessionManagerInterface;
 use NeoPHP\Package\Security\Attribute\IsGranted;
 
 #[IsGranted('IS_AUTHENTICATED')]
@@ -26,11 +29,16 @@ class StoreCartController extends BaseController
 {
     private const ID_PATTERN = '\d+';
 
+    private const COUPON_KEY = 'store_coupon';
+
     #[Route('/cart', name: 'store_cart', methods: ['GET'])]
-    public function index(CartManager $cart, StoreSettings $settings, WalletManager $wallets): Response
+    public function index(CartManager $cart, StoreCouponManager $coupons, StoreSettings $settings, WalletManager $wallets): Response
     {
+        $view = $cart->view($this->getUser());
+
         return $this->renderPage('store/cart.html.twig', [
-            'cart' => $cart->view($this->getUser()),
+            'cart' => $view,
+            'coupon' => $this->coupon($coupons->evaluate($this->couponCode(), $this->getUser(), $view)),
             'visible' => $settings->isVisible(),
             'balance' => $wallets->balance($this->getUser()),
             'csrfId' => StoreController::CSRF_ID,
@@ -51,6 +59,37 @@ class StoreCartController extends BaseController
             fn () => $cart->add($this->getUser(), (int) $request->request->getString('variant'), (int) $request->request->getString('quantity', '1')),
             $this->redirectToRoute('store_cart'),
             $back,
+        );
+    }
+
+    #[Route('/cart/coupon', name: 'store_coupon', methods: ['POST'])]
+    public function applyCoupon(Request $request, CartManager $cart, StoreCouponManager $coupons): Response
+    {
+        $code = mb_substr(trim($request->request->getString('code')), 0, StoreCoupon::CODE_LENGTH);
+
+        return $this->attempt(
+            $request,
+            $code === '' ? 'store.coupon.removed' : 'store.coupon.applied',
+            function () use ($code, $cart, $coupons): void {
+                if ($code === '') {
+                    $this->session()->remove(self::COUPON_KEY);
+
+                    return;
+                }
+
+                $result = $coupons->evaluate($code, $this->getUser(), $cart->view($this->getUser()));
+
+                if ($result['error'] !== null) {
+                    throw $result['error'];
+                }
+
+                if ($result['code'] === null) {
+                    throw new BadRequestException('store.cart_empty');
+                }
+
+                $this->session()->set(self::COUPON_KEY, $result['code']);
+            },
+            $this->redirectToRoute($request->request->getString('back') === 'checkout' ? 'store_checkout' : 'store_cart'),
         );
     }
 
@@ -109,18 +148,22 @@ class StoreCartController extends BaseController
                     throw new BadRequestException('error.generic');
                 }
 
-                $order = $orders->place($user, (int) $request->request->getString('total'), $comment);
+                $order = $orders->place($user, (int) $request->request->getString('total'), $comment, $this->couponCode());
+                $this->session()->remove(self::COUPON_KEY);
                 $this->addFlash('success', 'store.order.placed');
 
                 return $this->redirectToRoute('store_order', ['reference' => $order->getReference()]);
             } catch (AppException $exception) {
                 $this->addFlash('danger', $this->get(ExceptionTranslator::class)->translate($exception));
 
-                return $this->redirectToRoute($orders->summary($user)['cart']['valid'] ? 'store_checkout' : 'store_cart');
+                $summary = $orders->summary($user, $this->couponCode());
+                $this->coupon($summary['coupon']);
+
+                return $this->redirectToRoute($summary['cart']['valid'] ? 'store_checkout' : 'store_cart');
             }
         }
 
-        $summary = $orders->summary($user);
+        $summary = $orders->summary($user, $this->couponCode());
 
         if (!$summary['cart']['valid'] || !$settings->isVisible()) {
             return $this->redirectToRoute('store_cart');
@@ -132,10 +175,34 @@ class StoreCartController extends BaseController
 
         return $this->renderPage('store/checkout.html.twig', [
             ...$summary,
+            'coupon' => $this->coupon($summary['coupon']),
             'error' => $summary['error'] === null ? null : $this->get(ExceptionTranslator::class)->translate($summary['error']),
             'balance' => $wallets->balance($user),
             'csrfId' => StoreController::CSRF_ID,
         ]);
+    }
+
+    private function coupon(array $result): array
+    {
+        if ($result['error'] === null) {
+            return $result;
+        }
+
+        $this->session()->remove(self::COUPON_KEY);
+
+        return [...$result, 'error' => $this->get(ExceptionTranslator::class)->translate($result['error'])];
+    }
+
+    private function couponCode(): ?string
+    {
+        $code = $this->session()->get(self::COUPON_KEY);
+
+        return is_string($code) ? $code : null;
+    }
+
+    private function session(): SessionManagerInterface
+    {
+        return $this->get(SessionManagerInterface::class);
     }
 
     private function attempt(Request $request, string $message, Closure $action, Response $success, ?Response $failure = null): Response

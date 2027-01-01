@@ -18,6 +18,7 @@ enum AdminPermission: string
     case Wallets = 'admin.wallets';
     case StoreOrders = 'admin.store_orders';
     case StoreProducts = 'admin.store_products';
+    case StoreCoupons = 'admin.store_coupons';
     case StoreCategories = 'admin.store_categories';
     case StoreZones = 'admin.store_zones';
     case TikoPurchases = 'admin.tiko_purchases';
@@ -95,7 +96,7 @@ enum AdminPermission: string
         return match ($this) {
             self::Events, self::Categories, self::Reservations, self::Reports, self::Reviews => 'events',
             self::Users, self::MemberReports, self::Wallets => 'users',
-            self::StoreOrders, self::StoreProducts, self::StoreCategories, self::StoreZones => 'store',
+            self::StoreOrders, self::StoreProducts, self::StoreCoupons, self::StoreCategories, self::StoreZones => 'store',
             self::TikoPurchases, self::TikoWithdrawals, self::Expenses, self::TikoPacks, self::Boosts, self::BoostOffers, self::ShopSettings => 'shop',
             self::Establishments, self::EstablishmentTypes, self::EstablishmentAmenities, self::EstablishmentReviews => 'professionals',
             self::Providers, self::ProviderCategories, self::ServiceRequests, self::ProviderReviews => 'providers',
@@ -120,6 +121,7 @@ enum AdminPermission: string
             self::Wallets => Icon::Wallet,
             self::StoreOrders => Icon::ShoppingCart,
             self::StoreProducts => Icon::Package,
+            self::StoreCoupons => Icon::Ticket,
             self::StoreCategories => Icon::Tags,
             self::StoreZones => Icon::Truck,
             self::TikoPurchases => Icon::Receipt,
@@ -181,6 +183,7 @@ enum AdminPermission: string
             self::Wallets => 'admin_wallet_index',
             self::StoreOrders => 'admin_store_order_index',
             self::StoreProducts => 'admin_store_product_index',
+            self::StoreCoupons => 'admin_store_coupon_index',
             self::StoreCategories => 'admin_store_category_index',
             self::StoreZones => 'admin_store_zone_index',
             self::TikoPurchases => 'admin_tiko_purchase_index',

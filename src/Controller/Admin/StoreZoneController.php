@@ -31,7 +31,7 @@ class StoreZoneController extends AdminBaseController
     #[Route('/create', name: 'create', methods: ['GET', 'POST'])]
     public function create(Request $request): Response
     {
-        $form = $this->createForm(ShippingZoneForm::class, ['enabled' => true, 'rates' => [['maxWeight' => 500, 'price' => null]]]);
+        $form = $this->createForm(ShippingZoneForm::class, ['enabled' => true, 'rates' => [['maxWeight' => 0.5, 'price' => null]]]);
 
         if ($this->submit($form, $request, fn (array $data): array => $this->zones()->create($data))) {
             $this->addFlash('success', 'store_zone.created');

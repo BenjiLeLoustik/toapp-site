@@ -56,6 +56,7 @@ class CartManager
                 'product' => $product,
                 'quantity' => $quantity,
                 'price' => $variant->getFinalPrice(),
+                'original' => $variant->isDiscounted() ? $variant->getBasePrice() : null,
                 'total' => $total,
                 'limit' => $this->limit($variant),
                 'problem' => $problem,

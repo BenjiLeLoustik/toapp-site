@@ -1,5 +1,9 @@
 {% macro weight(grams) %}
-    {%- if grams >= 1000 -%}{{ 'store.units.kilograms'|trans({value: grams / 1000}) }}{%- else -%}{{ 'store.units.grams'|trans({value: grams}) }}{%- endif -%}
+    {{- 'store.units.kilograms'|trans({value: grams / 1000}) -}}
+{% endmacro %}
+
+{% macro original(amount) %}
+    <s class="store-price__original"><span class="sr-only">{{ 'store.product.original'|trans }}</span> <bdi>{{ amount|tiko }}</bdi></s>
 {% endmacro %}
 
 {% macro dimensions(product) %}
@@ -28,7 +32,7 @@
                 <div class="store-line__body">
                     {% if item.product and item.product.enabled %}<a class="store-line__name" href="{{ path('store_show', {slug: item.product.slug}) }}">{{ item.name }}</a>{% else %}<strong class="store-line__name">{{ item.name }}</strong>{% endif %}
                     {% if item.options %}<span>{{ item.options }}</span>{% endif %}
-                    <span>{{ item.quantity }} × <bdi>{{ item.unitPrice|tiko }}</bdi></span>
+                    <span>{{ item.quantity }} × <bdi>{{ item.unitPrice|tiko }}</bdi>{% if item.originalPrice %} {{ _self.original(item.originalPrice) }}{% endif %}</span>
                 </div>
                 <strong class="store-line__total"><bdi>{{ item.total|tiko }}</bdi></strong>
             </li>
@@ -36,9 +40,10 @@
     </ul>
 {% endmacro %}
 
-{% macro totals(items, shipping, total, physical) %}
+{% macro totals(items, shipping, total, physical, discount = 0, code = null) %}
     <dl class="store-totals">
         <div><dt>{{ 'store.totals.items'|trans }}</dt><dd><bdi>{{ items|tiko }}</bdi></dd></div>
+        {% if code %}<div class="store-totals__discount"><dt>{{ 'store.totals.coupon'|trans({code: code}) }}</dt><dd>{% if discount > 0 %}<bdi>−{{ discount|tiko }}</bdi>{% else %}{{ 'store.totals.free_shipping'|trans }}{% endif %}</dd></div>{% endif %}
         {% if physical %}<div><dt>{{ 'store.totals.shipping'|trans }}</dt><dd>{% if shipping is null %}—{% elseif shipping == 0 %}{{ 'store.totals.free'|trans }}{% else %}<bdi>{{ shipping|tiko }}</bdi>{% endif %}</dd></div>{% endif %}
         <div class="store-totals__total"><dt>{{ 'store.totals.total'|trans }}</dt><dd><bdi>{{ total|tiko }}</bdi></dd></div>
     </dl>

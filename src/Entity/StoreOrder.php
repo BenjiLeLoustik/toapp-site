@@ -35,6 +35,15 @@ class StoreOrder
     #[ORM\Column]
     private int $itemsTotal = 0;
 
+    #[ORM\ManyToOne(StoreCoupon::class, nullable: true, onDelete: 'SET NULL')]
+    private ?StoreCoupon $coupon = null;
+
+    #[ORM\Column(length: StoreCoupon::CODE_LENGTH, nullable: true)]
+    private ?string $couponCode = null;
+
+    #[ORM\Column]
+    private int $discount = 0;
+
     #[ORM\Column]
     private int $shippingPrice = 0;
 
@@ -108,6 +117,25 @@ class StoreOrder
     public function getItemsTotal(): int
     {
         return $this->itemsTotal;
+    }
+
+    public function getCouponCode(): ?string
+    {
+        return $this->couponCode;
+    }
+
+    public function getDiscount(): int
+    {
+        return $this->discount;
+    }
+
+    public function applyCoupon(StoreCoupon $coupon, int $discount): static
+    {
+        $this->coupon = $coupon;
+        $this->couponCode = $coupon->getCode();
+        $this->discount = max(0, min($discount, $this->itemsTotal));
+
+        return $this;
     }
 
     public function getShippingPrice(): int
@@ -260,7 +288,7 @@ class StoreOrder
 
     public function getTotal(): int
     {
-        return $this->itemsTotal + $this->shippingPrice;
+        return $this->itemsTotal - $this->discount + $this->shippingPrice;
     }
 
     public function getQuantity(): int
