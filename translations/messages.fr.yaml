@@ -2462,12 +2462,14 @@ memory:
         previous: Photo précédente
         next: Photo suivante
     composer:
+        title: Partager un souvenir
+        open: Partager un souvenir…
+        audience: Visible seulement par les participants
         label: Votre message
         placeholder: "Un souvenir à partager, {name} ?"
         media: Photo / vidéo
-        mention: Mentionner
         limit: "{max} fichiers max."
-        too_many: "{max} photos ou vidéos maximum par publication."
+        too_many: "{max} fichiers maximum, les autres n’ont pas été ajoutés."
         remove: Retirer ce fichier
         submit: Publier
     mention:

@@ -33,7 +33,7 @@ export default class Memory {
         this.members = Array.isArray(this.members) ? this.members : [];
         this.posts = element.querySelector('[data-memory-posts]');
         this.empty = element.querySelector('[data-memory-empty]');
-        this.composer = element.querySelector('[data-memory-composer]');
+        this.composer = document.querySelector('[data-memory-composer]');
         this.viewer = document.querySelector('[data-memory-viewer]');
         this.sheet = document.querySelector('[data-memory-sheet-dialog]');
         this.sheetBody = this.sheet?.querySelector('[data-memory-sheet-body]');
@@ -76,13 +76,15 @@ export default class Memory {
         }
 
         this.fileInput = this.composer.querySelector('[data-memory-files]');
-        this.previews = this.composer.querySelector('[data-memory-previews]');
+        this.previews = document.querySelector('[data-memory-previews]');
         this.previewTemplate = this.composer.querySelector('[data-memory-preview-template]');
-        this.error = this.composer.querySelector('[data-memory-error]');
-        this.submit = this.composer.querySelector('[data-memory-submit]');
+        this.error = document.querySelector('[data-memory-error]');
+        this.picker = this.composer.closest('dialog')?.querySelector('[data-memory-pick]');
+        this.submit = document.querySelector('[data-memory-submit]');
         this.maxFiles = Number(this.fileInput?.dataset.max || 1);
 
         this.fileInput?.addEventListener('change', () => this.addFiles());
+        this.composer.closest('dialog')?.addEventListener('close', () => this.showError(null));
         this.previews?.addEventListener('click', (event) => {
             const button = event.target.closest('[data-memory-preview-remove]');
 
@@ -104,6 +106,7 @@ export default class Memory {
 
         added.slice(0, Math.max(0, this.maxFiles - this.files.length)).forEach((file) => this.files.push(file));
         this.renderPreviews();
+        this.previews.lastElementChild?.scrollIntoView({ block: 'nearest', inline: 'end' });
     }
 
     removeFile(preview) {
@@ -112,6 +115,7 @@ export default class Memory {
         }
 
         this.files.splice(Number(preview.dataset.index), 1);
+        this.showError(null);
         this.renderPreviews();
     }
 
@@ -138,6 +142,10 @@ export default class Memory {
             return preview;
         }));
         this.previews.hidden = this.files.length === 0;
+
+        if (this.picker) {
+            this.picker.disabled = this.files.length >= this.maxFiles;
+        }
     }
 
     showError(message) {
@@ -145,7 +153,7 @@ export default class Memory {
             return;
         }
 
-        this.error.textContent = message ?? '';
+        this.error.querySelector('[data-memory-error-text]').textContent = message ?? '';
         this.error.hidden = !message;
     }
 
@@ -171,6 +179,8 @@ export default class Memory {
             this.files = [];
             this.renderPreviews();
             this.autogrow(form.querySelector('textarea'));
+            this.closeMention();
+            Modal.instances.get(form.closest('dialog'))?.close();
         } catch (error) {
             this.showError(error.message);
         } finally {
@@ -236,6 +246,12 @@ export default class Memory {
 
         if (!target.closest('[data-memory-react]')) {
             document.querySelectorAll('.memory-react.is-open').forEach((node) => node.classList.remove('is-open'));
+        }
+
+        if (target.closest('[data-memory-pick]')) {
+            this.fileInput?.click();
+
+            return;
         }
 
         const opener = target.closest('[data-memory-open]');
@@ -522,6 +538,10 @@ export default class Memory {
 
         if (textarea.matches('[data-memory-autogrow]')) {
             this.autogrow(textarea);
+        }
+
+        if (textarea.form === this.composer) {
+            this.showError(null);
         }
 
         if (textarea.closest('[data-memory-mention]')) {

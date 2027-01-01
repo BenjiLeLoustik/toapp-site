@@ -152,27 +152,19 @@
     }
 
     .memory-composer__head {
-        @apply flex items-start gap-3;
+        @apply flex items-center gap-3;
     }
 
-    .memory-composer__field {
-        @apply relative min-w-0 flex-1;
-    }
-
-    .memory-composer__input {
-        @apply block field-sizing-content max-h-72 min-h-11 w-full resize-none rounded-2xl border-0 bg-surface-muted px-4 py-2.5 text-base text-foreground outline-none placeholder:text-muted focus:ring-2 focus:ring-primary/30;
+    .memory-composer__open {
+        @apply min-h-11 min-w-0 flex-1 cursor-pointer truncate rounded-full bg-surface-muted px-5 text-start text-base text-muted transition-colors hover:bg-border/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
     }
 
     .memory-composer__previews {
-        @apply grid grid-cols-3 gap-2 sm:grid-cols-5;
-
-        &[hidden] {
-            @apply hidden;
-        }
+        @apply -mx-6 mb-2 flex shrink-0 grow-0 basis-[calc(100%+3rem)] gap-2.5 overflow-x-auto overscroll-x-contain scroll-px-6 px-6 max-sm:[scrollbar-width:none] sm:pb-2 sm:[scrollbar-width:thin];
     }
 
     .memory-composer__preview {
-        @apply relative aspect-square overflow-hidden rounded-2xl bg-surface-muted;
+        @apply relative size-20 shrink-0 overflow-hidden rounded-2xl border border-border bg-surface-muted;
 
         & :is(img, video) {
             @apply size-full object-cover;
@@ -180,18 +172,18 @@
     }
 
     .memory-composer__remove {
-        @apply absolute top-1.5 end-1.5 z-10 flex size-7 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80;
+        @apply absolute top-1 end-1 z-10 flex size-6 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80;
 
         & .lucide {
-            @apply size-4;
+            @apply size-3.5;
         }
     }
 
     .memory-composer__error {
-        @apply rounded-2xl bg-danger/10 px-4 py-2.5 text-sm text-danger;
+        @apply mb-2 flex basis-full items-start gap-2 text-start text-sm/snug font-medium text-danger;
 
-        &[hidden] {
-            @apply hidden;
+        & .lucide {
+            @apply mt-px size-4 shrink-0;
         }
     }
 
@@ -211,24 +203,62 @@
         }
     }
 
-    .memory-composer__tool--hint {
-        @apply cursor-default hover:bg-transparent max-sm:hidden;
-
-        & .lucide {
-            @apply text-primary;
-        }
-    }
-
-    .memory-composer__limit {
-        @apply text-xs text-muted max-sm:hidden;
-    }
-
     .memory-composer__submit {
         @apply ms-auto;
 
         &[aria-busy='true'] {
             @apply pointer-events-none opacity-60;
         }
+    }
+
+    .memory-editor {
+        @apply relative flex flex-col gap-4;
+    }
+
+    .memory-editor__author {
+        @apply flex items-center gap-3;
+    }
+
+    .memory-editor__identity {
+        @apply flex min-w-0 flex-col gap-0.5;
+    }
+
+    .memory-editor__name {
+        @apply truncate font-semibold text-foreground;
+    }
+
+    .memory-editor__audience {
+        @apply flex items-center gap-1.5 text-xs text-muted;
+
+        & .lucide {
+            @apply size-3.5 shrink-0;
+        }
+    }
+
+    .memory-editor__field {
+        @apply relative min-w-0;
+
+        & .memory-mention-list {
+            @apply static mt-2 max-h-48 max-w-none shadow-none;
+        }
+    }
+
+    .memory-editor__input {
+        @apply block field-sizing-content h-auto min-h-36 w-full resize-none rounded-none border-0 bg-transparent p-0 text-lg/relaxed text-foreground outline-none placeholder:text-muted;
+    }
+
+    .memory-editor__media {
+        & .lucide {
+            @apply text-success;
+        }
+
+        .modal__actions > & {
+            @apply max-sm:px-4;
+        }
+    }
+
+    .memory-editor__limit {
+        @apply me-auto self-center text-xs text-muted max-sm:hidden;
     }
 
     .memory-post {

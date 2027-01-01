@@ -111,49 +111,23 @@
 
         <div class="memory-layout">
             <div class="memory-feed">
-                {% set view = postForm.view %}
-                {{ form_start(view, {action: path('memory_create', {slug: event.slug}), method: 'POST', attr: {class: 'memory-composer', enctype: 'multipart/form-data', 'data-memory-composer': ''}}) }}
+                <div class="memory-composer">
                     <div class="memory-composer__head">
                         <span class="memory-avatar" aria-hidden="true">{{ avatar.content(app.user) }}</span>
-                        <div class="memory-composer__field" data-memory-mention>
-                            {{ form_widget(view.content, {attr: {
-                                class: 'memory-composer__input',
-                                placeholder: 'memory.composer.placeholder'|trans({name: app.user.firstName}),
-                                'aria-label': 'memory.composer.label'|trans,
-                                'data-memory-autogrow': '',
-                            }}) }}
-                        </div>
+                        <button type="button" class="memory-composer__open" aria-haspopup="dialog" aria-expanded="false" data-modal-open="memory-composer-modal">{{ 'memory.composer.open'|trans }}</button>
                     </div>
 
-                    <div class="memory-composer__previews" data-memory-previews hidden></div>
-
-                    <template data-memory-preview-template>
-                        <div class="memory-composer__preview">
-                            <button type="button" class="memory-composer__remove" aria-label="{{ 'memory.composer.remove'|trans }}" title="{{ 'memory.composer.remove'|trans }}" data-memory-preview-remove>
-                                {{ icon('x') }}
-                            </button>
-                        </div>
-                    </template>
-
-                    <p class="memory-composer__error" role="alert" data-memory-error hidden></p>
-
                     <div class="memory-composer__foot">
-                        <label class="memory-composer__tool">
+                        <button type="button" class="memory-composer__tool" aria-haspopup="dialog" aria-expanded="false" data-modal-open="memory-composer-modal" data-memory-pick>
                             {{ icon('image-plus') }}
                             <span>{{ 'memory.composer.media'|trans }}</span>
-                            {{ form_widget(view.media, {attr: {class: 'sr-only', 'data-memory-files': '', 'data-max': maxFiles}}) }}
-                        </label>
-                        <span class="memory-composer__tool memory-composer__tool--hint">
-                            {{ icon('at-sign') }}
-                            <span>{{ 'memory.composer.mention'|trans }}</span>
-                        </span>
-                        <span class="memory-composer__limit">{{ 'memory.composer.limit'|trans({max: maxFiles}) }}</span>
-                        <button type="submit" class="btn btn--primary memory-composer__submit" data-memory-submit>
+                        </button>
+                        <button type="button" class="btn btn--primary memory-composer__submit" aria-haspopup="dialog" aria-expanded="false" data-modal-open="memory-composer-modal">
                             {{ icon('send') }}
                             {{ 'memory.composer.submit'|trans }}
                         </button>
                     </div>
-                {{ form_end(view) }}
+                </div>
 
                 <div class="memory-posts" data-memory-posts>
                     {% include 'site/pages/memory/_items.html.twig' with {event: event, items: items} only %}
@@ -238,6 +212,61 @@
         </button>
         <div class="memory-sheet__body" data-memory-sheet-body aria-live="polite"></div>
     </dialog>
+
+    {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'memory-composer-modal', view: postForm.view, createUrl: path('memory_create', {slug: event.slug}), maxFiles: maxFiles} %}
+        {% block title %}{{ 'memory.composer.title'|trans }}{% endblock %}
+
+        {% block content %}
+            {% import 'site/components/macros/_avatar.html.twig' as avatar %}
+
+            {{ form_start(view, {action: createUrl, method: 'POST', attr: {id: 'memory-composer-form', class: 'memory-editor', enctype: 'multipart/form-data', 'data-memory-composer': ''}}) }}
+                <div class="memory-editor__author">
+                    <span class="memory-avatar" aria-hidden="true">{{ avatar.content(app.user) }}</span>
+                    <span class="memory-editor__identity">
+                        <span class="memory-editor__name">{{ app.user.fullName }}</span>
+                        <span class="memory-editor__audience">{{ icon('lock') }}{{ 'memory.composer.audience'|trans }}</span>
+                    </span>
+                </div>
+
+                <div class="memory-editor__field" data-memory-mention>
+                    {{ form_widget(view.content, {attr: {
+                        class: 'memory-editor__input',
+                        placeholder: 'memory.composer.placeholder'|trans({name: app.user.firstName}),
+                        'aria-label': 'memory.composer.label'|trans,
+                        autofocus: 'autofocus',
+                        'data-memory-autogrow': '',
+                    }}) }}
+                </div>
+
+                <template data-memory-preview-template>
+                    <div class="memory-composer__preview">
+                        <button type="button" class="memory-composer__remove" aria-label="{{ 'memory.composer.remove'|trans }}" title="{{ 'memory.composer.remove'|trans }}" data-memory-preview-remove>
+                            {{ icon('x') }}
+                        </button>
+                    </div>
+                </template>
+
+                {{ form_widget(view.media, {attr: {class: 'sr-only', tabindex: '-1', 'aria-hidden': 'true', 'data-memory-files': '', 'data-max': maxFiles}}) }}
+            {{ form_end(view) }}
+        {% endblock %}
+
+        {% block actions %}
+            <div class="memory-composer__error" role="alert" data-memory-error hidden>
+                {{ icon('circle-alert') }}
+                <span data-memory-error-text></span>
+            </div>
+            <div class="memory-composer__previews" data-memory-previews hidden></div>
+            <button type="button" class="btn btn--secondary memory-editor__media" data-memory-pick>
+                {{ icon('image-plus') }}
+                {{ 'memory.composer.media'|trans }}
+            </button>
+            <span class="memory-editor__limit">{{ 'memory.composer.limit'|trans({max: maxFiles}) }}</span>
+            <button type="submit" class="btn btn--primary memory-composer__submit" form="memory-composer-form" data-memory-submit>
+                {{ icon('send') }}
+                {{ 'memory.composer.submit'|trans }}
+            </button>
+        {% endblock %}
+    {% endembed %}
 
     {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'memory-report-modal', reasons: reasons, view: reportForm.view, reportUrl: path('memory_report', {slug: event.slug})} %}
         {% block title %}{{ 'memory.report.title'|trans }}{% endblock %}
