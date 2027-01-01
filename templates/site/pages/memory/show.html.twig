@@ -1,11 +1,10 @@
 {% extends 'site/layouts/_base_layout.html.twig' %}
 
 {% import 'site/components/macros/_avatar.html.twig' as avatar %}
-{% import 'shared/components/macros/_role.html.twig' as role %}
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_host.html.twig' as host %}
 
 {% set category = event.category %}
-{% set organizer_name = event.organizer.fullName ?: 'event.organizer_fallback'|trans %}
 {% set start_day = event.startsAt|format_datetime(dateStyle: 'full', timeStyle: 'none') %}
 {% set end_day = event.endsAt|format_datetime(dateStyle: 'full', timeStyle: 'none') %}
 
@@ -70,19 +69,7 @@
             <div class="memory-head__main">
                 <h1 class="event-show__title">{{ event.title }}</h1>
 
-                <div class="event-show__host">
-                    {% if event.host %}
-                    <a class="event-show__organizer" href="{{ path('establishment_show', {slug: event.host.slug}) }}">
-                        <span class="event-show__avatar event-show__avatar--host" aria-hidden="true">{% if event.host.logoPath %}<img src="{{ event.host.logoPath }}" alt="">{% else %}{{ icon(event.host.type.icon) }}{% endif %}</span>
-                        <span>{{ 'event.show.organizer'|trans({name: event.host.name}) }}</span>
-                    {% else %}
-                    <a class="event-show__organizer" href="{{ path('profile_show', {publicId: event.organizer.publicId}) }}">
-                        <span class="event-show__avatar" aria-hidden="true">{{ avatar.content(event.organizer) }}</span>
-                        <span>{{ 'event.show.organizer'|trans({name: organizer_name}) }}</span>
-                        {{ role.badge(event.organizer.adminRole) }}
-                    {% endif %}
-                    </a>
-                </div>
+                {{ host.card(event) }}
             </div>
 
             <a class="btn btn--secondary memory-head__event" href="{{ path('event_show', {slug: event.slug}) }}">

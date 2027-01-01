@@ -163,7 +163,7 @@ event:
         elsewhere: "Aucun évènement {current} à venir ici pour le moment, mais il y en a en {other}."
     show:
         other_dates: Les autres dates
-        organizer: Organisé par {name}
+        organized_by: Organisé par
         starts: Début
         ends: Fin
         location: Lieu

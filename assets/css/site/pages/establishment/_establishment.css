@@ -72,18 +72,6 @@
         }
     }
 
-    .event-show__avatar--host {
-        @apply bg-primary text-primary-foreground;
-
-        & img {
-            @apply size-full object-cover;
-        }
-
-        & .lucide {
-            @apply size-4.5;
-        }
-    }
-
     .event-form__host {
         @apply flex items-start gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-4;
     }

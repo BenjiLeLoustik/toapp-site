@@ -51,24 +51,52 @@
         @apply font-heading text-3xl/tight font-bold text-foreground sm:text-4xl/tight lg:text-5xl/tight;
     }
 
-    .event-show__host {
-        @apply flex flex-wrap items-center gap-3;
+    .host-card {
+        @apply relative flex flex-wrap items-center gap-4 rounded-3xl border border-border bg-surface p-4 transition-colors has-[.host-card__name:hover]:border-primary/40 sm:flex-nowrap sm:px-5;
     }
 
-    .event-show__organizer {
-        @apply flex flex-wrap items-center gap-3 self-start text-sm font-medium text-muted no-underline hover:text-primary hover:no-underline;
-    }
-
-    .event-show__avatar {
-        @apply flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-primary-foreground;
+    .host-card__avatar {
+        @apply flex size-14 shrink-0 items-center justify-center self-start overflow-hidden rounded-full bg-primary text-lg font-bold text-primary-foreground sm:self-center;
 
         & .lucide {
-            @apply size-4;
+            @apply size-6;
         }
 
         & img {
             @apply size-full object-cover;
         }
+    }
+
+    .host-card__avatar--host {
+        @apply rounded-2xl bg-primary/10 text-primary;
+    }
+
+    .host-card__body {
+        @apply flex min-w-0 flex-1 flex-col items-start;
+    }
+
+    .host-card__label {
+        @apply text-xs text-muted;
+    }
+
+    .host-card__name {
+        @apply max-w-full font-heading text-lg/snug font-bold wrap-anywhere text-foreground no-underline outline-none after:absolute after:inset-0 after:rounded-3xl after:content-[''] hover:text-primary hover:no-underline focus-visible:after:outline-2 focus-visible:after:outline-primary;
+    }
+
+    .host-card__badges {
+        @apply mt-2 flex flex-wrap gap-1.5;
+    }
+
+    .host-card__follow {
+        @apply relative z-10 max-sm:w-full;
+
+        & .btn {
+            @apply max-sm:h-11 max-sm:w-full;
+        }
+    }
+
+    .host-card__arrow {
+        @apply size-5 shrink-0 text-muted rtl:rotate-180;
     }
 
     .event-facts {

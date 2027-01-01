@@ -1,17 +1,13 @@
 {% extends 'site/layouts/_base_layout.html.twig' %}
 
-{% import 'site/components/macros/_avatar.html.twig' as avatar %}
-{% import 'shared/components/macros/_role.html.twig' as role %}
-{% import 'shared/components/macros/_trust.html.twig' as trusts %}
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_calendar.html.twig' as calendar %}
 {% import 'site/components/macros/_favorite.html.twig' as favorite %}
-{% import 'site/components/macros/_follow.html.twig' as follow %}
+{% import 'site/components/macros/_host.html.twig' as host %}
 
 {% set category = event.category %}
 {% set category_name = category.translate.name %}
 {% set category_url = path('category_show', {slug: category.translate.slug}) %}
-{% set organizer_name = event.organizer.fullName ?: 'event.organizer_fallback'|trans %}
 {% set closed_reason = event.status.value == 'draft' ? 'draft' : (event.status.value == 'cancelled' ? 'cancelled' : (event.past ? 'past' : (invited ? 'full' : 'invitation'))) %}
 
 {% block page_class %}site-page page-event-show{% endblock %}
@@ -111,24 +107,7 @@
                 <header class="event-show__head">
                     <h1 class="event-show__title">{{ event.title }}</h1>
 
-                    <div class="event-show__host">
-                        {% if event.host %}
-                            <a class="event-show__organizer" href="{{ path('establishment_show', {slug: event.host.slug}) }}">
-                                <span class="event-show__avatar event-show__avatar--host" aria-hidden="true">{% if event.host.logoPath %}<img src="{{ event.host.logoPath }}" alt="">{% else %}{{ icon(event.host.type.icon) }}{% endif %}</span>
-                                <span>{{ 'event.show.organizer'|trans({name: event.host.name}) }}</span>
-                            </a>
-                            <span class="establishment-verified" title="{{ 'establishment.verified_help'|trans }}">{{ icon('badge-check') }}{{ 'establishment.verified'|trans }}</span>
-                        {% else %}
-                            <a class="event-show__organizer" href="{{ path('profile_show', {publicId: event.organizer.publicId}) }}">
-                                <span class="event-show__avatar" aria-hidden="true">{{ avatar.content(event.organizer) }}</span>
-                                <span>{{ 'event.show.organizer'|trans({name: organizer_name}) }}</span>
-                                {{ role.badge(event.organizer.adminRole) }}
-                            </a>
-                            {{ trusts.badge(event.organizer) }}
-                            <span class="event-show__follow">{{ follow.button(event.organizer, 'sm') }}</span>
-                        {% endif %}
-                    </div>
-
+                    {{ host.card(event) }}
                 </header>
 
                 <dl class="event-facts">

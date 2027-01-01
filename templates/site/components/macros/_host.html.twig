@@ -1,0 +1,30 @@
+{% macro card(event) %}
+    {% import 'site/components/macros/_avatar.html.twig' as avatar %}
+    {% import 'site/components/macros/_follow.html.twig' as follow %}
+    {% import 'shared/components/macros/_role.html.twig' as role %}
+    {% import 'shared/components/macros/_trust.html.twig' as trusts %}
+
+    <div class="host-card">
+        {% if event.host %}
+            <span class="host-card__avatar host-card__avatar--host" aria-hidden="true">{% if event.host.logoPath %}<img src="{{ event.host.logoPath }}" alt="">{% else %}{{ icon(event.host.type.icon) }}{% endif %}</span>
+            <div class="host-card__body">
+                <span class="host-card__label">{{ 'event.show.organized_by'|trans }}</span>
+                <a class="host-card__name" href="{{ path('establishment_show', {slug: event.host.slug}) }}">{{ event.host.name }}</a>
+                <span class="host-card__badges"><span class="establishment-verified" title="{{ 'establishment.verified_help'|trans }}">{{ icon('badge-check') }}{{ 'establishment.verified'|trans }}</span></span>
+            </div>
+            {{ icon('chevron-right', {class: 'host-card__arrow'}) }}
+        {% else %}
+            <span class="host-card__avatar" aria-hidden="true">{{ avatar.content(event.organizer) }}</span>
+            <div class="host-card__body">
+                <span class="host-card__label">{{ 'event.show.organized_by'|trans }}</span>
+                <a class="host-card__name" href="{{ path('profile_show', {publicId: event.organizer.publicId}) }}">{{ event.organizer.fullName ?: 'event.organizer_fallback'|trans }}</a>
+                <span class="host-card__badges">{{ role.badge(event.organizer.adminRole) }}{{ trusts.badge(event.organizer) }}</span>
+            </div>
+            {% if app.user and app.user.id == event.organizer.id %}
+                {{ icon('chevron-right', {class: 'host-card__arrow'}) }}
+            {% else %}
+                <div class="host-card__follow">{{ follow.button(event.organizer, 'sm') }}</div>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endmacro %}

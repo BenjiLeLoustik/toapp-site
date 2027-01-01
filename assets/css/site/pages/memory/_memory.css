@@ -16,11 +16,11 @@
     }
 
     .memory-head__main {
-        @apply flex min-w-0 flex-col gap-4;
+        @apply flex min-w-0 flex-col gap-4 sm:max-w-xl sm:flex-1;
     }
 
     .memory-head__event {
-        @apply shrink-0 self-start sm:self-auto;
+        @apply shrink-0 max-sm:w-full;
     }
 
     .memory-facts {
