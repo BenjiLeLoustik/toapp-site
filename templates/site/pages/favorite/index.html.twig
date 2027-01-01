@@ -5,6 +5,10 @@
 {% import 'site/components/macros/_event.html.twig' as event %}
 {% import 'site/components/macros/_avatar.html.twig' as avatar %}
 {% import 'site/components/macros/_follow.html.twig' as follow %}
+{% import 'site/pages/store/_macros.html.twig' as store %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
 
 {% block page_class %}site-page page-favorite-index{% endblock %}
 
@@ -31,59 +35,76 @@
 
         {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
 
-        <section class="followed" aria-labelledby="followed-title">
-            <div class="followed__head">
-                <h2 id="followed-title" class="followed__title">{{ icon('users') }}{{ 'follow.list.title'|trans }}</h2>
-                {% if organizers is not empty %}<span class="followed__count">{{ organizers|length|compact }}</span>{% endif %}
-            </div>
+        <nav class="pro-tabs service-tabs favorite-tabs" aria-label="{{ 'favorite.index.tabs'|trans }}">
+            {% for key, item in {events: {route: 'favorite_index', icon: 'calendar-heart', count: events|length}, organizers: {route: 'favorite_organizers', icon: 'users', count: organizers|length}} %}
+                <a class="pro-tabs__item" href="{{ path(item.route) }}"{% if key == tab %} aria-current="page"{% endif %}>
+                    {{ icon(item.icon) }}
+                    {{ ('favorite.index.tab_' ~ key)|trans }}
+                    <span class="pro-tabs__count">{{ item.count|compact }}</span>
+                </a>
+            {% endfor %}
+        </nav>
 
-            {% if organizers is not empty %}
-                <ul class="followed__list">
-                    {% for item in organizers %}
-                        {% set organizer = item.user %}
-                        <li class="followed-card">
-                            <a class="followed-card__link" href="{{ path('profile_show', {publicId: organizer.publicId}) }}">
-                                <span class="followed-card__avatar" aria-hidden="true">{{ avatar.content(organizer) }}</span>
-                                <span class="followed-card__body">
-                                    <span class="followed-card__name">{{ organizer.fullName ?: 'event.organizer_fallback'|trans }}</span>
-                                    <span class="followed-card__meta">{{ 'follow.list.upcoming'|trans({count: item.upcoming}) }}</span>
-                                </span>
-                            </a>
-                            {{ follow.button(organizer, 'sm') }}
-                        </li>
+        {% if tab == 'events' %}
+            {% if events is empty %}
+                {{ store.empty('heart', 'favorite.index.empty'|trans, 'favorite.index.empty_text'|trans, path('event_index'), 'favorite.index.explore'|trans) }}
+            {% else %}
+                <div class="search-bar my-events__filters">
+                    {{ search.field('favorite-search', 'favorite-list', 'favorite.index.search'|trans, null, 'favorite-state') }}
+                    {{ search_select.filter('favorite-state', 'favorite.index.state'|trans, [
+                        {value: '', label: 'favorite.index.all'|trans},
+                        {value: 'upcoming', label: 'favorite.index.upcoming'|trans},
+                        {value: 'past', label: 'favorite.index.past'|trans},
+                        {value: 'cancelled', label: 'favorite.index.cancelled'|trans},
+                    ]) }}
+                </div>
+
+                <ul id="favorite-list" class="event-grid">
+                    {% for item in events %}
+                        {% set state = item.cancelled ? 'cancelled' : (item.past ? 'past' : 'upcoming') %}
+                        <li class="favorite-item{{ state != 'upcoming' ? ' favorite-item--over' }}"
+                            data-list-item
+                            data-filter="{{ state }}"
+                            data-search="{{ item.title }} {{ item.cityName }} {{ item.category.translate.name }} {{ item.organizer.fullName }}">{{ event.card(item, null, true) }}</li>
                     {% endfor %}
                 </ul>
-            {% else %}
-                <p class="followed__empty">{{ 'follow.list.empty'|trans }}</p>
-            {% endif %}
-        </section>
 
-        {% if upcoming is empty and past is empty %}
-            <div class="search-empty my-event-empty">
-                <p>{{ 'favorite.index.empty'|trans }}</p>
-                <a class="btn btn--primary" href="{{ path('event_index') }}">{{ 'favorite.index.explore'|trans }}</a>
-            </div>
+                <p id="favorite-list-empty" class="search-empty" role="status" hidden>{{ 'favorite.index.no_result'|trans }}</p>
+
+                {{ pager.client('favorite-list', events|length) }}
+            {% endif %}
+        {% elseif organizers is empty %}
+            {{ store.empty('users', 'follow.list.empty'|trans, 'follow.list.empty_text'|trans, path('event_index'), 'favorite.index.explore'|trans) }}
         {% else %}
-            {% if upcoming is not empty %}
-                <ul class="event-grid">
-                    {% for item in upcoming %}
-                        <li>{{ event.card(item) }}</li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p class="search-empty">{{ 'favorite.index.no_upcoming'|trans }}</p>
-            {% endif %}
+            <div class="search-bar my-events__filters">
+                {{ search.field('followed-search', 'followed-list', 'follow.list.search'|trans, null, 'followed-state') }}
+                {{ search_select.filter('followed-state', 'follow.list.state'|trans, [
+                    {value: '', label: 'follow.list.all'|trans},
+                    {value: 'active', label: 'follow.list.active'|trans},
+                    {value: 'quiet', label: 'follow.list.quiet'|trans},
+                ]) }}
+            </div>
 
-            {% if past is not empty %}
-                <section class="favorite-past" aria-labelledby="favorite-past-title">
-                    <h2 id="favorite-past-title" class="favorite-past__title">{{ 'favorite.index.past'|trans }}</h2>
-                    <ul class="event-grid">
-                        {% for item in past %}
-                            <li>{{ event.card(item) }}</li>
-                        {% endfor %}
-                    </ul>
-                </section>
-            {% endif %}
+            <ul id="followed-list" class="followed">
+                {% for item in organizers %}
+                    {% set organizer = item.user %}
+                    {% set name = organizer.fullName ?: 'event.organizer_fallback'|trans %}
+                    <li class="followed-card" data-list-item data-filter="{{ item.upcoming ? 'active' : 'quiet' }}" data-search="{{ name }}">
+                        <a class="followed-card__link" href="{{ path('profile_show', {publicId: organizer.publicId}) }}">
+                            <span class="followed-card__avatar" aria-hidden="true">{{ avatar.content(organizer) }}</span>
+                            <span class="followed-card__body">
+                                <span class="followed-card__name">{{ name }}</span>
+                                <span class="followed-card__meta{{ item.upcoming ? ' followed-card__meta--active' }}">{{ 'follow.list.upcoming'|trans({count: item.upcoming}) }}</span>
+                            </span>
+                        </a>
+                        {{ follow.button(organizer, 'sm') }}
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <p id="followed-list-empty" class="search-empty" role="status" hidden>{{ 'favorite.index.no_result'|trans }}</p>
+
+            {{ pager.client('followed-list', organizers|length) }}
         {% endif %}
     </div>
 {% endblock %}

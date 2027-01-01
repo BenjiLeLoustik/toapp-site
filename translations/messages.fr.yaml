@@ -141,6 +141,8 @@ event:
     card:
         series: "Plusieurs dates, la prochaine le {date}"
         sponsored: Sponsorisé
+        past: Passé
+        cancelled: Annulé
         sponsored_help: L’organisateur a payé pour mettre cet évènement en avant.
         distance: "à {distance}"
     location:
@@ -1817,11 +1819,20 @@ favorite:
     login: Connectez-vous pour enregistrer cet évènement
     index:
         title: Mes favoris
-        lead: Les évènements que vous avez mis de côté, du plus proche au plus lointain.
-        empty: Vous n’avez encore aucun favori. Touchez le cœur d’un évènement pour le retrouver ici.
+        lead: Retrouvez les évènements que vous avez mis de côté et les organisateurs que vous suivez.
+        tabs: Type de favoris
+        tab_events: Évènements
+        tab_organizers: Organisateurs
+        search: Rechercher un évènement, une ville…
+        state: État de l’évènement
+        all: Tous les évènements
+        upcoming: À venir
+        past: Passés
+        cancelled: Annulés
+        no_result: Aucun favori ne correspond à votre recherche.
+        empty: Aucun évènement en favori
+        empty_text: Touchez le cœur d’un évènement pour le retrouver ici.
         explore: Découvrir les évènements
-        no_upcoming: Aucun de vos favoris n’est à venir.
-        past: Passés ou annulés
 
 waitlist:
     join: Rejoindre la liste d’attente
@@ -1851,8 +1862,13 @@ follow:
     unfollow: "Ne plus suivre {name}"
     login: Connectez-vous pour suivre cet organisateur
     list:
-        title: Organisateurs suivis
-        empty: Vous ne suivez encore personne. Depuis le profil d’un organisateur, cliquez sur « Suivre » pour être prévenu de ses nouveaux évènements.
+        empty: Vous ne suivez encore personne
+        empty_text: Depuis le profil d’un organisateur, cliquez sur « Suivre » pour être prévenu de ses nouveaux évènements.
+        search: Rechercher un organisateur
+        state: Activité de l’organisateur
+        all: Tous les organisateurs
+        active: Avec évènements à venir
+        quiet: Sans évènement à venir
         upcoming: "{count, plural, =0 {Aucun évènement à venir} one {# évènement à venir} other {# évènements à venir}}"
 
 cookies:

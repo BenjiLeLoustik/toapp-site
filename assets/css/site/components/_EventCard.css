@@ -87,6 +87,14 @@
         }
     }
 
+    .event-card__state {
+        @apply ms-auto rounded-full bg-surface-muted px-2 py-0.5 font-semibold text-muted;
+    }
+
+    .event-card__state--cancelled {
+        @apply bg-danger/10 text-danger;
+    }
+
     .event-card__place {
         @apply min-w-0 truncate;
     }

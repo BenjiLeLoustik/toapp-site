@@ -24,10 +24,13 @@ class FavoriteController extends BaseController
     #[Route('/favorites', name: 'favorite_index', methods: ['GET'])]
     public function index(): Response
     {
-        return $this->renderPage('favorite/index.html.twig', [
-            ...$this->favorites()->overview($this->getUser()),
-            'organizers' => $this->get(FollowManager::class)->followed($this->getUser()),
-        ]);
+        return $this->list('events');
+    }
+
+    #[Route('/favorites/organizers', name: 'favorite_organizers', methods: ['GET'])]
+    public function organizers(): Response
+    {
+        return $this->list('organizers');
     }
 
     #[Route('/events/{slug}/favorite', name: 'event_favorite_toggle', methods: ['POST'], requirements: ['slug' => self::SLUG_PATTERN])]
@@ -56,6 +59,15 @@ class FavoriteController extends BaseController
         }
 
         return $this->back($request, $slug);
+    }
+
+    private function list(string $tab): Response
+    {
+        return $this->renderPage('favorite/index.html.twig', [
+            'tab' => $tab,
+            'events' => $this->favorites()->events($this->getUser()),
+            'organizers' => $this->get(FollowManager::class)->followed($this->getUser()),
+        ]);
     }
 
     private function back(Request $request, string $slug): Response

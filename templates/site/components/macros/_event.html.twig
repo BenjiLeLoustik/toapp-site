@@ -1,4 +1,4 @@
-{% macro card(event, distance = null) %}
+{% macro card(event, distance = null, dated = false) %}
     {% import 'site/components/macros/_avatar.html.twig' as avatar %}
     {% import 'site/components/macros/_favorite.html.twig' as favorite %}
     {% import 'shared/components/macros/_role.html.twig' as role %}
@@ -56,7 +56,14 @@
                 {% endif %}
             </p>
 
-            {% if event.series %}
+            {% if dated %}
+                {% set state = event.cancelled ? 'cancelled' : (event.past ? 'past' : null) %}
+                <p class="event-card__dates">
+                    {{ icon(state == 'cancelled' ? 'calendar-x' : 'calendar-days') }}
+                    <time datetime="{{ event.startsAt|date('c') }}">{{ event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</time>
+                    {% if state %}<span class="event-card__state event-card__state--{{ state }}">{{ ('event.card.' ~ state)|trans }}</span>{% endif %}
+                </p>
+            {% elseif event.series %}
                 <p class="event-card__dates">
                     {{ icon('repeat') }}
                     {{ 'event.card.series'|trans({date: event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'none')}) }}

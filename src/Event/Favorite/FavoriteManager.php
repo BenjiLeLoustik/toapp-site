@@ -50,7 +50,7 @@ class FavoriteManager
         return $this->ids[$user->getId()] ??= $this->favorites->findEventIds($user);
     }
 
-    public function overview(User $user): array
+    public function events(User $user): array
     {
         $upcoming = [];
         $past = [];
@@ -69,6 +69,6 @@ class FavoriteManager
             }
         }
 
-        return ['upcoming' => $upcoming, 'past' => array_reverse($past)];
+        return [...$upcoming, ...array_reverse($past)];
     }
 }
