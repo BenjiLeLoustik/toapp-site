@@ -1881,6 +1881,7 @@ dashboard:
         event: Évènements publiés
         article: Articles publiés
         subscriber: Nouveaux abonnés
+    activity: Activité du site
     total: "{count, plural, =0 {Aucun depuis le début} other {# depuis le début}}"
     change:
         up: "{count} de plus qu’avant"
@@ -1918,21 +1919,22 @@ dashboard:
         circulating: Tikos en circulation
         since: "{amount} depuis le début"
         value: "soit {amount}"
-        chart: Revenu total et revenu réel
-        cumulative: Cumulé sur la période
         gap: Écart
-        statement: Du revenu total au revenu réel
+        statement: Détail du revenu
         rates: TVA et impôts
+        unknown: Inconnus
         lines:
-            offered: Payé avec des Tikos offerts ou remisés
+            total: Revenu total
+            offered: Payé avec des Tikos offerts
             test: Payé avec des Tikos de test
-            converted: Tikos non payés versés en euros
+            paid: Payé avec des Tikos achetés
+            converted: Tikos offerts virés en euros
             stripe: Frais de Stripe
+            unknown_fees: "{count, plural, one {Frais de Stripe (# achat)} other {Frais de Stripe (# achats)}}"
             expenses: Dépenses
-            vat: TVA (estimation)
-            taxes: Impôts et cotisations (estimation)
-        unknown_fees: "{count, plural, one {Les frais de Stripe d’un achat ne sont pas encore connus.} other {Les frais de Stripe de # achats ne sont pas encore connus.}}"
-        help: Le revenu total regroupe la boutique, les mises en avant, les commissions sur les virements et les soldes perdus. Quand un membre dépense, ses Tikos offerts sont utilisés en premier.
+            vat: "TVA estimée ({rate, number} %)"
+            taxes: "Impôts estimés ({rate, number} %)"
+            real: Revenu réel
     shortcuts:
         article: Écrire un article
         newsletter: Écrire une newsletter

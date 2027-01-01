@@ -1,16 +1,17 @@
-{% macro chart(chart, period, currency) %}
+{% macro chart(revenue, period, currency) %}
+    {% set chart = revenue.chart %}
     {% set size = chart.points|length %}
 
-    <section class="admin-card" aria-labelledby="revenue-chart-title">
-        <header class="chart-head">
-            <h2 id="revenue-chart-title" class="admin-card__title">{{ 'dashboard.money.chart'|trans({}, 'admin_messages') }}</h2>
-            <p>{{ 'dashboard.money.cumulative'|trans({}, 'admin_messages') }}</p>
-        </header>
-
-        <ul class="revenue-legend">
-            {% for name in ['total', 'real'] %}<li class="revenue-legend__item revenue-legend__item--{{ name }}">{{ ('dashboard.money.' ~ name)|trans({}, 'admin_messages') }}</li>{% endfor %}
-            <li class="revenue-legend__item revenue-legend__item--gap">{{ 'dashboard.money.gap'|trans({}, 'admin_messages') }}</li>
-        </ul>
+    <div class="revenue-main">
+        <dl class="revenue-heads">
+            {% for name, amounts in {total: [revenue.period.total, revenue.all.total], real: [revenue.period.real, revenue.all.real]} %}
+                <div class="revenue-head revenue-head--{{ name }}">
+                    <dt>{{ ('dashboard.money.' ~ name)|trans({}, 'admin_messages') }}</dt>
+                    <dd>{{ amounts[0]|money(currency) }}</dd>
+                    <dd class="revenue-head__all">{{ 'dashboard.money.since'|trans({amount: amounts[1]|money(currency)}, 'admin_messages') }}</dd>
+                </div>
+            {% endfor %}
+        </dl>
 
         <div class="revenue-chart" aria-hidden="true">
             <div class="revenue-chart__scale">
@@ -53,32 +54,37 @@
                 </table>
             </div>
         </details>
-    </section>
+    </div>
 {% endmacro %}
 
 {% macro statement(revenue, currency) %}
-    <section class="admin-card" aria-labelledby="revenue-statement-title">
-        <h2 id="revenue-statement-title" class="admin-card__title">{{ 'dashboard.money.statement'|trans({}, 'admin_messages') }}</h2>
+    {% set period = revenue.period %}
+
+    <div class="revenue-detail">
+        <h3 class="revenue-detail__title">{{ 'dashboard.money.statement'|trans({}, 'admin_messages') }}</h3>
 
         <dl class="revenue-statement">
-            <div class="revenue-statement__total"><dt>{{ 'dashboard.money.total'|trans({}, 'admin_messages') }}</dt><dd>{{ revenue.period.total|money(currency) }}</dd></div>
-            {% for name, amount in revenue.period.deductions %}
-                <div{% if amount == 0 %} class="revenue-statement__empty"{% endif %}>
-                    <dt>{{ ('dashboard.money.lines.' ~ name)|trans({}, 'admin_messages') }}</dt>
-                    <dd>{{ (0 - amount)|money(currency) }}</dd>
-                </div>
-            {% endfor %}
-            <div class="revenue-statement__total"><dt>{{ 'dashboard.money.real'|trans({}, 'admin_messages') }}</dt><dd>{{ revenue.period.real|money(currency) }}</dd></div>
+            {{ _self.line('total', period.total|money(currency), 'total') }}
+            {% for name, amount in period.unpaid %}{{ _self.line(name, (0 - amount)|money(currency)) }}{% endfor %}
+            {{ _self.line('paid', period.paid|money(currency), 'total') }}
+            {% for name, amount in period.costs %}{{ _self.line(name, (0 - amount)|money(currency)) }}{% endfor %}
+            {% if revenue.unknownFees > 0 %}{{ _self.line('unknown_fees', 'dashboard.money.unknown'|trans({}, 'admin_messages'), 'unknown', {count: revenue.unknownFees}) }}{% endif %}
+            {% for name, amount in period.levies %}{{ _self.line(name, (0 - amount)|money(currency), null, {rate: (name == 'vat' ? period.vatRate : period.taxRate) / 100}) }}{% endfor %}
+            {{ _self.line('real', period.real|money(currency), period.real < 0 ? 'loss' : 'gain') }}
         </dl>
 
-        {% if revenue.unknownFees > 0 %}<p class="admin-note">{{ icon('hourglass') }}{{ 'dashboard.money.unknown_fees'|trans({count: revenue.unknownFees}, 'admin_messages') }}</p>{% endif %}
-        <p class="admin-note">{{ icon('info') }}{{ 'dashboard.money.help'|trans({}, 'admin_messages') }}</p>
-
         {% if is_granted('admin.expenses') or is_granted('admin.shop_settings') %}
-            <div class="admin-head__actions">
+            <div class="revenue-detail__actions">
                 {% if is_granted('admin.expenses') %}<a class="btn btn--secondary btn--sm" href="{{ path('admin_expense_index') }}">{{ icon('receipt') }}{{ 'menu.expenses'|trans({}, 'admin_messages') }}</a>{% endif %}
                 {% if is_granted('admin.shop_settings') %}<a class="btn btn--secondary btn--sm" href="{{ path('admin_shop_edit') }}#shop-taxes-title">{{ icon('settings-2') }}{{ 'dashboard.money.rates'|trans({}, 'admin_messages') }}</a>{% endif %}
             </div>
         {% endif %}
-    </section>
+    </div>
+{% endmacro %}
+
+{% macro line(name, value, modifier = null, parameters = {}) %}
+    <div{% if modifier %} class="revenue-statement__{{ modifier }}"{% endif %}>
+        <dt>{{ ('dashboard.money.lines.' ~ name)|trans(parameters, 'admin_messages') }}</dt>
+        <dd>{{ value }}</dd>
+    </div>
 {% endmacro %}

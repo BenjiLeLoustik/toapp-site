@@ -51,19 +51,25 @@
             {% include 'admin/pages/dashboard/_money.html.twig' with {data: widget.data, period: period} only %}
         {% endfor %}
 
-        {% if zones.figures is not empty %}
-            {% set figures = zones.figures|length %}
-            <ul class="dashboard-figures" style="--figures-columns: {{ figures >= 6 ? (figures / 2)|round(0, 'ceil') : figures }}">
-                {% for widget in zones.figures %}<li>{{ statistics.figure(widget.type, widget.data) }}</li>{% endfor %}
-            </ul>
-        {% endif %}
+        {% if zones.figures is not empty or zones.charts is not empty %}
+            <section class="dashboard-activity" aria-labelledby="dashboard-activity-title">
+                <h2 id="dashboard-activity-title" class="admin-card__title">{{ 'dashboard.activity'|trans({}, 'admin_messages') }}</h2>
 
-        {% if zones.charts is not empty %}
-            <div class="dashboard-grid dashboard-grid--charts">
-                {% for widget in zones.charts %}
-                    {{ statistics.columns('chart-' ~ widget.type.figure, widget.data.trend, period, ('dashboard.counts.' ~ widget.type.figure)|trans({}, 'admin_messages'), ('dashboard.chart.' ~ period.value)|trans({}, 'admin_messages')) }}
-                {% endfor %}
-            </div>
+                {% if zones.figures is not empty %}
+                    {% set figures = zones.figures|length %}
+                    <ul class="dashboard-figures" style="--figures-columns: {{ figures > 3 ? (figures / 2)|round(0, 'ceil') : figures }}">
+                        {% for widget in zones.figures %}<li>{{ statistics.figure(widget.type, widget.data) }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% if zones.charts is not empty %}
+                    <div class="dashboard-grid dashboard-grid--charts">
+                        {% for widget in zones.charts %}
+                            {{ statistics.columns('chart-' ~ widget.type.figure, widget.data.trend, period, ('dashboard.counts.' ~ widget.type.figure)|trans({}, 'admin_messages'), ('dashboard.chart.' ~ period.value)|trans({}, 'admin_messages')) }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </section>
         {% endif %}
 
         {% set cards = zones.cards|filter(widget => widget.type.value != 'todo') %}

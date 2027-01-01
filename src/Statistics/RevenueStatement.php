@@ -10,6 +10,8 @@ class RevenueStatement
 
     private const RATE_BASE = 10000;
 
+    public int $paid;
+
     public int $vat;
 
     public int $taxes;
@@ -18,13 +20,13 @@ class RevenueStatement
 
     public function __construct(
         public array $sums,
-        int $vatRate,
-        int $taxRate,
+        public int $vatRate,
+        public int $taxRate,
     ) {
-        $paid = $sums['total'] - $sums['offered'] - $sums['test'];
-        $this->vat = max(0, (int) round($paid * $vatRate / (self::RATE_BASE + $vatRate)));
-        $this->taxes = max(0, (int) round(($paid - $this->vat) * $taxRate / self::RATE_BASE));
-        $this->real = $paid - $sums['converted'] - $sums['stripe'] - $sums['expenses'] - $this->vat - $this->taxes;
+        $this->paid = $sums['total'] - $sums['offered'] - $sums['test'];
+        $this->vat = max(0, (int) round($this->paid * $vatRate / (self::RATE_BASE + $vatRate)));
+        $this->taxes = max(0, (int) round(($this->paid - $this->vat) * $taxRate / self::RATE_BASE));
+        $this->real = $this->paid - $sums['converted'] - $sums['stripe'] - $sums['expenses'] - $this->vat - $this->taxes;
     }
 
     public function getTotal(): int
@@ -32,16 +34,23 @@ class RevenueStatement
         return $this->sums['total'];
     }
 
-    public function getDeductions(): array
+    public function getUnpaid(): array
     {
-        return [
-            'offered' => $this->sums['offered'],
-            'test' => $this->sums['test'],
-            'converted' => $this->sums['converted'],
-            'stripe' => $this->sums['stripe'],
-            'expenses' => $this->sums['expenses'],
-            'vat' => $this->vat,
-            'taxes' => $this->taxes,
-        ];
+        return $this->lines(['offered', 'test']);
+    }
+
+    public function getCosts(): array
+    {
+        return $this->lines(['converted', 'stripe', 'expenses']);
+    }
+
+    public function getLevies(): array
+    {
+        return array_filter(['vat' => $this->vat, 'taxes' => $this->taxes]);
+    }
+
+    private function lines(array $names): array
+    {
+        return array_filter(array_intersect_key($this->sums, array_flip($names)));
     }
 }

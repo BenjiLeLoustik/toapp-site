@@ -1,10 +1,6 @@
 @layer components {
-    .admin-tile__total {
-        @apply text-xs text-muted;
-    }
-
     .stat-change {
-        @apply mt-1 flex items-center gap-1.5 text-xs font-medium text-muted sm:text-sm;
+        @apply flex items-center gap-1.5 text-xs font-medium text-muted;
 
         & .lucide {
             @apply size-4 shrink-0;
@@ -31,12 +27,48 @@
         @apply py-6 text-center text-sm text-muted;
     }
 
+    .dashboard-activity {
+        @apply @container flex flex-col gap-4;
+    }
+
     .dashboard-figures {
-        @apply grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] sm:gap-4 xl:grid-cols-[repeat(var(--figures-columns),minmax(0,1fr))];
+        @apply grid grid-cols-1 gap-3 sm:gap-4 @2xl:grid-cols-2 @5xl:grid-cols-[repeat(var(--figures-columns),minmax(0,1fr))];
 
         & > li {
             @apply min-w-0;
         }
+    }
+
+    .figure-tile {
+        @apply flex h-full items-center gap-4 rounded-2xl border border-border bg-surface p-4 text-foreground no-underline transition-colors hover:border-foreground hover:text-foreground hover:no-underline sm:rounded-3xl sm:p-5;
+    }
+
+    .figure-tile__icon {
+        @apply flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .figure-tile__body {
+        @apply flex min-w-0 flex-1 flex-col;
+    }
+
+    .figure-tile__label {
+        @apply text-sm text-muted;
+    }
+
+    .figure-tile__value {
+        @apply font-heading text-2xl font-bold tabular-nums;
+    }
+
+    .figure-tile__side {
+        @apply flex shrink-0 flex-col items-end gap-1 text-end;
+    }
+
+    .figure-tile__total {
+        @apply text-xs text-muted;
     }
 
     .dashboard-money {

@@ -19,7 +19,7 @@
         }
 
         & th {
-            @apply px-5 py-3 text-xs font-semibold tracking-wide whitespace-nowrap text-muted uppercase;
+            @apply px-5 py-3 text-start text-xs font-semibold tracking-wide whitespace-nowrap text-muted uppercase;
         }
 
         & td {

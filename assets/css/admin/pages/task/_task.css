@@ -61,30 +61,34 @@
     }
 
     .task-board {
-        @apply grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:gap-6 lg:grid-cols-[15rem_minmax(0,1fr)];
+        @apply flex min-w-0 flex-col gap-6;
     }
 
     .task-spaces {
-        @apply flex min-w-0 gap-1 rounded-3xl border border-border bg-surface p-2 max-lg:overflow-x-auto max-lg:[scrollbar-width:none] lg:sticky lg:top-6 lg:flex-col lg:gap-0.5;
-    }
-
-    .task-spaces__group {
-        @apply px-3 pt-3 pb-1 text-xs font-semibold tracking-wide text-muted uppercase max-lg:hidden;
+        @apply flex min-w-0 gap-2 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1 max-sm:[scrollbar-width:none] sm:grid sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] sm:gap-3;
     }
 
     .task-spaces__link {
-        @apply flex shrink-0 items-center gap-3 rounded-2xl px-2.5 py-2 text-sm font-medium text-foreground no-underline transition-colors hover:bg-surface-muted hover:text-foreground hover:no-underline;
+        @apply flex min-w-0 shrink-0 items-center gap-3 rounded-2xl border border-border bg-surface p-3 text-sm font-semibold text-foreground no-underline transition-colors hover:border-foreground hover:text-foreground hover:no-underline max-sm:max-w-64;
 
         &[aria-current="page"] {
-            @apply bg-primary/10 text-primary;
+            @apply border-primary bg-primary/5 text-primary;
         }
     }
 
+    .task-spaces__link--new {
+        @apply border-dashed bg-transparent font-medium text-muted hover:border-primary hover:text-primary;
+    }
+
     .task-spaces__icon {
-        @apply flex size-8 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-muted;
+        @apply flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-muted;
 
         & .lucide {
-            @apply size-4;
+            @apply size-5;
+        }
+
+        [aria-current="page"] &:not(.task-spaces__icon--color) {
+            @apply bg-primary/10 text-primary;
         }
     }
 
@@ -98,18 +102,10 @@
     }
 
     .task-spaces__count {
-        @apply rounded-full bg-surface-muted px-2 py-0.5 text-xs font-semibold text-muted tabular-nums;
+        @apply shrink-0 rounded-full bg-surface-muted px-2.5 py-1 text-xs leading-none font-semibold text-muted tabular-nums;
 
         [aria-current="page"] & {
             @apply bg-primary text-primary-foreground;
-        }
-    }
-
-    .task-spaces__manage {
-        @apply flex shrink-0 items-center gap-2 rounded-2xl px-3 py-2 text-sm text-muted no-underline transition-colors hover:text-primary hover:no-underline lg:mt-1 lg:border-t lg:border-border lg:pt-3;
-
-        & .lucide {
-            @apply size-4;
         }
     }
 
@@ -127,14 +123,14 @@
         .task-row--done & {
             @apply text-muted line-through;
         }
+    }
 
-        .task-row--mine &::after {
-            @apply ms-2 inline-block size-2 rounded-full bg-primary align-middle content-[''];
-        }
+    .task-row__description {
+        @apply line-clamp-1 max-w-prose text-xs/relaxed wrap-anywhere text-muted;
     }
 
     .task-row__meta {
-        @apply flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted empty:hidden;
+        @apply flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted not-has-[*]:hidden;
 
         & .lucide {
             @apply size-3.5 shrink-0;

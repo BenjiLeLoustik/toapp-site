@@ -13,11 +13,13 @@
         <a href="{{ path('admin_tiko_purchase_index') }}">{{ 'dashboard.see_all'|trans({}, 'admin_messages') }}</a>
     </header>
 
+    <div class="admin-card revenue-card">
+        {{ revenue_ui.chart(revenue, period, currency) }}
+        {{ revenue_ui.statement(revenue, currency) }}
+    </div>
+
     <dl class="admin-wallet-stats admin-wallet-stats--three">
         {% for name, item in {
-            total: {icon: 'trending-up', value: revenue.period.total, total: revenue.all.total},
-            real: {icon: 'badge-check', value: revenue.period.real, total: revenue.all.real},
-            expenses: {icon: 'receipt', value: revenue.period.sums.expenses, total: revenue.all.sums.expenses},
             received: {icon: 'banknote', value: data.received.period, total: data.received.total},
             paid: {icon: 'landmark', value: data.paid.period, total: data.paid.total},
         } %}
@@ -25,9 +27,4 @@
         {% endfor %}
         {{ ui.stat('coins', 'dashboard.money.circulating'|trans({}, 'admin_messages'), data.circulating|tiko, 'dashboard.money.value'|trans({amount: data.circulating|money(currency)}, 'admin_messages')) }}
     </dl>
-
-    <div class="revenue-layout">
-        {{ revenue_ui.chart(revenue.chart, period, currency) }}
-        {{ revenue_ui.statement(revenue, currency) }}
-    </div>
 </section>

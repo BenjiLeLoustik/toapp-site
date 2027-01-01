@@ -8,11 +8,16 @@
 {% macro figure(widget, data) %}
     {% set link = widget.value == 'subscribers' ? (is_granted('admin.subscribers') ? 'admin_subscriber_index' : 'admin_newsletter_index') : widget.permission.route %}
 
-    <a class="admin-tile" href="{{ path(link) }}">
-        <span class="admin-tile__label">{{ ('dashboard.counts.' ~ widget.figure)|trans({}, 'admin_messages') }}</span>
-        <span class="admin-tile__value">{{ data.trend.value|compact }}</span>
-        {{ _self.change(data.trend.change) }}
-        <span class="admin-tile__total">{{ 'dashboard.total'|trans({count: data.total}, 'admin_messages') }}</span>
+    <a class="figure-tile" href="{{ path(link) }}">
+        <span class="figure-tile__icon" aria-hidden="true">{{ icon(widget.icon) }}</span>
+        <span class="figure-tile__body">
+            <span class="figure-tile__label">{{ ('dashboard.counts.' ~ widget.figure)|trans({}, 'admin_messages') }}</span>
+            <span class="figure-tile__value">{{ data.trend.value|compact }}</span>
+        </span>
+        <span class="figure-tile__side">
+            {{ _self.change(data.trend.change) }}
+            <span class="figure-tile__total">{{ 'dashboard.total'|trans({count: data.total}, 'admin_messages') }}</span>
+        </span>
     </a>
 {% endmacro %}
 

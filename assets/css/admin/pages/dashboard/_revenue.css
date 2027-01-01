@@ -1,30 +1,42 @@
 @layer components {
-    .revenue-layout {
-        @apply grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem];
+    .revenue-card {
+        @apply gap-8 xl:flex-row xl:items-stretch xl:gap-0;
     }
 
-    .revenue-legend {
-        @apply flex flex-wrap gap-x-5 gap-y-2 text-sm text-foreground;
+    .revenue-main {
+        @apply flex min-w-0 flex-1 flex-col gap-6 xl:pe-7;
     }
 
-    .revenue-legend__item {
-        @apply flex items-center gap-2 before:w-5 before:content-[''];
+    .revenue-heads {
+        @apply flex flex-wrap gap-x-10 gap-y-4;
     }
 
-    .revenue-legend__item--total::before {
+    .revenue-head {
+        @apply flex flex-col gap-1;
+
+        & dt {
+            @apply flex items-center gap-2 text-sm text-muted before:w-5 before:content-[''];
+        }
+
+        & dd {
+            @apply font-heading text-2xl font-bold tabular-nums text-foreground sm:text-3xl;
+        }
+
+        & .revenue-head__all {
+            @apply font-sans text-xs font-normal text-muted;
+        }
+    }
+
+    .revenue-head--total dt::before {
         @apply border-t-2 border-dashed border-muted;
     }
 
-    .revenue-legend__item--real::before {
+    .revenue-head--real dt::before {
         @apply border-t-2 border-primary;
     }
 
-    .revenue-legend__item--gap::before {
-        @apply h-3 rounded-sm bg-primary/15;
-    }
-
     .revenue-chart {
-        @apply flex h-72 gap-3 pt-2 pb-8;
+        @apply flex min-h-64 flex-1 gap-3 pt-2 pb-8;
     }
 
     .revenue-chart__scale {
@@ -141,33 +153,55 @@
         }
     }
 
+    .revenue-detail {
+        @apply flex shrink-0 flex-col gap-4 border-t border-border pt-6 xl:w-96 xl:border-s xl:border-t-0 xl:ps-7 xl:pt-0;
+    }
+
+    .revenue-detail__title {
+        @apply font-heading text-base font-bold text-foreground;
+    }
+
+    .revenue-detail__actions {
+        @apply mt-auto flex flex-wrap gap-2 pt-2;
+    }
+
     .revenue-statement {
-        @apply flex flex-col divide-y divide-border text-sm;
+        @apply flex flex-col text-sm;
 
         & > div {
-            @apply flex items-baseline justify-between gap-4 py-2.5 first:pt-0;
+            @apply flex items-baseline justify-between gap-4 py-2;
         }
 
         & dt {
-            @apply text-muted;
+            @apply min-w-0 text-muted;
         }
 
         & dd {
-            @apply shrink-0 font-semibold tabular-nums text-foreground;
-        }
-    }
-
-    .revenue-statement__total {
-        & dt {
-            @apply font-semibold text-foreground;
+            @apply shrink-0 font-medium tabular-nums text-foreground;
         }
 
-        & dd {
-            @apply font-heading text-xl font-bold;
+        & .revenue-statement__unknown dd {
+            @apply font-normal text-muted;
         }
-    }
 
-    .revenue-statement__empty {
-        @apply opacity-60;
+        & :is(.revenue-statement__total, .revenue-statement__gain, .revenue-statement__loss) {
+            @apply border-t border-border py-3 first:border-t-0 first:pt-0;
+
+            & :is(dt, dd) {
+                @apply font-semibold text-foreground;
+            }
+
+            & dd {
+                @apply text-base;
+            }
+        }
+
+        & .revenue-statement__loss dd {
+            @apply text-danger;
+        }
+
+        & .revenue-statement__gain dd {
+            @apply text-success;
+        }
     }
 }

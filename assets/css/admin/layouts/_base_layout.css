@@ -10,4 +10,8 @@
     .admin-container {
         @apply mx-auto w-full max-w-7xl px-4 sm:px-6;
     }
+
+    .admin-container--wide {
+        @apply max-w-[100rem];
+    }
 }

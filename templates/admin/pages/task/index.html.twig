@@ -13,7 +13,7 @@
     {% set all_open = counts|reduce((carry, value) => carry + value, 0) %}
     {% set space_query = query|filter((value, key) => key != 'space') %}
 
-    <div class="admin-container admin-stack" data-component="task-board" data-back="{{ back }}">
+    <div class="admin-container admin-container--wide admin-stack" data-component="task-board" data-back="{{ back }}">
         <header class="admin-head">
             <div>
                 <h1>{{ 'task.index.title'|trans({}, 'admin_messages') }}</h1>
@@ -40,10 +40,6 @@
                     {% if all_open %}<span class="task-spaces__count">{{ all_open|compact }}</span>{% endif %}
                 </a>
 
-                {% if spaces is not empty %}
-                    <p class="task-spaces__group">{{ 'task.index.spaces'|trans({}, 'admin_messages') }}</p>
-                {% endif %}
-
                 {% for space in spaces %}
                     <a class="task-spaces__link" href="{{ path('admin_task_index', space_query|merge({space: space.id})) }}" style="--task-color: {{ space.color }}" {% if current_space == space.id ~ '' %}aria-current="page"{% endif %}>
                         <span class="task-spaces__icon task-spaces__icon--color" aria-hidden="true">{{ icon(space.icon) }}</span>
@@ -58,7 +54,10 @@
                     {% if counts[0] ?? 0 %}<span class="task-spaces__count">{{ counts[0]|compact }}</span>{% endif %}
                 </a>
 
-                <a class="task-spaces__manage" href="{{ path('admin_task_space_create') }}">{{ icon('folder-plus') }}{{ 'task.index.new_space'|trans({}, 'admin_messages') }}</a>
+                <a class="task-spaces__link task-spaces__link--new" href="{{ path('admin_task_space_create') }}">
+                    <span class="task-spaces__icon" aria-hidden="true">{{ icon('folder-plus') }}</span>
+                    <span class="task-spaces__name">{{ 'task.index.new_space'|trans({}, 'admin_messages') }}</span>
+                </a>
             </nav>
 
             <div class="task-board__main">
@@ -105,17 +104,17 @@
                             <tbody>
                                 {% for task in page.items %}
                                     {% set priority = task.priority %}
-                                    <tr class="task-row{{ task.done ? ' task-row--done' }}{{ task.isAssignedTo(app.user) ? ' task-row--mine' }}">
+                                    <tr class="task-row{{ task.done ? ' task-row--done' }}">
                                         <td>
                                             <div class="task-row__main">
                                                 <a class="task-row__title" href="{{ path('admin_task_index', query|merge({task: task.id, page: page.number > 1 ? page.number : null})|filter(v => v is not null)) }}" data-task-open="{{ path('admin_task_show', {id: task.id}) }}">{{ task.title }}</a>
+                                                {% if task.description %}<p class="task-row__description">{{ task.description }}</p>{% endif %}
                                                 <span class="task-row__meta">
                                                     {% if current_space is null and task.space %}
                                                         <span class="task-space-tag" style="--task-color: {{ task.space.color }}">{{ icon(task.space.icon) }}{{ task.space.name }}</span>
                                                     {% endif %}
                                                     {% if task.automatic %}<span class="task-auto">{{ icon('zap') }}{{ 'task.automatic.badge'|trans({}, 'admin_messages') }}</span>{% endif %}
                                                     {% if task.links is not empty or task.link %}<span class="task-note" title="{{ 'task.links.title'|trans({}, 'admin_messages') }}">{{ icon('link') }}{{ task.links|length + (task.link ? 1 : 0) }}</span>{% endif %}
-                                                    {% if task.description %}<span class="task-note" title="{{ 'fields.description'|trans({}, 'admin_messages') }}">{{ icon('align-left') }}</span>{% endif %}
                                                 </span>
                                             </div>
                                         </td>
