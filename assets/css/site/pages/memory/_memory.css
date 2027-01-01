@@ -68,27 +68,111 @@
     }
 
     .memory-aside {
-        @apply flex flex-col gap-5 lg:sticky lg:top-[calc(var(--site-header-height)+1.5rem)];
+        @apply flex min-w-0 flex-col gap-5;
     }
 
     .memory-card {
         @apply flex flex-col gap-4 rounded-3xl border border-border bg-surface p-5;
     }
 
-    .memory-card--muted {
-        @apply border-transparent bg-surface-muted;
+    .memory-aside .wallet-rules {
+        @apply mt-0 p-5;
+
+        & .wallet-rules__title {
+            @apply text-base;
+        }
+
+        & .wallet-rules__text strong {
+            @apply text-sm;
+        }
     }
 
     .memory-card__title {
         @apply flex items-center justify-between gap-3 font-heading text-base font-bold text-foreground;
     }
 
-    .memory-card__count {
-        @apply rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-muted;
+    .memory-card__head {
+        @apply flex items-center justify-between gap-3;
+    }
+
+    .memory-card__all {
+        @apply shrink-0 cursor-pointer rounded-full text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary;
+    }
+
+    .memory-aside__media:not(:has(*)) {
+        @apply hidden;
+    }
+
+    .memory-recent {
+        @apply grid grid-cols-3 gap-1.5;
+    }
+
+    .memory-tile {
+        @apply flex min-w-0 cursor-zoom-in flex-col gap-2 rounded-2xl text-start outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    }
+
+    .memory-tile__media {
+        @apply relative block aspect-square w-full overflow-hidden rounded-xl bg-surface-muted;
+
+        & :is(img, video) {
+            @apply size-full object-cover transition-transform duration-500 motion-reduce:transition-none;
+        }
+
+        .memory-tile:hover & :is(img, video) {
+            @apply scale-105;
+        }
+
+        .memory-album & {
+            @apply rounded-2xl;
+        }
+    }
+
+    .memory-tile__play {
+        @apply absolute top-1/2 left-1/2 flex size-9 -translate-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm;
+
+        & .lucide {
+            @apply size-4 translate-x-px fill-current;
+        }
+    }
+
+    .memory-tile__author {
+        @apply flex min-w-0 items-center gap-2;
+    }
+
+    .memory-tile__avatar {
+        @apply size-6 text-[0.625rem];
+    }
+
+    .memory-tile__name {
+        @apply min-w-0 truncate text-sm font-medium text-foreground;
+    }
+
+    .memory-album {
+        @apply grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3;
+
+        &[aria-busy="true"] {
+            @apply min-h-48 opacity-60;
+        }
+    }
+
+    .memory-album__more {
+        @apply mx-auto mt-6 flex;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .memory-album__error {
+        @apply py-4 text-center text-sm text-danger;
+    }
+
+    .modal:has(.memory-album) {
+        @apply sm:max-w-3xl;
     }
 
     .memory-members {
-        @apply -mx-2 flex max-h-96 flex-col overflow-y-auto overscroll-contain;
+        @apply -mx-2 flex flex-col;
     }
 
     .memory-member {
@@ -101,18 +185,6 @@
 
     .memory-member__role {
         @apply shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary;
-    }
-
-    .memory-rules {
-        @apply flex flex-col gap-3 text-sm/relaxed text-muted;
-
-        & li {
-            @apply flex gap-3;
-        }
-
-        & .lucide {
-            @apply mt-0.5 size-4 shrink-0 text-primary;
-        }
     }
 
     .memory-avatar {

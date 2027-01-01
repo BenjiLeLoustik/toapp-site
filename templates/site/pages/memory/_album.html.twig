@@ -1,0 +1,5 @@
+{% import 'site/pages/memory/_macros.html.twig' as memory %}
+
+{% for item in media %}
+    {{ memory.tile(event, item, true) }}
+{% endfor %}

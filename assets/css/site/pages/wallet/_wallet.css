@@ -105,7 +105,7 @@
     }
 
     .wallet-rules {
-        @apply mt-12 rounded-3xl border border-border bg-surface p-5 sm:p-8;
+        @apply @container mt-12 rounded-3xl border border-border bg-surface p-5 sm:p-8;
     }
 
     .wallet-rules__title {
@@ -113,11 +113,11 @@
     }
 
     .wallet-rules__list {
-        @apply mt-2 grid max-sm:divide-y max-sm:divide-border sm:mt-6 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-6 lg:has-[>:nth-child(3):last-child]:grid-cols-3;
+        @apply mt-2 grid divide-y divide-border @lg:mt-6 @lg:grid-cols-2 @lg:gap-x-8 @lg:gap-y-6 @lg:divide-y-0 @3xl:has-[>:nth-child(3):last-child]:grid-cols-3;
     }
 
     .wallet-rules__item {
-        @apply flex items-start gap-4 max-sm:py-4 max-sm:last:pb-0;
+        @apply flex items-start gap-4 py-4 last:pb-0 @lg:py-0;
     }
 
     .wallet-rules__icon {

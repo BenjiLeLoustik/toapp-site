@@ -1,0 +1,16 @@
+{% import 'site/pages/memory/_macros.html.twig' as memory %}
+
+{% if recent is not empty %}
+    <section class="memory-card" aria-labelledby="memory-recent-title">
+        <div class="memory-card__head">
+            <h2 id="memory-recent-title" class="memory-card__title">{{ 'memory.album.title'|trans }}</h2>
+            <button type="button" class="memory-card__all" aria-haspopup="dialog" aria-expanded="false" data-modal-open="memory-album-modal" data-memory-album-open>{{ 'memory.show.see_all'|trans }}</button>
+        </div>
+
+        <div class="memory-recent" data-memory-slides>
+            {% for item in recent %}
+                {{ memory.tile(event, item) }}
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}

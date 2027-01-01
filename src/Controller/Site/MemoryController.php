@@ -19,6 +19,7 @@ use App\Memory\MemoryMediaStorage;
 use App\Profile\Report\Enum\UserReportReason;
 use App\Profile\Report\UserReportManager;
 use App\Repository\MemoryCommentRepository;
+use App\Repository\MemoryMediaRepository;
 use App\Repository\MemoryPostRepository;
 use App\Shared\Exception\AppException;
 use App\Shared\Exception\BadRequestException;
@@ -33,6 +34,12 @@ use NeoPHP\Package\Security\Attribute\IsGranted;
 #[IsGranted('IS_AUTHENTICATED')]
 class MemoryController extends BaseController
 {
+    private const RECENT_MEDIA = 9;
+
+    private const ALBUM_SIZE = 24;
+
+    private const VISIBLE_MEMBERS = 5;
+
     #[Route('/memories', name: 'memory_index', methods: ['GET'])]
     public function index(): Response
     {
@@ -66,6 +73,8 @@ class MemoryController extends BaseController
             'next' => $page['next'],
             'before' => $before,
             'members' => $members,
+            'visibleMembers' => self::VISIBLE_MEMBERS,
+            'recent' => $this->recentMedia($event),
             'mentions' => array_map(static fn ($member): array => [
                 'name' => $member->getFullName(),
                 'avatar' => $member->getAvatarPath(),
@@ -108,6 +117,27 @@ class MemoryController extends BaseController
                     'event' => $event,
                     'item' => $this->feed()->item($post, $this->getUser()),
                 ]),
+            ];
+        });
+    }
+
+    #[Route('/events/{slug}/memories/album', name: 'memory_album', methods: ['GET'], requirements: ['slug' => self::SLUG_PATTERN])]
+    public function album(Request $request, string $slug): Response
+    {
+        return $this->respond($request, $slug, function (Event $event) use ($request, $slug): array {
+            if ($request->query->getBoolean('recent')) {
+                return [
+                    'html' => fn (): string => $this->renderView('site/pages/memory/_recent.html.twig', ['event' => $event, 'recent' => $this->recentMedia($event)]),
+                ];
+            }
+
+            $page = max(1, $request->query->getInt('page', 1));
+            $media = $this->get(MemoryMediaRepository::class)->findRecent($event, self::ALBUM_SIZE + 1, ($page - 1) * self::ALBUM_SIZE);
+            $more = count($media) > self::ALBUM_SIZE;
+
+            return [
+                'html' => fn (): string => $this->renderView('site/pages/memory/_album.html.twig', ['event' => $event, 'media' => array_slice($media, 0, self::ALBUM_SIZE)]),
+                'next' => $more ? $this->generateUrl('memory_album', ['slug' => $slug, 'page' => $page + 1]) : null,
             ];
         });
     }
@@ -274,6 +304,11 @@ class MemoryController extends BaseController
         }
 
         return $this->redirect($this->generateUrl('memory_show', ['slug' => $slug]) . (isset($result['anchor']) ? '#' . $result['anchor'] : ''));
+    }
+
+    private function recentMedia(Event $event): array
+    {
+        return $this->get(MemoryMediaRepository::class)->findRecent($event, self::RECENT_MEDIA);
     }
 
     private function target(string $value): array

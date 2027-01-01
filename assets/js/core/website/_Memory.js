@@ -7,6 +7,7 @@ export default class Memory {
     static SELECTOR = '[data-component="memory"]';
     static LONG_PRESS = 450;
     static MENTION_LIMIT = 6;
+    static MAX_DOTS = 10;
     static SCROLL_DELAY = 120;
 
     static instances = new WeakMap();
@@ -38,6 +39,12 @@ export default class Memory {
         this.sheet = document.querySelector('[data-memory-sheet-dialog]');
         this.sheetBody = this.sheet?.querySelector('[data-memory-sheet-body]');
         this.sheetRequest = null;
+        this.recent = element.querySelector('[data-memory-recent]');
+        this.album = document.querySelector('[data-memory-album]');
+        this.albumMore = document.querySelector('[data-memory-album-more]');
+        this.albumError = document.querySelector('[data-memory-album-error]');
+        this.albumNext = null;
+        this.albumRequest = null;
         this.files = [];
         this.mention = null;
         this.pressTimer = null;
@@ -175,6 +182,11 @@ export default class Memory {
             const { html } = await Request.post(form.action, data, { timeout: 120000 });
 
             this.prepend(html);
+
+            if (this.files.length > 0) {
+                this.refreshRecent();
+            }
+
             form.reset();
             this.files = [];
             this.renderPreviews();
@@ -254,6 +266,28 @@ export default class Memory {
             return;
         }
 
+        const tile = target.closest('[data-memory-slide]');
+
+        if (tile) {
+            const tiles = [...tile.closest('[data-memory-slides]').querySelectorAll('[data-memory-slide]')];
+
+            this.openViewer(tiles.map((node) => Text.parse(node.dataset.memorySlide)), tiles.indexOf(tile));
+
+            return;
+        }
+
+        if (target.closest('[data-memory-album-open]')) {
+            this.openAlbum();
+
+            return;
+        }
+
+        if (target.closest('[data-memory-album-more]')) {
+            this.loadAlbum();
+
+            return;
+        }
+
         const opener = target.closest('[data-memory-open]');
 
         if (opener) {
@@ -305,6 +339,65 @@ export default class Memory {
             } else if (target === this.viewer) {
                 this.viewer.close();
             }
+        }
+    }
+
+    openAlbum() {
+        if (!this.album) {
+            return;
+        }
+
+        this.albumRequest?.abort();
+        this.albumRequest = null;
+        this.albumNext = this.album.dataset.memoryAlbum;
+        this.albumMore.hidden = true;
+        this.album.replaceChildren();
+        this.loadAlbum();
+    }
+
+    async loadAlbum() {
+        if (!this.albumNext || this.albumRequest) {
+            return;
+        }
+
+        const controller = new AbortController();
+
+        this.albumRequest = controller;
+        this.album.setAttribute('aria-busy', 'true');
+        this.albumMore.disabled = true;
+        this.albumError.hidden = true;
+
+        try {
+            const { html, next } = await Request.get(this.albumNext, {}, { signal: controller.signal });
+
+            if (this.albumRequest === controller) {
+                this.album.append(this.fragment(html));
+                this.albumNext = next;
+                this.albumMore.hidden = !next;
+            }
+        } catch (error) {
+            if (error.name !== 'AbortError' && this.albumRequest === controller) {
+                this.albumError.hidden = false;
+            }
+        } finally {
+            if (this.albumRequest === controller) {
+                this.album.removeAttribute('aria-busy');
+                this.albumMore.disabled = false;
+                this.albumRequest = null;
+            }
+        }
+    }
+
+    async refreshRecent() {
+        if (!this.recent) {
+            return;
+        }
+
+        try {
+            const { html } = await Request.get(this.recent.dataset.memoryRecent);
+
+            this.recent.replaceChildren(this.fragment(html));
+        } catch {
         }
     }
 
@@ -487,6 +580,15 @@ export default class Memory {
                 });
             }
             this.refreshEmpty();
+
+            if (data.removed.startsWith('memory-post-')) {
+                this.refreshRecent();
+
+                if (this.album?.closest('dialog')?.open) {
+                    this.openAlbum();
+                }
+            }
+
             Modal.instances.get(form.closest('dialog'))?.close();
 
             if (data.removed.startsWith('memory-post-') && this.sheet?.open && this.sheetBody.querySelector(`[data-memory-thread-post="${CSS.escape(data.removed.slice(12))}"]`)) {
@@ -775,16 +877,18 @@ export default class Memory {
             const media = document.createElement(slide.type === 'video' ? 'video' : 'img');
 
             wrapper.className = 'memory-viewer__slide';
-            media.src = slide.src;
 
             if (media instanceof HTMLVideoElement) {
                 media.controls = true;
                 media.playsInline = true;
-                media.preload = 'metadata';
+                media.preload = slides.length > Memory.MAX_DOTS ? 'none' : 'metadata';
             } else {
                 media.alt = '';
                 media.decoding = 'async';
+                media.loading = 'lazy';
             }
+
+            media.src = slide.src;
 
             wrapper.append(media);
 
@@ -796,7 +900,7 @@ export default class Memory {
 
         this.previous.hidden = !multiple;
         this.next.hidden = !multiple;
-        this.dots.hidden = !multiple;
+        this.dots.hidden = !multiple || slides.length > Memory.MAX_DOTS;
 
         if (!this.viewer.open) {
             this.viewer.showModal();

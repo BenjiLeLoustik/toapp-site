@@ -72,3 +72,50 @@
         </div>
     </form>
 {% endmacro %}
+
+{% macro tile(event, media, named = false) %}
+    {% import 'site/components/macros/_avatar.html.twig' as avatar %}
+    {% set author = media.post.author %}
+    {% set name = author.fullName ?: 'memory.member_fallback'|trans %}
+
+    <button type="button"
+            class="memory-tile"
+            aria-label="{{ (media.video ? 'memory.album.open_video' : 'memory.album.open_photo')|trans({name: name}) }}"
+            data-memory-slide="{{ {
+                id: media.id,
+                type: media.type.value,
+                src: upload(media.path),
+                thread: path('memory_thread', {slug: event.slug, id: media.post.id, media: media.id}),
+            }|json_encode }}">
+        <span class="memory-tile__media">
+            {% if media.video %}
+                <video src="{{ upload(media.path) }}#t=0.1" preload="metadata" muted playsinline tabindex="-1"></video>
+                <span class="memory-tile__play" aria-hidden="true">{{ icon('play') }}</span>
+            {% else %}
+                <img src="{{ image(media.path, 'medium') }}" alt="" loading="lazy">
+            {% endif %}
+        </span>
+        {% if named %}
+            <span class="memory-tile__author">
+                <span class="memory-avatar memory-tile__avatar" aria-hidden="true">{{ avatar.content(author) }}</span>
+                <span class="memory-tile__name">{{ name }}</span>
+            </span>
+        {% endif %}
+    </button>
+{% endmacro %}
+
+{% macro members(event, members, searchable = false) %}
+    {% import 'site/components/macros/_avatar.html.twig' as avatar %}
+
+    <ul class="memory-members">
+        {% for member in members %}
+            <li {% if searchable %}data-modal-item data-search="{{ member.fullName }}"{% endif %}>
+                <a class="memory-member" href="{{ path('profile_show', {publicId: member.publicId}) }}">
+                    <span class="memory-avatar memory-avatar--sm" aria-hidden="true">{{ avatar.content(member) }}</span>
+                    <span class="memory-member__name">{{ member.fullName }}</span>
+                    {% if member.id == event.organizer.id %}<span class="memory-member__role">{{ 'memory.organizer'|trans }}</span>{% endif %}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% endmacro %}

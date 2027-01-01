@@ -3,6 +3,8 @@
 {% import 'site/components/macros/_avatar.html.twig' as avatar %}
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_host.html.twig' as host %}
+{% import 'site/components/macros/_rules.html.twig' as rules_ui %}
+{% import 'site/pages/memory/_macros.html.twig' as memory %}
 
 {% set category = event.category %}
 {% set start_day = event.startsAt|format_datetime(dateStyle: 'full', timeStyle: 'none') %}
@@ -153,32 +155,23 @@
             </div>
 
             <aside class="memory-aside">
+                <div class="memory-aside__media" data-memory-recent="{{ path('memory_album', {slug: event.slug, recent: 1}) }}">
+                    {% include 'site/pages/memory/_recent.html.twig' with {event: event, recent: recent} only %}
+                </div>
+
                 <section class="memory-card" aria-labelledby="memory-members-title">
-                    <h2 id="memory-members-title" class="memory-card__title">
-                        {{ 'memory.show.members_title'|trans }}
-                        <span class="memory-card__count">{{ members|length }}</span>
-                    </h2>
-                    <ul class="memory-members">
-                        {% for member in members %}
-                            <li>
-                                <a class="memory-member" href="{{ path('profile_show', {publicId: member.publicId}) }}">
-                                    <span class="memory-avatar memory-avatar--sm" aria-hidden="true">{{ avatar.content(member) }}</span>
-                                    <span class="memory-member__name">{{ member.fullName }}</span>
-                                    {% if member.id == event.organizer.id %}<span class="memory-member__role">{{ 'memory.organizer'|trans }}</span>{% endif %}
-                                </a>
-                            </li>
-                        {% endfor %}
-                    </ul>
+                    <div class="memory-card__head">
+                        <h2 id="memory-members-title" class="memory-card__title">{{ 'memory.show.members_title'|trans }}</h2>
+                        <button type="button" class="memory-card__all" aria-haspopup="dialog" aria-expanded="false" data-modal-open="memory-members-modal">{{ 'memory.show.see_all'|trans }}</button>
+                    </div>
+                    {{ memory.members(event, members|slice(0, visibleMembers)) }}
                 </section>
 
-                <section class="memory-card memory-card--muted">
-                    <h2 class="memory-card__title">{{ 'memory.show.rules_title'|trans }}</h2>
-                    <ul class="memory-rules">
-                        <li>{{ icon('lock') }}{{ 'memory.show.rules.private'|trans }}</li>
-                        <li>{{ icon('bell') }}{{ 'memory.show.rules.notify'|trans }}</li>
-                        <li>{{ icon('flag') }}{{ 'memory.show.rules.report'|trans }}</li>
-                    </ul>
-                </section>
+                {% set rules = [] %}
+                {% for key, icon in {private: 'lock', notify: 'bell', report: 'flag'} %}
+                    {% set rules = rules|merge([{icon: icon, title: ('memory.show.rules.' ~ key ~ '_title')|trans, text: ('memory.show.rules.' ~ key)|trans}]) %}
+                {% endfor %}
+                {{ rules_ui.section('memory-rules-title', 'memory.show.rules_title'|trans, rules) }}
             </aside>
         </div>
     </div>
@@ -212,6 +205,28 @@
         </button>
         <div class="memory-sheet__body" data-memory-sheet-body aria-live="polite"></div>
     </dialog>
+
+    {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'memory-album-modal', albumUrl: path('memory_album', {slug: event.slug})} %}
+        {% block title %}{{ 'memory.album.title'|trans }}{% endblock %}
+
+        {% block content %}
+            <div class="memory-album" data-memory-slides data-memory-album="{{ albumUrl }}" aria-live="polite"></div>
+            <p class="memory-album__error" role="alert" data-memory-album-error hidden>{{ 'memory.album.error'|trans }}</p>
+            <button type="button" class="btn btn--secondary memory-album__more" data-memory-album-more hidden>
+                {{ icon('chevrons-down') }}
+                {{ 'memory.album.more'|trans }}
+            </button>
+        {% endblock %}
+    {% endembed %}
+
+    {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'memory-members-modal', search: true, search_placeholder: 'memory.show.members_search'|trans, members: members, event: event} %}
+        {% block title %}{{ 'memory.show.members'|trans({count: members|length}) }}{% endblock %}
+
+        {% block content %}
+            {% import 'site/pages/memory/_macros.html.twig' as memory %}
+            {{ memory.members(event, members, true) }}
+        {% endblock %}
+    {% endembed %}
 
     {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'memory-composer-modal', view: postForm.view, createUrl: path('memory_create', {slug: event.slug}), maxFiles: maxFiles} %}
         {% block title %}{{ 'memory.composer.title'|trans }}{% endblock %}

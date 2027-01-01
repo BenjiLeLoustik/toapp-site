@@ -23,4 +23,21 @@ class MemoryMediaRepository extends AbstractRepository
             ->setParameter('event', $event)
             ->getOneOrNullResult();
     }
+
+    public function findRecent(Event $event, int $limit, int $offset = 0): array
+    {
+        return $this->createQueryBuilder('m')
+            ->join('m.post', 'p')
+            ->addSelect('p')
+            ->join('p.author', 'a')
+            ->addSelect('a')
+            ->where('p.event = :event')
+            ->setParameter('event', $event)
+            ->orderBy('p.id', 'DESC')
+            ->addOrderBy('m.position', 'ASC')
+            ->addOrderBy('m.id', 'ASC')
+            ->setFirstResult($offset)
+            ->setMaxResults($limit)
+            ->getResult();
+    }
 }

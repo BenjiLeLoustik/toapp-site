@@ -74,7 +74,9 @@ class MemoryAccess
             static fn (User $user): bool => !$user->isDeleted() && !$user->isBlocked() && $user->getFullName() !== '',
         ));
 
-        usort($members, static fn (User $a, User $b): int => strcasecmp($a->getFullName(), $b->getFullName()));
+        $organizerId = $event->getOrganizer()?->getId();
+
+        usort($members, static fn (User $a, User $b): int => [$b->getId() === $organizerId, strtolower($a->getFullName())] <=> [$a->getId() === $organizerId, strtolower($b->getFullName())]);
 
         return $this->members[$event->getId()] = $members;
     }

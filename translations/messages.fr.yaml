@@ -2459,6 +2459,12 @@ memory:
     gallery:
         open_photo: "Agrandir la photo {position} sur {total}"
         open_video: "Lire la vidéo {position} sur {total}"
+    album:
+        title: Photos et vidéos
+        open_photo: "Voir la photo de {name}"
+        open_video: "Lire la vidéo de {name}"
+        more: Voir plus
+        error: Les photos n’ont pas pu être chargées. Fermez la fenêtre et réessayez.
     thread:
         empty: Aucun commentaire pour le moment. Lancez la conversation !
         empty_media: Aucun commentaire sur cette photo pour le moment.
@@ -2536,8 +2542,13 @@ memory:
         empty_text: Partagez la première photo, une vidéo ou simplement un mot sur ce que vous avez vécu.
         more: Voir plus de souvenirs
         latest: Revenir aux plus récents
+        see_all: Tout voir
+        members_search: Rechercher un participant
         rules_title: Bon à savoir
         rules:
+            private_title: Entre vous
+            notify_title: Tout le monde est prévenu
+            report_title: Un problème ?
             private: Seuls l’organisateur et les participants à la réservation confirmée voient cette page.
             notify: Chaque publication prévient les autres participants. Tapez @ pour mentionner quelqu’un.
             report: Un contenu vous dérange ? Signalez-le depuis le menu de la publication.
