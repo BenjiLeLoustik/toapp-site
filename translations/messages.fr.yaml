@@ -975,7 +975,9 @@ profile:
         attended_hint: "{count, plural, =0 {évènement suivi} one {évènement suivi} other {évènements suivis}}"
     about:
         title: À propos
-        empty: Vous n’avez pas encore écrit de présentation.
+        empty: Présentez-vous en quelques mots pour que les autres membres sachent qui vous êtes.
+        add: Écrire ma présentation
+        edit: Modifier
     events:
         upcoming: Prochains évènements organisés
         organized: Évènements organisés

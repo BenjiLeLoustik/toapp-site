@@ -115,12 +115,21 @@
 
         <div class="profile-sections">
             {% if user.bio or own %}
-                <section class="profile-section" aria-labelledby="profile-about">
-                    <h2 id="profile-about" class="profile-section__title">{{ 'profile.about.title'|trans }}</h2>
-                    {% if user.bio %}
-                        <p class="profile-bio">{{ user.bio|nl2br }}</p>
-                    {% else %}
-                        <p class="search-empty">{{ 'profile.about.empty'|trans }}</p>
+                <section class="profile-about{{ user.bio ? '' : ' profile-about--empty' }}" aria-labelledby="profile-about">
+                    <span class="profile-about__icon" aria-hidden="true">{{ icon(user.bio ? 'quote' : 'pencil-line') }}</span>
+                    <div class="profile-about__body">
+                        <h2 id="profile-about" class="profile-about__title">{{ 'profile.about.title'|trans }}</h2>
+                        {% if user.bio %}
+                            <p class="profile-about__text">{{ user.bio|nl2br }}</p>
+                        {% else %}
+                            <p class="profile-about__text">{{ 'profile.about.empty'|trans }}</p>
+                        {% endif %}
+                    </div>
+                    {% if own %}
+                        <a class="btn btn--secondary btn--sm profile-about__edit" href="{{ path('settings_index') }}">
+                            {{ icon('pencil') }}
+                            {{ (user.bio ? 'profile.about.edit' : 'profile.about.add')|trans }}
+                        </a>
                     {% endif %}
                 </section>
             {% endif %}

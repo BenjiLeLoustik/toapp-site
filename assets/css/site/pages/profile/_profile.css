@@ -115,8 +115,36 @@
         @apply mt-1 text-base text-muted;
     }
 
-    .profile-bio {
-        @apply max-w-prose text-base/relaxed wrap-anywhere text-foreground;
+    .profile-about {
+        @apply flex flex-wrap items-start gap-4 rounded-3xl border border-border bg-surface p-5 sm:flex-nowrap sm:p-6;
+    }
+
+    .profile-about--empty {
+        @apply border-dashed bg-transparent sm:items-center;
+    }
+
+    .profile-about__icon {
+        @apply flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .profile-about__body {
+        @apply flex min-w-0 flex-1 flex-col gap-0.5;
+    }
+
+    .profile-about__title {
+        @apply font-heading text-base font-semibold text-foreground;
+    }
+
+    .profile-about__text {
+        @apply max-w-prose text-sm/relaxed wrap-anywhere text-muted;
+    }
+
+    .profile-about__edit {
+        @apply shrink-0 max-sm:w-full;
     }
 
     .profile-section__head {
