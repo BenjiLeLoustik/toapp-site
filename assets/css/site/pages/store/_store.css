@@ -126,6 +126,14 @@
         & .tiko-coin {
             @apply size-10 shrink-0;
         }
+
+        & > .btn {
+            @apply max-sm:w-full;
+        }
+
+        .store-summary & > .btn {
+            @apply w-full;
+        }
     }
 
     .store-wallet--missing {
