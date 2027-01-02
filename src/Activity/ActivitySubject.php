@@ -24,6 +24,7 @@ use App\Entity\EventReservation;
 use App\Entity\Expense;
 use App\Entity\HelpArticle;
 use App\Entity\HelpCategory;
+use App\Entity\MembershipPlan;
 use App\Entity\Newsletter;
 use App\Entity\NewsletterSubscriber;
 use App\Entity\Product;
@@ -91,7 +92,8 @@ class ActivitySubject
             AdminPermission::ProviderCategories => ProviderCategory::class,
             AdminPermission::ServiceRequests => ServiceRequest::class,
             AdminPermission::ProviderReviews => ProviderReview::class,
-            AdminPermission::Users, AdminPermission::Wallets => User::class,
+            AdminPermission::Users, AdminPermission::Wallets, AdminPermission::Memberships => User::class,
+            AdminPermission::MembershipPlans => MembershipPlan::class,
             AdminPermission::Expenses => Expense::class,
             AdminPermission::StoreOrders => StoreOrder::class,
             AdminPermission::StoreProducts => Product::class,
@@ -139,7 +141,7 @@ class ActivitySubject
             $entity instanceof EstablishmentReview => $entity->getEstablishment()?->getName(),
             $entity instanceof User => $entity->getFullName() ?: $entity->getEmail(),
             $entity instanceof Article, $entity instanceof HelpArticle, $entity instanceof WebsiteMaintenance, $entity instanceof WebsitePage => $entity->translate()?->getTitle(),
-            $entity instanceof Category, $entity instanceof HelpCategory, $entity instanceof EstablishmentType, $entity instanceof EstablishmentAmenity, $entity instanceof ProviderCategory, $entity instanceof ArticleCategory, $entity instanceof ContactSubject, $entity instanceof ContactDetail, $entity instanceof AdminRole => $entity->translate()?->getName(),
+            $entity instanceof Category, $entity instanceof HelpCategory, $entity instanceof MembershipPlan, $entity instanceof EstablishmentType, $entity instanceof EstablishmentAmenity, $entity instanceof ProviderCategory, $entity instanceof ArticleCategory, $entity instanceof ContactSubject, $entity instanceof ContactDetail, $entity instanceof AdminRole => $entity->translate()?->getName(),
             $entity instanceof Newsletter => $entity->translate()?->getSubject(),
             $entity instanceof NewsletterSubscriber => $this->mask($entity->getEmail()),
             $entity instanceof City, $entity instanceof WebsiteSocialLink, $entity instanceof WebsiteIcon => $entity->getName(),

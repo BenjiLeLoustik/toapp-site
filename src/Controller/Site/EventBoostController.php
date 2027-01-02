@@ -32,6 +32,7 @@ class EventBoostController extends BaseController
             'open' => $boosts->isOpen(),
             'eligible' => $boosts->isEligible($event),
             'offers' => $boosts->offers($event),
+            'included' => $boosts->included($event),
             'refundable' => $boosts->refundable($event),
             'history' => $boosts->history($event),
             'balance' => $wallets->balance($this->getUser()),

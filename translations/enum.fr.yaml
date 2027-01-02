@@ -66,6 +66,8 @@ history_period:
     year: 12 derniers mois
 
 wallet_transaction_type:
+    membership: Formule
+    membership_refund: Formule remboursée
     order: Achat en boutique
     order_refund: Commande remboursée
     credit: Tikos ajoutés

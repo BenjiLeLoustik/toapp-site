@@ -10,6 +10,7 @@ use App\Entity\User;
 use App\Event\EventCanceller;
 use App\Event\EventManager;
 use App\Helper\StringHelper;
+use App\Membership\MembershipManager;
 use App\Provider\Request\ServiceRequestManager;
 use App\Pwa\PushDevices;
 use App\Repository\EventAlertRepository;
@@ -58,6 +59,7 @@ class AccountEraser
         private ReservationManager $reservationManager,
         private ServiceRequestManager $serviceRequests,
         private StoreOrderManager $storeOrders,
+        private MembershipManager $memberships,
         private WalletManager $wallets,
         private TikoPurchaseManager $purchases,
         private PayoutAccountManager $payoutAccounts,
@@ -92,6 +94,7 @@ class AccountEraser
         $this->closeReservations($user, $name);
         $this->serviceRequests->accountClosed($user);
         $this->storeOrders->closeAccount($user, $name);
+        $this->memberships->close($user);
         $this->purchases->close($user);
         $this->wallets->close($user);
         $this->payoutAccounts->forget($user);

@@ -1,6 +1,7 @@
 {% extends 'site/layouts/_base_layout.html.twig' %}
 
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_membership.html.twig' as membership_ui %}
 
 {% set step_icons = {1: 'file-text', 2: 'ticket', 3: 'map-pin', 4: 'sliders-horizontal'} %}
 
@@ -45,6 +46,8 @@
                     </li>
                 {% endfor %}
             </ol>
+
+            {% if quota.left == 0 or step == last_step %}{{ membership_ui.quota(quota) }}{% endif %}
 
             {% for message in app.flashes('danger') %}
                 <div class="alert alert--danger" role="alert">

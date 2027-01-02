@@ -1,0 +1,21 @@
+{% macro features(plan) %}
+    <ul class="plan-features">
+        <li>{{ icon('check') }}{{ (plan.eventLimit is null ? 'membership.features.unlimited' : 'membership.features.events')|trans({count: plan.eventLimit ?? 0}) }}</li>
+        <li class="{{ plan.hasStatistics ? '' : 'is-missing' }}">{{ icon(plan.hasStatistics ? 'check' : 'x') }}{{ 'membership.features.statistics'|trans }}{% if not plan.hasStatistics %}<span class="sr-only"> ({{ 'membership.features.missing'|trans }})</span>{% endif %}</li>
+        {% if plan.eventFormat %}<li>{{ icon('check') }}{{ ('membership.features.' ~ plan.eventFormat.value)|trans }}</li>{% endif %}
+    </ul>
+{% endmacro %}
+
+{% macro quota(quota) %}
+    {% if quota.limit is not null %}
+        <div class="event-quota{{ quota.left == 0 ? ' event-quota--full' }}">
+            <span class="event-quota__icon" aria-hidden="true">{{ icon('calendar-days') }}</span>
+            <div class="event-quota__body">
+                <p><strong>{{ 'membership.quota.used'|trans({used: quota.used, limit: quota.limit}) }}</strong></p>
+                <span class="event-quota__track" aria-hidden="true"><span style="width: {{ quota.limit > 0 ? min(100, quota.used / quota.limit * 100)|round(2) : 100 }}%"></span></span>
+                {% if quota.left == 0 %}<p class="event-quota__text">{{ 'membership.quota.full'|trans }}</p>{% endif %}
+            </div>
+            <a class="btn btn--secondary btn--sm" href="{{ path('membership_index') }}">{{ icon('crown') }}{{ 'membership.quota.more'|trans }}</a>
+        </div>
+    {% endif %}
+{% endmacro %}

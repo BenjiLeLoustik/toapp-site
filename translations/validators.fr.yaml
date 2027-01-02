@@ -132,6 +132,7 @@ event_create:
         max_range: Entre 1 et 100 par réservation.
     status:
         blank: Merci de choisir entre brouillon et publication.
+        limit: Vous avez atteint le nombre d’évènements de votre formule ce mois-ci. Enregistrez-le en brouillon ou changez de formule.
         reserved: Cet évènement a des réservations, il ne peut plus repasser en brouillon.
     currency:
         blank: Merci de choisir une devise.
@@ -209,6 +210,8 @@ admin:
     tiko_pack_discount: Indiquez une remise entre 0,01 et 1 000.
     tiko_pack_price: La remise est trop élevée, le prix de vente doit rester d’au moins 1 euro.
     boost_days: Indiquez une durée entre 1 et 365 jours.
+    plan_price: Indiquez un prix entre 0 et 1 000.
+    plan_limit: Indiquez un nombre entre 0 et 1 000, ou laissez vide.
     boost_price: Indiquez un prix entre 0,01 et 1 000.
     url: Cette adresse n’est pas valide, elle doit commencer par https://.
     task:

@@ -2,6 +2,7 @@
 
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/components/macros/_membership.html.twig' as membership_ui %}
 {% import 'shared/components/macros/_pager.html.twig' as pager %}
 {% import 'site/pages/my_event/_status.html.twig' as status %}
 {% import 'shared/components/macros/_search.html.twig' as search %}
@@ -37,6 +38,8 @@
         </header>
 
         {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {{ membership_ui.quota(quota) }}
 
         {% if rows is not empty %}
             <div class="search-bar my-events__filters">

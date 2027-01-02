@@ -30,6 +30,12 @@
                         {{ 'wallet.show.open'|trans({}, 'admin_messages') }}
                     </a>
                 {% endif %}
+                {% if is_granted('admin.memberships') %}
+                    <a class="btn btn--secondary" href="{{ path('admin_membership_edit', {id: user.id}) }}">
+                        {{ icon('crown') }}
+                        {{ 'columns.plan'|trans({}, 'admin_messages') }}
+                    </a>
+                {% endif %}
                 {% if not current and manageable and not user.blocked %}
                     {{ ui.confirm('user-password', {
                         label: 'user.password.submit'|trans({}, 'admin_messages'),

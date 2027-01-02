@@ -9,6 +9,7 @@ use App\Entity\EventAlert;
 use App\Entity\EventReservation;
 use App\Entity\EventReservationParticipant;
 use App\Entity\HelpFeedback;
+use App\Entity\Membership;
 use App\Entity\StoreOrder;
 use App\Entity\StoreOrderItem;
 use App\Entity\TikoPurchase;
@@ -20,6 +21,7 @@ use App\Repository\EventAlertRepository;
 use App\Repository\EventRepository;
 use App\Repository\EventReservationRepository;
 use App\Repository\HelpFeedbackRepository;
+use App\Repository\MembershipRepository;
 use App\Repository\NewsletterSubscriberRepository;
 use App\Repository\StoreOrderRepository;
 use App\Repository\TikoPurchaseRepository;
@@ -48,6 +50,7 @@ class AccountExport
         private ShippingAddressManager $addresses,
         private EventAlertRepository $alerts,
         private HelpFeedbackRepository $helpFeedback,
+        private MembershipRepository $memberships,
     ) {
     }
 
@@ -96,6 +99,7 @@ class AccountExport
                 'comment' => $feedback->getComment(),
                 'createdAt' => $this->date($feedback->getCreatedAt()),
             ], $this->helpFeedback->findBy(['user' => $user])),
+            'membership' => $this->membership($this->memberships->findOneByUser($user)),
             'wallet' => [
                 'balance' => $this->wallets->balance($user),
                 'transactions' => array_map($this->transaction(...), $this->transactions->createHistoryQuery($user)->getResult()),
@@ -114,6 +118,17 @@ class AccountExport
                 fn (UserVote $vote): array => $this->vote($vote, $vote->getAuthor()),
                 $this->votes->findBy(['target' => $user]),
             ),
+        ];
+    }
+
+    private function membership(?Membership $membership): ?array
+    {
+        return $membership === null ? null : [
+            'plan' => $membership->getPlan()?->translate()?->getName(),
+            'price' => $membership->getPrice(),
+            'renewing' => $membership->isRenewing(),
+            'startsAt' => $this->date($membership->getStartsAt()),
+            'endsAt' => $this->date($membership->getEndsAt()),
         ];
     }
 

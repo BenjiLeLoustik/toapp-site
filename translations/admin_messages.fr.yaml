@@ -89,6 +89,8 @@ menu:
     store_products: Articles
     store_categories: Rayons
     store_zones: Zones de livraison
+    memberships: Abonnés
+    membership_plans: Formules
     boosts: Mises en avant
     boost_offers: Offres de mise en avant
     reviews: Avis
@@ -130,6 +132,12 @@ state:
     no: "Non"
 
 columns:
+    plan: Formule
+    event_limit: Évènements
+    included: Inclus
+    statistics: Statistiques
+    members: Abonnés
+    end: Fin
     format: Format
     help_answers: Avis
     help_answer: Réponse
@@ -283,6 +291,9 @@ editor:
     preview: Aperçu
 
 fields:
+    plan: Formule
+    months: Durée
+    statistics: Statistiques
     format: Format
     help_featured_help: Affiché en premier sur la page du centre d’aide.
     vatRate: TVA (%)
@@ -1075,6 +1086,10 @@ activity:
         days: Durée (jours)
         boostedUntil: À la une jusqu’au
         highlightedUntil: Grand format jusqu’au
+        plan: Formule
+        eventLimit: Évènements par mois
+        eventFormat: Mise en avant incluse
+        statistics: Statistiques
         format: Format
         series: Série de dates
         withdrawalFee: Commission sur les virements (%)
@@ -1497,6 +1512,8 @@ role:
         tiko_purchases: Voir les achats de Tikos et leurs paiements.
         tiko_withdrawals: Valider ou refuser les virements bancaires demandés par les membres. Cette permission envoie de l’argent réel.
         tiko_packs: Gérer les packs de Tikos en vente et leurs prix.
+        memberships: Voir les abonnés et offrir une formule à un membre.
+        membership_plans: Gérer les formules, leurs prix, leurs limites et leurs avantages.
         boosts: Voir les mises en avant achetées par les organisateurs.
         boost_offers: Gérer les durées et les prix des mises en avant.
         shop_settings: Ouvrir ou fermer la vente de Tikos et régler le paiement.
@@ -1554,6 +1571,7 @@ translation:
             blog_category: Catégories d’articles
             help_article: Articles d’aide
             help_category: Catégories d’aide
+            plan: Formules
             page: Pages
             subject: Sujets de contact
             detail: Informations de contact
@@ -3113,3 +3131,65 @@ help_comment:
     delete:
         title: Supprimer le commentaire
         text: Le commentaire sera supprimé définitivement. Le vote est conservé.
+
+plan:
+    created: La formule est créée. Vous pouvez maintenant la traduire.
+    saved: La formule est enregistrée.
+    deleted: La formule est supprimée.
+    index:
+        title: Formules
+        lead: Ce que chaque type de membre peut faire, et son prix par mois.
+        create: Ajouter une formule
+        search: Rechercher une formule
+        empty: Aucune formule pour le moment.
+        standard: Par défaut
+        free: Gratuit
+        unlimited: Illimité
+        monthly: "{amount} par mois"
+        limited: "{count} par mois"
+    form:
+        price: Prix par mois (Ŧ)
+        price_help: Un nouveau prix s’applique aux nouveaux abonnés. Les abonnés actuels profitent seulement des baisses.
+        event_limit: Évènements par mois
+        event_limit_help: Publications par mois. Laissez vide pour ne pas limiter.
+        event_format: Mise en avant incluse
+        event_format_help: Appliquée à tous les évènements publics de ces membres.
+        no_format: Aucune
+        statistics_help: Ces membres voient l’audience de leurs pages.
+        featured_help: La formule est mise en valeur sur le site.
+        enabled_help: Une formule désactivée n’est plus proposée. Ses abonnés la gardent.
+    create:
+        title: Nouvelle formule
+        submit: Créer la formule
+    delete:
+        title: Supprimer la formule
+        text: "« {name} » et ses traductions seront supprimées définitivement."
+
+membership:
+    saved: La formule du membre est modifiée.
+    index:
+        title: Abonnés
+        lead: Les membres qui ont une formule payée ou offerte.
+        empty: Aucun abonné pour le moment.
+        members: Abonnés
+        income: Renouvellements par mois
+        all_plans: Toutes les formules
+        all_states: Tous les statuts
+        endless: Sans fin
+    states:
+        renewing: Renouvelée
+        ending: Se termine
+        offered: Offerte
+    durations:
+        "0": Sans date de fin
+        "1": 1 mois
+        "3": 3 mois
+        "6": 6 mois
+        "12": 12 mois
+    edit:
+        title: "Formule de {name}"
+        member: Voir le membre
+        current: Formule actuelle
+        used: Évènements publiés ce mois-ci
+        help: La formule est offerte au membre, sans paiement. La formule par défaut met fin à celle en cours.
+        refund: "Ce changement remplace la formule payée par le membre : {amount} lui sont rendus."

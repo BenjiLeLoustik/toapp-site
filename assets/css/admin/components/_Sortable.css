@@ -3,6 +3,14 @@
         @apply flex min-w-0 items-center gap-3 max-lg:w-full;
     }
 
+    .plan-cell {
+        @apply lg:min-w-72;
+    }
+
+    .plan-included {
+        @apply flex flex-col items-start gap-1.5 whitespace-nowrap max-lg:items-end;
+    }
+
     .sortable-handle {
         @apply -ms-2 flex size-10 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary active:cursor-grabbing;
 

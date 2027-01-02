@@ -5,6 +5,7 @@
 {% import 'shared/components/macros/_search.html.twig' as search %}
 {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/pages/statistics/_charts.html.twig' as stats %}
 
 {% block page_class %}site-page page-statistics{% endblock %}
 
@@ -18,38 +19,64 @@
             current ? {label: current.name} : null,
         ]|filter(item => item)) }}
 
-        <header class="site-page__head">
-            <div class="site-page__intro">
+        <header class="statistics-head">
+            {% if current %}
+                <span class="statistics-head__cover" aria-hidden="true">{% if current.cover %}<img src="{{ current.cover }}" alt="">{% else %}{{ icon(current.icon) }}{% endif %}</span>
+            {% endif %}
+
+            <div class="statistics-head__body">
+                {% if current %}<p class="statistics-head__type">{{ ('statistics.types.' ~ current.subject.value)|trans }}{% if current.date %} · {{ current.date|format_datetime(dateStyle: 'long', timeStyle: 'none') }}{% endif %}</p>{% endif %}
                 <h1 class="site-page__title">{{ current ? current.name : 'statistics.title'|trans }}</h1>
                 {% if not current %}<p class="site-page__lead">{{ 'statistics.lead'|trans }}</p>{% endif %}
             </div>
 
-            <div class="statistics-head">
-                {% if current %}<a class="btn btn--secondary" href="{{ path('statistics_index', {period: period.value}) }}">{{ icon('arrow-left') }}{{ 'statistics.all'|trans }}</a>{% endif %}
-                <form method="get" data-component="auto-submit">
-                    {% if current %}<input type="hidden" name="item" value="{{ current.key }}">{% endif %}
-                    {{ search_select.filter('statistics-period', 'dashboard.period.label'|trans({}, 'admin_messages'), periods|map(item => {value: item.value, label: ('dashboard.period.' ~ item.value)|trans({}, 'admin_messages')}), {name: 'period', value: period.value}) }}
-                    <noscript><button type="submit" class="btn btn--secondary">{{ 'pager.apply'|trans }}</button></noscript>
-                </form>
-            </div>
+            {% if current %}
+                <div class="statistics-head__actions">
+                    <a class="btn btn--secondary" href="{{ current.url }}">{{ icon('eye') }}{{ 'statistics.view'|trans }}</a>
+                    {% if current.subject.value == 'event' %}<a class="btn btn--secondary" href="{{ path('event_attendance_show', {slug: current.entity.slug}) }}">{{ icon('settings') }}{{ 'statistics.manage'|trans }}</a>{% endif %}
+                </div>
+            {% endif %}
         </header>
 
-        <div class="statistics">
-            <ul class="statistics-figures">
-                {% for name, figure in figures %}
-                    <li class="statistics-figure">
-                        <span class="figure-tile__icon" aria-hidden="true">{{ icon(figure.icon) }}</span>
-                        <span class="statistics-figure__value">{{ figure.trend.value|compact }}</span>
-                        <span class="statistics-figure__label">{{ ('statistics.figures.' ~ name)|trans }}</span>
-                        {{ charts.change(figure.trend.change) }}
-                    </li>
-                {% endfor %}
-            </ul>
+        <form class="statistics-filters" method="get" data-component="auto-submit">
+            {{ search_select.filter('statistics-item', 'statistics.content'|trans, [{value: '', label: 'statistics.all'|trans}]|merge(rows|map(row => {value: row.key, label: row.name, icon: row.icon})), {name: 'item', value: current ? current.key : '', search: 'statistics.search'|trans}) }}
+            {{ search_select.filter('statistics-period', 'dashboard.period.label'|trans({}, 'admin_messages'), periods|map(item => {value: item.value, label: ('dashboard.period.' ~ item.value)|trans({}, 'admin_messages')}), {name: 'period', value: period.value}) }}
+            <noscript><button type="submit" class="btn btn--secondary">{{ 'pager.apply'|trans }}</button></noscript>
+        </form>
 
-            <div class="dashboard-grid dashboard-grid--charts">
-                {% for name in ['views', figures.places is defined ? 'places' : 'shares'] %}
-                    {{ charts.columns('statistics-' ~ name, figures[name].trend, period, ('statistics.figures.' ~ name)|trans, ('dashboard.chart.' ~ period.value)|trans({}, 'admin_messages')) }}
-                {% endfor %}
+        <div class="statistics">
+            {{ stats.panel(figures, period) }}
+
+            {% set views = figures.views.trend %}
+            {% set best = views.best %}
+            <dl class="statistics-facts">
+                <div class="statistics-fact">
+                    <dt>{{ ('statistics.best.' ~ period.value)|trans }}</dt>
+                    <dd>{{ best ? best.date|format_datetime(pattern: period.shortPattern, timezone: best.date.getTimezone().getName()) : '–' }}{% if best %} <small>{{ 'statistics.views'|trans({count: best.value}) }}</small>{% endif %}</dd>
+                </div>
+                <div class="statistics-fact">
+                    <dt>{{ 'statistics.average'|trans }}</dt>
+                    <dd>{{ average|round(average < 10 ? 1 : 0)|compact }}</dd>
+                </div>
+                {% if funnel %}
+                    <div class="statistics-fact">
+                        <dt>{{ 'statistics.booking_rate'|trans }}</dt>
+                        <dd>{{ funnel.views > 0 ? 'statistics.percent'|trans({rate: (funnel.places / funnel.views * 100)|round}) : '–' }} <small>{{ 'statistics.booking_rate_help'|trans }}</small></dd>
+                    </div>
+                {% endif %}
+                {% if held is not null %}
+                    <div class="statistics-fact">
+                        <dt>{{ 'statistics.held'|trans }}</dt>
+                        <dd>{{ held|compact }}{% if not current.entity.unlimited and current.entity.capacity %} <small>/ {{ current.entity.capacity|compact }}</small>{% endif %}</dd>
+                        {% if not current.entity.unlimited and current.entity.capacity %}<dd class="statistics-fact__track" aria-hidden="true"><span style="width: {{ min(100, held / current.entity.capacity * 100)|round(2) }}%"></span></dd>{% endif %}
+                    </div>
+                {% endif %}
+            </dl>
+
+            <div class="dashboard-grid">
+                {% if not current %}{{ charts.ranking('statistics-ranking', 'statistics.ranking'|trans, rows|slice(0, 5)|map(row => {name: row.name, total: row.views, url: path('statistics_index', {period: period.value, item: row.key})})) }}{% endif %}
+                {% if funnel %}{{ stats.funnel(funnel) }}{% endif %}
+                {% if weekdays is not empty %}{{ stats.weekdays(weekdays) }}{% endif %}
             </div>
 
             {% if not current %}

@@ -43,7 +43,15 @@
             </div>
         {% endfor %}
 
-        {% if not open or not eligible or offers is empty %}
+        {% if included %}
+            <div class="alert alert--info">
+                {{ icon('crown') }}
+                <p>{{ 'my_event.boost.included'|trans({format: ('boost_format.' ~ included.value)|trans({}, 'enum')}) }}</p>
+            </div>
+        {% endif %}
+
+        {% if included and offers is empty %}
+        {% elseif not open or not eligible or offers is empty %}
             <div class="service-empty">
                 <span class="service-empty__icon" aria-hidden="true">{{ icon('rocket') }}</span>
                 <p class="service-empty__title">{{ ('my_event.boost.' ~ (open and not eligible ? 'not_eligible' : 'closed'))|trans }}</p>

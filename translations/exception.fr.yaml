@@ -143,6 +143,7 @@ team:
     not_sent: "L’invitation n’a pas pu être envoyée à {email}. Réessayez avec « Renvoyer »."
 
 boost:
+    included: Cette mise en avant est déjà incluse dans votre formule.
     closed: La mise en avant n’est pas disponible pour le moment.
     not_eligible: Cet évènement ne peut pas être mis en avant.
     offer_not_found: Cette offre n’est plus disponible.
@@ -488,3 +489,10 @@ help:
     category_in_use: Des articles utilisent cette catégorie. Déplacez-les ou désactivez la catégorie.
     comment_not_found: Ce commentaire est introuvable.
     already_started: Le centre d’aide contient déjà des catégories.
+
+membership:
+    not_found: Cette formule n’est plus disponible.
+    already: Vous avez déjà cette formule.
+    price_changed: Le prix de cette formule vient de changer. Vérifiez-le avant de payer.
+    standard: La formule par défaut ne peut pas être supprimée.
+    in_use: Des membres utilisent encore cette formule. Désactivez-la plutôt.

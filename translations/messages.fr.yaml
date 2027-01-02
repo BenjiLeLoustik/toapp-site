@@ -415,6 +415,7 @@ pwa:
 
 my_event:
     boost:
+        included: "« {format} » est inclus dans votre formule, pour tous vos évènements publics."
         title: Mise en avant
         lead: "Donnez plus de visibilité à « {title} », payé en Tikos."
         formats:
@@ -634,6 +635,9 @@ my_event:
     manage:
         scan: Scanner les billets
         tools:
+            statistics:
+                title: Statistiques
+                text: Suivre les vues et les réservations.
             questions:
                 title: Questions fréquentes
                 text: Répondre d’avance aux participants.
@@ -1295,6 +1299,18 @@ email:
         payment: Le paiement de votre billet et de vos options se fait sur place.
         payment_tiko: Votre billet et vos options sont déjà payés en Tikos, vous n’avez rien à régler sur place.
     notification:
+        membership_renewed:
+            subject: "Votre formule {plan} est renouvelée"
+            content: "{amount} viennent d’être retirés de votre portefeuille. Votre formule {plan} continue jusqu’au {date}."
+            action: Voir ma formule
+        membership_unfunded:
+            subject: "Votre formule {plan} va s’arrêter"
+            content: "Le renouvellement de {amount} est prévu le {date}, mais votre solde est trop bas. Ajoutez des Tikos avant cette date pour garder votre formule."
+            action: Voir mon portefeuille
+        membership_ended:
+            subject: "Votre formule {plan} est terminée"
+            content: "Vous êtes repassé à la formule gratuite. Vos évènements déjà publiés restent en ligne."
+            action: Voir les formules
         event_alert:
             subject: "{count, plural, one {« {event} » correspond à votre alerte} other {# nouveaux évènements pour votre alerte « {alert} »}}"
             content: "{count, plural, one {Un nouvel évènement correspond à votre alerte « {alert} » :} other {De nouveaux évènements correspondent à votre alerte « {alert} » :}}\n\n{events}{more, plural, =0 {} one {\n\nEt # autre.} other {\n\nEt # autres.}}"
@@ -1723,6 +1739,12 @@ layout:
         close: Fermer le menu
         events: Évènements
     account:
+        groups:
+            organize: Organiser
+            outings: Mes sorties
+            purchases: Achats
+            account: Compte
+        membership: Ma formule
         statistics: Mes statistiques
         orders: Mes commandes
         open: Ouvrir le menu du compte
@@ -3079,10 +3101,40 @@ alert:
             description: Un résumé des nouveautés.
 
 statistics:
+    view: Voir la page
+    manage: Gérer
+    trend: Évolution
+    ranking: Pages les plus vues
+    weekdays: Vues par jour de la semaine
+    average: Vues par jour en moyenne
+    views: "{count, plural, one {# vue} other {# vues}}"
+    before: "Période précédente : {count}"
+    percent: "{rate, number} %"
+    booking_rate: Taux de réservation
+    booking_rate_help: places réservées par vue
+    held: Places prises au total
+    legend:
+        current: Période choisie
+        previous: Période précédente
+    change:
+        up: "+{rate, number} %"
+        down: "−{rate, number} %"
+        same: Stable
+        new: Nouveau
+    best:
+        7d: Meilleure journée
+        30d: Meilleure journée
+        3m: Meilleure semaine
+        12m: Meilleur mois
+    funnel:
+        title: De la vue à la réservation
+        rate: "{rate, number} % des vues"
+    locked:
+        text: Les statistiques de votre profil, de vos lieux et de vos évènements sont incluses dans les formules Organisateur.
     title: Mes statistiques
     lead: L’audience de votre profil, de vos lieux et de vos évènements.
     profile: Mon profil
-    all: Toutes mes statistiques
+    all: Toutes mes pages
     contents: Par page
     content: Page
     detail: Détail
@@ -3132,3 +3184,43 @@ help:
         title: Vous n’avez pas trouvé ?
         text: Écrivez-nous, nous vous répondrons par e-mail.
         action: Nous contacter
+
+membership:
+    title: Formules
+    lead: Publiez plus d’évènements et suivez leur audience.
+    current: Votre formule
+    featured: Conseillée
+    free: Gratuit
+    monthly: par mois
+    choose: Choisir
+    usage: Évènements publiés ce mois-ci
+    resume: Reprendre le renouvellement
+    state:
+        renewing: "Renouvelée le {date} pour {amount}."
+        ending: "Active jusqu’au {date}, sans renouvellement."
+        offered: "Offerte jusqu’au {date}."
+        endless: Offerte, sans date de fin.
+    features:
+        events: "{count, plural, =0 {Aucun évènement} one {# évènement} other {# évènements}} par mois"
+        unlimited: Évènements illimités
+        statistics: Statistiques de vos pages
+        missing: non inclus
+        top: Tous vos évènements « À la une »
+        large: Tous vos évènements en grand format
+    quota:
+        used: "{used} sur {limit} évènements publiés ce mois-ci"
+        full: Vous pouvez encore enregistrer des brouillons.
+        more: Voir les formules
+    confirm:
+        title: "Passer à {plan}"
+        text: "{amount} sont retirés de votre portefeuille aujourd’hui, puis chaque mois. Vous pouvez arrêter quand vous voulez."
+        refund: "Le temps restant de votre formule actuelle vous est rendu : {amount}."
+        offered: Elle remplace la formule qui vous est offerte.
+    stop:
+        title: Arrêter le renouvellement
+        text: "Votre formule reste active jusqu’au {date}. Vous passerez ensuite à la formule gratuite."
+        submit: Arrêter le renouvellement
+    flash:
+        subscribed: Votre nouvelle formule est active.
+        stopped: Le renouvellement est arrêté.
+        resumed: Le renouvellement est repris.

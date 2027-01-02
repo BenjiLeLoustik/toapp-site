@@ -15,6 +15,8 @@ use App\Entity\EventInvitation;
 use App\Entity\EventReport;
 use App\Entity\EventReservation;
 use App\Entity\EventWaitlist;
+use App\Entity\Membership;
+use App\Entity\MembershipPlan;
 use App\Entity\Provider;
 use App\Entity\ProviderReview;
 use App\Entity\ServiceRequest;
@@ -585,6 +587,39 @@ class NotificationManager
             $this->routing->generate('wallet_index', [], true),
             null,
             $transaction->getReason() === null || !in_array($transaction->getType(), WalletTransactionType::manual(), true) ? [] : [['quote' => $transaction->getReason()]],
+        );
+    }
+
+    public function membershipRenewed(Membership $membership): bool
+    {
+        return $this->membership($membership->getUser(), 'membership_renewed', $membership->getPlan(), fn (): array => [
+            'amount' => $this->tikos->format($membership->getPrice()),
+            'date' => $this->format->format($membership->getEndsAt(), 'long', 'none'),
+        ]);
+    }
+
+    public function membershipUnfunded(Membership $membership, int $price): bool
+    {
+        return $this->membership($membership->getUser(), 'membership_unfunded', $membership->getPlan(), fn (): array => [
+            'amount' => $this->tikos->format($price),
+            'date' => $this->format->format($membership->getEndsAt(), 'long', 'none'),
+        ], 'wallet_index');
+    }
+
+    public function membershipEnded(User $user, MembershipPlan $plan): bool
+    {
+        return $this->membership($user, 'membership_ended', $plan, static fn (): array => []);
+    }
+
+    private function membership(User $user, string $key, MembershipPlan $plan, callable $parameters, string $route = 'membership_index'): bool
+    {
+        return $this->send(
+            (string) $user->getEmail(),
+            $user->getFirstName(),
+            $user,
+            $key,
+            fn (): array => ['plan' => (string) $plan->translate()?->getName()] + $parameters(),
+            $this->routing->generate($route, [], true),
         );
     }
 

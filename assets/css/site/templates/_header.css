@@ -115,6 +115,34 @@
         }
     }
 
+    .site-header .account-menu {
+        @apply sm:max-h-[calc(100dvh-var(--site-header-height)-1rem)] sm:w-104 sm:overflow-y-auto;
+
+        & .dropdown__item {
+            @apply h-auto min-h-10 py-2 max-sm:min-h-12 max-sm:px-2 max-sm:text-sm;
+        }
+
+        & > form.dropdown__list {
+            @apply border-t border-border;
+        }
+    }
+
+    .account-menu__create {
+        @apply px-4 pt-4 pb-1;
+
+        & .btn {
+            @apply w-full;
+        }
+    }
+
+    .account-menu__groups {
+        @apply grid grid-cols-2 gap-x-2 gap-y-3 p-3;
+    }
+
+    .account-menu__title {
+        @apply px-3 pb-1 text-xs font-medium text-muted max-sm:px-2;
+    }
+
     :root:has(.site-header .dropdown__menu:not([hidden])) {
         @apply max-sm:overflow-hidden;
     }

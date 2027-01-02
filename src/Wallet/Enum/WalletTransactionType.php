@@ -24,6 +24,8 @@ enum WalletTransactionType: string implements TranslatableEnumInterface
     case WithdrawalReturn = 'withdrawal_return';
     case Boost = 'boost';
     case BoostRefund = 'boost_refund';
+    case Membership = 'membership';
+    case MembershipRefund = 'membership_refund';
     case Order = 'order';
     case OrderRefund = 'order_refund';
     case Closure = 'closure';
@@ -48,6 +50,8 @@ enum WalletTransactionType: string implements TranslatableEnumInterface
             self::WithdrawalReturn => Icon::Undo2,
             self::Boost => Icon::Rocket,
             self::BoostRefund => Icon::Undo2,
+            self::Membership => Icon::Crown,
+            self::MembershipRefund => Icon::Undo2,
             self::Order => Icon::ShoppingCart,
             self::OrderRefund => Icon::Undo2,
             self::Closure => Icon::Lock,

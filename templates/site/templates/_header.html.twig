@@ -81,22 +81,29 @@
                 {% endif %}
 
                 {% set user_name = app.user.fullName ?? '' ?: app.user.userIdentifier %}
-                {% set provider_links = app.user.provider ? [
-                    {label: 'layout.account.provider', icon: 'briefcase-business', href: path('settings_provider')},
-                    {label: 'layout.account.service_requests', icon: 'inbox', href: path('service_request_received')},
-                ] : [] %}
-                {% set account_links = [
-                    {label: 'layout.account.create_event', icon: 'calendar-plus', href: path('event_create', {step: 1})},
-                    {label: 'layout.account.profile', icon: 'user', href: path('profile_show', {publicId: app.user.publicId})},
-                    {label: 'layout.account.events', icon: 'calendar-days', href: path('my_event_index')},
-                    {label: 'layout.account.statistics', icon: 'chart-column', href: path('statistics_index')},
-                    {label: 'layout.account.tickets', icon: 'ticket', href: path('reservation_index')},
-                    {label: 'layout.account.wallet', icon: 'wallet', href: path('wallet_index')},
-                    {label: 'layout.account.orders', icon: 'package', href: path('store_orders')},
-                    {label: 'layout.account.memories', icon: 'images', href: path('memory_index')},
-                    {label: 'layout.account.favorites', icon: 'heart', href: path('favorite_index')},
-                    {label: 'layout.account.settings', icon: 'settings', href: path('settings_index')},
-                ] %}
+                {% set account_groups = {
+                    organize: [
+                        {label: 'layout.account.events', icon: 'calendar-days', href: path('my_event_index')},
+                        {label: 'layout.account.statistics', icon: 'chart-column', href: path('statistics_index')},
+                        app.user.provider ? {label: 'layout.account.provider', icon: 'briefcase-business', href: path('settings_provider')} : null,
+                        app.user.provider ? {label: 'layout.account.service_requests', icon: 'inbox', href: path('service_request_received')} : null,
+                    ],
+                    outings: [
+                        {label: 'layout.account.tickets', icon: 'ticket', href: path('reservation_index')},
+                        {label: 'layout.account.favorites', icon: 'heart', href: path('favorite_index')},
+                        {label: 'layout.account.memories', icon: 'images', href: path('memory_index')},
+                    ],
+                    purchases: [
+                        {label: 'layout.account.wallet', icon: 'wallet', href: path('wallet_index')},
+                        {label: 'layout.account.orders', icon: 'package', href: path('store_orders')},
+                        {label: 'layout.account.membership', icon: 'crown', href: path('membership_index')},
+                    ],
+                    account: [
+                        {label: 'layout.account.profile', icon: 'user', href: path('profile_show', {publicId: app.user.publicId})},
+                        {label: 'layout.account.settings', icon: 'settings', href: path('settings_index')},
+                        is_granted('ROLE_ADMIN') ? {label: 'layout.nav.admin', icon: 'layout-dashboard', href: path('admin_dashboard_index')} : null,
+                    ],
+                } %}
 
                 {% set inbox = notifications() %}
                 {% set inbox_label = inbox.unread ? 'notification.open_unread'|trans({count: inbox.unread}) : 'notification.open'|trans %}
@@ -153,7 +160,7 @@
                         {{ icon('chevron-down') }}
                     </button>
 
-                    <div class="dropdown__menu" id="account-menu" hidden data-dropdown-menu>
+                    <div class="dropdown__menu account-menu" id="account-menu" hidden data-dropdown-menu>
                         <div class="dropdown__header">
                             <span class="dropdown__identity">
                                 <span class="dropdown__name">{{ user_name }}</span>
@@ -165,29 +172,30 @@
                             </button>
                         </div>
 
-                        {% for links in [provider_links, account_links]|filter(links => links is not empty) %}
-                            <ul class="dropdown__list">
-                                {% for link in links %}
-                                    <li>
-                                        <a class="dropdown__item" href="{{ link.href }}">
-                                            {{ icon(link.icon) }}
-                                            {{ link.label|trans }}
-                                        </a>
-                                    </li>
-                                {% endfor %}
-                            </ul>
-                        {% endfor %}
+                        <div class="account-menu__create">
+                            <a class="btn btn--primary" href="{{ path('event_create', {step: 1}) }}">
+                                {{ icon('calendar-plus') }}
+                                {{ 'layout.account.create_event'|trans }}
+                            </a>
+                        </div>
 
-                        {% if is_granted('ROLE_ADMIN') %}
-                            <ul class="dropdown__list">
-                                <li>
-                                    <a class="dropdown__item" href="{{ path('admin_dashboard_index') }}">
-                                        {{ icon('layout-dashboard') }}
-                                        {{ 'layout.nav.admin'|trans }}
-                                    </a>
-                                </li>
-                            </ul>
-                        {% endif %}
+                        <div class="account-menu__groups">
+                            {% for group, links in account_groups %}
+                                <section aria-labelledby="account-menu-{{ group }}">
+                                    <p id="account-menu-{{ group }}" class="account-menu__title">{{ ('layout.account.groups.' ~ group)|trans }}</p>
+                                    <ul>
+                                        {% for link in links|filter(link => link) %}
+                                            <li>
+                                                <a class="dropdown__item" href="{{ link.href }}">
+                                                    {{ icon(link.icon) }}
+                                                    {{ link.label|trans }}
+                                                </a>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                </section>
+                            {% endfor %}
+                        </div>
 
                         <form class="dropdown__list" method="post" action="{{ logout_path() }}" data-push-logout>
                             <button type="submit" class="dropdown__item dropdown__item--danger">

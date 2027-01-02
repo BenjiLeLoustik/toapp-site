@@ -53,6 +53,7 @@ import StoreProduct from '@core/website/StoreProduct';
 import Discover from '@core/website/Discover';
 import Share from '@core/website/Share';
 import QuestionSuggestions from '@core/website/QuestionSuggestions';
+import StatisticsBoard from '@core/website/StatisticsBoard';
 
 const COMPONENTS = [
     Modal,
@@ -106,6 +107,7 @@ const COMPONENTS = [
     InstallApp,
     PushDevice,
     StoreProduct,
+    StatisticsBoard,
     QuestionSuggestions,
     Share,
     Discover,

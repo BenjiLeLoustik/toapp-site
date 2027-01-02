@@ -7,6 +7,7 @@ namespace App\Event\Search;
 use App\Entity\Category;
 use App\Entity\Locality;
 use App\Event\Boost\BoostRanking;
+use App\Event\Enum\BoostFormat;
 use App\Event\EventPeriod;
 use App\Helper\GeoHelper;
 use App\Helper\MoneyHelper;
@@ -131,8 +132,8 @@ class EventSearch
         foreach ($rows as $row) {
             $key = $row['series'] === null ? 'e' . $row['id'] : 's' . $row['series'];
 
-            $promoted = (int) $row['boosted'] === 1 && !isset($boosted[$key]);
-            $enlarged = (int) $row['highlighted'] === 1 && !isset($highlighted[$key]);
+            $promoted = ((int) $row['boosted'] === 1 || $row['format'] === BoostFormat::Top->value) && !isset($boosted[$key]);
+            $enlarged = ((int) $row['highlighted'] === 1 || $row['format'] === BoostFormat::Large->value) && !isset($highlighted[$key]);
 
             if (isset($matches[$key]) && !$promoted && !$enlarged) {
                 continue;

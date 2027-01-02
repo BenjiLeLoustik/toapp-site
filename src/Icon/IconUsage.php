@@ -14,6 +14,7 @@ use App\Entity\EstablishmentType;
 use App\Entity\EventOption;
 use App\Entity\HelpArticle;
 use App\Entity\HelpCategory;
+use App\Entity\MembershipPlan;
 use App\Entity\ProviderCategory;
 use App\Entity\WebsiteIcon;
 use App\Entity\WebsiteSocialLink;
@@ -33,6 +34,7 @@ class IconUsage
         EventOption::class,
         HelpArticle::class,
         HelpCategory::class,
+        MembershipPlan::class,
         ProviderCategory::class,
         WebsiteSocialLink::class,
     ];

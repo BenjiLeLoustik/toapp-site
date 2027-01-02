@@ -1,0 +1,132 @@
+@layer components {
+    .my-plan {
+        @apply mb-8 flex flex-wrap items-center gap-x-6 gap-y-5 rounded-3xl border border-border bg-surface p-6;
+    }
+
+    .my-plan__icon,
+    .plan__icon {
+        @apply flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-6;
+        }
+    }
+
+    .my-plan__body {
+        @apply min-w-0 flex-[1_1_14rem];
+    }
+
+    .my-plan__label,
+    .my-plan__state {
+        @apply text-sm text-muted;
+    }
+
+    .my-plan__name {
+        @apply font-heading text-xl font-bold text-foreground;
+    }
+
+    .my-plan__usage {
+        @apply flex min-w-48 flex-col gap-1 text-sm text-muted;
+
+        & dd:not(.event-quota__track) {
+            @apply font-heading text-xl font-bold text-foreground tabular-nums;
+        }
+
+        & small {
+            @apply text-sm font-medium text-muted;
+        }
+    }
+
+    .plans {
+        @apply grid gap-5 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))];
+    }
+
+    .plan {
+        @apply flex flex-col rounded-3xl border border-border bg-surface p-6;
+    }
+
+    .plan--featured {
+        @apply border-primary bg-primary/5;
+    }
+
+    .plan__head {
+        @apply flex items-start justify-between gap-3;
+    }
+
+    .plan__tag {
+        @apply rounded-full bg-surface-muted px-3 py-1.5 text-xs leading-none font-semibold text-foreground;
+    }
+
+    .plan__tag--featured {
+        @apply bg-primary text-primary-foreground;
+    }
+
+    .plan__name {
+        @apply mt-5 font-heading text-xl font-bold text-foreground;
+    }
+
+    .plan__price {
+        @apply mt-1 text-sm text-muted;
+
+        & strong {
+            @apply font-heading text-3xl font-bold tracking-tight text-foreground tabular-nums;
+        }
+    }
+
+    .plan__text {
+        @apply mt-3 text-sm/relaxed text-muted;
+    }
+
+    .plan-features {
+        @apply mt-5 mb-6 flex flex-col gap-3 border-t border-border pt-5 text-sm text-foreground;
+
+        & li {
+            @apply flex items-start gap-2.5;
+        }
+
+        & .lucide {
+            @apply mt-0.5 size-4 shrink-0 text-primary;
+        }
+
+        & .is-missing,
+        & .is-missing .lucide {
+            @apply text-muted;
+        }
+    }
+
+    .plan__submit {
+        @apply mt-auto w-full;
+    }
+
+    .event-quota {
+        @apply mb-6 flex flex-wrap items-center gap-4 rounded-3xl border border-border bg-surface p-4;
+    }
+
+    .event-quota__icon {
+        @apply flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary;
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .event-quota__body {
+        @apply flex min-w-0 flex-[1_1_14rem] flex-col gap-2 text-sm text-foreground;
+    }
+
+    .event-quota__text {
+        @apply text-muted;
+    }
+
+    .event-quota__track {
+        @apply block h-2 w-full overflow-hidden rounded-full bg-primary/10;
+
+        & span {
+            @apply block h-full rounded-full bg-primary;
+        }
+
+        .event-quota--full & span {
+            @apply bg-danger;
+        }
+    }
+}

@@ -78,6 +78,9 @@
                 {% set tools = tools|merge([{key: 'providers', icon: 'handshake', url: path('my_event_providers', {slug: event.slug}), count: serviceRequests}]) %}
             {% endif %}
         {% endif %}
+        {% if memberRole.owner and event.publishedAt %}
+            {% set tools = tools|merge([{key: 'statistics', icon: 'chart-column', url: path('statistics_index', {item: 'event-' ~ event.id})}]) %}
+        {% endif %}
         {% if event.access.value == 'invitation' %}
             {% set tools = tools|merge([{key: 'invitations', icon: 'mail-plus', url: path('event_invitation_index', {slug: event.slug})}]) %}
         {% endif %}

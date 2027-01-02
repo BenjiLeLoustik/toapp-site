@@ -1,0 +1,28 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+
+{% block page_class %}site-page page-statistics{% endblock %}
+
+{% block page_title %}{{ 'statistics.title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'statistics.title'|trans},
+        ]) }}
+
+        <section class="statistics-locked">
+            <span class="statistics-locked__icon" aria-hidden="true">{{ icon('chart-column') }}</span>
+            <h1 class="site-page__title">{{ 'statistics.title'|trans }}</h1>
+            <p class="site-page__lead">{{ 'statistics.locked.text'|trans }}</p>
+            <ul class="statistics-locked__list">
+                {% for name, item_icon in {views: 'eye', places: 'ticket', favorites: 'heart', shares: 'share-2'} %}
+                    <li>{{ icon(item_icon) }}{{ ('statistics.figures.' ~ name)|trans }}</li>
+                {% endfor %}
+            </ul>
+            <a class="btn btn--primary" href="{{ path('membership_index') }}">{{ icon('crown') }}{{ 'membership.quota.more'|trans }}</a>
+        </section>
+    </div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'membership' %}
+{% set heading = 'membership.edit.title'|trans({name: user.fullName ?: user.email}, 'admin_messages') %}
+{% set back = path('admin_membership_index') %}
+
+{% block actions %}
+    {% if is_granted('admin.users') %}<a class="btn btn--secondary" href="{{ path('admin_user_show', {id: user.id}) }}">{{ icon('user') }}{{ 'membership.edit.member'|trans({}, 'admin_messages') }}</a>{% endif %}
+{% endblock %}
+
+{% block tabs %}
+    <dl class="admin-wallet-stats">
+        {{ ui.stat(plan.icon, 'membership.edit.current'|trans({}, 'admin_messages'), plan.translate.name ?? '–', null) }}
+        {{ ui.stat('calendar-clock', 'columns.end'|trans({}, 'admin_messages'), membership and membership.endsAt ? membership.endsAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') : 'membership.index.endless'|trans({}, 'admin_messages'), null) }}
+        {{ ui.stat('calendar-days', 'membership.edit.used'|trans({}, 'admin_messages'), quota.limit is null ? quota.used : quota.used ~ ' / ' ~ quota.limit, null) }}
+    </dl>
+{% endblock %}
+
+{% block fields %}
+    <div class="pack-form">
+        {{ field.row(view.plan) }}
+        {{ field.row(view.months) }}
+    </div>
+    <p class="admin-note">{{ icon('info') }}{{ (refundable > 0 ? 'membership.edit.refund' : 'membership.edit.help')|trans({amount: refundable|tiko}, 'admin_messages') }}</p>
+{% endblock %}

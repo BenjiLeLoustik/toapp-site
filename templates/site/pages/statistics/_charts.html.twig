@@ -1,0 +1,134 @@
+{% macro change(trend) %}
+    {% set direction = trend.change > 0 ? 'up' : (trend.change < 0 ? 'down' : 'same') %}
+
+    <span class="trend trend--{{ direction }}">
+        {{ icon({up: 'trending-up', down: 'trending-down', same: 'minus'}[direction]) }}
+        {{ ('statistics.change.' ~ (direction != 'same' and trend.rate is null ? 'new' : direction))|trans({rate: trend.rate is null ? 0 : (trend.rate|abs * 100)|round}) }}
+    </span>
+{% endmacro %}
+
+{% macro area(trend, period) %}
+    {% set scale = trend.fullScale %}
+    {% set size = trend.points|length %}
+    {% set values = [] %}
+    {% set previous = [] %}
+    {% for point in trend.points %}
+        {% set x = ((loop.index0 + 0.5) / size * 100)|round(3) %}
+        {% set values = values|merge([x ~ ',' ~ (100 - point.value / scale * 100)|round(3)]) %}
+        {% set previous = previous|merge([x ~ ',' ~ (100 - point.previous / scale * 100)|round(3)]) %}
+    {% endfor %}
+    {% set first = (50 / size)|round(3) %}
+
+    <div class="area-chart" aria-hidden="true">
+        <div class="area-chart__scale"><span>{{ scale|compact }}</span><span>{{ (scale / 2)|compact }}</span><span>0</span></div>
+
+        <div class="area-chart__plot">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <polygon class="area-chart__fill" points="{{ first }},100 {{ values|join(' ') }} {{ 100 - first }},100"/>
+                <polyline class="area-chart__previous" points="{{ previous|join(' ') }}"/>
+                <polyline class="area-chart__line" points="{{ values|join(' ') }}"/>
+            </svg>
+
+            <ol class="area-chart__slots">
+                {% for point in trend.points %}
+                    {% set zone = point.date.getTimezone().getName() %}
+                    <li class="area-chart__slot{{ loop.index0 < size / 4 ? ' area-chart__slot--start' : (loop.index0 >= size * 3 / 4 ? ' area-chart__slot--end') }}">
+                        <span class="area-chart__dot" style="bottom: {{ (point.value / scale * 100)|round(2) }}%"></span>
+                        <span class="area-chart__tip">
+                            <span>{{ point.date|format_datetime(pattern: period.longPattern, timezone: zone) }}</span>
+                            <strong>{{ point.value|compact }}</strong>
+                            <span>{{ 'statistics.before'|trans({count: point.previous|compact}) }}</span>
+                        </span>
+                        {% if loop.index0 % period.labelInterval == 0 %}<span class="area-chart__label">{{ point.date|format_datetime(pattern: period.shortPattern, timezone: zone) }}</span>{% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+
+    <ul class="area-chart__legend" aria-hidden="true">
+        <li>{{ 'statistics.legend.current'|trans }}</li>
+        <li>{{ 'statistics.legend.previous'|trans }}</li>
+    </ul>
+{% endmacro %}
+
+{% macro numbers(trend, period, label) %}
+    <details class="chart-data">
+        <summary>{{ icon('chevron-right') }}{{ 'dashboard.chart.table'|trans({}, 'admin_messages') }}<span class="sr-only"> {{ label }}</span></summary>
+        <dl class="chart-data__list">
+            {% for point in trend.points %}
+                <div class="chart-data__item{{ point.value > 0 ? ' chart-data__item--filled' }}">
+                    <dt>{{ point.date|format_datetime(pattern: period.shortPattern, timezone: point.date.getTimezone().getName()) }}</dt>
+                    <dd>{{ point.value|compact }}</dd>
+                </div>
+            {% endfor %}
+        </dl>
+    </details>
+{% endmacro %}
+
+{% macro panel(figures, period) %}
+    <section class="statistics-board" data-component="statistics-board" aria-label="{{ 'statistics.trend'|trans }}">
+        <div class="statistics-tabs" role="tablist" aria-label="{{ 'statistics.trend'|trans }}">
+            {% for name, figure in figures %}
+                <button type="button" id="figure-{{ name }}" class="statistics-tab" role="tab" aria-selected="{{ loop.first ? 'true' : 'false' }}" aria-controls="panel-{{ name }}"{% if not loop.first %} tabindex="-1"{% endif %} data-board-tab>
+                    <span class="statistics-tab__label">{{ icon(figure.icon) }}{{ ('statistics.figures.' ~ name)|trans }}</span>
+                    <span class="statistics-tab__value">{{ figure.trend.value|compact }}</span>
+                    {{ _self.change(figure.trend) }}
+                </button>
+            {% endfor %}
+        </div>
+
+        {% for name, figure in figures %}
+            <div id="panel-{{ name }}" class="statistics-panel" role="tabpanel" aria-labelledby="figure-{{ name }}" data-board-panel{% if not loop.first %} hidden{% endif %}>
+                {% if figure.trend.value > 0 or figure.trend.previous > 0 %}
+                    {{ _self.area(figure.trend, period) }}
+                    {{ _self.numbers(figure.trend, period, ('statistics.figures.' ~ name)|trans) }}
+                {% else %}
+                    <p class="statistics-empty">{{ icon(figure.icon) }}{{ 'dashboard.empty'|trans({}, 'admin_messages') }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </section>
+{% endmacro %}
+
+{% macro funnel(funnel) %}
+    <section class="admin-card" aria-labelledby="statistics-funnel">
+        <h2 id="statistics-funnel" class="admin-card__title">{{ 'statistics.funnel.title'|trans }}</h2>
+
+        {% if max(funnel) > 0 %}
+            <ul class="ranking">
+                {% for name, total in funnel %}
+                    <li>
+                        <span class="ranking__name">{{ ('statistics.figures.' ~ name)|trans }}</span>
+                        <span class="ranking__value">{{ total|compact }}{% if name != 'views' and funnel.views > 0 %} <small>{{ 'statistics.funnel.rate'|trans({rate: (total / funnel.views * 100)|round}) }}</small>{% endif %}</span>
+                        <span class="ranking__track" aria-hidden="true"><span style="width: {{ (total / max(funnel) * 100)|round(2) }}%"></span></span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="stat-empty">{{ 'dashboard.empty'|trans({}, 'admin_messages') }}</p>
+        {% endif %}
+    </section>
+{% endmacro %}
+
+{% macro weekdays(days) %}
+    {% set highest = max(days|map(day => day.total)) %}
+
+    <section class="admin-card" aria-labelledby="statistics-weekdays">
+        <h2 id="statistics-weekdays" class="admin-card__title">{{ 'statistics.weekdays'|trans }}</h2>
+
+        {% if highest > 0 %}
+            <ol class="weekdays">
+                {% for day in days %}
+                    <li class="weekday{{ day.total == highest ? ' weekday--best' }}">
+                        <span class="weekday__value">{{ day.total|compact }}</span>
+                        <span class="weekday__bar" aria-hidden="true"><span style="height: {{ (day.total / highest * 100)|round(2) }}%"></span></span>
+                        <span class="weekday__label">{{ day.date|format_datetime(pattern: 'EEE', timezone: day.date.getTimezone().getName()) }}</span>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            <p class="stat-empty">{{ 'dashboard.empty'|trans({}, 'admin_messages') }}</p>
+        {% endif %}
+    </section>
+{% endmacro %}

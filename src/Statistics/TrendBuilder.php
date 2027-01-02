@@ -24,7 +24,12 @@ class TrendBuilder
 
         for ($date = $start; $date <= $today; $date = $next) {
             $next = $date->modify($period->step());
-            $points[] = ['date' => $date, 'value' => $this->sum($days, $date, $next->modify('-1 day'))];
+            $end = min($next->modify('-1 day'), $today);
+            $points[] = [
+                'date' => $date,
+                'value' => $this->sum($days, $date, $end),
+                'previous' => $this->sum($days, $period->previous($date), $period->previous($end)),
+            ];
         }
 
         return new Trend(

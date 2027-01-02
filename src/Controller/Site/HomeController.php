@@ -145,7 +145,7 @@ class HomeController extends BaseController
 
     private function split(array $items): array
     {
-        $sponsored = array_filter(array_slice($items, 0, BoostRanking::LIMIT), static fn (array $item): bool => $item['event']->isBoosted());
+        $sponsored = array_filter(array_slice($items, 0, BoostRanking::LIMIT), static fn (array $item): bool => $item['event']->isSponsored());
 
         return [array_values($sponsored), array_slice(array_diff_key($items, $sponsored), 0, self::EVENTS_LIMIT)];
     }

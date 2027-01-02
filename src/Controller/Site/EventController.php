@@ -17,6 +17,7 @@ use App\Event\Series\EventSeriesManager;
 use App\Event\Team\EventTeam;
 use App\Event\Waitlist\WaitlistManager;
 use App\Form\Event\EventReportForm;
+use App\Membership\EventQuota;
 use App\Memory\MemoryAccess;
 use App\Question\PublicQuestionManager;
 use App\Repository\EventRepository;
@@ -51,7 +52,7 @@ class EventController extends BaseController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
-            $errors = $editor->validate($step, $data);
+            $errors = $editor->validate($step, $data, null, $this->getUser());
 
             foreach ($errors as $field => $message) {
                 $form->get($field)->addError(new FormError($message));
@@ -75,6 +76,7 @@ class EventController extends BaseController
             'form' => $form,
             'step' => $step,
             'steps' => array_keys(EventEditor::STEPS),
+            'quota' => $this->get(EventQuota::class)->usage($this->getUser()),
             'cover' => $drafts->cover(),
             'cancelCsrfId' => self::CANCEL_CSRF_ID,
             'locality' => $form->has('locality') ? $editor->locality($form->get('locality')->getData()) : null,

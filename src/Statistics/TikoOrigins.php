@@ -56,14 +56,14 @@ class TikoOrigins
             $origin = match ($type) {
                 Type::Credit => ['offered' => $amount, 'test' => 0],
                 Type::Topup => $this->bought($purchases[$reference] ?? null, $amount, $live),
-                Type::TopupReturn, Type::Refund, Type::WithdrawalReturn, Type::BoostRefund, Type::OrderRefund => $this->share($sources[$key] ?? null, $amount),
+                Type::TopupReturn, Type::Refund, Type::WithdrawalReturn, Type::BoostRefund, Type::MembershipRefund, Type::OrderRefund => $this->share($sources[$key] ?? null, $amount),
                 Type::TopupReversal => $this->limit($this->share($sources[$key] ?? null, $amount), $pool),
                 Type::Sale => $this->sold($sources, $sales, $reference, $transaction['created_at'], $amount),
                 Type::Debit => $this->take($pool, $amount, ['offered', 'test']),
                 default => $this->take($pool, $amount, ['test', 'offered']),
             };
 
-            if (in_array($type, [Type::Topup, Type::Purchase, Type::Withdrawal, Type::Boost, Type::Order], true)) {
+            if (in_array($type, [Type::Topup, Type::Purchase, Type::Withdrawal, Type::Boost, Type::Membership, Type::Order], true)) {
                 $sources[$key] = ['amount' => $amount, ...$origin];
             }
 
@@ -92,6 +92,7 @@ class TikoOrigins
             Type::Refund => (string) preg_replace('/-(?:C|R\d+)$/D', '', $reference),
             Type::WithdrawalReturn => (string) preg_replace('/-R$/D', '', $reference),
             Type::BoostRefund => 'BO-' . substr($reference, 3),
+            Type::MembershipRefund => 'MB-' . substr($reference, 3),
             Type::OrderRefund => 'SO-' . substr($reference, 3),
             default => $reference,
         };

@@ -17,7 +17,7 @@ use NeoPHP\Component\Routing\RoutingManagerInterface;
 
 class Sitemap
 {
-    private const ROUTES = ['home_index', 'discover_index', 'event_index', 'category_index', 'city_index', 'blog_index', 'contact_index', 'help_index'];
+    private const ROUTES = ['home_index', 'discover_index', 'event_index', 'category_index', 'city_index', 'blog_index', 'contact_index', 'help_index', 'membership_index'];
 
     private const EVENTS_LIMIT = 20000;
 

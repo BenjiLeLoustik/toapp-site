@@ -22,6 +22,7 @@ use App\Form\Event\EventOptionsForm;
 use App\Form\Event\EventTicketsForm;
 use App\Helper\MoneyHelper;
 use App\Helper\StringHelper;
+use App\Membership\EventQuota;
 use App\Repository\CategoryRepository;
 use App\Repository\CityRepository;
 use App\Repository\EstablishmentRepository;
@@ -70,6 +71,7 @@ class EventEditor
         private FormatContext $format,
         private TikoConverter $tikos,
         private EventRecurrence $recurrence,
+        private EventQuota $quota,
         #[Autowire(param: 'kernel.public_path')]
         private string $publicPath,
     ) {
@@ -112,13 +114,13 @@ class EventEditor
         };
     }
 
-    public function validate(int $step, array $data, ?Event $event = null): array
+    public function validate(int $step, array $data, ?Event $event = null, ?User $organizer = null): array
     {
         return match ($step) {
             self::STEP_INFO => $this->validateInfo($data, $event),
             self::STEP_TICKETS => $this->validateTickets($data, $event),
             self::STEP_LOCATION => $this->locality($data['locality'] ?? null) === null ? ['locality' => 'event_create.city.invalid'] : [],
-            self::STEP_OPTIONS => $this->validateOptions($data, $event),
+            self::STEP_OPTIONS => $this->validateOptions($data, $event, $event?->getOrganizer() ?? $organizer),
         };
     }
 
@@ -414,8 +416,12 @@ class EventEditor
         return $errors;
     }
 
-    private function validateOptions(array $data, ?Event $event): array
+    private function validateOptions(array $data, ?Event $event, ?User $organizer): array
     {
+        if (($data['status'] ?? null) === EventStatus::Published->value && $organizer !== null && !$this->quota->allows($organizer, $event)) {
+            return ['status' => 'event_create.status.limit'];
+        }
+
         $hidden = $event !== null
             && ($data['status'] ?? null) === EventStatus::Draft->value
             && $this->reservations->countHeldPlaces($event) > 0;

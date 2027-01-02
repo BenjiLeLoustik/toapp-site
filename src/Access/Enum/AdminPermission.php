@@ -16,6 +16,8 @@ enum AdminPermission: string
     case Users = 'admin.users';
     case MemberReports = 'admin.member_reports';
     case Wallets = 'admin.wallets';
+    case Memberships = 'admin.memberships';
+    case MembershipPlans = 'admin.membership_plans';
     case StoreOrders = 'admin.store_orders';
     case StoreProducts = 'admin.store_products';
     case StoreCoupons = 'admin.store_coupons';
@@ -98,7 +100,7 @@ enum AdminPermission: string
     {
         return match ($this) {
             self::Events, self::Categories, self::Reservations, self::Reports, self::Reviews => 'events',
-            self::Users, self::MemberReports, self::Wallets => 'users',
+            self::Users, self::MemberReports, self::Wallets, self::Memberships, self::MembershipPlans => 'users',
             self::StoreOrders, self::StoreProducts, self::StoreCoupons, self::StoreCategories, self::StoreZones => 'store',
             self::TikoPurchases, self::TikoWithdrawals, self::Expenses, self::TikoPacks, self::Boosts, self::BoostOffers, self::ShopSettings => 'shop',
             self::Establishments, self::EstablishmentTypes, self::EstablishmentAmenities, self::EstablishmentReviews => 'professionals',
@@ -123,6 +125,8 @@ enum AdminPermission: string
             self::Reports => Icon::Siren,
             self::MemberReports => Icon::UserX,
             self::Wallets => Icon::Wallet,
+            self::Memberships => Icon::BadgeCheck,
+            self::MembershipPlans => Icon::Crown,
             self::StoreOrders => Icon::ShoppingCart,
             self::StoreProducts => Icon::Package,
             self::StoreCoupons => Icon::Ticket,
@@ -188,6 +192,8 @@ enum AdminPermission: string
             self::Reports => 'admin_report_index',
             self::MemberReports => 'admin_member_report_index',
             self::Wallets => 'admin_wallet_index',
+            self::Memberships => 'admin_membership_index',
+            self::MembershipPlans => 'admin_plan_index',
             self::StoreOrders => 'admin_store_order_index',
             self::StoreProducts => 'admin_store_product_index',
             self::StoreCoupons => 'admin_store_coupon_index',

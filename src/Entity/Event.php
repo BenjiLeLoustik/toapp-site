@@ -8,6 +8,7 @@ use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\SlugTrait;
 use App\Entity\Trait\SoftDeletableTrait;
 use App\Entity\Trait\TimestampableTrait;
+use App\Event\Enum\BoostFormat;
 use App\Event\Enum\EventAccess;
 use App\Event\Enum\EventPayment;
 use App\Event\Enum\EventStatus;
@@ -617,6 +618,12 @@ class Event
     public function isBoosted(): bool
     {
         return $this->boostedUntil !== null && $this->boostedUntil > new DateTimeImmutable();
+    }
+
+    public function isSponsored(): bool
+    {
+        return $this->isBoosted()
+            || ($this->organizer?->getEventFormat() === BoostFormat::Top && $this->isListed() && !$this->isPast());
     }
 
     public function getHighlightedUntil(): ?DateTimeImmutable

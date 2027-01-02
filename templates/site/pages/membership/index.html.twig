@@ -1,0 +1,150 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'shared/components/macros/_tiko.html.twig' as tiko %}
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/components/macros/_membership.html.twig' as membership_ui %}
+
+{% block page_class %}site-page page-membership{% endblock %}
+
+{% block page_title %}{{ 'membership.title'|trans }}{% endblock %}
+
+{% block description %}{{ 'membership.lead'|trans }}{% endblock %}
+
+{% block content %}
+    {% set funds = balance + refundable %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'membership.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'membership.title'|trans }}</h1>
+                <p class="site-page__lead">{{ 'membership.lead'|trans }}</p>
+            </div>
+
+            {% if current %}
+                <a class="shop-balance" href="{{ path('wallet_index') }}">
+                    {{ tiko.coin() }}
+                    <span class="shop-balance__body">
+                        <span>{{ 'wallet.index.balance'|trans }}</span>
+                        <strong><bdi>{{ balance|tiko }}</bdi></strong>
+                    </span>
+                </a>
+            {% endif %}
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {% if current %}
+            <section class="my-plan" aria-labelledby="my-plan-title">
+                <span class="my-plan__icon" aria-hidden="true">{{ icon(current.icon) }}</span>
+
+                <div class="my-plan__body">
+                    <p class="my-plan__label">{{ 'membership.current'|trans }}</p>
+                    <h2 id="my-plan-title" class="my-plan__name">{{ current.translate.name ?? 'membership.free'|trans }}</h2>
+                    {% if membership %}
+                        {% set date = membership.endsAt ? membership.endsAt|format_datetime(dateStyle: 'long', timeStyle: 'none') : null %}
+                        <p class="my-plan__state">{{ ('membership.state.' ~ (membership.renewing ? 'renewing' : (not date ? 'endless' : (membership.paid ? 'ending' : 'offered'))))|trans({date: date, amount: membership.price|tiko(trim: true)}) }}</p>
+                    {% endif %}
+                </div>
+
+                <dl class="my-plan__usage">
+                    <dt>{{ 'membership.usage'|trans }}</dt>
+                    <dd>{{ quota.used|compact }}{% if quota.limit is not null %} <small>/ {{ quota.limit|compact }}</small>{% endif %}</dd>
+                    {% if quota.limit %}<dd class="event-quota__track" aria-hidden="true"><span style="width: {{ min(100, quota.used / quota.limit * 100)|round(2) }}%"></span></dd>{% endif %}
+                </dl>
+
+                {% if membership and membership.paid %}
+                    {% if membership.renewing %}
+                        <button type="button" class="btn btn--secondary" data-modal-open="membership-stop" aria-haspopup="dialog">{{ 'membership.stop.submit'|trans }}</button>
+                    {% else %}
+                        <form method="post" action="{{ path('membership_resume') }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                            <button type="submit" class="btn btn--primary">{{ 'membership.resume'|trans }}</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </section>
+        {% endif %}
+
+        <ul class="plans">
+            {% for plan in plans %}
+                {% set name = plan.translate.name %}
+                {% set mine = current and current.id == plan.id %}
+
+                <li class="plan{{ plan.featured ? ' plan--featured' }}{{ mine ? ' plan--current' }}">
+                    <div class="plan__head">
+                        <span class="plan__icon" aria-hidden="true">{{ icon(plan.icon) }}</span>
+                        {% if mine %}<span class="plan__tag">{{ 'membership.current'|trans }}</span>{% elseif plan.featured %}<span class="plan__tag plan__tag--featured">{{ 'membership.featured'|trans }}</span>{% endif %}
+                    </div>
+                    <h2 class="plan__name">{{ name }}</h2>
+                    <p class="plan__price">{% if plan.price > 0 %}<strong><bdi>{{ plan.price|tiko(trim: true) }}</bdi></strong> {{ 'membership.monthly'|trans }}{% else %}<strong>{{ 'membership.free'|trans }}</strong>{% endif %}</p>
+                    {% if plan.translate.description %}<p class="plan__text">{{ plan.translate.description }}</p>{% endif %}
+                    {{ membership_ui.features(plan) }}
+
+                    {% if not plan.standard and (not mine or not membership.paid) %}
+                        {% if not current %}
+                            <a class="btn {{ plan.featured ? 'btn--primary' : 'btn--secondary' }} plan__submit" href="{{ path('security_login') }}">{{ 'membership.choose'|trans }}<span class="sr-only"> {{ name }}</span></a>
+                        {% elseif mine %}
+                            <button type="button" class="btn btn--secondary plan__submit" disabled>{{ 'membership.current'|trans }}</button>
+                        {% elseif funds >= plan.price %}
+                            <button type="button" class="btn {{ plan.featured ? 'btn--primary' : 'btn--secondary' }} plan__submit" data-modal-open="plan-{{ plan.id }}" aria-haspopup="dialog">{{ 'membership.choose'|trans }}<span class="sr-only"> {{ name }}</span></button>
+                        {% else %}
+                            <a class="btn btn--secondary plan__submit" href="{{ path('wallet_index') }}">{{ 'my_event.boost.missing'|trans }}</a>
+                        {% endif %}
+                    {% elseif mine %}
+                        <button type="button" class="btn btn--secondary plan__submit" disabled>{{ 'membership.current'|trans }}</button>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if current %}
+            {% for plan in plans|filter(plan => not plan.standard and plan.id != current.id and funds >= plan.price) %}
+                {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'plan-' ~ plan.id, plan: plan, funds: funds, refundable: refundable, offered: membership and not membership.paid, csrfId: csrfId} only %}
+                    {% block title %}{{ 'membership.confirm.title'|trans({plan: plan.translate.name}) }}{% endblock %}
+
+                    {% block content %}
+                        <div class="my-event-remove">
+                            <p>{{ 'membership.confirm.text'|trans({amount: plan.price|tiko(trim: true)}) }}</p>
+                            {% if refundable > 0 %}<p>{{ 'membership.confirm.refund'|trans({amount: refundable|tiko}) }}</p>{% endif %}
+                            {% if offered %}<p>{{ 'membership.confirm.offered'|trans }}</p>{% endif %}
+                            <p>{{ 'my_event.boost.after'|trans({amount: (funds - plan.price)|tiko}) }}</p>
+                        </div>
+                    {% endblock %}
+
+                    {% block actions %}
+                        <button type="button" class="btn btn--secondary" data-modal-close>{{ 'modal.cancel'|trans }}</button>
+                        <form method="post" action="{{ path('membership_subscribe', {id: plan.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                            <input type="hidden" name="price" value="{{ plan.price }}">
+                            <button type="submit" class="btn btn--primary">{{ 'my_event.boost.pay'|trans({amount: plan.price|tiko(trim: true)}) }}</button>
+                        </form>
+                    {% endblock %}
+                {% endembed %}
+            {% endfor %}
+        {% endif %}
+
+        {% if membership and membership.renewing %}
+            {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'membership-stop', membership: membership, csrfId: csrfId} only %}
+                {% block title %}{{ 'membership.stop.title'|trans }}{% endblock %}
+
+                {% block content %}
+                    <div class="my-event-remove"><p>{{ 'membership.stop.text'|trans({date: membership.endsAt|format_datetime(dateStyle: 'long', timeStyle: 'none')}) }}</p></div>
+                {% endblock %}
+
+                {% block actions %}
+                    <button type="button" class="btn btn--secondary" data-modal-close>{{ 'modal.cancel'|trans }}</button>
+                    <form method="post" action="{{ path('membership_stop') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                        <button type="submit" class="btn btn--primary">{{ 'membership.stop.submit'|trans }}</button>
+                    </form>
+                {% endblock %}
+            {% endembed %}
+        {% endif %}
+    </div>
+{% endblock %}

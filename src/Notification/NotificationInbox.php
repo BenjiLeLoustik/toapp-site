@@ -83,6 +83,9 @@ class NotificationInbox
         'store_order_content' => Icon::Download,
         'store_order_delivered' => Icon::CircleCheck,
         'store_order_cancelled' => Icon::Undo2,
+        'membership_renewed' => Icon::Crown,
+        'membership_unfunded' => Icon::Wallet,
+        'membership_ended' => Icon::Crown,
         'withdrawal_sent' => Icon::Landmark,
         'withdrawal_refused' => Icon::CircleX,
     ];

@@ -51,10 +51,25 @@ class UserStatistics
         $contents = $this->contents($user);
         $current = $contents[$key] ?? null;
 
+        $today = new DateTimeImmutable('today');
+        $start = $period->start($today);
+        $days = $this->days($user, $period, $current === null ? $contents : [$key => $current]);
+        $figures = [];
+
+        foreach ($days as $name => $values) {
+            $figures[$name] = ['icon' => self::ICONS[$name], 'trend' => $this->trends->build($period, $values)];
+        }
+
+        $rows = $this->rows($contents, $start);
+
         return [
             'current' => $current,
-            'figures' => $this->figures($user, $period, $current === null ? $contents : [$key => $current]),
-            'rows' => $this->rows($contents, $period->start(new DateTimeImmutable('today'))),
+            'figures' => $figures,
+            'rows' => $rows,
+            'average' => $figures['views']['trend']->value / ($start->diff($today)->days + 1),
+            'weekdays' => $period === StatisticsPeriod::Week ? [] : $this->weekdays($days['views'], $start),
+            'funnel' => $this->funnel($rows, $current),
+            'held' => $current !== null && $current['subject'] === AudienceSubject::Event ? $this->reservations->countHeldPlaces($current['entity']) : null,
         ];
     }
 
@@ -93,11 +108,12 @@ class UserStatistics
             'name' => $name,
             'icon' => $icon,
             'date' => $date,
+            'cover' => $subject === AudienceSubject::Profile ? $entity->getAvatarPath() : ($entity->getCoverPath() ?? ($subject === AudienceSubject::Event ? null : $entity->getLogoPath())),
             'url' => $this->routing->generate($route, $parameters),
         ];
     }
 
-    private function figures(User $user, StatisticsPeriod $period, array $contents): array
+    private function days(User $user, StatisticsPeriod $period, array $contents): array
     {
         $since = TrendBuilder::since($period);
         $ids = $this->ids($contents);
@@ -122,13 +138,45 @@ class UserStatistics
             }
         }
 
-        $figures = [];
+        return $days;
+    }
 
-        foreach ($days as $name => $values) {
-            $figures[$name] = ['icon' => self::ICONS[$name], 'trend' => $this->trends->build($period, $values)];
+    private function weekdays(array $views, DateTimeImmutable $start): array
+    {
+        $weekdays = [];
+        $monday = new DateTimeImmutable('monday this week');
+
+        for ($offset = 0; $offset < 7; ++$offset) {
+            $weekdays[] = ['date' => $monday->modify(sprintf('+%d days', $offset)), 'total' => 0];
         }
 
-        return $figures;
+        foreach ($views as $day => $total) {
+            $date = new DateTimeImmutable($day);
+
+            if ($date >= $start) {
+                $weekdays[(int) $date->format('N') - 1]['total'] += $total;
+            }
+        }
+
+        return $weekdays;
+    }
+
+    private function funnel(array $rows, ?array $current): ?array
+    {
+        $events = array_filter(
+            $rows,
+            static fn (array $row): bool => $row['subject'] === AudienceSubject::Event && ($current === null || $row['key'] === $current['key']),
+        );
+
+        if ($events === []) {
+            return null;
+        }
+
+        return [
+            'views' => array_sum(array_column($events, 'views')),
+            'favorites' => array_sum(array_column($events, 'favorites')),
+            'places' => array_sum(array_column($events, 'places')),
+        ];
     }
 
     private function rows(array $contents, DateTimeImmutable $since): array

@@ -46,6 +46,11 @@ class BoostManager
         return $event->isPublished() && !$event->isPast() && $event->getAccess() === EventAccess::Public;
     }
 
+    public function included(Event $event): ?BoostFormat
+    {
+        return $event->getOrganizer()?->getEventFormat();
+    }
+
     public function offers(Event $event): array
     {
         $groups = [];
@@ -62,7 +67,7 @@ class BoostManager
         return array_map(static fn (BoostFormat $format): array => [
             'format' => $format,
             'rows' => $groups[$format->value],
-        ], array_values(array_filter(BoostFormat::cases(), static fn (BoostFormat $format): bool => isset($groups[$format->value]))));
+        ], array_values(array_filter(BoostFormat::cases(), fn (BoostFormat $format): bool => isset($groups[$format->value]) && !$this->covers($event, $format))));
     }
 
     public function history(Event $event): array
@@ -100,6 +105,10 @@ class BoostManager
                 throw new BadRequestException('boost.price_changed');
             }
 
+            if ($this->covers($event, $offer->getFormat())) {
+                throw new BadRequestException('boost.included');
+            }
+
             $reference = $this->wallets->reference();
             $format = $offer->getFormat();
             $boost = new EventBoost($event, $user, $offer, $reference, $this->start($event, $format));
@@ -131,6 +140,11 @@ class BoostManager
             $this->refund($event);
             $this->entityManager->persist($event->setBoostedUntil(null)->setHighlightedUntil(null));
         });
+    }
+
+    private function covers(Event $event, BoostFormat $format): bool
+    {
+        return in_array($this->included($event), [BoostFormat::Top, $format], true);
     }
 
     private function refund(Event $event, ?BoostFormat $format = null): void

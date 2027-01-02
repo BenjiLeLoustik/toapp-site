@@ -18,7 +18,7 @@ class RevenueCalculator
 {
     private const DAY_FORMAT = 'Y-m-d';
 
-    private const GAINS = [Type::Order, Type::OrderRefund, Type::Boost, Type::BoostRefund, Type::Closure];
+    private const GAINS = [Type::Order, Type::OrderRefund, Type::Boost, Type::BoostRefund, Type::Membership, Type::MembershipRefund, Type::Closure];
 
     public function __construct(
         private EntityManagerInterface $entityManager,

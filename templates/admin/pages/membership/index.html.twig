@@ -1,0 +1,43 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'membership' %}
+{% set columns = ['user', 'plan', 'price', 'end', 'status'] %}
+{% set searching = query or plan or state %}
+
+{% block actions %}
+    {% if is_granted('admin.membership_plans') %}
+        <a class="btn btn--secondary" href="{{ path('admin_plan_index') }}">{{ icon('crown') }}{{ 'plan.index.title'|trans({}, 'admin_messages') }}</a>
+    {% endif %}
+    {{ parent() }}
+{% endblock %}
+
+{% block filters %}
+    <dl class="admin-wallet-stats">
+        {{ ui.stat('users', 'membership.index.members'|trans({}, 'admin_messages'), members, null) }}
+        {{ ui.stat('coins', 'membership.index.income'|trans({}, 'admin_messages'), income|tiko, null) }}
+    </dl>
+
+    {{ ui.search(query, 'user.index.search'|trans({}, 'admin_messages'), {}, [
+        {name: 'plan', value: plan, label: 'columns.plan'|trans({}, 'admin_messages'), choices: [{value: '', label: 'membership.index.all_plans'|trans({}, 'admin_messages')}]|merge(plans|filter(item => not item.standard)|map(item => {value: item.id, label: item.translate.name}))},
+        {name: 'state', value: state, label: 'columns.status'|trans({}, 'admin_messages'), choices: [{value: '', label: 'membership.index.all_states'|trans({}, 'admin_messages')}]|merge(states|map(item => {value: item, label: ('membership.states.' ~ item)|trans({}, 'admin_messages')}))},
+    ]) }}
+{% endblock %}
+
+{% block rows %}
+    {% for row in rows %}
+        {% set status = not row.paid ? 'offered' : (row.renewing ? 'renewing' : 'ending') %}
+
+        <tr>
+            <td>{{ ui.thumb(row.user.avatarPath, 'user', row.user.fullName ?: row.user.email, row.user.email, path('admin_membership_edit', {id: row.user.id})) }}</td>
+            <td data-label="{{ 'columns.plan'|trans({}, 'admin_messages') }}">{{ row.plan.translate.name }}</td>
+            <td data-label="{{ 'columns.price'|trans({}, 'admin_messages') }}">{{ row.price > 0 ? row.price|tiko(trim: true) : 'plan.index.free'|trans({}, 'admin_messages') }}</td>
+            <td data-label="{{ 'columns.end'|trans({}, 'admin_messages') }}">{{ row.endsAt ? row.endsAt|format_datetime(dateStyle: 'medium', timeStyle: 'none') : 'membership.index.endless'|trans({}, 'admin_messages') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.badge(('membership.states.' ~ status)|trans({}, 'admin_messages'), {renewing: 'confirmed', ending: 'pending', offered: 'published'}[status]) }}</td>
+            <td><div class="data-table__actions"><a class="btn btn--secondary btn--sm" href="{{ path('admin_membership_edit', {id: row.user.id}) }}">{{ 'list.manage'|trans({}, 'admin_messages') }}</a></div></td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_membership_index', page, {q: query, plan: plan, state: state}) }}{% endblock %}

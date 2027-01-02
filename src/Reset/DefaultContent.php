@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Reset;
 
 use App\Entity\AdminRole;
+use App\Entity\MembershipPlan;
 use App\Entity\User;
 use App\Entity\WebsiteConfig;
 use App\Entity\WebsiteCurrency;
 use App\Entity\WebsiteLocale;
 use App\Entity\WebsitePage;
+use App\Event\Enum\BoostFormat;
 use App\Help\HelpStarter;
 use App\Page\Enum\PageType;
 use NeoPHP\Component\Container\Attribute\Autowire;
@@ -37,6 +39,7 @@ class DefaultContent
 
         $this->createWebsite($defaults['name'], $defaults['locale'], $defaults['currency']);
         $this->createPages($defaults['pages'], $defaults['locale']);
+        $this->createPlans($defaults['locale']);
         $this->help->create($defaults['locale']);
         $this->createRoot($defaults['role'], $defaults['locale']);
     }
@@ -73,6 +76,28 @@ class DefaultContent
                 ->setDescription($description)
                 ->setContent($type->isLegal() ? $this->pageContent($code) : '');
             $this->orm->persist($page);
+        }
+
+        $this->orm->flush();
+    }
+
+    private function createPlans(string $locale): void
+    {
+        foreach (require $this->directory . '/plans.php' as $position => $data) {
+            $plan = (new MembershipPlan())
+                ->setIcon($data['icon'])
+                ->setPrice($data['price'])
+                ->setEventLimit($data['eventLimit'])
+                ->setStatistics($data['statistics'])
+                ->setEventFormat(BoostFormat::tryFrom((string) $data['eventFormat']))
+                ->setStandard($data['standard'])
+                ->setFeatured($data['featured'])
+                ->setPosition($position)
+                ->setEnabled(true);
+            $plan->getOrCreateTranslation($locale)
+                ->setName($data['name'])
+                ->setDescription($data['description']);
+            $this->orm->persist($plan);
         }
 
         $this->orm->flush();

@@ -11,6 +11,7 @@ use App\Event\EventEditor;
 use App\Event\EventManager;
 use App\Event\Series\EventSeriesManager;
 use App\Event\Team\Enum\TeamRole;
+use App\Membership\EventQuota;
 use App\Repository\ServiceRequestRepository;
 use App\Service\FormatContext;
 use App\Shared\Exception\AppException;
@@ -37,6 +38,7 @@ class MyEventController extends BaseController
     {
         return $this->renderPage('my_event/index.html.twig', [
             'rows' => $this->events()->overview($this->getUser()),
+            'quota' => $this->get(EventQuota::class)->usage($this->getUser()),
             'shared' => $this->events()->shared($this->getUser()),
             'teamCsrfId' => EventTeamController::CSRF_ID,
             'csrfId' => self::CSRF_ID,

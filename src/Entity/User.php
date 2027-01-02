@@ -7,6 +7,7 @@ namespace App\Entity;
 use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\SoftDeletableTrait;
 use App\Entity\Trait\TimestampableTrait;
+use App\Event\Enum\BoostFormat;
 use App\Helper\StringHelper;
 use App\Notification\Enum\NotificationType;
 use App\Repository\UserRepository;
@@ -82,12 +83,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     #[ORM\Column(type: 'json', nullable: true)]
     private ?array $backupCodes = null;
 
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?BoostFormat $eventFormat = null;
+
     #[ORM\ManyToOne(AdminRole::class, nullable: true, onDelete: 'SET NULL')]
     private ?AdminRole $adminRole = null;
 
     public function __construct()
     {
         $this->publicId = StringHelper::token(self::PUBLIC_ID_BYTES);
+    }
+
+    public function getEventFormat(): ?BoostFormat
+    {
+        return $this->eventFormat;
     }
 
     public function getEmail(): ?string

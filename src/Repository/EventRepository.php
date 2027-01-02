@@ -12,6 +12,7 @@ use App\Entity\EventReservation;
 use App\Entity\EventSeries;
 use App\Entity\User;
 use App\Event\Boost\BoostRanking;
+use App\Event\Enum\BoostFormat;
 use App\Event\Enum\EventAccess;
 use App\Event\Enum\EventReservationStatus;
 use App\Event\Enum\EventStatus;
@@ -51,6 +52,8 @@ class EventRepository extends AbstractRepository
         return $this->nextDates($this->createListedQueryBuilder('e', $slot)
             ->leftJoin('e.tickets', 't')
             ->addSelect('t')
+            ->leftJoin('e.organizer', 'organizer')
+            ->addSelect('organizer')
             ->andWhere('e.category = :category')
             ->setParameter('category', $category)
             ->orderBy('e.startsAt')
@@ -249,7 +252,9 @@ class EventRepository extends AbstractRepository
     public function findUpcomingIds(int $limit, ?PeriodSlot $slot = null): array
     {
         $boosted = $this->nextIds($this->createListedQueryBuilder('e', $slot)
-            ->andWhere('e.boostedUntil > :now')
+            ->leftJoin('e.organizer', 'organizer')
+            ->andWhere('(e.boostedUntil > :now OR organizer.eventFormat = :top)')
+            ->setParameter('top', BoostFormat::Top->value)
             ->orderBy('e.startsAt'), $limit);
         $events = $this->nextIds($this->createListedQueryBuilder('e', $slot)->orderBy('e.startsAt'), $limit);
 
@@ -352,6 +357,7 @@ class EventRepository extends AbstractRepository
     {
         $queryBuilder = $this->createListedQueryBuilder('e', $slot)
             ->leftJoin('e.tickets', 't')
+            ->leftJoin('e.organizer', 'organizer')
             ->select(
                 'e.id AS id',
                 'e.series AS series',
@@ -360,6 +366,7 @@ class EventRepository extends AbstractRepository
                 'e.currency AS currency',
                 'COALESCE(e.boostedUntil > :now, 0) AS boosted',
                 'COALESCE(e.highlightedUntil > :now, 0) AS highlighted',
+                'organizer.eventFormat AS format',
                 'COALESCE(MIN(t.price), 0) AS price',
             )
             ->groupBy('e.id')
@@ -481,6 +488,8 @@ class EventRepository extends AbstractRepository
         return $this->nextDates($this->createListedQueryBuilder('e', $slot)
             ->leftJoin('e.tickets', 't')
             ->addSelect('t')
+            ->leftJoin('e.organizer', 'organizer')
+            ->addSelect('organizer')
             ->andWhere('e.city = :city')
             ->setParameter('city', $city)
             ->orderBy('e.startsAt')
@@ -529,7 +538,7 @@ class EventRepository extends AbstractRepository
             $key = $series === null ? 'e' . $event->getId() : 's' . $series;
             $dates[$key] ??= $event;
 
-            if ($promoted && $event->isBoosted()) {
+            if ($promoted && $event->isSponsored()) {
                 $boosted[$key] ??= $event;
             }
         }
@@ -559,6 +568,26 @@ class EventRepository extends AbstractRepository
             'SELECT `id` FROM `event` WHERE `id` = :id FOR UPDATE',
             ['id' => $event->getId()]
         );
+    }
+
+    public function countPublishedSince(User $user, DateTimeImmutable $since): int
+    {
+        return (int) $this->getOrm()->getConnection()->fetchOne(
+            'SELECT COUNT(*) FROM (SELECT MIN(`published_at`) AS `first` FROM `event`'
+            . ' WHERE `organizer_id` = :user AND `published_at` IS NOT NULL'
+            . " GROUP BY COALESCE(CONCAT('s', `series_id`), CONCAT('e', `id`))) AS `publications` WHERE `first` >= :since",
+            ['user' => $user->getId(), 'since' => $since->format('Y-m-d H:i:s')],
+        );
+    }
+
+    public function isSeriesPublished(EventSeries $series): bool
+    {
+        return (int) $this->createQueryBuilder('e')
+            ->select('COUNT(e.id) AS total')
+            ->where('e.series = :series')
+            ->andWhere('e.publishedAt IS NOT NULL')
+            ->setParameter('series', $series)
+            ->getSingleScalarResult() > 0;
     }
 
     public function countPublishedByDay(DateTimeImmutable $since): array
