@@ -4,7 +4,7 @@
     }
 
     .statistics-head {
-        @apply mb-6 flex flex-wrap items-center gap-x-5 gap-y-4;
+        @apply mt-8 mb-8 flex flex-wrap items-center gap-x-5 gap-y-4;
     }
 
     .statistics-head__cover {
@@ -32,7 +32,11 @@
     }
 
     .statistics-filters {
-        @apply mb-6 grid gap-3 sm:grid-cols-[minmax(0,24rem)_minmax(0,14rem)];
+        @apply mb-6 flex flex-col gap-3 sm:flex-row;
+
+        & > .search-bar__select:first-child {
+            @apply sm:w-96 sm:shrink;
+        }
     }
 
     .statistics-board {

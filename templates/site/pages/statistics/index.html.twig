@@ -25,7 +25,7 @@
             {% endif %}
 
             <div class="statistics-head__body">
-                {% if current %}<p class="statistics-head__type">{{ ('statistics.types.' ~ current.subject.value)|trans }}{% if current.date %} · {{ current.date|format_datetime(dateStyle: 'long', timeStyle: 'none') }}{% endif %}</p>{% endif %}
+                {% if current and current.subject.value != 'profile' %}<p class="statistics-head__type">{{ ('statistics.types.' ~ current.subject.value)|trans }}{% if current.date %} · {{ current.date|format_datetime(dateStyle: 'long', timeStyle: 'none') }}{% endif %}</p>{% endif %}
                 <h1 class="site-page__title">{{ current ? current.name : 'statistics.title'|trans }}</h1>
                 {% if not current %}<p class="site-page__lead">{{ 'statistics.lead'|trans }}</p>{% endif %}
             </div>
