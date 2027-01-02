@@ -1,0 +1,40 @@
+{% macro item(spec) %}
+    {% import 'shared/components/macros/_icon_picker.html.twig' as icon_picker %}
+
+    <div class="store-spec-row" data-collection-item>
+        {{ form_errors(spec) }}
+        {{ icon_picker.row(spec.icon, constant('App\\Form\\Admin\\Store\\ProductSpecForm::DEFAULT_ICON')) }}
+        {{ form_row(spec.label) }}
+        {{ form_row(spec.value) }}
+        <button type="button" class="btn btn--ghost btn--icon event-form__option-remove" data-collection-remove aria-label="{{ 'store_product.specs.remove'|trans({}, 'admin_messages') }}" title="{{ 'store_product.specs.remove'|trans({}, 'admin_messages') }}">{{ icon('trash-2') }}</button>
+    </div>
+{% endmacro %}
+
+{% macro editor(specs) %}
+    <section class="store-specs-editor" data-component="collection" data-max="{{ constant('App\\Form\\Admin\\Store\\ProductTranslationForm::MAX_SPECS') }}" aria-labelledby="specs-title">
+        <div>
+            <h2 id="specs-title" class="admin-card__title">{{ 'store_product.specs.title'|trans({}, 'admin_messages') }}</h2>
+            <p class="admin-head__lead">{{ 'store_product.specs.lead'|trans({}, 'admin_messages') }}</p>
+        </div>
+
+        {{ form_errors(specs) }}
+
+        <div class="event-form__options" data-collection-list>{% for spec in specs %}{{ _self.item(spec) }}{% endfor %}</div>
+
+        <template data-collection-template data-prototype-name="{{ specs.vars.prototype_name }}">{{ _self.item(specs.vars.prototype) }}</template>
+
+        <div class="store-spec-presets">
+            {% for key, symbol in {material: 'layers', brand: 'tag', care: 'sparkles', origin: 'map-pin', warranty: 'shield-check', content: 'package', age: 'users'} %}
+                {% set label = ('store_product.specs.presets.' ~ key)|trans({}, 'admin_messages') %}
+                <button type="button" class="btn btn--secondary btn--sm" data-collection-preset="{{ {icon: symbol, label: label}|json_encode }}">{{ icon(symbol) }}{{ label }}</button>
+            {% endfor %}
+        </div>
+
+        <button type="button" class="booking-add" data-collection-add>
+            {{ icon('plus') }}
+            {{ 'store_product.specs.add'|trans({}, 'admin_messages') }}
+        </button>
+
+        {% do specs.setRendered %}
+    </section>
+{% endmacro %}

@@ -2755,6 +2755,22 @@ store_category:
         text: "« {name} » et ses traductions seront supprimés définitivement. Ses articles restent en vente, sans rayon."
 
 store_product:
+    specs:
+        title: Caractéristiques
+        lead: Dimensions, poids, couleurs et tailles s’affichent déjà toutes seules.
+        icon: Icône
+        label: Nom
+        value: Valeur
+        add: Ajouter une caractéristique
+        remove: Retirer cette caractéristique
+        presets:
+            material: Matière
+            brand: Marque
+            care: Entretien
+            origin: Fabrication
+            warranty: Garantie
+            content: Contenu
+            age: Âge conseillé
     discount:
         title: Réduction
         lead: Elle s’applique à toutes les déclinaisons. Chacune peut aussi avoir la sienne dans l’onglet Déclinaisons.
@@ -2804,8 +2820,8 @@ store_product:
     form:
         name: Nom
         description: Description
-        details: Caractéristiques
-        details_help: Matière, entretien, guide des tailles…
+        details: Informations complémentaires
+        details_help: Texte libre affiché sous les caractéristiques, par exemple un guide des tailles.
         sale: Vente
         parcel: Colis
         type: Type d’article

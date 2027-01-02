@@ -53,6 +53,10 @@ export default class Modal {
         dialog.addEventListener('click', (event) => this.onClick(event));
         dialog.addEventListener('close', () => this.onClose());
         this.search?.addEventListener('input', () => this.filter());
+
+        if (dialog.dataset.modalAuto !== undefined) {
+            this.open();
+        }
     }
 
     open(trigger = null) {

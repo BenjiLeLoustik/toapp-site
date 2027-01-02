@@ -1,10 +1,19 @@
 {% extends 'admin/layouts/_translation_layout.html.twig' %}
 
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'admin/pages/store_product/_specs.html.twig' as spec_ui %}
 {% import 'admin/pages/store_product/_tabs.html.twig' as product_ui %}
 
 {% set resource = 'store_product' %}
 {% set heading = product.name %}
 {% set back = path('admin_store_product_index') %}
 {% set remove = removable ? path('admin_store_product_translation_delete', {id: product.id, locale: locale.code}) : null %}
+
+{% block fields %}
+    {{ field.row(view.name) }}
+    {{ field.row(view.description) }}
+    {{ spec_ui.editor(view.specs) }}
+    {{ field.row(view.details) }}
+{% endblock %}
 
 {% block tabs %}{{ product_ui.tabs(product, locales, locale.code) }}{% endblock %}

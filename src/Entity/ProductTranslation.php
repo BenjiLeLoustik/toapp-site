@@ -25,6 +25,9 @@ class ProductTranslation implements TranslationInterface
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $details = null;
 
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $specs = null;
+
     public function getName(): string
     {
         return $this->name;
@@ -57,6 +60,18 @@ class ProductTranslation implements TranslationInterface
     public function setDetails(?string $details): static
     {
         $this->details = $details;
+
+        return $this;
+    }
+
+    public function getSpecs(): array
+    {
+        return $this->specs ?? [];
+    }
+
+    public function setSpecs(array $specs): static
+    {
+        $this->specs = $specs === [] ? null : array_values($specs);
 
         return $this;
     }

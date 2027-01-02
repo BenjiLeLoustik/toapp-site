@@ -1,0 +1,35 @@
+{% set url = path(not added.cart.valid ? 'store_cart' : (added.cart.physical ? 'store_address' : 'store_checkout')) %}
+
+<noscript>
+    <div class="alert shop-notice">{{ icon('circle-check') }}<p>{{ 'store.cart.added'|trans }} <a href="{{ path('store_cart') }}">{{ 'store.cart.see'|trans }}</a></p></div>
+</noscript>
+
+{% embed 'shared/components/embeds/_modal.html.twig' with {id: 'store-added', auto: true} %}
+    {% import 'shared/components/macros/_store.html.twig' as store_ui %}
+
+    {% block title %}{{ 'store.cart.added_title'|trans }}{% endblock %}
+
+    {% block content %}
+        <div class="store-added">
+            <div class="store-added__item">
+                {{ store_ui.thumb(added.line.product.coverPath(added.line.variant.colorName), added.line.product.physical) }}
+                <div class="store-line__body">
+                    <strong class="store-line__name">{{ added.line.product.name }}</strong>
+                    {% if added.line.variant.label %}<span>{{ added.line.variant.label }}</span>{% endif %}
+                    <span>{{ added.quantity }} × <bdi>{{ added.line.price|tiko }}</bdi></span>
+                </div>
+                <strong class="store-line__total"><bdi>{{ (added.line.price * added.quantity)|tiko }}</bdi></strong>
+            </div>
+            <div class="store-added__cart">
+                <span>{{ 'store.cart.count'|trans({count: added.cart.quantity}) }}</span>
+                <strong><bdi>{{ added.cart.total|tiko }}</bdi></strong>
+                <a href="{{ path('store_cart') }}">{{ 'store.cart.see'|trans }}</a>
+            </div>
+        </div>
+    {% endblock %}
+
+    {% block actions %}
+        <a class="btn btn--secondary" href="{{ path('store_index') }}">{{ 'store.cart.keep_shopping'|trans }}</a>
+        <a class="btn btn--primary" href="{{ url }}">{{ 'store.cart.pay'|trans }}{{ icon('arrow-right') }}</a>
+    {% endblock %}
+{% endembed %}

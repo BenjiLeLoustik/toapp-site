@@ -11,6 +11,22 @@
         @apply grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3;
     }
 
+    .store-specs-editor {
+        @apply flex flex-col gap-5;
+    }
+
+    .store-spec-row {
+        @apply grid grid-cols-1 items-start gap-4 rounded-3xl border border-border p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[13rem_minmax(0,1fr)_minmax(0,2fr)_auto];
+
+        & > .btn {
+            @apply justify-self-end xl:mt-7 xl:self-start;
+        }
+    }
+
+    .store-spec-presets {
+        @apply flex flex-wrap gap-2;
+    }
+
     .color-code {
         @apply flex items-center gap-3;
 

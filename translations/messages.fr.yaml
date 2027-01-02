@@ -2858,12 +2858,23 @@ store:
         more: Augmenter la quantité
         add: Ajouter au panier
         login: Se connecter pour acheter
-        shipping: Livré chez vous. Le prix dépend de votre adresse et du poids.
+        shipping_title: Livré chez vous
+        shipping: Le prix dépend de votre adresse et du poids.
+        digital_title: Article numérique
+        digital_text: Notre équipe vous envoie le contenu sur la page de votre commande.
+        payment_title: Paiement en Tikos
+        payment: L’achat est réglé directement depuis votre portefeuille.
+        max_title: Quantité limitée
         digital: Article numérique, le contenu vous est envoyé par notre équipe sur la page de votre commande.
         max: "{count, plural, one {Un seul exemplaire par commande.} other {# exemplaires maximum par commande.}}"
         description: Description
         details: Caractéristiques
         dimensions: "Dimensions (L × l × H)"
+        colors: "{count, plural, one {Couleur} other {Couleurs}}"
+        sizes: "{count, plural, one {Taille} other {Tailles}}"
+        reference: Référence
+        type: Type
+        category: Rayon
         weight: Poids
     wallet:
         buy: Acheter des Tikos
@@ -2899,6 +2910,11 @@ store:
         remove: "Retirer {name} du panier"
         empty: Votre panier est vide
         empty_text: Parcourez la boutique pour trouver votre bonheur.
+        added_title: Ajouté au panier
+        count: "{count, plural, one {Votre panier : # article} other {Votre panier : # articles}}"
+        see: Voir le panier
+        keep_shopping: Continuer les achats
+        pay: Passer au paiement
         browse: Voir la boutique
         continue: Continuer
         fix: Corrigez les articles signalés pour continuer.

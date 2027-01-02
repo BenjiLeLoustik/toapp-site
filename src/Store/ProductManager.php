@@ -6,6 +6,7 @@ namespace App\Store;
 
 use App\Entity\Product;
 use App\Entity\ProductVariant;
+use App\Form\Admin\Store\ProductSpecForm;
 use App\Helper\WeightHelper;
 use App\Repository\ProductCategoryRepository;
 use App\Repository\ProductRepository;
@@ -105,6 +106,7 @@ class ProductManager
             'name' => $translation?->getName(),
             'description' => $translation?->getDescription(),
             'details' => $translation?->getDetails(),
+            'specs' => $translation?->getSpecs() ?? [],
         ];
     }
 
@@ -298,7 +300,17 @@ class ProductManager
         $product->getOrCreateTranslation($locale)
             ->setName((string) $data['name'])
             ->setDescription($this->text($data['description'] ?? null))
-            ->setDetails($this->text($data['details'] ?? null));
+            ->setDetails($this->text($data['details'] ?? null))
+            ->setSpecs($this->specs((array) ($data['specs'] ?? [])));
+    }
+
+    private function specs(array $rows): array
+    {
+        return array_map(fn (array $row): array => [
+            'icon' => $this->text($row['icon'] ?? null) ?? ProductSpecForm::DEFAULT_ICON,
+            'label' => (string) $this->text($row['label'] ?? null),
+            'value' => (string) $this->text($row['value'] ?? null),
+        ], array_values($rows));
     }
 
     private function applySettings(Product $product, array $data): void

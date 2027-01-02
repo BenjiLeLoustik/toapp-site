@@ -1,6 +1,6 @@
 {% set search = search ?? false %}
 
-<dialog id="{{ id }}" class="modal" data-component="modal" aria-labelledby="{{ id }}-title"{% if steps ?? false %} data-modal-steps{% endif %}>
+<dialog id="{{ id }}" class="modal" data-component="modal" aria-labelledby="{{ id }}-title"{% if steps ?? false %} data-modal-steps{% endif %}{% if auto ?? false %} data-modal-auto{% endif %}>
     <header class="modal__header">
         <h2 id="{{ id }}-title" class="modal__title">{% block title %}{% endblock %}</h2>
 

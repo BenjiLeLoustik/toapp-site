@@ -29,6 +29,8 @@ class StoreCartController extends BaseController
 {
     private const ID_PATTERN = '\d+';
 
+    public const ADDED_KEY = 'store_added';
+
     private const COUPON_KEY = 'store_coupon';
 
     #[Route('/cart', name: 'store_cart', methods: ['GET'])]
@@ -49,16 +51,21 @@ class StoreCartController extends BaseController
     public function add(Request $request, CartManager $cart): Response
     {
         $slug = $request->request->getString('product');
-        $back = preg_match('/^' . self::SLUG_PATTERN . '$/D', $slug) === 1
-            ? $this->redirectToRoute('store_show', ['slug' => $slug])
-            : $this->redirectToRoute('store_index');
+        $known = preg_match('/^' . self::SLUG_PATTERN . '$/D', $slug) === 1;
+        $variant = (int) $request->request->getString('variant');
+        $quantity = max(1, (int) $request->request->getString('quantity', '1'));
 
         return $this->attempt(
             $request,
-            'store.cart.added',
-            fn () => $cart->add($this->getUser(), (int) $request->request->getString('variant'), (int) $request->request->getString('quantity', '1')),
-            $this->redirectToRoute('store_cart'),
-            $back,
+            $known ? null : 'store.cart.added',
+            function () use ($cart, $variant, $quantity, $known): void {
+                $cart->add($this->getUser(), $variant, $quantity);
+
+                if ($known) {
+                    $this->session()->set(self::ADDED_KEY, ['variant' => $variant, 'quantity' => $quantity]);
+                }
+            },
+            $known ? $this->redirectToRoute('store_show', ['slug' => $slug]) : $this->redirectToRoute('store_index'),
         );
     }
 
@@ -205,7 +212,7 @@ class StoreCartController extends BaseController
         return $this->get(SessionManagerInterface::class);
     }
 
-    private function attempt(Request $request, string $message, Closure $action, Response $success, ?Response $failure = null): Response
+    private function attempt(Request $request, ?string $message, Closure $action, Response $success, ?Response $failure = null): Response
     {
         try {
             if (!$this->isCsrfTokenValid(StoreController::CSRF_ID, $request->request->getString('_token'))) {
@@ -213,7 +220,10 @@ class StoreCartController extends BaseController
             }
 
             $action();
-            $this->addFlash('success', $message);
+
+            if ($message !== null) {
+                $this->addFlash('success', $message);
+            }
 
             return $success;
         } catch (AppException $exception) {

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Controller\Site;
 
 use App\Controller\BaseController;
+use App\Entity\Product;
 use App\Repository\ProductCategoryRepository;
 use App\Repository\ProductRepository;
 use App\Repository\ProductVariantRepository;
 use App\Repository\ShippingZoneRepository;
 use App\Shared\Exception\NotFoundException;
 use App\Shared\Pagination\Paginator;
+use App\Store\CartManager;
 use App\Store\Enum\ProductSort;
 use App\Store\Enum\ProductType;
 use App\Store\ProductManager;
@@ -18,6 +20,7 @@ use App\Store\StoreSettings;
 use NeoPHP\Component\Http\Request\Request;
 use NeoPHP\Component\Http\Response\Response;
 use NeoPHP\Component\Routing\Attribute\Route;
+use NeoPHP\Component\Session\SessionManagerInterface;
 
 class StoreController extends BaseController
 {
@@ -59,10 +62,12 @@ class StoreController extends BaseController
     public function show(string $slug, StoreSettings $settings, ProductManager $products): Response
     {
         $this->assertVisible($settings);
+        $product = $products->findVisible($slug, $settings->isTeam());
 
         return $this->renderPage('store/show.html.twig', [
             'open' => $settings->isOpen(),
-            'product' => $products->findVisible($slug, $settings->isTeam()),
+            'product' => $product,
+            'added' => $this->added($product),
             'csrfId' => self::CSRF_ID,
         ]);
     }
@@ -75,6 +80,33 @@ class StoreController extends BaseController
         return $this->renderPage('store/delivery.html.twig', [
             'zones' => $zones->findEnabled(),
         ]);
+    }
+
+    private function added(Product $product): ?array
+    {
+        $user = $this->getUser();
+
+        if ($user === null) {
+            return null;
+        }
+
+        $session = $this->get(SessionManagerInterface::class);
+        $added = $session->get(StoreCartController::ADDED_KEY);
+
+        if (!is_array($added)) {
+            return null;
+        }
+
+        $session->remove(StoreCartController::ADDED_KEY);
+        $cart = $this->get(CartManager::class)->view($user);
+
+        foreach ($cart['lines'] as $line) {
+            if ($line['variant']->getId() === $added['variant'] && $line['product']->getId() === $product->getId()) {
+                return ['line' => $line, 'quantity' => $added['quantity'], 'cart' => $cart];
+            }
+        }
+
+        return null;
     }
 
     private function assertVisible(StoreSettings $settings): void

@@ -190,6 +190,7 @@ admin:
     product_dimensions: Remplissez les trois dimensions, ou aucune.
     variant_required: Gardez au moins une déclinaison.
     variant_too_many: "{{ limit }} déclinaisons maximum."
+    spec_too_many: "{{ limit }} caractéristiques maximum."
     variant_duplicate: Deux déclinaisons ont la même taille et la même couleur.
     zone_countries: Choisissez au moins un pays.
     rate_required: Ajoutez au moins un tarif.

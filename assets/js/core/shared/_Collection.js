@@ -4,6 +4,7 @@ export default class Collection {
     static TEMPLATE_SELECTOR = '[data-collection-template]';
     static ITEM_SELECTOR = '[data-collection-item]';
     static ADD_SELECTOR = '[data-collection-add]';
+    static PRESET_SELECTOR = '[data-collection-preset]';
     static REMOVE_SELECTOR = '[data-collection-remove]';
     static NUMBER_SELECTOR = '[data-collection-number]';
     static EMPTY_SELECTOR = '[data-collection-empty]';
@@ -55,7 +56,7 @@ export default class Collection {
         return highest;
     }
 
-    add() {
+    add(values = {}) {
         if (this.items().length >= this.max) {
             return;
         }
@@ -68,9 +69,23 @@ export default class Collection {
 
         this.nextIndex++;
         this.list.append(fragment);
+        Object.entries(values).forEach(([name, value]) => {
+            const field = item?.querySelector(`[name$="[${name}]"]`);
+
+            if (field) {
+                field.value = value;
+            }
+        });
         this.update();
         this.element.dispatchEvent(new CustomEvent('collection:change', { bubbles: true }));
-        item?.querySelector(Collection.FOCUS_SELECTOR)?.focus();
+        this.focus(item, Object.keys(values).length > 0);
+    }
+
+    focus(item, filled) {
+        const fields = [...item?.querySelectorAll(Collection.FOCUS_SELECTOR) ?? []];
+        const blank = filled ? fields.find((field) => field.matches('input[name]') && field.value === '') : null;
+
+        (blank ?? fields[0])?.focus();
     }
 
     remove(item) {
@@ -87,6 +102,14 @@ export default class Collection {
     onClick(event) {
         if (event.target.closest(Collection.ADD_SELECTOR)) {
             this.add();
+
+            return;
+        }
+
+        const preset = event.target.closest(Collection.PRESET_SELECTOR);
+
+        if (preset) {
+            this.add(JSON.parse(preset.dataset.collectionPreset));
 
             return;
         }
@@ -120,6 +143,10 @@ export default class Collection {
         if (this.addButton) {
             this.addButton.disabled = items.length >= this.max;
         }
+
+        this.element.querySelectorAll(Collection.PRESET_SELECTOR).forEach((preset) => {
+            preset.disabled = items.length >= this.max;
+        });
     }
 
     static number(value, fallback) {

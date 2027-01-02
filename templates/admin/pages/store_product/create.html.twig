@@ -1,6 +1,7 @@
 {% extends 'admin/layouts/_form_layout.html.twig' %}
 
 {% import 'admin/components/_field.html.twig' as field %}
+{% import 'admin/pages/store_product/_specs.html.twig' as spec_ui %}
 
 {% set resource = 'store_product' %}
 {% set submit = 'store_product.create.submit' %}
@@ -12,6 +13,7 @@
         <p class="admin-note">{{ icon('languages') }}{{ 'content.source'|trans({locale: locale.nativeName}, 'admin_messages') }}</p>
         {{ field.row(view.name) }}
         {{ field.row(view.description) }}
+        {{ spec_ui.editor(view.specs) }}
         {{ field.row(view.details) }}
     </section>
 
