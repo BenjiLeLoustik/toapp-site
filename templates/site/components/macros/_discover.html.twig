@@ -22,9 +22,7 @@
                 {% else %}
                     <span class="discover-tile__placeholder" aria-hidden="true">{{ icon(category.icon ?: 'calendar') }}</span>
                 {% endif %}
-                {% if event.boosted %}
-                    <span class="discover-tile__badge" title="{{ 'event.card.sponsored_help'|trans }}">{{ icon('rocket') }}{{ 'event.card.sponsored'|trans }}</span>
-                {% endif %}
+                <span class="discover-tile__badge" title="{{ 'event.card.sponsored_help'|trans }}">{{ icon('rocket') }}{{ 'event.card.sponsored'|trans }}</span>
                 <div class="event-card__favorite">{{ favorite.button(event) }}</div>
             </div>
 

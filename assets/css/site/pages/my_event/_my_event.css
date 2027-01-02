@@ -139,6 +139,14 @@
         }
     }
 
+    .boost-format {
+        @apply mb-5 flex items-center gap-4;
+    }
+
+    .boost-format__text {
+        @apply text-sm text-muted;
+    }
+
     .boost-offer--disabled {
         @apply opacity-60;
     }

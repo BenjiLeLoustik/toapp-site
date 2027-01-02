@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Form\Admin\BoostOffer;
 
+use App\Event\Enum\BoostFormat;
 use App\Form\Admin\AbstractAdminForm;
 use App\Wallet\TikoFormatter;
 use NeoPHP\Component\Form\Model\FormBuilder;
@@ -22,6 +23,13 @@ class BoostOfferForm extends AbstractAdminForm
 
     public function buildForm(FormBuilder $builder, array $options): void
     {
+        $formats = [];
+
+        foreach (BoostFormat::cases() as $format) {
+            $formats['offer.formats.' . $format->value] = $format->value;
+        }
+
+        $this->choice($builder, 'format', $formats);
         $builder
             ->add('days', IntegerType::class, [
                 'label' => 'offer.form.days',

@@ -45,6 +45,9 @@ class Event
     #[ORM\Column(nullable: true)]
     private ?DateTimeImmutable $boostedUntil = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $highlightedUntil = null;
+
     #[ORM\Column(length: 150)]
     private string $title = '';
 
@@ -614,6 +617,23 @@ class Event
     public function isBoosted(): bool
     {
         return $this->boostedUntil !== null && $this->boostedUntil > new DateTimeImmutable();
+    }
+
+    public function getHighlightedUntil(): ?DateTimeImmutable
+    {
+        return $this->highlightedUntil;
+    }
+
+    public function setHighlightedUntil(?DateTimeImmutable $highlightedUntil): static
+    {
+        $this->highlightedUntil = $highlightedUntil;
+
+        return $this;
+    }
+
+    public function isHighlighted(): bool
+    {
+        return $this->highlightedUntil !== null && $this->highlightedUntil > new DateTimeImmutable();
     }
 
     public function isOrganizedBy(?User $user): bool

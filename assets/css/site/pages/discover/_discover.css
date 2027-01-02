@@ -44,7 +44,7 @@
     }
 
     .discover__grid {
-        @apply grid grid-flow-dense grid-cols-2 gap-4 transition-opacity sm:grid-cols-4;
+        @apply grid grid-cols-2 gap-4 transition-opacity sm:grid-cols-4;
 
         .discover.is-loading & {
             @apply opacity-50;
@@ -124,8 +124,8 @@
         }
     }
 
-    .discover-tile--near {
-        @apply col-span-2 flex flex-col;
+    .discover-tile--large {
+        @apply col-span-2 flex flex-col sm:row-span-2;
 
         & .discover-tile__media {
             @apply aspect-16/10;

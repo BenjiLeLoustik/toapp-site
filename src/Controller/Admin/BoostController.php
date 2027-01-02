@@ -6,6 +6,7 @@ namespace App\Controller\Admin;
 
 use App\Access\Enum\AdminPermission;
 use App\Controller\AdminBaseController;
+use App\Event\Enum\BoostFormat;
 use App\Repository\EventBoostRepository;
 use App\Shared\Pagination\Paginator;
 use App\Wallet\Shop\ShopSettingsManager;
@@ -22,8 +23,9 @@ class BoostController extends AdminBaseController
     public function index(Request $request, EventBoostRepository $boosts, ShopSettingsManager $settings): Response
     {
         $query = trim($request->query->getString('q'));
+        $format = BoostFormat::tryFrom($request->query->getString('format'));
         $page = $this->get(Paginator::class)->paginate(
-            $boosts->createSearchQuery($query),
+            $boosts->createSearchQuery($query, $format),
             $this->pageNumber($request),
             $this->pageSize($request),
         );
@@ -32,6 +34,8 @@ class BoostController extends AdminBaseController
             'rows' => $page->getItems(),
             'page' => $page,
             'query' => $query,
+            'format' => $format?->value,
+            'formats' => BoostFormat::cases(),
             'summary' => $boosts->summary(),
             'open' => $settings->get()->isBoostsOpen(),
         ]);

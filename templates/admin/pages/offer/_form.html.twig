@@ -6,6 +6,7 @@
 {% set back = path('admin_offer_index') %}
 
 {% block fields %}
+    {{ field.row(view.format) }}
     <div class="pack-form">
         {{ field.row(view.days) }}
         {{ field.row(view.price) }}

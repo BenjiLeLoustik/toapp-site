@@ -48,7 +48,7 @@
     }
 
     .shop-pack__amount {
-        @apply mt-5 font-heading text-4xl font-bold tracking-tight tabular-nums text-foreground;
+        @apply mt-5 font-heading text-4xl font-bold tracking-tight tabular-nums text-foreground first:mt-0;
     }
 
     .shop-pack__price {

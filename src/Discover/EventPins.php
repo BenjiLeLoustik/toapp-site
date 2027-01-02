@@ -39,8 +39,8 @@ class EventPins
 
     public function find(array $data, array $box, int $zoom): array
     {
-        [$matches, $boosted] = $this->search->explore($data, $box);
-        $cells = $this->group($boosted + $matches, $zoom);
+        [$matches, $boosted, $highlighted] = $this->search->explore($data, $box);
+        $cells = $this->group($boosted + $highlighted + $matches, $zoom);
         usort($cells, static fn (array $a, array $b): int => count($b['ids']) <=> count($a['ids']));
         $cells = array_slice($cells, 0, self::LIMIT);
         $candidates = array_map(static fn (array $cell): array => array_slice($cell['ids'], 0, self::CANDIDATES), $cells);

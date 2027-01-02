@@ -6,6 +6,7 @@ namespace App\Entity;
 
 use App\Entity\Trait\IdTrait;
 use App\Entity\Trait\TimestampableTrait;
+use App\Event\Enum\BoostFormat;
 use App\Repository\EventBoostRepository;
 use DateTimeImmutable;
 use NeoPHP\Package\Orm\Mapping as ORM;
@@ -28,6 +29,9 @@ class EventBoost
 
     #[ORM\Column(length: 20)]
     private string $reference;
+
+    #[ORM\Column(length: 20)]
+    private BoostFormat $format;
 
     #[ORM\Column(type: 'smallint')]
     private int $days;
@@ -53,6 +57,7 @@ class EventBoost
         $this->user = $user;
         $this->eventTitle = (string) $event->getTitle();
         $this->reference = $reference;
+        $this->format = $offer->getFormat();
         $this->days = $offer->getDays();
         $this->amount = $offer->getPrice();
         $this->startsAt = $startsAt;
@@ -77,6 +82,11 @@ class EventBoost
     public function getReference(): string
     {
         return $this->reference;
+    }
+
+    public function getFormat(): BoostFormat
+    {
+        return $this->format;
     }
 
     public function getDays(): int

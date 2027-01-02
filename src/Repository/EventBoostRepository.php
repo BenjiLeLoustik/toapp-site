@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Entity\Event;
 use App\Entity\EventBoost;
+use App\Event\Enum\BoostFormat;
 use App\Helper\StringHelper;
 use DateTimeImmutable;
 use NeoPHP\Package\Orm\Contract\AbstractRepository;
@@ -20,18 +21,23 @@ class EventBoostRepository extends AbstractRepository
         return $this->findBy(['event' => $event], ['id' => 'DESC']);
     }
 
-    public function findUnfinished(Event $event, DateTimeImmutable $now): array
+    public function findUnfinished(Event $event, DateTimeImmutable $now, ?BoostFormat $format = null): array
     {
-        return $this->createQueryBuilder('b')
+        $queryBuilder = $this->createQueryBuilder('b')
             ->where('b.event = :event')
             ->andWhere('b.stoppedAt IS NULL')
             ->andWhere('b.endsAt > :now')
             ->setParameter('event', $event)
-            ->setParameter('now', $now)
-            ->getResult();
+            ->setParameter('now', $now);
+
+        if ($format !== null) {
+            $queryBuilder->andWhere('b.format = :format')->setParameter('format', $format->value);
+        }
+
+        return $queryBuilder->getResult();
     }
 
-    public function createSearchQuery(string $query): QueryBuilder
+    public function createSearchQuery(string $query, ?BoostFormat $format = null): QueryBuilder
     {
         $queryBuilder = $this->createQueryBuilder('b')
             ->leftJoin('b.user', 'u')
@@ -44,6 +50,10 @@ class EventBoostRepository extends AbstractRepository
             $queryBuilder
                 ->andWhere('b.reference LIKE :query OR b.eventTitle LIKE :query OR u.email LIKE :query OR CONCAT(u.firstName, \' \', u.lastName) LIKE :query')
                 ->setParameter('query', '%' . StringHelper::escapeLike($query) . '%');
+        }
+
+        if ($format !== null) {
+            $queryBuilder->andWhere('b.format = :format')->setParameter('format', $format->value);
         }
 
         return $queryBuilder;

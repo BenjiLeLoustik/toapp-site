@@ -5,7 +5,7 @@
 {% set resource = 'offer' %}
 {% set create = 'admin_offer_create' %}
 {% set reorder = 'admin_offer_reorder' %}
-{% set columns = ['duration', 'price', 'status'] %}
+{% set columns = ['duration', 'format', 'price', 'status'] %}
 
 {% block actions %}
     {% if is_granted('admin.shop_settings') %}
@@ -25,9 +25,10 @@
             <td>
                 <div class="sortable-cell">
                     {{ ui.handle(name, rows|length) }}
-                    {{ ui.thumb(null, 'rocket', name, null, path('admin_offer_edit', {id: offer.id})) }}
+                    {{ ui.thumb(null, offer.format.icon, name, null, path('admin_offer_edit', {id: offer.id})) }}
                 </div>
             </td>
+            <td data-label="{{ 'columns.format'|trans({}, 'admin_messages') }}">{{ ('boost_format.' ~ offer.format.value)|trans({}, 'enum') }}</td>
             <td data-label="{{ 'columns.price'|trans({}, 'admin_messages') }}">{{ offer.price|tiko(trim: true) }}</td>
             <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.enabled(offer.enabled) }}</td>
             <td>

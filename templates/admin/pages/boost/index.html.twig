@@ -4,8 +4,8 @@
 {% import 'shared/components/macros/_period.html.twig' as period %}
 
 {% set resource = 'boost' %}
-{% set columns = ['event', 'user', 'period', 'price', 'status'] %}
-{% set searching = query %}
+{% set columns = ['event', 'user', 'format', 'period', 'price', 'status'] %}
+{% set searching = query or format %}
 {% set tones = {active: 'confirmed', planned: 'pending', finished: 'published', stopped: 'cancelled'} %}
 
 {% block filters %}
@@ -17,14 +17,15 @@
         {{ ui.stat('undo-2', 'boost.index.refunded'|trans({}, 'admin_messages'), summary.refunded|tiko, null) }}
     </dl>
 
-    {{ ui.search(query, 'boost.index.search'|trans({}, 'admin_messages')) }}
+    {{ ui.search(query, 'boost.index.search'|trans({}, 'admin_messages'), {}, {name: 'format', value: format, label: 'columns.format'|trans({}, 'admin_messages'), choices: [{value: '', label: 'boost.index.all_formats'|trans({}, 'admin_messages')}]|merge(formats|map(item => {value: item.value, label: ('boost_format.' ~ item.value)|trans({}, 'enum')}))}) }}
 {% endblock %}
 
 {% block rows %}
     {% for boost in rows %}
         <tr>
-            <td>{{ ui.thumb(null, 'rocket', boost.eventTitle, boost.reference, boost.event and is_granted('admin.events') ? path('admin_event_show', {id: boost.event.id}) : null) }}</td>
+            <td>{{ ui.thumb(null, boost.format.icon, boost.eventTitle, boost.reference, boost.event and is_granted('admin.events') ? path('admin_event_show', {id: boost.event.id}) : null) }}</td>
             <td data-label="{{ 'columns.user'|trans({}, 'admin_messages') }}">{{ boost.user.fullName ?: boost.user.email }}</td>
+            <td data-label="{{ 'columns.format'|trans({}, 'admin_messages') }}">{{ ('boost_format.' ~ boost.format.value)|trans({}, 'enum') }}</td>
             <td data-label="{{ 'columns.period'|trans({}, 'admin_messages') }}">{{ period.range(boost.startsAt, boost.endsAt) }}</td>
             <td data-label="{{ 'columns.price'|trans({}, 'admin_messages') }}">
                 <div class="purchase-state">
@@ -42,4 +43,4 @@
     {% endfor %}
 {% endblock %}
 
-{% block pagination %}{{ ui.pagination('admin_boost_index', page, {q: query}) }}{% endblock %}
+{% block pagination %}{{ ui.pagination('admin_boost_index', page, {q: query, format: format}) }}{% endblock %}

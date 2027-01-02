@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Event\Boost;
 
-use App\Entity\BoostOffer;
 use App\Entity\Event;
 use App\Entity\EventBoost;
 use App\Entity\User;
+use App\Event\Enum\BoostFormat;
 use App\Event\Enum\EventAccess;
 use App\Repository\BoostOfferRepository;
 use App\Repository\EventBoostRepository;
@@ -48,22 +48,36 @@ class BoostManager
 
     public function offers(Event $event): array
     {
-        $start = $this->start($event);
+        $groups = [];
 
-        return array_map(static function (BoostOffer $offer) use ($event, $start): array {
-            $end = $start->modify(sprintf('+%d days', $offer->getDays()));
-
-            return [
+        foreach ($this->offers->findEnabled() as $offer) {
+            $end = $this->start($event, $offer->getFormat())->modify(sprintf('+%d days', $offer->getDays()));
+            $groups[$offer->getFormat()->value][] = [
                 'offer' => $offer,
                 'endsAt' => $end,
                 'available' => $end <= $event->getEndsAt(),
             ];
-        }, $this->offers->findEnabled());
+        }
+
+        return array_map(static fn (BoostFormat $format): array => [
+            'format' => $format,
+            'rows' => $groups[$format->value],
+        ], array_values(array_filter(BoostFormat::cases(), static fn (BoostFormat $format): bool => isset($groups[$format->value]))));
     }
 
     public function history(Event $event): array
     {
         return $this->boosts->findByEvent($event);
+    }
+
+    public function refundable(Event $event): int
+    {
+        $now = new DateTimeImmutable();
+
+        return array_sum(array_map(
+            static fn (EventBoost $boost): int => $boost->unusedAmount($now),
+            $this->boosts->findUnfinished($event, $now, BoostFormat::Large),
+        ));
     }
 
     public function buy(Event $event, User $user, int $offerId, int $price): void
@@ -87,10 +101,18 @@ class BoostManager
             }
 
             $reference = $this->wallets->reference();
-            $boost = new EventBoost($event, $user, $offer, $reference, $this->start($event));
+            $format = $offer->getFormat();
+            $boost = new EventBoost($event, $user, $offer, $reference, $this->start($event, $format));
 
             if ($boost->getEndsAt() > $event->getEndsAt()) {
                 throw new BadRequestException('boost.too_long');
+            }
+
+            if ($format === BoostFormat::Top) {
+                $this->refund($event, BoostFormat::Large);
+                $event->setBoostedUntil($boost->getEndsAt())->setHighlightedUntil(null);
+            } else {
+                $event->setHighlightedUntil($boost->getEndsAt());
             }
 
             if ($price > 0) {
@@ -98,7 +120,7 @@ class BoostManager
             }
 
             $this->entityManager->persist($boost);
-            $this->entityManager->persist($event->setBoostedUntil($boost->getEndsAt()));
+            $this->entityManager->persist($event);
         });
     }
 
@@ -106,24 +128,34 @@ class BoostManager
     {
         $this->entityManager->transactional(function () use ($event): void {
             $this->events->lock($event);
-            $now = new DateTimeImmutable();
-
-            foreach ($this->boosts->findUnfinished($event, $now) as $boost) {
-                $amount = $boost->unusedAmount($now);
-
-                if ($amount > 0) {
-                    $this->wallets->record($boost->getUser(), WalletTransactionType::BoostRefund, $amount, sprintf(self::REFUND, $boost->getReference()), $event->getTitle());
-                }
-
-                $this->entityManager->persist($boost->stop($amount, $now));
-            }
-
-            $this->entityManager->persist($event->setBoostedUntil(null));
+            $this->refund($event);
+            $this->entityManager->persist($event->setBoostedUntil(null)->setHighlightedUntil(null));
         });
     }
 
-    private function start(Event $event): DateTimeImmutable
+    private function refund(Event $event, ?BoostFormat $format = null): void
     {
-        return $event->isBoosted() ? $event->getBoostedUntil() : new DateTimeImmutable();
+        $now = new DateTimeImmutable();
+
+        foreach ($this->boosts->findUnfinished($event, $now, $format) as $boost) {
+            $amount = $boost->unusedAmount($now);
+
+            if ($amount > 0) {
+                $this->wallets->record($boost->getUser(), WalletTransactionType::BoostRefund, $amount, sprintf(self::REFUND, $boost->getReference()), $event->getTitle());
+            }
+
+            $this->entityManager->persist($boost->stop($amount, $now));
+        }
+    }
+
+    private function start(Event $event, BoostFormat $format): DateTimeImmutable
+    {
+        $dates = [new DateTimeImmutable(), $event->getBoostedUntil()];
+
+        if ($format === BoostFormat::Large) {
+            $dates[] = $event->getHighlightedUntil();
+        }
+
+        return max(array_filter($dates));
     }
 }

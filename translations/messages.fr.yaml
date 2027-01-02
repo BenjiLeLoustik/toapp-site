@@ -416,17 +416,19 @@ pwa:
 my_event:
     boost:
         title: Mise en avant
-        lead: "Faites remonter « {title} » en tête des listes, payé en Tikos."
-        active: "Votre évènement est mis en avant jusqu’au {date}."
-        choose: Choisissez une durée
-        extend: Prolonger la mise en avant
+        lead: "Donnez plus de visibilité à « {title} », payé en Tikos."
+        formats:
+            top: Toute la largeur, en premier partout sur le site.
+            large: Une grande carte sur la page Découvrir, juste après « À la une ».
+        active: "« {format} » : payé jusqu’au {date}."
         days: "{days, plural, one {# jour} other {# jours}}"
         until: "Jusqu’au {date}"
         too_long: L’évènement se termine avant.
         buy: Choisir
         missing: Solde insuffisant
         confirm: Confirmer la mise en avant
-        confirm_text: "« {title} » sera mis en avant jusqu’au {date}, pour {amount}."
+        confirm_text: "« {title} » sera en « {format} » jusqu’au {date}, pour {amount}."
+        replaces: "Il remplace votre « Grand format » : {amount} vous sont rendus."
         after: "Votre solde sera ensuite de {amount}."
         pay: "Payer {amount}"
         success: Votre évènement est mis en avant.
@@ -445,9 +447,11 @@ my_event:
             stopped: Arrêtée
         rules:
             title: Comment ça marche ?
-            place: Votre évènement a sa place dans « Évènements en avant » sur l’accueil. Il passe aussi en tête de la recherche et des pages de sa catégorie et de sa ville.
+            place: Il apparaît dans « Évènements en avant » sur l’accueil, et en tête de Découvrir, de la recherche et des pages de sa catégorie et de sa ville.
+            large: Une grande carte avec la date, le lieu et le prix sur Découvrir. Sans mise en avant, seule l’image s’affiche, en petit.
+            large_title: Grand format
             badge: La mention « Sponsorisé » est affichée sur sa carte, pour que tout le monde soit informé.
-            rotation: Jusqu’à 4 évènements remontent en même temps. S’il y en a plus, ils passent à tour de rôle.
+            rotation: Jusqu’à 4 évènements sont « À la une » en même temps. S’il y en a plus, ils passent à tour de rôle et gardent une grande carte sur Découvrir.
             cancelled: Si vous annulez l’évènement, les jours non utilisés vous sont rendus en Tikos.
             place_title: Plus visible
             badge_title: Mention « Sponsorisé »

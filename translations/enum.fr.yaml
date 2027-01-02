@@ -127,3 +127,7 @@ store_coupon_state:
     expired: Expiré
     exhausted: Épuisé
     disabled: Désactivé
+
+boost_format:
+    top: À la une
+    large: Grand format

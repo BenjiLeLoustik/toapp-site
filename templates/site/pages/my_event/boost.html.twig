@@ -36,12 +36,12 @@
 
         {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
 
-        {% if event.boosted %}
+        {% for format, until in {top: event.boosted ? event.boostedUntil : null, large: event.highlighted ? event.highlightedUntil : null}|filter(until => until) %}
             <div class="alert alert--success">
                 {{ icon('rocket') }}
-                <p>{{ 'my_event.boost.active'|trans({date: event.boostedUntil|format_datetime(dateStyle: 'full', timeStyle: 'short')}) }}</p>
+                <p>{{ 'my_event.boost.active'|trans({format: ('boost_format.' ~ format)|trans({}, 'enum'), date: until|format_datetime(dateStyle: 'full', timeStyle: 'short')}) }}</p>
             </div>
-        {% endif %}
+        {% endfor %}
 
         {% if not open or not eligible or offers is empty %}
             <div class="service-empty">
@@ -50,57 +50,69 @@
                 <p>{{ ('my_event.boost.' ~ (open and not eligible ? 'not_eligible_text' : 'closed_text'))|trans }}</p>
             </div>
         {% else %}
-            <section class="my-event-section" aria-labelledby="boost-offers-title">
-                <h2 id="boost-offers-title" class="event-section__title">{{ (event.boosted ? 'my_event.boost.extend' : 'my_event.boost.choose')|trans }}</h2>
+            {% for group in offers %}
+                {% set key = group.format.value %}
+                {% set returned = key == 'top' ? refundable : 0 %}
+                {% set funds = balance + returned %}
 
-                <ul class="shop-packs">
-                    {% for row in offers %}
-                        {% set name = 'my_event.boost.days'|trans({days: row.offer.days}) %}
-                        {% set enough = balance >= row.offer.price %}
-
-                        <li class="shop-pack{% if not row.available %} boost-offer--disabled{% endif %}">
-                            <div class="shop-pack__head"><span class="boost-offer__icon" aria-hidden="true">{{ icon('rocket') }}</span></div>
-                            <h3 class="shop-pack__amount">{{ name }}</h3>
-                            <p class="shop-pack__price"><strong><bdi>{{ row.offer.price|tiko(trim: true) }}</bdi></strong></p>
-                            <p class="shop-pack__after">{{ row.available ? 'my_event.boost.until'|trans({date: row.endsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short')}) : 'my_event.boost.too_long'|trans }}</p>
-
-                            {% if not row.available %}
-                                <button type="button" class="btn btn--secondary shop-pack__submit" disabled>{{ 'my_event.boost.buy'|trans }}</button>
-                            {% elseif enough %}
-                                <button type="button" class="btn btn--primary shop-pack__submit" data-modal-open="boost-{{ row.offer.id }}" aria-haspopup="dialog">{{ 'my_event.boost.buy'|trans }}<span class="sr-only"> {{ name }}</span></button>
-                            {% else %}
-                                <a class="btn btn--secondary shop-pack__submit" href="{{ path('wallet_index') }}">{{ 'my_event.boost.missing'|trans }}</a>
-                            {% endif %}
-                        </li>
-                    {% endfor %}
-                </ul>
-            </section>
-
-            {% for row in offers|filter(row => row.available and balance >= row.offer.price) %}
-                {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'boost-' ~ row.offer.id, event: event, row: row, balance: balance, csrfId: csrfId} only %}
-                    {% block title %}{{ 'my_event.boost.confirm'|trans }}{% endblock %}
-
-                    {% block content %}
-                        <div class="my-event-remove">
-                            <p>{{ 'my_event.boost.confirm_text'|trans({title: event.title, date: row.endsAt|format_datetime(dateStyle: 'full', timeStyle: 'short'), amount: row.offer.price|tiko(trim: true)}) }}</p>
-                            <p>{{ 'my_event.boost.after'|trans({amount: (balance - row.offer.price)|tiko}) }}</p>
+                <section class="my-event-section" aria-labelledby="boost-{{ key }}-title">
+                    <div class="boost-format">
+                        <span class="boost-offer__icon" aria-hidden="true">{{ icon(group.format.icon) }}</span>
+                        <div>
+                            <h2 id="boost-{{ key }}-title" class="event-section__title">{{ ('boost_format.' ~ key)|trans({}, 'enum') }}</h2>
+                            <p class="boost-format__text">{{ ('my_event.boost.formats.' ~ key)|trans }}</p>
                         </div>
-                    {% endblock %}
+                    </div>
 
-                    {% block actions %}
-                        <button type="button" class="btn btn--secondary" data-modal-close>{{ 'my_event.index.keep'|trans }}</button>
-                        <form method="post" action="{{ path('event_boost_buy', {slug: event.slug, id: row.offer.id}) }}">
-                            <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
-                            <input type="hidden" name="price" value="{{ row.offer.price }}">
-                            <button type="submit" class="btn btn--primary">{{ 'my_event.boost.pay'|trans({amount: row.offer.price|tiko(trim: true)}) }}</button>
-                        </form>
-                    {% endblock %}
-                {% endembed %}
+                    <ul class="shop-packs">
+                        {% for row in group.rows %}
+                            {% set name = 'my_event.boost.days'|trans({days: row.offer.days}) %}
+                            {% set enough = funds >= row.offer.price %}
+
+                            <li class="shop-pack{% if not row.available %} boost-offer--disabled{% endif %}">
+                                <h3 class="shop-pack__amount">{{ name }}</h3>
+                                <p class="shop-pack__price"><strong><bdi>{{ row.offer.price|tiko(trim: true) }}</bdi></strong></p>
+                                <p class="shop-pack__after">{{ row.available ? 'my_event.boost.until'|trans({date: row.endsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short')}) : 'my_event.boost.too_long'|trans }}</p>
+
+                                {% if not row.available %}
+                                    <button type="button" class="btn btn--secondary shop-pack__submit" disabled>{{ 'my_event.boost.buy'|trans }}</button>
+                                {% elseif enough %}
+                                    <button type="button" class="btn btn--primary shop-pack__submit" data-modal-open="boost-{{ row.offer.id }}" aria-haspopup="dialog">{{ 'my_event.boost.buy'|trans }}<span class="sr-only"> {{ ('boost_format.' ~ key)|trans({}, 'enum') }}, {{ name }}</span></button>
+                                {% else %}
+                                    <a class="btn btn--secondary shop-pack__submit" href="{{ path('wallet_index') }}">{{ 'my_event.boost.missing'|trans }}</a>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+
+                {% for row in group.rows|filter(row => row.available and funds >= row.offer.price) %}
+                    {% embed 'shared/components/embeds/_modal.html.twig' with {id: 'boost-' ~ row.offer.id, event: event, row: row, funds: funds, returned: returned, csrfId: csrfId} only %}
+                        {% block title %}{{ 'my_event.boost.confirm'|trans }}{% endblock %}
+
+                        {% block content %}
+                            <div class="my-event-remove">
+                                <p>{{ 'my_event.boost.confirm_text'|trans({title: event.title, date: row.endsAt|format_datetime(dateStyle: 'full', timeStyle: 'short'), amount: row.offer.price|tiko(trim: true), format: ('boost_format.' ~ row.offer.format.value)|trans({}, 'enum')}) }}</p>
+                                {% if returned > 0 %}<p>{{ 'my_event.boost.replaces'|trans({amount: returned|tiko}) }}</p>{% endif %}
+                                <p>{{ 'my_event.boost.after'|trans({amount: (funds - row.offer.price)|tiko}) }}</p>
+                            </div>
+                        {% endblock %}
+
+                        {% block actions %}
+                            <button type="button" class="btn btn--secondary" data-modal-close>{{ 'my_event.index.keep'|trans }}</button>
+                            <form method="post" action="{{ path('event_boost_buy', {slug: event.slug, id: row.offer.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                                <input type="hidden" name="price" value="{{ row.offer.price }}">
+                                <button type="submit" class="btn btn--primary">{{ 'my_event.boost.pay'|trans({amount: row.offer.price|tiko(trim: true)}) }}</button>
+                            </form>
+                        {% endblock %}
+                    {% endembed %}
+                {% endfor %}
             {% endfor %}
         {% endif %}
 
         {% set rules = [] %}
-        {% for key, icon in {place: 'arrow-up', badge: 'badge-check', rotation: 'shuffle', cancelled: 'undo-2'} %}
+        {% for key, icon in {place: 'arrow-up', large: 'maximize-2', badge: 'badge-check', rotation: 'shuffle', cancelled: 'undo-2'} %}
             {% set rules = rules|merge([{icon: icon, title: ('my_event.boost.rules.' ~ key ~ '_title')|trans, text: ('my_event.boost.rules.' ~ key)|trans}]) %}
         {% endfor %}
         {{ rules_ui.section('boost-rules-title', 'my_event.boost.rules.title'|trans, rules) }}
@@ -123,7 +135,7 @@
                                 <tr data-list-item>
                                     <td>
                                         <span class="my-event__body">
-                                            <span class="my-event__title">{{ 'my_event.boost.days'|trans({days: boost.days}) }}</span>
+                                            <span class="my-event__title">{{ ('boost_format.' ~ boost.format.value)|trans({}, 'enum') }} · {{ 'my_event.boost.days'|trans({days: boost.days}) }}</span>
                                             <span class="my-event__meta">{{ boost.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }} → {{ boost.endsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</span>
                                         </span>
                                     </td>

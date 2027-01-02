@@ -8,6 +8,7 @@ use App\Access\Enum\AdminPermission;
 use App\Controller\AdminBaseController;
 use App\Controller\AjaxController;
 use App\Event\Boost\BoostOfferManager;
+use App\Event\Enum\BoostFormat;
 use App\Form\Admin\BoostOffer\BoostOfferForm;
 use App\Repository\BoostOfferRepository;
 use NeoPHP\Component\Csrf\Attribute\Csrf;
@@ -31,7 +32,7 @@ class BoostOfferController extends AdminBaseController
     #[Route('/create', name: 'create', methods: ['GET', 'POST'])]
     public function create(Request $request): Response
     {
-        $form = $this->createForm(BoostOfferForm::class, ['enabled' => true]);
+        $form = $this->createForm(BoostOfferForm::class, ['format' => BoostFormat::Top->value, 'enabled' => true]);
 
         if ($this->submit($form, $request, fn (array $data) => $this->offers()->create($data))) {
             $this->addFlash('success', 'offer.created');

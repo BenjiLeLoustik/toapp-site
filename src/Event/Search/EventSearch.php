@@ -66,6 +66,11 @@ class EventSearch
         return $this->collect($data, $this->period->current(), $box, null);
     }
 
+    public function around(array $data): array
+    {
+        return $this->collectAround($data, $this->period->current());
+    }
+
     public function existsElsewhere(array $data): bool
     {
         return $this->matches($data, $this->period->other()) !== [];
@@ -91,12 +96,18 @@ class EventSearch
 
     private function matches(array $data, ?PeriodSlot $slot): array
     {
+        [$matches, $boosted] = $this->collectAround($data, $slot);
+
+        return array_values(BoostRanking::promote($boosted, $matches));
+    }
+
+    private function collectAround(array $data, ?PeriodSlot $slot): array
+    {
         $locality = $this->locality($data['locality'] ?? null);
         $radius = (float) ($data['radius'] ?? $this->website->searchRadius());
         $box = $locality === null ? null : GeoHelper::boundingBox($locality->getLatitude(), $locality->getLongitude(), $radius);
-        [$matches, $boosted] = $this->collect($data, $slot, $box, $radius);
 
-        return array_values(BoostRanking::promote($boosted, $matches));
+        return $this->collect($data, $slot, $box, $radius);
     }
 
     private function collect(array $data, ?PeriodSlot $slot, ?array $box, ?float $radius): array
@@ -115,11 +126,15 @@ class EventSearch
         );
         $matches = [];
         $boosted = [];
+        $highlighted = [];
 
         foreach ($rows as $row) {
             $key = $row['series'] === null ? 'e' . $row['id'] : 's' . $row['series'];
 
-            if (isset($matches[$key]) && ((int) $row['boosted'] === 0 || isset($boosted[$key]))) {
+            $promoted = (int) $row['boosted'] === 1 && !isset($boosted[$key]);
+            $enlarged = (int) $row['highlighted'] === 1 && !isset($highlighted[$key]);
+
+            if (isset($matches[$key]) && !$promoted && !$enlarged) {
                 continue;
             }
 
@@ -142,12 +157,16 @@ class EventSearch
             ];
             $matches[$key] ??= $match;
 
-            if ((int) $row['boosted'] === 1) {
+            if ($promoted) {
                 $boosted[$key] = $match;
+            }
+
+            if ($enlarged) {
+                $highlighted[$key] = $match;
             }
         }
 
-        return [$matches, $boosted];
+        return [$matches, $boosted, $highlighted];
     }
 
     public function price(array $row): float

@@ -359,6 +359,7 @@ class EventRepository extends AbstractRepository
                 'e.longitude AS longitude',
                 'e.currency AS currency',
                 'COALESCE(e.boostedUntil > :now, 0) AS boosted',
+                'COALESCE(e.highlightedUntil > :now, 0) AS highlighted',
                 'COALESCE(MIN(t.price), 0) AS price',
             )
             ->groupBy('e.id')

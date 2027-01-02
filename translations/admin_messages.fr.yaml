@@ -130,6 +130,7 @@ state:
     no: "Non"
 
 columns:
+    format: Format
     help_answers: Avis
     help_answer: Réponse
     help_yes: A aidé
@@ -282,6 +283,7 @@ editor:
     preview: Aperçu
 
 fields:
+    format: Format
     help_featured_help: Affiché en premier sur la page du centre d’aide.
     vatRate: TVA (%)
     vatRate_help: Taux compris dans vos prix, par exemple 20. 0 si vous n’êtes pas soumis à la TVA.
@@ -1071,7 +1073,9 @@ activity:
         withdrawalMinimum: Montant minimum d’un virement
         boostsOpen: Mises en avant ouvertes
         days: Durée (jours)
-        boostedUntil: Mise en avant jusqu’au
+        boostedUntil: À la une jusqu’au
+        highlightedUntil: Grand format jusqu’au
+        format: Format
         series: Série de dates
         withdrawalFee: Commission sur les virements (%)
         withdrawalDelay: Délai avant retrait des gains (jours)
@@ -2607,12 +2611,15 @@ tiko_purchase:
         receipt: Télécharger le reçu
 
 offer:
+    formats:
+        top: À la une (toute la largeur, partout)
+        large: Grand format (page Découvrir)
     created: L’offre est ajoutée.
     saved: L’offre est enregistrée.
     deleted: L’offre est supprimée.
     index:
         title: Offres de mise en avant
-        lead: Les durées proposées aux organisateurs et leur prix en Tikos.
+        lead: Les formats et les durées proposés aux organisateurs, avec leur prix en Tikos.
         create: Ajouter une offre
         empty: Aucune offre pour le moment.
         days: "{days, plural, one {# jour} other {# jours}}"
@@ -2632,6 +2639,7 @@ offer:
 
 boost:
     index:
+        all_formats: Tous les formats
         title: Mises en avant
         lead: Les évènements que les organisateurs ont payé pour faire remonter.
         search: Référence, évènement ou membre
