@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Activity;
 
 use App\Entity\BoostOffer;
-use App\Entity\MembershipPlan;
 use App\Entity\Expense;
+use App\Entity\MembershipPlan;
 use App\Entity\Product;
 use App\Entity\ProductVariant;
 use App\Entity\ShippingRate;
@@ -33,7 +33,7 @@ class ActivityChanges
 
     private const VALUELESS_FIELDS = [
         'password', 'totpSecret', 'backupCodes', 'content', 'message', 'bio', 'periods', 'hours', 'replyMessage', 'preferences',
-        'coverPath', 'imagePath', 'avatarPath', 'bannerPath', 'logoPath', 'faviconPath', 'proofPath', 'svg', 'discountValue', 'targets', 'digitalContent', 'firstName', 'lastName', 'address', 'addressExtra', 'phone',
+        'coverPath', 'imagePath', 'avatarPath', 'bannerPath', 'logoPath', 'faviconPath', 'proofPath', 'svg', 'discountValue', 'targets', 'features', 'digitalContent', 'firstName', 'lastName', 'address', 'addressExtra', 'phone',
     ];
 
     private const AMOUNTS = [

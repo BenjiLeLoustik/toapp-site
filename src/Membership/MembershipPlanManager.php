@@ -47,8 +47,9 @@ class MembershipPlanManager
             'icon' => $plan->getIcon(),
             'price' => (float) MoneyHelper::fromMinor($plan->getPrice(), TikoFormatter::DECIMALS),
             'eventLimit' => $plan->getEventLimit(),
+            'pageLimit' => $plan->getPageLimit(),
             'eventFormat' => $plan->getEventFormat()?->value,
-            'statistics' => $plan->hasStatistics(),
+            'features' => $plan->getFeatures(),
             'featured' => $plan->isFeatured(),
             'enabled' => $plan->isEnabled(),
         ];
@@ -59,8 +60,9 @@ class MembershipPlanManager
         $plan
             ->setIcon((string) $data['icon'])
             ->setEventLimit(($data['eventLimit'] ?? null) === null ? null : (int) $data['eventLimit'])
+            ->setPageLimit(($data['pageLimit'] ?? null) === null ? null : (int) $data['pageLimit'])
             ->setEventFormat(BoostFormat::tryFrom((string) ($data['eventFormat'] ?? '')))
-            ->setStatistics((bool) $data['statistics'])
+            ->setFeatures($data['features'] ?? [])
             ->setPrice($plan->isStandard() ? 0 : $this->formatter->toMinor($data['price']))
             ->setFeatured(!$plan->isStandard() && $data['featured'])
             ->setEnabled($plan->isStandard() || $data['enabled']);
@@ -76,6 +78,7 @@ class MembershipPlanManager
         return [
             'name' => $translation?->getName(),
             'description' => $translation?->getDescription(),
+            'advantages' => $translation?->getAdvantages(),
         ];
     }
 
@@ -112,6 +115,7 @@ class MembershipPlanManager
     {
         $plan->getOrCreateTranslation($locale)
             ->setName((string) $data['name'])
-            ->setDescription($data['description'] ?? null);
+            ->setDescription($data['description'] ?? null)
+            ->setAdvantages($data['advantages'] ?? null);
     }
 }

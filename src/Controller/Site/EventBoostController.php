@@ -7,6 +7,8 @@ namespace App\Controller\Site;
 use App\Controller\BaseController;
 use App\Event\Boost\BoostManager;
 use App\Event\EventManager;
+use App\Membership\Enum\PlanFeature;
+use App\Membership\MembershipPlans;
 use App\Shared\Exception\AppException;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Translation\ExceptionTranslator;
@@ -29,6 +31,7 @@ class EventBoostController extends BaseController
 
         return $this->renderPage('my_event/boost.html.twig', [
             'event' => $event,
+            'allowed' => $this->get(MembershipPlans::class)->allows($event->getOrganizer(), PlanFeature::Boosts),
             'open' => $boosts->isOpen(),
             'eligible' => $boosts->isEligible($event),
             'offers' => $boosts->offers($event),
@@ -48,6 +51,10 @@ class EventBoostController extends BaseController
         try {
             if (!$this->isCsrfTokenValid(self::CSRF_ID, $request->request->getString('_token'))) {
                 throw new BadRequestException('error.generic');
+            }
+
+            if (!$this->get(MembershipPlans::class)->allows($event->getOrganizer(), PlanFeature::Boosts)) {
+                throw new BadRequestException('membership.feature');
             }
 
             $boosts->buy($event, $this->getUser(), $id, (int) $request->request->getString('price'));

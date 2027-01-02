@@ -6,6 +6,7 @@ namespace App\Form\Admin\MembershipPlan;
 
 use App\Event\Enum\BoostFormat;
 use App\Icon\IconReference;
+use App\Membership\Enum\PlanFeature;
 use App\Wallet\TikoFormatter;
 use NeoPHP\Component\Form\Model\FormBuilder;
 use NeoPHP\Component\Form\Type\ChoiceType;
@@ -52,6 +53,13 @@ trait MembershipPlanSettingsFields
                 'attr' => ['min' => 0, 'max' => 1000, 'inputmode' => 'numeric'],
                 'constraints' => [new Range(min: 0, max: 1000, notInRangeMessage: 'admin.plan_limit')],
             ])
+            ->add('pageLimit', IntegerType::class, [
+                'label' => 'plan.form.page_limit',
+                'help' => 'plan.form.page_limit_help',
+                'required' => false,
+                'attr' => ['min' => 0, 'max' => 1000, 'inputmode' => 'numeric'],
+                'constraints' => [new Range(min: 0, max: 1000, notInRangeMessage: 'admin.plan_limit')],
+            ])
             ->add('eventFormat', ChoiceType::class, [
                 'label' => 'plan.form.event_format',
                 'help' => 'plan.form.event_format_help',
@@ -59,7 +67,14 @@ trait MembershipPlanSettingsFields
                 'placeholder' => 'plan.form.no_format',
                 'required' => false,
             ]);
-        $this->checkbox($builder, 'statistics', 'plan.form.statistics_help');
+        $builder->add('features', ChoiceType::class, [
+            'label' => 'plan.form.features',
+            'choices' => PlanFeature::cases(),
+            'choice_label' => static fn (PlanFeature $feature): string => 'plan.features.' . $feature->value . '.label',
+            'multiple' => true,
+            'expanded' => true,
+            'required' => false,
+        ]);
 
         if (!$standard) {
             $this->checkbox($builder, 'featured', 'plan.form.featured_help');

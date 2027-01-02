@@ -378,7 +378,7 @@ establishment_type:
 
 establishment:
     not_found: Cet établissement est introuvable.
-    limit: "Vous pouvez gérer {max} établissements au maximum."
+    limit: "{max, plural, =0 {Votre formule ne permet pas de créer de page professionnelle.} one {Votre formule permet une seule page professionnelle.} other {Votre formule permet # pages professionnelles au maximum.}}"
     proof_invalid: Le justificatif doit être un PDF ou une image.
     proof_missing: Le justificatif n’est plus disponible.
     siret_invalid: Ce numéro SIRET n’est pas valide.
@@ -491,6 +491,7 @@ help:
     already_started: Le centre d’aide contient déjà des catégories.
 
 membership:
+    feature: Votre formule ne permet pas cette action.
     not_found: Cette formule n’est plus disponible.
     already: Vous avez déjà cette formule.
     price_changed: Le prix de cette formule vient de changer. Vérifiez-le avant de payer.

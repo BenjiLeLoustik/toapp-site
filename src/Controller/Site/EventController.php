@@ -17,7 +17,9 @@ use App\Event\Series\EventSeriesManager;
 use App\Event\Team\EventTeam;
 use App\Event\Waitlist\WaitlistManager;
 use App\Form\Event\EventReportForm;
+use App\Membership\Enum\PlanFeature;
 use App\Membership\EventQuota;
+use App\Membership\MembershipPlans;
 use App\Memory\MemoryAccess;
 use App\Question\PublicQuestionManager;
 use App\Repository\EventRepository;
@@ -47,7 +49,7 @@ class EventController extends BaseController
             return $this->redirectToRoute('event_create', ['step' => $drafts->firstIncompleteStep()]);
         }
 
-        $form = $this->createForm(EventEditor::STEPS[$step], $drafts->data($step), $step === EventEditor::STEP_INFO ? ['repeatable' => true] : []);
+        $form = $this->createForm(EventEditor::STEPS[$step], $drafts->data($step), $step === EventEditor::STEP_INFO ? ['repeatable' => $this->get(MembershipPlans::class)->allows($this->getUser(), PlanFeature::Dates)] : []);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {

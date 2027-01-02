@@ -1,5 +1,6 @@
 {% extends 'site/layouts/_base_layout.html.twig' %}
 
+{% import 'site/components/macros/_membership.html.twig' as membership_ui %}
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
 {% import 'shared/components/macros/_pager.html.twig' as pager %}
@@ -28,7 +29,9 @@
 
         {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
 
-        {% if not event.cancelled %}
+        {% if not allowed %}
+            {{ membership_ui.locked('dates') }}
+        {% elseif not event.cancelled %}
             {% set view = form.view %}
 
             <section class="my-event-section">

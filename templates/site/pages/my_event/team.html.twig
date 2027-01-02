@@ -1,5 +1,6 @@
 {% extends 'site/layouts/_base_layout.html.twig' %}
 
+{% import 'site/components/macros/_membership.html.twig' as membership_ui %}
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
 {% import 'shared/components/macros/_pager.html.twig' as pager %}
@@ -29,6 +30,7 @@
 
         {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
 
+        {% if allowed %}
         <section class="my-event-section">
             {{ form_start(view, {attr: {class: 'settings-card my-event-panel', novalidate: true}}) }}
                 <header class="event-section__head">
@@ -47,6 +49,9 @@
                 </button>
             {{ form_end(view) }}
         </section>
+        {% else %}
+            {{ membership_ui.locked('team') }}
+        {% endif %}
 
         <section class="my-event-section" aria-labelledby="team-list-title">
             <h2 id="team-list-title" class="event-section__title">{{ 'my_event.team.list'|trans({count: rows|length}) }}</h2>
@@ -76,7 +81,7 @@
                                     <td data-label="{{ 'my_event.index.columns.status'|trans }}"><span class="my-event-badge my-event-badge--{{ member.accepted ? 'confirmed' : 'pending' }}">{{ ('my_event.team.states.' ~ (member.accepted ? 'accepted' : 'sent'))|trans }}</span></td>
                                     <td>
                                         <div class="data-table__actions">
-                                            {% for action in member.accepted ? ['role'] : ['resend', 'role'] %}
+                                            {% for action in not allowed ? [] : member.accepted ? ['role'] : ['resend', 'role'] %}
                                                 <form method="post" action="{{ path('event_team_update', {slug: event.slug, id: member.id, action: action}) }}">
                                                     <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
                                                     <button type="submit" class="btn btn--secondary btn--sm">{{ (action == 'resend' ? 'my_event.team.resend' : 'my_event.team.switch.' ~ member.role.value)|trans }}</button>

@@ -10,6 +10,7 @@ use App\Controller\AjaxController;
 use App\Entity\MembershipPlan;
 use App\Form\Admin\MembershipPlan\MembershipPlanCreateForm;
 use App\Form\Admin\MembershipPlan\MembershipPlanEditForm;
+use App\Membership\Enum\PlanFeature;
 use App\Membership\MembershipPlanManager;
 use App\Repository\MembershipPlanRepository;
 use App\Repository\MembershipRepository;
@@ -49,6 +50,7 @@ class MembershipPlanController extends AdminBaseController
 
         return $this->renderPage('plan/create.html.twig', [
             'form' => $form,
+            'features' => PlanFeature::cases(),
             'locale' => $this->locales()->get($this->locales()->source()),
         ]);
     }
@@ -75,6 +77,7 @@ class MembershipPlanController extends AdminBaseController
         return $this->renderPage('plan/edit.html.twig', [
             'plan' => $plan,
             'form' => $form,
+            'features' => PlanFeature::cases(),
             'locales' => $this->locales()->all(),
         ]);
     }

@@ -134,7 +134,7 @@ state:
 columns:
     plan: Formule
     event_limit: Évènements
-    included: Inclus
+    page_limit: Pages pro
     statistics: Statistiques
     members: Abonnés
     end: Fin
@@ -1088,8 +1088,10 @@ activity:
         highlightedUntil: Grand format jusqu’au
         plan: Formule
         eventLimit: Évènements par mois
+        pageLimit: Pages professionnelles
         eventFormat: Mise en avant incluse
-        statistics: Statistiques
+        features: Avantages inclus
+        advantages: Autres avantages
         format: Format
         series: Série de dates
         withdrawalFee: Commission sur les virements (%)
@@ -3133,6 +3135,25 @@ help_comment:
         text: Le commentaire sera supprimé définitivement. Le vote est conservé.
 
 plan:
+    features:
+        statistics:
+            label: Statistiques
+            text: Voir les vues et les réservations de ses pages.
+        dates:
+            label: Plusieurs dates
+            text: Répéter un évènement chaque semaine ou chaque mois.
+        promo_codes:
+            label: Codes promo
+            text: Créer des remises pour les participants.
+        questions:
+            label: Questions fréquentes
+            text: Afficher des réponses sur la page de l’évènement.
+        team:
+            label: Équipe
+            text: Inviter d’autres personnes à gérer l’évènement.
+        boosts:
+            label: Achat de mises en avant
+            text: Payer en Tikos pour faire remonter un évènement.
     created: La formule est créée. Vous pouvez maintenant la traduire.
     saved: La formule est enregistrée.
     deleted: La formule est supprimée.
@@ -3152,10 +3173,14 @@ plan:
         price_help: Un nouveau prix s’applique aux nouveaux abonnés. Les abonnés actuels profitent seulement des baisses.
         event_limit: Évènements par mois
         event_limit_help: Publications par mois. Laissez vide pour ne pas limiter.
+        page_limit: Pages professionnelles
+        page_limit_help: Établissements qu’un membre peut créer. 0 pour l’interdire, vide pour ne pas limiter.
         event_format: Mise en avant incluse
         event_format_help: Appliquée à tous les évènements publics de ces membres.
         no_format: Aucune
-        statistics_help: Ces membres voient l’audience de leurs pages.
+        features: Ce qui est inclus
+        advantages: Autres avantages affichés
+        advantages_help: Un avantage par ligne, affiché sur la page des formules. Texte seulement, rien n’est débloqué sur le site.
         featured_help: La formule est mise en valeur sur le site.
         enabled_help: Une formule désactivée n’est plus proposée. Ses abonnés la gardent.
     create:

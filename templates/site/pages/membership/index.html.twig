@@ -84,7 +84,7 @@
                     <h2 class="plan__name">{{ name }}</h2>
                     <p class="plan__price">{% if plan.price > 0 %}<strong><bdi>{{ plan.price|tiko(trim: true) }}</bdi></strong> {{ 'membership.monthly'|trans }}{% else %}<strong>{{ 'membership.free'|trans }}</strong>{% endif %}</p>
                     {% if plan.translate.description %}<p class="plan__text">{{ plan.translate.description }}</p>{% endif %}
-                    {{ membership_ui.features(plan) }}
+                    {{ membership_ui.features(plan, features) }}
 
                     {% if not plan.standard and (not mine or not membership.paid) %}
                         {% if not current %}

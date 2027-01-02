@@ -98,6 +98,14 @@
         @apply mt-auto w-full;
     }
 
+    .feature-locked {
+        @apply mb-8 flex flex-wrap items-center gap-5 rounded-3xl border border-border bg-surface p-6;
+    }
+
+    .feature-locked__body {
+        @apply flex min-w-0 flex-[1_1_16rem] flex-col gap-1 text-sm text-muted;
+    }
+
     .event-quota {
         @apply mb-6 flex flex-wrap items-center gap-4 rounded-3xl border border-border bg-surface p-4;
     }

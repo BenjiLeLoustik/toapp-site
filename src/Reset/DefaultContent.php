@@ -13,6 +13,7 @@ use App\Entity\WebsiteLocale;
 use App\Entity\WebsitePage;
 use App\Event\Enum\BoostFormat;
 use App\Help\HelpStarter;
+use App\Membership\Enum\PlanFeature;
 use App\Page\Enum\PageType;
 use NeoPHP\Component\Container\Attribute\Autowire;
 use NeoPHP\Package\Orm\OrmManagerInterface;
@@ -88,7 +89,8 @@ class DefaultContent
                 ->setIcon($data['icon'])
                 ->setPrice($data['price'])
                 ->setEventLimit($data['eventLimit'])
-                ->setStatistics($data['statistics'])
+                ->setPageLimit($data['pageLimit'])
+                ->setFeatures(array_map(PlanFeature::from(...), $data['features']))
                 ->setEventFormat(BoostFormat::tryFrom((string) $data['eventFormat']))
                 ->setStandard($data['standard'])
                 ->setFeatured($data['featured'])

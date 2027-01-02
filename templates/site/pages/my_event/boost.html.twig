@@ -1,5 +1,6 @@
 {% extends 'site/layouts/_base_layout.html.twig' %}
 
+{% import 'site/components/macros/_membership.html.twig' as membership_ui %}
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
 {% import 'site/components/macros/_rules.html.twig' as rules_ui %}
@@ -50,7 +51,9 @@
             </div>
         {% endif %}
 
-        {% if included and offers is empty %}
+        {% if not allowed %}
+            {{ membership_ui.locked('boosts') }}
+        {% elseif included and offers is empty %}
         {% elseif not open or not eligible or offers is empty %}
             <div class="service-empty">
                 <span class="service-empty__icon" aria-hidden="true">{{ icon('rocket') }}</span>

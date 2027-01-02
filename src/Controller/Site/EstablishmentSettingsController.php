@@ -56,7 +56,7 @@ class EstablishmentSettingsController extends BaseController
         return $this->renderPage('settings/establishments/index.html.twig', [
             'establishments' => $this->establishments()->forOwner($user),
             'canCreate' => $this->establishments()->canCreate($user),
-            'max' => EstablishmentManager::MAX_PER_USER,
+            'max' => $this->establishments()->limit($user),
         ]);
     }
 
@@ -71,7 +71,7 @@ class EstablishmentSettingsController extends BaseController
         }
 
         if (!$manager->canCreate($user)) {
-            $this->addFlash('danger', $this->translate('establishment.limit', ['max' => EstablishmentManager::MAX_PER_USER], 'exception'));
+            $this->addFlash('danger', $this->translate('establishment.limit', ['max' => $manager->limit($user)], 'exception'));
 
             return $this->redirectToRoute('settings_establishments');
         }

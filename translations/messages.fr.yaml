@@ -2243,6 +2243,7 @@ provider:
         contact: Contact
 
 establishment:
+    count_unlimited: "{count, plural, one {# établissement} other {# établissements}}"
     create: Créer une page professionnelle
     reviews:
         title: Avis
@@ -3186,6 +3187,9 @@ help:
         action: Nous contacter
 
 membership:
+    locked:
+        title: Non inclus dans votre formule
+        text: "« {feature} » est disponible avec une autre formule."
     title: Formules
     lead: Publiez plus d’évènements et suivez leur audience.
     current: Votre formule
@@ -3203,7 +3207,15 @@ membership:
     features:
         events: "{count, plural, =0 {Aucun évènement} one {# évènement} other {# évènements}} par mois"
         unlimited: Évènements illimités
+        pages: Pages professionnelles
+        pages_count: "{count, plural, =0 {Aucune page professionnelle} one {# page professionnelle} other {# pages professionnelles}}"
+        pages_unlimited: Pages professionnelles illimitées
         statistics: Statistiques de vos pages
+        dates: Évènements sur plusieurs dates
+        promo_codes: Codes promo
+        questions: Questions fréquentes
+        team: Gestion en équipe
+        boosts: Achat de mises en avant
         missing: non inclus
         top: Tous vos évènements « À la une »
         large: Tous vos évènements en grand format

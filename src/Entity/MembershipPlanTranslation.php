@@ -22,6 +22,26 @@ class MembershipPlanTranslation implements TranslationInterface
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $description = null;
 
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $advantages = null;
+
+    public function getAdvantages(): ?string
+    {
+        return $this->advantages;
+    }
+
+    public function setAdvantages(?string $advantages): static
+    {
+        $this->advantages = trim((string) $advantages) ?: null;
+
+        return $this;
+    }
+
+    public function getAdvantageLines(): array
+    {
+        return array_values(array_filter(array_map('trim', explode("\n", (string) $this->advantages))));
+    }
+
     public function getName(): string
     {
         return $this->name;

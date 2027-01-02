@@ -10,6 +10,7 @@ use App\Entity\Trait\PositionTrait;
 use App\Entity\Trait\TimestampableTrait;
 use App\Event\Enum\BoostFormat;
 use App\Icon\Enum\Icon;
+use App\Membership\Enum\PlanFeature;
 use App\Repository\MembershipPlanRepository;
 use NeoPHP\Package\Orm\Contract\TranslatableInterface;
 use NeoPHP\Package\Orm\Mapping as ORM;
@@ -42,8 +43,11 @@ class MembershipPlan implements TranslatableInterface
     #[ORM\Column(type: 'smallint', nullable: true)]
     private ?int $eventLimit = null;
 
-    #[ORM\Column]
-    private bool $statistics = false;
+    #[ORM\Column(type: 'smallint', nullable: true)]
+    private ?int $pageLimit = 0;
+
+    #[ORM\Column(type: 'json')]
+    private array $features = [];
 
     #[ORM\Column(length: 20, nullable: true)]
     private ?BoostFormat $eventFormat = null;
@@ -108,14 +112,31 @@ class MembershipPlan implements TranslatableInterface
         return $this;
     }
 
-    public function hasStatistics(): bool
+    public function getFeatures(): array
     {
-        return $this->statistics;
+        return array_values(array_filter(array_map(PlanFeature::tryFrom(...), $this->features)));
     }
 
-    public function setStatistics(bool $statistics): static
+    public function setFeatures(array $features): static
     {
-        $this->statistics = $statistics;
+        $this->features = array_map(static fn (PlanFeature $feature): string => $feature->value, array_values($features));
+
+        return $this;
+    }
+
+    public function allows(PlanFeature $feature): bool
+    {
+        return in_array($feature->value, $this->features, true);
+    }
+
+    public function getPageLimit(): ?int
+    {
+        return $this->pageLimit;
+    }
+
+    public function setPageLimit(?int $pageLimit): static
+    {
+        $this->pageLimit = $pageLimit === null ? null : max(0, $pageLimit);
 
         return $this;
     }

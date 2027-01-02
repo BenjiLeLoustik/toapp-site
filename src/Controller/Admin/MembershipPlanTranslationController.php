@@ -6,7 +6,7 @@ namespace App\Controller\Admin;
 
 use App\Access\Enum\AdminPermission;
 use App\Controller\AdminBaseController;
-use App\Form\Admin\Category\CategoryTranslationForm;
+use App\Form\Admin\MembershipPlan\MembershipPlanTranslationForm;
 use App\Membership\MembershipPlanManager;
 use NeoPHP\Component\Http\Request\Request;
 use NeoPHP\Component\Http\Response\Response;
@@ -23,7 +23,7 @@ class MembershipPlanTranslationController extends AdminBaseController
         $language = $this->locales()->get($locale);
         $source = $this->locales()->source();
         $plan = $this->plans()->find($id);
-        $form = $this->createForm(CategoryTranslationForm::class, $this->plans()->translation($plan, $locale));
+        $form = $this->createForm(MembershipPlanTranslationForm::class, $this->plans()->translation($plan, $locale));
 
         if ($this->submit($form, $request, fn (array $data) => $this->plans()->saveTranslation($plan, $locale, $data))) {
             $this->addFlash('success', 'content.saved');

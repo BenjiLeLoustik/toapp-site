@@ -28,12 +28,14 @@ class MembershipController extends BaseController
     public function index(): Response
     {
         $plans = $this->get(MembershipPlans::class);
+        $offered = $plans->offered();
         $user = $this->getUser();
         $member = $user instanceof User ? $user : null;
         $membership = $member === null ? null : $plans->membership($member);
 
         return $this->renderPage('membership/index.html.twig', [
-            'plans' => $plans->offered(),
+            'plans' => $offered,
+            'features' => $plans->featuresOf($offered),
             'membership' => $membership,
             'current' => $member === null ? null : $plans->current($member),
             'quota' => $member === null ? null : $this->get(EventQuota::class)->usage($member),

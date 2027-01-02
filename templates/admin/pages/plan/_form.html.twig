@@ -1,0 +1,31 @@
+{% import 'admin/components/_field.html.twig' as field %}
+
+<div class="admin-card">
+    {% if locale %}<p class="admin-note">{{ icon('languages') }}{{ 'content.source'|trans({locale: locale.nativeName}, 'admin_messages') }}</p>{% endif %}
+    {% for name, child in view.children %}
+        {% if name not in ['_token', 'features', 'eventLimit', 'pageLimit', 'eventFormat'] %}{{ field.row(child) }}{% endif %}
+    {% endfor %}
+</div>
+
+<section class="admin-card" aria-labelledby="plan-features">
+    <h2 id="plan-features" class="admin-card__title">{{ 'plan.form.features'|trans({}, 'admin_messages') }}</h2>
+    <div class="pack-form">
+        {{ field.row(view.eventLimit) }}
+        {{ field.row(view.pageLimit) }}
+        {{ field.row(view.eventFormat) }}
+    </div>
+    <div class="role-permissions">
+        {% for feature in features %}
+            <label class="role-permission">
+                <span class="role-permission__icon" aria-hidden="true">{{ icon(feature.icon) }}</span>
+                <span class="role-permission__body">
+                    <span class="role-permission__label">{{ ('plan.features.' ~ feature.value ~ '.label')|trans({}, 'admin_messages') }}</span>
+                    <span class="role-permission__description">{{ ('plan.features.' ~ feature.value ~ '.text')|trans({}, 'admin_messages') }}</span>
+                </span>
+                <input class="switch" type="checkbox" role="switch" name="{{ view.features.vars.full_name }}[]" value="{{ feature.value }}" autocomplete="off" {% if feature.value in view.features.vars.value %}checked{% endif %}>
+            </label>
+        {% endfor %}
+    </div>
+    {{ form_errors(view.features) }}
+    {% do view.features.setRendered %}
+</section>

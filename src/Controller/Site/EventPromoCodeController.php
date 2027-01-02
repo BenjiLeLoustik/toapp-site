@@ -11,6 +11,8 @@ use App\Event\EventManager;
 use App\Event\Invitation\InvitationManager;
 use App\Event\Promo\PromoCodeManager;
 use App\Form\Event\EventPromoCodeForm;
+use App\Membership\Enum\PlanFeature;
+use App\Membership\MembershipPlans;
 use App\Repository\EventRepository;
 use App\Shared\Exception\AppException;
 use App\Shared\Exception\BadRequestException;
@@ -47,7 +49,13 @@ class EventPromoCodeController extends BaseController
     #[Route('/my-events/{slug}/promo-codes/{id}/toggle', name: 'toggle', methods: ['POST'], requirements: ['slug' => self::SLUG_PATTERN, 'id' => self::ID_PATTERN])]
     public function toggle(Request $request, string $slug, int $id): Response
     {
-        return $this->perform($request, $slug, 'my_event.promo_codes.saved', fn (Event $event) => $this->codes()->toggle($event, $id));
+        return $this->perform($request, $slug, 'my_event.promo_codes.saved', function (Event $event) use ($id): void {
+            if (!$this->isAllowed($event) && !$this->codes()->find($event, $id)->isEnabled()) {
+                throw new BadRequestException('membership.feature');
+            }
+
+            $this->codes()->toggle($event, $id);
+        });
     }
 
     #[Route('/my-events/{slug}/promo-codes/{id}/delete', name: 'delete', methods: ['POST'], requirements: ['slug' => self::SLUG_PATTERN, 'id' => self::ID_PATTERN])]
@@ -80,8 +88,9 @@ class EventPromoCodeController extends BaseController
         $code = $id === null ? null : $this->codes()->find($event, $id);
         $form = $this->createForm(EventPromoCodeForm::class, $this->codes()->data($code), ['series' => $event->getSeries() !== null]);
         $form->handleRequest($request);
+        $allowed = $this->isAllowed($event);
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        if ($allowed && $form->isSubmitted() && $form->isValid()) {
             try {
                 $this->codes()->save($event, $form->getData(), $code);
                 $this->addFlash('success', 'my_event.promo_codes.saved');
@@ -97,6 +106,7 @@ class EventPromoCodeController extends BaseController
             'form' => $form,
             'edited' => $code,
             'rows' => $this->codes()->overview($event),
+            'allowed' => $allowed,
             'csrfId' => self::CSRF_ID,
         ]);
     }
@@ -117,6 +127,11 @@ class EventPromoCodeController extends BaseController
         }
 
         return $this->redirectToRoute('event_promo_code_index', ['slug' => $slug]);
+    }
+
+    private function isAllowed(Event $event): bool
+    {
+        return $this->get(MembershipPlans::class)->allows($event->getOrganizer(), PlanFeature::PromoCodes);
     }
 
     private function event(string $slug): Event

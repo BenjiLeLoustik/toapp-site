@@ -1,8 +1,13 @@
-{% macro features(plan) %}
+{% macro features(plan, features) %}
     <ul class="plan-features">
         <li>{{ icon('check') }}{{ (plan.eventLimit is null ? 'membership.features.unlimited' : 'membership.features.events')|trans({count: plan.eventLimit ?? 0}) }}</li>
-        <li class="{{ plan.hasStatistics ? '' : 'is-missing' }}">{{ icon(plan.hasStatistics ? 'check' : 'x') }}{{ 'membership.features.statistics'|trans }}{% if not plan.hasStatistics %}<span class="sr-only"> ({{ 'membership.features.missing'|trans }})</span>{% endif %}</li>
+        <li class="{{ plan.pageLimit is same as(0) ? 'is-missing' }}">{{ icon(plan.pageLimit is same as(0) ? 'x' : 'check') }}<span>{{ (plan.pageLimit is null ? 'membership.features.pages_unlimited' : 'membership.features.pages_count')|trans({count: plan.pageLimit ?? 0}) }}</span></li>
+        {% for feature in features %}
+            {% set included = plan.allows(feature) %}
+            <li class="{{ included ? '' : 'is-missing' }}">{{ icon(included ? 'check' : 'x') }}<span>{{ ('membership.features.' ~ feature.value)|trans }}{% if not included %}<span class="sr-only"> ({{ 'membership.features.missing'|trans }})</span>{% endif %}</span></li>
+        {% endfor %}
         {% if plan.eventFormat %}<li>{{ icon('check') }}{{ ('membership.features.' ~ plan.eventFormat.value)|trans }}</li>{% endif %}
+        {% for line in plan.translate.advantageLines %}<li>{{ icon('check') }}{{ line }}</li>{% endfor %}
     </ul>
 {% endmacro %}
 
@@ -18,4 +23,15 @@
             <a class="btn btn--secondary btn--sm" href="{{ path('membership_index') }}">{{ icon('crown') }}{{ 'membership.quota.more'|trans }}</a>
         </div>
     {% endif %}
+{% endmacro %}
+
+{% macro locked(feature) %}
+    <section class="feature-locked">
+        <span class="event-quota__icon" aria-hidden="true">{{ icon('lock') }}</span>
+        <div class="feature-locked__body">
+            <h2 class="event-section__title">{{ 'membership.locked.title'|trans }}</h2>
+            <p>{{ 'membership.locked.text'|trans({feature: ('membership.features.' ~ feature)|trans}) }}</p>
+        </div>
+        <a class="btn btn--primary" href="{{ path('membership_index') }}">{{ icon('crown') }}{{ 'membership.quota.more'|trans }}</a>
+    </section>
 {% endmacro %}

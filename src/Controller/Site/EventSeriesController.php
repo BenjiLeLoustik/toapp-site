@@ -9,6 +9,8 @@ use App\Event\Enum\EventFrequency;
 use App\Event\EventManager;
 use App\Event\Series\EventSeriesManager;
 use App\Form\Event\EventSeriesForm;
+use App\Membership\Enum\PlanFeature;
+use App\Membership\MembershipPlans;
 use App\Shared\Exception\AppException;
 use App\Shared\Translation\ExceptionTranslator;
 use DateTimeImmutable;
@@ -33,8 +35,9 @@ class EventSeriesController extends BaseController
             'until' => new DateTimeImmutable($plan['presets'][1]['day']),
         ]);
         $form->handleRequest($request);
+        $allowed = $this->get(MembershipPlans::class)->allows($event->getOrganizer(), PlanFeature::Dates);
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        if ($allowed && $form->isSubmitted() && $form->isValid()) {
             try {
                 $data = $form->getData();
                 $series->extend($event, EventFrequency::from($data['frequency']), $data['until']);
@@ -51,6 +54,7 @@ class EventSeriesController extends BaseController
             'form' => $form,
             'plan' => $plan,
             'dates' => $series->dates($event),
+            'allowed' => $allowed,
         ]);
     }
 }

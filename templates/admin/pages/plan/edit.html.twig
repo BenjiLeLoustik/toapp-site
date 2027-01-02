@@ -7,3 +7,5 @@
 {% set back = path('admin_plan_index') %}
 
 {% block tabs %}{{ ui.tabs(plan, locales, 'admin_plan_edit', 'admin_plan_translation_edit', null) }}{% endblock %}
+
+{% block form %}{% include 'admin/pages/plan/_form.html.twig' with {view: view, features: features, locale: null} only %}{% endblock %}

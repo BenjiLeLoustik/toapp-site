@@ -1,5 +1,6 @@
 {% extends 'site/layouts/_base_layout.html.twig' %}
 
+{% import 'site/components/macros/_membership.html.twig' as membership_ui %}
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
 {% import 'site/components/macros/_questions.html.twig' as questions_ui %}
@@ -31,6 +32,7 @@
 
         {% if event.series %}<div class="alert alert--info">{{ icon('repeat') }}<p>{{ 'question.series'|trans }}</p></div>{% endif %}
 
+        {% if allowed %}
         {{ form_start(view, {attr: {class: 'settings-form', novalidate: true, 'data-component': 'settings-form'}}) }}
             {{ form_errors(view) }}
             {{ questions_ui.editor(view, 'event') }}
@@ -39,5 +41,8 @@
                 <button type="submit" class="btn btn--primary">{{ 'settings.sections.provider_edit.submit'|trans }}</button>
             </footer>
         {{ form_end(view) }}
+        {% else %}
+            {{ membership_ui.locked('questions') }}
+        {% endif %}
     </div>
 {% endblock %}

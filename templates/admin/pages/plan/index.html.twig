@@ -6,7 +6,7 @@
 {% set resource = 'plan' %}
 {% set create = 'admin_plan_create' %}
 {% set reorder = 'admin_plan_reorder' %}
-{% set columns = ['plan', 'event_limit', 'included', 'members', 'languages', 'status'] %}
+{% set columns = ['plan', 'event_limit', 'page_limit', 'members', 'languages', 'status'] %}
 
 {% block filters %}{{ search.field('admin-search', 'admin-list', 'plan.index.search'|trans({}, 'admin_messages')) }}{% endblock %}
 
@@ -22,14 +22,7 @@
                 </div>
             </td>
             <td data-label="{{ 'columns.event_limit'|trans({}, 'admin_messages') }}">{{ plan.eventLimit is null ? 'plan.index.unlimited'|trans({}, 'admin_messages') : 'plan.index.limited'|trans({count: plan.eventLimit}, 'admin_messages') }}</td>
-            <td data-label="{{ 'columns.included'|trans({}, 'admin_messages') }}">
-                {% if plan.hasStatistics or plan.eventFormat %}
-                    <div class="plan-included">
-                        {% if plan.hasStatistics %}{{ ui.badge('columns.statistics'|trans({}, 'admin_messages'), 'published') }}{% endif %}
-                        {% if plan.eventFormat %}{{ ui.badge(('boost_format.' ~ plan.eventFormat.value)|trans({}, 'enum'), 'published') }}{% endif %}
-                    </div>
-                {% else %}–{% endif %}
-            </td>
+            <td data-label="{{ 'columns.page_limit'|trans({}, 'admin_messages') }}">{{ plan.pageLimit is null ? 'plan.index.unlimited'|trans({}, 'admin_messages') : (plan.pageLimit ?: '–') }}</td>
             <td data-label="{{ 'columns.members'|trans({}, 'admin_messages') }}">{{ plan.standard ? '–' : (memberCounts[plan.id] ?? 0)|compact }}</td>
             <td data-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">{{ ui.languages(plan, locales, 'admin_plan_translation_edit') }}</td>
             <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.enabled(plan.enabled) }}</td>

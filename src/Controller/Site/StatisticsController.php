@@ -6,6 +6,7 @@ namespace App\Controller\Site;
 
 use App\Audience\UserStatistics;
 use App\Controller\BaseController;
+use App\Membership\Enum\PlanFeature;
 use App\Membership\MembershipPlans;
 use App\Statistics\Enum\StatisticsPeriod;
 use NeoPHP\Component\Http\Request\Request;
@@ -19,7 +20,7 @@ class StatisticsController extends BaseController
     #[Route('/statistics', name: 'statistics_index', methods: ['GET'])]
     public function index(Request $request): Response
     {
-        if (!$this->get(MembershipPlans::class)->current($this->getUser())->hasStatistics()) {
+        if (!$this->get(MembershipPlans::class)->allows($this->getUser(), PlanFeature::Statistics)) {
             return $this->renderPage('statistics/locked.html.twig');
         }
 

@@ -1,5 +1,6 @@
 {% extends 'site/layouts/_base_layout.html.twig' %}
 
+{% import 'site/components/macros/_membership.html.twig' as membership_ui %}
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
 {% import 'shared/components/macros/_pager.html.twig' as pager %}
@@ -33,6 +34,7 @@
             <div class="alert alert--info">{{ icon('info') }}<p>{{ 'my_event.promo_codes.free'|trans }}</p></div>
         {% endif %}
 
+        {% if allowed %}
         <section class="my-event-section">
             {{ form_start(view, {attr: {class: 'settings-card my-event-panel', novalidate: true}}) }}
                 <header class="event-section__head">
@@ -74,6 +76,9 @@
                 </div>
             {{ form_end(view) }}
         </section>
+        {% else %}
+            {{ membership_ui.locked('promo_codes') }}
+        {% endif %}
 
         <section class="my-event-section" aria-labelledby="promo-code-title">
             <header class="my-event-section__head">
@@ -110,12 +115,12 @@
                                     <td data-label="{{ 'my_event.index.columns.status'|trans }}"><span class="my-event-badge my-event-badge--{{ row.state.value == 'active' ? 'published' : 'past' }}">{{ ('my_event.promo_codes.states.' ~ row.state.value)|trans }}</span></td>
                                     <td>
                                         <div class="data-table__actions">
-                                            <form method="post" action="{{ path('event_promo_code_toggle', {slug: event.slug, id: code.id}) }}">
+                                            {% if allowed or code.enabled %}<form method="post" action="{{ path('event_promo_code_toggle', {slug: event.slug, id: code.id}) }}">
                                                 <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
                                                 <button type="submit" class="btn btn--secondary btn--sm">{{ (code.enabled ? 'my_event.promo_codes.disable' : 'my_event.promo_codes.enable')|trans }}</button>
-                                            </form>
+                                            </form>{% endif %}
                                             {% set label = 'my_event.promo_codes.edit'|trans({code: code.code}) %}
-                                            <a class="btn btn--ghost btn--sm btn--icon" href="{{ path('event_promo_code_edit', {slug: event.slug, id: code.id}) }}" aria-label="{{ label }}" title="{{ label }}">{{ icon('pencil') }}</a>
+                                            {% if allowed %}<a class="btn btn--ghost btn--sm btn--icon" href="{{ path('event_promo_code_edit', {slug: event.slug, id: code.id}) }}" aria-label="{{ label }}" title="{{ label }}">{{ icon('pencil') }}</a>{% endif %}
                                             {% set label = 'my_event.promo_codes.delete'|trans({code: code.code}) %}
                                             <form method="post" action="{{ path('event_promo_code_delete', {slug: event.slug, id: code.id}) }}">
                                                 <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">

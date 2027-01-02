@@ -1,5 +1,6 @@
 {% extends 'site/pages/settings/_layout.html.twig' %}
 
+{% import 'site/components/macros/_membership.html.twig' as membership_ui %}
 {% import 'site/pages/settings/establishments/_macros.html.twig' as pro %}
 
 {% set section = 'establishments' %}
@@ -23,11 +24,15 @@
                 {% endfor %}
             </ul>
 
-            <a class="btn btn--primary" href="{{ path('settings_establishment_new') }}">
-                {{ icon('plus') }}
-                {{ 'establishment.create'|trans }}
-            </a>
+            {% if canCreate %}
+                <a class="btn btn--primary" href="{{ path('settings_establishment_new') }}">
+                    {{ icon('plus') }}
+                    {{ 'establishment.create'|trans }}
+                </a>
+            {% endif %}
         </section>
+
+        {% if not canCreate %}{{ membership_ui.locked('pages') }}{% endif %}
 
         <section class="settings-card pro-steps" aria-labelledby="pro-steps-title">
             <h3 id="pro-steps-title" class="settings-row__title">{{ 'establishment.steps.title'|trans }}</h3>
@@ -87,14 +92,20 @@
                     <a class="pro-add" href="{{ path('settings_establishment_new') }}">
                         <span class="pro-add__icon">{{ icon('plus') }}</span>
                         <strong class="pro-add__title">{{ 'establishment.add'|trans }}</strong>
-                        <span class="pro-add__text">{{ 'establishment.count'|trans({count: establishments|length, max: max}) }}</span>
+                        <span class="pro-add__text">{{ (max is null ? 'establishment.count_unlimited' : 'establishment.count')|trans({count: establishments|length, max: max}) }}</span>
                     </a>
                 </li>
             {% endif %}
         </ul>
 
-        {% if not canCreate %}
-            <p class="pro-list__footer field__hint">{{ 'establishment.count'|trans({count: establishments|length, max: max}) }}</p>
+        {% if not canCreate and max == 0 %}
+            {{ membership_ui.locked('pages') }}
+        {% elseif not canCreate %}
+            <div class="event-quota event-quota--full">
+                <span class="event-quota__icon" aria-hidden="true">{{ icon('store') }}</span>
+                <div class="event-quota__body"><p><strong>{{ 'establishment.count'|trans({count: establishments|length, max: max}) }}</strong></p></div>
+                <a class="btn btn--secondary btn--sm" href="{{ path('membership_index') }}">{{ icon('crown') }}{{ 'membership.quota.more'|trans }}</a>
+            </div>
         {% endif %}
     {% endif %}
 {% endblock %}

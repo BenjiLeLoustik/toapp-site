@@ -10,6 +10,8 @@ use App\Event\EventManager;
 use App\Event\Team\Enum\TeamRole;
 use App\Event\Team\TeamManager;
 use App\Form\Event\EventCollaboratorForm;
+use App\Membership\Enum\PlanFeature;
+use App\Membership\MembershipPlans;
 use App\Shared\Exception\AppException;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Exception\RuntimeException;
@@ -40,8 +42,9 @@ class EventTeamController extends BaseController
             'allDates' => true,
         ], ['series' => $event->getSeries() !== null]);
         $form->handleRequest($request);
+        $allowed = $this->get(MembershipPlans::class)->allows($event->getOrganizer(), PlanFeature::Team);
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        if ($allowed && $form->isSubmitted() && $form->isValid()) {
             try {
                 $this->team()->invite($event, $form->getData());
                 $this->addFlash('success', 'my_event.team.sent');
@@ -60,6 +63,7 @@ class EventTeamController extends BaseController
             'event' => $event,
             'form' => $form,
             'rows' => $this->team()->overview($event),
+            'allowed' => $allowed,
             'csrfId' => self::CSRF_ID,
         ]);
     }
@@ -69,6 +73,10 @@ class EventTeamController extends BaseController
     {
         return $this->perform($request, 'my_event.team.' . $action . '_success', function () use ($slug, $id, $action): void {
             $event = $this->event($slug);
+
+            if ($action !== 'remove' && !$this->get(MembershipPlans::class)->allows($event->getOrganizer(), PlanFeature::Team)) {
+                throw new BadRequestException('membership.feature');
+            }
 
             match ($action) {
                 'resend' => $this->team()->resend($event, $id),

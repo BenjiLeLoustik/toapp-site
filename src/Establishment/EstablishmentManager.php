@@ -15,6 +15,7 @@ use App\Entity\User;
 use App\Establishment\Enum\EstablishmentRole;
 use App\Establishment\Enum\EstablishmentStatus;
 use App\Helper\MoneyHelper;
+use App\Membership\MembershipPlans;
 use App\Notification\NotificationManager;
 use App\Repository\CityRepository;
 use App\Repository\EstablishmentAmenityRepository;
@@ -36,8 +37,6 @@ use NeoPHP\Package\Image\ImageManagerInterface;
 
 class EstablishmentManager
 {
-    public const MAX_PER_USER = 10;
-
     public const MAX_PHOTOS = 24;
 
     private const LOGO_DIRECTORY = 'uploads/establishments/logos';
@@ -64,6 +63,7 @@ class EstablishmentManager
 
     public function __construct(
         private EstablishmentRepository $establishments,
+        private MembershipPlans $plans,
         private EstablishmentTypeRepository $types,
         private EstablishmentAmenityRepository $amenities,
         private CityRepository $cities,
@@ -109,7 +109,14 @@ class EstablishmentManager
 
     public function canCreate(User $owner): bool
     {
-        return $this->establishments->countForOwner($owner) < self::MAX_PER_USER;
+        $limit = $this->limit($owner);
+
+        return $limit === null || $this->establishments->countForOwner($owner) < $limit;
+    }
+
+    public function limit(User $owner): ?int
+    {
+        return $this->plans->current($owner)->getPageLimit();
     }
 
     public function locality(mixed $id): ?Locality
@@ -161,7 +168,7 @@ class EstablishmentManager
     public function request(User $owner, array $data, UploadedFile $proof): Establishment
     {
         if (!$this->canCreate($owner)) {
-            throw new BadRequestException('establishment.limit', ['max' => self::MAX_PER_USER]);
+            throw new BadRequestException('establishment.limit', ['max' => $this->limit($owner)]);
         }
 
         $establishment = (new Establishment())
