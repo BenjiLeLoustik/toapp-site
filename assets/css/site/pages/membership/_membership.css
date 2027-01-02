@@ -1,14 +1,22 @@
 @layer components {
     .my-plan {
-        @apply mb-8 flex flex-wrap items-center gap-x-6 gap-y-5 rounded-3xl border border-border bg-surface p-6;
+        @apply mb-10 flex flex-wrap items-center gap-x-6 gap-y-5 rounded-3xl border border-primary/20 bg-primary/5 p-6;
     }
 
     .my-plan__icon,
     .plan__icon {
-        @apply flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary;
+        @apply flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary;
 
         & .lucide {
-            @apply size-6;
+            @apply size-5;
+        }
+    }
+
+    .my-plan__icon {
+        @apply size-14 bg-primary text-primary-foreground;
+
+        & .lucide {
+            @apply size-7;
         }
     }
 
@@ -22,14 +30,18 @@
     }
 
     .my-plan__name {
-        @apply font-heading text-xl font-bold text-foreground;
+        @apply font-heading text-2xl font-bold text-foreground;
     }
 
     .my-plan__usage {
-        @apply flex min-w-48 flex-col gap-1 text-sm text-muted;
+        @apply grid min-w-56 grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-2 text-sm text-muted max-sm:w-full;
 
         & dd:not(.event-quota__track) {
-            @apply font-heading text-xl font-bold text-foreground tabular-nums;
+            @apply font-heading text-lg font-bold text-foreground tabular-nums;
+        }
+
+        & .event-quota__track {
+            @apply col-span-full;
         }
 
         & small {
@@ -38,64 +50,157 @@
     }
 
     .plans {
-        @apply grid gap-5 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))];
+        @apply grid gap-x-5 sm:grid-cols-2 xl:grid-cols-[repeat(var(--plans),minmax(0,1fr))];
+    }
+
+    .plans--five {
+        @apply xl:grid-cols-6;
+
+        & > li {
+            @apply xl:col-span-2;
+        }
+
+        & > li:nth-child(4) {
+            @apply xl:col-start-2;
+        }
     }
 
     .plan {
-        @apply flex flex-col rounded-3xl border border-border bg-surface p-6;
+        @apply relative row-span-6 mb-8 grid grid-rows-subgrid gap-y-0 rounded-3xl border border-border bg-surface p-6;
+    }
+
+    .plan--current {
+        @apply border-foreground/30;
     }
 
     .plan--featured {
-        @apply border-primary bg-primary/5;
-    }
-
-    .plan__head {
-        @apply flex items-start justify-between gap-3;
+        @apply border-primary shadow-lg ring-1 shadow-primary/10 ring-primary;
     }
 
     .plan__tag {
-        @apply rounded-full bg-surface-muted px-3 py-1.5 text-xs leading-none font-semibold text-foreground;
+        @apply absolute start-6 top-0 -translate-y-1/2 rounded-full bg-foreground px-3 py-1.5 text-xs leading-none font-semibold whitespace-nowrap text-background;
+
+        .plan--featured > & {
+            @apply bg-primary text-primary-foreground;
+        }
     }
 
-    .plan__tag--featured {
-        @apply bg-primary text-primary-foreground;
+    .plan__head {
+        @apply flex items-center gap-3;
     }
 
     .plan__name {
-        @apply mt-5 font-heading text-xl font-bold text-foreground;
-    }
-
-    .plan__price {
-        @apply mt-1 text-sm text-muted;
-
-        & strong {
-            @apply font-heading text-3xl font-bold tracking-tight text-foreground tabular-nums;
-        }
+        @apply min-w-0 font-heading text-lg/tight font-bold text-foreground;
     }
 
     .plan__text {
         @apply mt-3 text-sm/relaxed text-muted;
     }
 
-    .plan-features {
-        @apply mt-5 mb-6 flex flex-col gap-3 border-t border-border pt-5 text-sm text-foreground;
+    .plan__price {
+        @apply mt-5 text-sm text-muted;
 
-        & li {
+        & strong {
+            @apply font-heading text-4xl font-bold tracking-tight text-foreground tabular-nums;
+        }
+    }
+
+    .plan__action {
+        @apply mt-5 flex flex-col gap-2;
+
+        & .btn {
+            @apply w-full;
+        }
+    }
+
+    .plan__mine {
+        @apply flex h-11 items-center justify-center gap-2 rounded-full bg-surface-muted px-5 text-sm font-semibold text-foreground;
+
+        & .lucide {
+            @apply size-5 text-primary;
+        }
+    }
+
+    .plan__missing {
+        @apply text-center text-xs text-muted;
+    }
+
+    .plan-figures {
+        @apply mt-6 flex flex-col gap-3 border-t border-border pt-5;
+    }
+
+    .plan-figure {
+        @apply flex items-center justify-between gap-3 text-sm;
+
+        & dt {
+            @apply flex min-w-0 items-center gap-2.5 text-muted;
+        }
+
+        & .lucide {
+            @apply size-4 shrink-0;
+        }
+
+        & dd {
+            @apply shrink-0 font-heading text-base font-bold text-foreground tabular-nums;
+        }
+    }
+
+    .plan-figure--none dd {
+        @apply text-muted;
+    }
+
+    .plan-features {
+        @apply mt-5 flex flex-col gap-3 border-t border-border pt-5 text-sm text-foreground not-has-[li]:border-t-0;
+
+        & > li {
             @apply flex items-start gap-2.5;
         }
 
         & .lucide {
             @apply mt-0.5 size-4 shrink-0 text-primary;
         }
+    }
 
-        & .is-missing,
-        & .is-missing .lucide {
-            @apply text-muted;
+    .plan-features__base {
+        @apply font-semibold;
+    }
+
+    .plan-comparison {
+        @apply mt-8 mb-12 flex flex-col gap-5;
+
+        & th:not(:first-child),
+        & td:not(:first-child) {
+            @apply lg:text-center;
+        }
+
+        & th {
+            @apply text-sm tracking-normal text-foreground normal-case;
+        }
+
+        & .is-current {
+            @apply lg:bg-primary/5;
         }
     }
 
-    .plan__submit {
-        @apply mt-auto w-full;
+    .plan-comparison__name {
+        @apply font-medium text-foreground max-lg:font-heading max-lg:text-base max-lg:font-bold;
+    }
+
+    .plan-comparison__yes,
+    .plan-comparison__no {
+        @apply inline-flex align-middle;
+
+        & .lucide {
+            @apply size-5;
+        }
+    }
+
+    .plan-comparison__yes {
+        @apply text-primary;
+    }
+
+    .plan-comparison__no {
+        @apply text-muted opacity-60;
     }
 
     .feature-locked {

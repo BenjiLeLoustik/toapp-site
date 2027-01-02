@@ -1,14 +1,66 @@
-{% macro features(plan, features) %}
+{% macro events(plan) %}{{ plan.eventLimit is null ? 'membership.unlimited'|trans : plan.eventLimit|compact }}{% endmacro %}
+
+{% macro pages(plan) %}{{ plan.pageLimit is null ? 'membership.unlimited'|trans : plan.pageLimit|compact }}{% endmacro %}
+
+{% macro figures(plan) %}
+    <dl class="plan-figures">
+        <div class="plan-figure">
+            <dt>{{ icon('calendar-days') }}{{ 'membership.figures.events'|trans }}</dt>
+            <dd>{{ _self.events(plan) }}</dd>
+        </div>
+        <div class="plan-figure{{ plan.pageLimit is same as(0) ? ' plan-figure--none' }}">
+            <dt>{{ icon('store') }}{{ 'membership.figures.pages'|trans }}</dt>
+            <dd>{{ _self.pages(plan) }}</dd>
+        </div>
+    </dl>
+{% endmacro %}
+
+{% macro features(plan, features, previous = null) %}
+    {% set extends = previous is not null and (previous.eventFormat is null or previous.eventFormat == plan.eventFormat) and features|filter(feature => previous.allows(feature) and not plan.allows(feature)) is empty %}
+
     <ul class="plan-features">
-        <li>{{ icon('check') }}{{ (plan.eventLimit is null ? 'membership.features.unlimited' : 'membership.features.events')|trans({count: plan.eventLimit ?? 0}) }}</li>
-        <li class="{{ plan.pageLimit is same as(0) ? 'is-missing' }}">{{ icon(plan.pageLimit is same as(0) ? 'x' : 'check') }}<span>{{ (plan.pageLimit is null ? 'membership.features.pages_unlimited' : 'membership.features.pages_count')|trans({count: plan.pageLimit ?? 0}) }}</span></li>
-        {% for feature in features %}
-            {% set included = plan.allows(feature) %}
-            <li class="{{ included ? '' : 'is-missing' }}">{{ icon(included ? 'check' : 'x') }}<span>{{ ('membership.features.' ~ feature.value)|trans }}{% if not included %}<span class="sr-only"> ({{ 'membership.features.missing'|trans }})</span>{% endif %}</span></li>
+        {% if extends %}<li class="plan-features__base">{{ icon('check') }}<span>{{ 'membership.features.everything'|trans({plan: previous.translate.name}) }}</span></li>{% endif %}
+        {% if plan.eventFormat and not (extends and previous.eventFormat == plan.eventFormat) %}<li>{{ icon('check') }}<span>{{ ('membership.features.' ~ plan.eventFormat.value)|trans }}</span></li>{% endif %}
+        {% for feature in features|filter(feature => plan.allows(feature) and not (extends and previous.allows(feature))) %}
+            <li>{{ icon('check') }}<span>{{ ('membership.features.' ~ feature.value)|trans }}</span></li>
         {% endfor %}
-        {% if plan.eventFormat %}<li>{{ icon('check') }}{{ ('membership.features.' ~ plan.eventFormat.value)|trans }}</li>{% endif %}
-        {% for line in plan.translate.advantageLines %}<li>{{ icon('check') }}{{ line }}</li>{% endfor %}
+        {% for line in plan.translate.advantageLines %}<li>{{ icon('check') }}<span>{{ line }}</span></li>{% endfor %}
     </ul>
+{% endmacro %}
+
+{% macro comparison(plans, features, current) %}
+    <section class="plan-comparison" aria-labelledby="plan-comparison-title">
+        <h2 id="plan-comparison-title" class="event-section__title">{{ 'membership.comparison.title'|trans }}</h2>
+
+        <div class="data-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col"><span class="sr-only">{{ 'membership.comparison.feature'|trans }}</span></th>
+                        {% for plan in plans %}<th scope="col"{% if current and current.id == plan.id %} class="is-current"{% endif %}>{{ plan.translate.name }}</th>{% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in ['events', 'pages']|merge(features)|merge(plans|filter(plan => plan.eventFormat) is empty ? [] : ['format']) %}
+                        {% set key = row.value ?? row %}
+                        <tr>
+                            <td class="plan-comparison__name">{{ (key in ['events', 'pages', 'format'] ? 'membership.figures.' ~ key : 'membership.features.' ~ key)|trans }}</td>
+                            {% for plan in plans %}
+                                <td data-label="{{ plan.translate.name }}"{% if current and current.id == plan.id %} class="is-current"{% endif %}>
+                                    {%- if key == 'events' %}<strong>{{ _self.events(plan) }}</strong>
+                                    {%- elseif key == 'pages' and plan.pageLimit is not same as(0) %}<strong>{{ _self.pages(plan) }}</strong>
+                                    {%- elseif key == 'format' and plan.eventFormat %}<strong>{{ ('boost_format.' ~ plan.eventFormat.value)|trans({}, 'enum') }}</strong>
+                                    {%- elseif key not in ['pages', 'format'] and plan.allows(row) %}<span class="plan-comparison__yes">{{ icon('check') }}<span class="sr-only">{{ 'membership.comparison.included'|trans }}</span></span>
+                                    {%- else %}<span class="plan-comparison__no">{{ icon('minus') }}<span class="sr-only">{{ 'membership.features.missing'|trans }}</span></span>
+                                    {%- endif -%}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
 {% endmacro %}
 
 {% macro quota(quota) %}

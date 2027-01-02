@@ -3187,6 +3187,26 @@ help:
         action: Nous contacter
 
 membership:
+    unlimited: Illimité
+    active: Formule active
+    top_up: Ajouter des Tikos
+    missing: "Il vous manque {amount}"
+    figures:
+        events: Évènements par mois
+        pages: Pages professionnelles
+        format: Mise en avant incluse
+    comparison:
+        title: Comparer les formules
+        feature: Avantage
+        included: inclus
+    rules:
+        title: Bon à savoir
+        renewal_title: Renouvellement chaque mois
+        renewal: Le prix est retiré de votre portefeuille Tikos. Vous pouvez arrêter à tout moment.
+        change_title: Changement libre
+        change: Le temps non utilisé de votre formule vous est rendu en Tikos.
+        balance_title: Solde trop bas
+        balance: Vous passez à la formule gratuite. Vos évènements publiés restent en ligne.
     locked:
         title: Non inclus dans votre formule
         text: "« {feature} » est disponible avec une autre formule."
@@ -3205,11 +3225,7 @@ membership:
         offered: "Offerte jusqu’au {date}."
         endless: Offerte, sans date de fin.
     features:
-        events: "{count, plural, =0 {Aucun évènement} one {# évènement} other {# évènements}} par mois"
-        unlimited: Évènements illimités
         pages: Pages professionnelles
-        pages_count: "{count, plural, =0 {Aucune page professionnelle} one {# page professionnelle} other {# pages professionnelles}}"
-        pages_unlimited: Pages professionnelles illimitées
         statistics: Statistiques de vos pages
         dates: Évènements sur plusieurs dates
         promo_codes: Codes promo
@@ -3217,6 +3233,7 @@ membership:
         team: Gestion en équipe
         boosts: Achat de mises en avant
         missing: non inclus
+        everything: "Tout ce que comprend {plan}"
         top: Tous vos évènements « À la une »
         large: Tous vos évènements en grand format
     quota:

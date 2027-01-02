@@ -4,6 +4,7 @@
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
 {% import 'site/components/macros/_membership.html.twig' as membership_ui %}
+{% import 'site/components/macros/_rules.html.twig' as rules_ui %}
 
 {% block page_class %}site-page page-membership{% endblock %}
 
@@ -60,7 +61,7 @@
 
                 {% if membership and membership.paid %}
                     {% if membership.renewing %}
-                        <button type="button" class="btn btn--secondary" data-modal-open="membership-stop" aria-haspopup="dialog">{{ 'membership.stop.submit'|trans }}</button>
+                        <button type="button" class="btn btn--ghost" data-modal-open="membership-stop" aria-haspopup="dialog">{{ 'membership.stop.submit'|trans }}</button>
                     {% else %}
                         <form method="post" action="{{ path('membership_resume') }}">
                             <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
@@ -71,37 +72,48 @@
             </section>
         {% endif %}
 
-        <ul class="plans">
+        <ul class="plans{{ plans|length == 5 ? ' plans--five' }}" style="--plans: {{ plans|length > 4 ? 3 : max(1, plans|length) }}">
             {% for plan in plans %}
                 {% set name = plan.translate.name %}
                 {% set mine = current and current.id == plan.id %}
+                {% set look = plan.featured ? 'btn--primary' : 'btn--secondary' %}
 
                 <li class="plan{{ plan.featured ? ' plan--featured' }}{{ mine ? ' plan--current' }}">
+                    {% if mine or plan.featured %}<span class="plan__tag">{{ (mine ? 'membership.current' : 'membership.featured')|trans }}</span>{% endif %}
+
                     <div class="plan__head">
                         <span class="plan__icon" aria-hidden="true">{{ icon(plan.icon) }}</span>
-                        {% if mine %}<span class="plan__tag">{{ 'membership.current'|trans }}</span>{% elseif plan.featured %}<span class="plan__tag plan__tag--featured">{{ 'membership.featured'|trans }}</span>{% endif %}
+                        <h2 class="plan__name">{{ name }}</h2>
                     </div>
-                    <h2 class="plan__name">{{ name }}</h2>
-                    <p class="plan__price">{% if plan.price > 0 %}<strong><bdi>{{ plan.price|tiko(trim: true) }}</bdi></strong> {{ 'membership.monthly'|trans }}{% else %}<strong>{{ 'membership.free'|trans }}</strong>{% endif %}</p>
-                    {% if plan.translate.description %}<p class="plan__text">{{ plan.translate.description }}</p>{% endif %}
-                    {{ membership_ui.features(plan, features) }}
 
-                    {% if not plan.standard and (not mine or not membership.paid) %}
-                        {% if not current %}
-                            <a class="btn {{ plan.featured ? 'btn--primary' : 'btn--secondary' }} plan__submit" href="{{ path('security_login') }}">{{ 'membership.choose'|trans }}<span class="sr-only"> {{ name }}</span></a>
+                    <p class="plan__text">{{ plan.translate.description }}</p>
+
+                    <p class="plan__price">{% if plan.price > 0 %}<strong><bdi>{{ plan.price|tiko(trim: true) }}</bdi></strong> {{ 'membership.monthly'|trans }}{% else %}<strong>{{ 'membership.free'|trans }}</strong>{% endif %}</p>
+
+                    <div class="plan__action">
+                        {% if mine and (plan.standard or membership.paid) %}
+                            <span class="plan__mine">{{ icon('circle-check') }}{{ 'membership.active'|trans }}</span>
+                        {% elseif not current %}
+                            <a class="btn {{ look }}" href="{{ path(plan.standard ? 'security_register' : 'security_login') }}">{{ (plan.standard ? 'layout.nav.register' : 'membership.choose')|trans }}<span class="sr-only"> {{ name }}</span></a>
                         {% elseif mine %}
-                            <button type="button" class="btn btn--secondary plan__submit" disabled>{{ 'membership.current'|trans }}</button>
-                        {% elseif funds >= plan.price %}
-                            <button type="button" class="btn {{ plan.featured ? 'btn--primary' : 'btn--secondary' }} plan__submit" data-modal-open="plan-{{ plan.id }}" aria-haspopup="dialog">{{ 'membership.choose'|trans }}<span class="sr-only"> {{ name }}</span></button>
-                        {% else %}
-                            <a class="btn btn--secondary plan__submit" href="{{ path('wallet_index') }}">{{ 'my_event.boost.missing'|trans }}</a>
+                            <span class="plan__mine">{{ icon('circle-check') }}{{ 'membership.active'|trans }}</span>
+                        {% elseif not plan.standard and funds >= plan.price %}
+                            <button type="button" class="btn {{ look }}" data-modal-open="plan-{{ plan.id }}" aria-haspopup="dialog">{{ 'membership.choose'|trans }}<span class="sr-only"> {{ name }}</span></button>
+                        {% elseif not plan.standard %}
+                            <a class="btn {{ look }}" href="{{ path('wallet_index') }}">{{ icon('plus') }}{{ 'membership.top_up'|trans }}</a>
+                            <p class="plan__missing">{{ 'membership.missing'|trans({amount: (plan.price - funds)|tiko(trim: true)}) }}</p>
                         {% endif %}
-                    {% elseif mine %}
-                        <button type="button" class="btn btn--secondary plan__submit" disabled>{{ 'membership.current'|trans }}</button>
-                    {% endif %}
+                    </div>
+
+                    {{ membership_ui.figures(plan) }}
+                    {{ membership_ui.features(plan, features, loop.first ? null : plans[loop.index0 - 1]) }}
                 </li>
             {% endfor %}
         </ul>
+
+        {% if plans|length > 1 %}{{ membership_ui.comparison(plans, features, current) }}{% endif %}
+
+        {{ rules_ui.section('membership-rules-title', 'membership.rules.title'|trans, {renewal: 'repeat', change: 'undo-2', balance: 'wallet'}|map((name, key) => {icon: name, title: ('membership.rules.' ~ key ~ '_title')|trans, text: ('membership.rules.' ~ key)|trans})) }}
 
         {% if current %}
             {% for plan in plans|filter(plan => not plan.standard and plan.id != current.id and funds >= plan.price) %}
