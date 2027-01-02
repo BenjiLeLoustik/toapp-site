@@ -476,3 +476,15 @@ store:
 
 expense:
     not_found: Cette dépense n’existe pas.
+
+alert:
+    not_found: Cette alerte n’existe pas.
+    limit: "Vous pouvez créer {max} alertes au maximum."
+    dates: La date de fin doit être après la date de début.
+
+help:
+    not_found: Cet article d’aide est introuvable.
+    category_not_found: Cette catégorie d’aide est introuvable.
+    category_in_use: Des articles utilisent cette catégorie. Déplacez-les ou désactivez la catégorie.
+    comment_not_found: Ce commentaire est introuvable.
+    already_started: Le centre d’aide contient déjà des catégories.

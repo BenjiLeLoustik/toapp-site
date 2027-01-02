@@ -39,6 +39,7 @@ class NotificationInbox
         'task_assigned' => Icon::ListTodo,
         'task_comment' => Icon::MessageSquareText,
         'followed_event' => Icon::CalendarPlus,
+        'event_alert' => Icon::BellRing,
         'waitlist_available' => Icon::BellRing,
         'memory_post' => Icon::Images,
         'memory_comment' => Icon::MessageCircle,

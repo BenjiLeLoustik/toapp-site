@@ -12,6 +12,8 @@ use App\Repository\ArticleRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\ContactDetailRepository;
 use App\Repository\ContactSubjectRepository;
+use App\Repository\HelpArticleRepository;
+use App\Repository\HelpCategoryRepository;
 use App\Repository\ShopSettingsRepository;
 use App\Repository\WebsitePageRepository;
 use App\Website\WebsiteContext;
@@ -26,6 +28,8 @@ class TranslationProgress
         private ArticleRepository $articles,
         private ArticleCategoryRepository $articleCategories,
         private CategoryRepository $categories,
+        private HelpArticleRepository $helpArticles,
+        private HelpCategoryRepository $helpCategories,
         private WebsitePageRepository $pages,
         private ContactSubjectRepository $subjects,
         private ContactDetailRepository $details,
@@ -90,6 +94,8 @@ class TranslationProgress
             'article' => $this->articles->findAllForAdmin(),
             'category' => $this->categories->findAllForAdmin(),
             'blog_category' => $this->articleCategories->findAllForAdmin(),
+            'help_article' => $this->helpArticles->findAllForAdmin(),
+            'help_category' => $this->helpCategories->findAllForAdmin(),
             'page' => $this->pages->findAllForAdmin(),
             'subject' => $this->subjects->findAllForAdmin(),
             'detail' => $this->details->findAllForAdmin(),

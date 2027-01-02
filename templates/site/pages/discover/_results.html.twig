@@ -1,0 +1,4 @@
+{% import 'site/components/macros/_discover.html.twig' as discover %}
+{% for item in result.items %}
+    {{ discover.tile(item) }}
+{% endfor %}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Article;
 
 use App\Access\Enum\AdminPermission;
+use App\Audience\VisitorFilter;
 use App\Entity\Article;
 use App\Repository\ArticleRepository;
 use NeoPHP\Component\Http\Request\Request;
@@ -15,12 +16,12 @@ class ArticleViews
 {
     private const SESSION_KEY = 'article_views';
     private const SESSION_LIMIT = 200;
-    private const BOT_PATTERN = '/bot|crawl|spider|slurp|preview|fetch|monitor|curl|wget|python|httpclient|headless|lighthouse/i';
 
     public function __construct(
         private ArticleRepository $articles,
         private SessionManagerInterface $session,
         private SecurityManagerInterface $security,
+        private VisitorFilter $visitors,
     ) {
     }
 
@@ -44,16 +45,6 @@ class ArticleViews
 
     private function isIgnored(Request $request): bool
     {
-        $agent = (string) $request->headers->get('User-Agent', '');
-
-        if ($agent === '' || preg_match(self::BOT_PATTERN, $agent) === 1) {
-            return true;
-        }
-
-        if (strtolower((string) $request->headers->get('Purpose', $request->headers->get('Sec-Purpose', ''))) === 'prefetch') {
-            return true;
-        }
-
-        return $this->security->isGranted(AdminPermission::Articles->value);
+        return !$this->visitors->isHuman($request) || $this->security->isGranted(AdminPermission::Articles->value);
     }
 }

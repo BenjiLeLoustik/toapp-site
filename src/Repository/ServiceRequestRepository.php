@@ -10,12 +10,15 @@ use App\Entity\ServiceRequest;
 use App\Entity\User;
 use App\Helper\StringHelper;
 use App\Provider\Request\Enum\ServiceRequestStatus;
+use App\Repository\Trait\DailyCountTrait;
 use DateTimeImmutable;
 use NeoPHP\Package\Orm\Contract\AbstractRepository;
 use NeoPHP\Package\Orm\Query\QueryBuilder;
 
 class ServiceRequestRepository extends AbstractRepository
 {
+    use DailyCountTrait;
+
     protected string $entityClass = ServiceRequest::class;
 
     public function findOneByReference(string $reference): ?ServiceRequest
@@ -26,6 +29,16 @@ class ServiceRequestRepository extends AbstractRepository
     public function referenceExists(string $reference): bool
     {
         return $this->count(['reference' => $reference]) > 0;
+    }
+
+    public function countByDayForProvider(Provider $provider, DateTimeImmutable $since): array
+    {
+        return $this->countByDay(
+            $this->createQueryBuilder('r')->where('r.provider = :provider')->setParameter('provider', $provider),
+            'r.createdAt',
+            'r.id',
+            $since,
+        );
     }
 
     public function findByEvent(Event $event): array

@@ -16,8 +16,6 @@ use DateTimeImmutable;
 
 class SiteStatistics
 {
-    private const DAY_FORMAT = 'Y-m-d';
-
     private const RANKING_LIMIT = 5;
 
     private array $figures = [];
@@ -28,6 +26,7 @@ class SiteStatistics
         private EventReservationRepository $reservations,
         private ArticleRepository $articles,
         private NewsletterSubscriberRepository $subscribers,
+        private TrendBuilder $trends,
     ) {
     }
 
@@ -72,41 +71,11 @@ class SiteStatistics
             default => throw new InvalidArgumentException(sprintf('Unknown figure "%s".', $name)),
         };
 
-        return ['trend' => $this->trend($period, $days), 'total' => $total];
+        return ['trend' => $this->trends->build($period, $days), 'total' => $total];
     }
 
     private function start(StatisticsPeriod $period): DateTimeImmutable
     {
         return $period->start(new DateTimeImmutable('today'));
-    }
-
-    private function trend(StatisticsPeriod $period, array $days): Trend
-    {
-        $today = new DateTimeImmutable('today');
-        $start = $period->start($today);
-        $points = [];
-
-        for ($date = $start; $date <= $today; $date = $next) {
-            $next = $date->modify($period->step());
-            $points[] = ['date' => $date, 'value' => $this->sum($days, $date, $next->modify('-1 day'))];
-        }
-
-        return new Trend(
-            $this->sum($days, $start, $today),
-            $this->sum($days, $period->previous($start), $period->previous($today)),
-            $points,
-        );
-    }
-
-    private function sum(array $days, DateTimeImmutable $from, DateTimeImmutable $to): int
-    {
-        $first = $from->format(self::DAY_FORMAT);
-        $last = $to->format(self::DAY_FORMAT);
-
-        return array_sum(array_filter(
-            $days,
-            static fn (string $day): bool => $day >= $first && $day <= $last,
-            ARRAY_FILTER_USE_KEY,
-        ));
     }
 }

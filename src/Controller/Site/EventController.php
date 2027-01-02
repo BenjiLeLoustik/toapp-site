@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller\Site;
 
+use App\Audience\AudienceRecorder;
+use App\Audience\Enum\AudienceSubject;
 use App\Controller\BaseController;
 use App\Event\EventAvailability;
 use App\Event\EventDraftManager;
@@ -16,6 +18,7 @@ use App\Event\Team\EventTeam;
 use App\Event\Waitlist\WaitlistManager;
 use App\Form\Event\EventReportForm;
 use App\Memory\MemoryAccess;
+use App\Question\PublicQuestionManager;
 use App\Repository\EventRepository;
 use App\Shared\Exception\NotFoundException;
 use App\Shared\Translation\ExceptionTranslator;
@@ -94,7 +97,7 @@ class EventController extends BaseController
     }
 
     #[Route('/events/{slug}', name: 'show', methods: ['GET'], requirements: ['slug' => self::SLUG_PATTERN])]
-    public function show(string $slug): Response
+    public function show(Request $request, string $slug): Response
     {
         $event = $this->get(EventRepository::class)->findOneBySlug($slug);
 
@@ -109,6 +112,10 @@ class EventController extends BaseController
 
         $remaining = $availability->remaining($event);
 
+        if ($event->isListed() && !$event->isOrganizedBy($user)) {
+            $this->get(AudienceRecorder::class)->view(AudienceSubject::Event, (int) $event->getId(), $request);
+        }
+
         return $this->renderPage('event/show.html.twig', [
             'event' => $event,
             'remaining' => $remaining,
@@ -119,6 +126,7 @@ class EventController extends BaseController
             'addressVisible' => $invitations->canSeeAddress($event, $user),
             'waitlist' => $invited ? $this->get(WaitlistManager::class)->status($event, $user) : null,
             'dates' => $this->get(EventSeriesManager::class)->otherDates($event),
+            'questions' => $this->get(PublicQuestionManager::class)->list($event),
             'reasons' => ReportReason::cases(),
             'memories' => $this->get(MemoryAccess::class)->canOpen($event, $user),
             'reportForm' => $user !== null && $event->getOrganizer()?->getId() === $user->getId()

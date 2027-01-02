@@ -66,4 +66,32 @@
             @apply text-muted;
         }
     }
+
+    .help-votes {
+        @apply inline-flex items-center gap-2 text-sm whitespace-nowrap;
+    }
+
+    .help-votes--none {
+        @apply text-muted;
+    }
+
+    .help-votes__item {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold tabular-nums;
+
+        & .lucide {
+            @apply size-4;
+        }
+
+        &.is-empty {
+            @apply bg-surface-muted text-muted;
+        }
+    }
+
+    .help-votes__item--helpful:not(.is-empty) {
+        @apply bg-primary/10 text-primary;
+    }
+
+    .help-votes__item--unhelpful:not(.is-empty) {
+        @apply bg-danger/10 text-danger;
+    }
 }

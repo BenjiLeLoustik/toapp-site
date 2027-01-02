@@ -12,6 +12,7 @@ use App\Event\EventCanceller;
 use App\Event\EventDuplicator;
 use App\Event\EventEditor;
 use App\Event\EventManager;
+use App\Question\PublicQuestionManager;
 use App\Repository\EventRepository;
 use App\Service\FormatContext;
 use App\Shared\Exception\BadRequestException;
@@ -36,6 +37,7 @@ class EventSeriesManager
         private EventEditor $editor,
         private EventRecurrence $recurrence,
         private FormatContext $format,
+        private PublicQuestionManager $questions,
     ) {
     }
 
@@ -110,6 +112,7 @@ class EventSeriesManager
             $series = $event->getSeries() ?? new EventSeries();
             $this->entityManager->persist($series->setFrequency($frequency));
             $this->repository->save($event->setSeries($series), true);
+            $this->questions->shareWithSeries($event);
             $status = $event->isPublished() ? EventStatus::Published : EventStatus::Draft;
 
             foreach ($dates as [$startsAt, $endsAt]) {

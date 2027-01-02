@@ -1,0 +1,49 @@
+@layer components {
+    .alert-list {
+        @apply flex flex-col gap-4;
+    }
+
+    .alert-card {
+        @apply flex flex-col gap-4 p-5 sm:p-6;
+    }
+
+    .alert-card__head {
+        @apply flex flex-wrap items-center gap-4;
+    }
+
+    .alert-card__identity {
+        @apply flex min-w-0 flex-1 basis-40 flex-col;
+    }
+
+    .alert-card__name {
+        @apply font-heading text-lg/snug font-semibold wrap-anywhere text-foreground;
+    }
+
+    .alert-card__state {
+        @apply text-sm text-muted;
+    }
+
+    .alert-card__rules {
+        @apply flex flex-wrap gap-2;
+
+        & li {
+            @apply inline-flex items-center gap-2 rounded-full bg-surface-muted px-3 py-1.5 text-sm text-foreground;
+        }
+
+        & .lucide {
+            @apply size-4 shrink-0 text-primary;
+        }
+
+        .alert-card--off & {
+            @apply opacity-60;
+        }
+    }
+
+    .alert-card__actions {
+        @apply flex flex-wrap items-center gap-2 border-t border-border pt-4;
+    }
+
+    .alert-card__delete {
+        @apply ms-auto;
+    }
+}

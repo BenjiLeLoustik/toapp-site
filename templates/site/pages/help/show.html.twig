@@ -1,0 +1,81 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_help.html.twig' as help %}
+
+{% block page_class %}site-page page-help{% endblock %}
+
+{% set category = article.category.translate %}
+
+{% block page_title %}{{ translation.title }}{% endblock %}
+
+{% block description %}{{ translation.excerpt }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    {% if not article.visible %}<meta name="robots" content="noindex, nofollow">{% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="site-container help">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'help.title'|trans, url: path('help_index')},
+            article.category.enabled and article.visible ? {label: category.name, url: path('help_category', {slug: category.slug})} : {label: category.name},
+            {label: translation.title},
+        ]) }}
+
+        {% if not article.visible %}
+            <div class="alert article-draft" role="status">
+                {{ icon('eye-off') }}
+                <p>{{ 'help.hidden'|trans }} <a href="{{ path('admin_help_article_edit', {id: article.id}) }}">{{ 'blog.show.edit'|trans }}</a></p>
+            </div>
+        {% endif %}
+
+        <div class="help-layout">
+            <aside class="help-side">
+                {{ help.search('', true) }}
+                {% if related is not empty %}
+                    <nav class="help-nav" aria-label="{{ category.name }}">
+                        <p class="help-nav__title">{{ category.name }}</p>
+                        {% for item in related %}
+                            <a href="{{ path('help_show', {slug: item.translate.slug}) }}"{% if item.id == article.id %} aria-current="page"{% endif %}>{{ icon(item.icon) }}<span>{{ item.translate.title }}</span></a>
+                        {% endfor %}
+                    </nav>
+                {% endif %}
+            </aside>
+
+            <div class="help-main">
+                <article class="help-sheet" lang="{{ translation.locale|replace({'_': '-'}) }}">
+                    <h1 class="help-intro__title">{{ translation.title }}</h1>
+                    {% if translation.excerpt %}<p class="help-sheet__lead">{{ translation.excerpt }}</p>{% endif %}
+                    <div class="article-content help-content">{{ translation.content|article }}</div>
+                </article>
+
+                {% if article.visible %}
+                    <section id="help-feedback" class="help-feedback" aria-labelledby="help-feedback-title">
+                        <div class="help-feedback__head">
+                            <h2 id="help-feedback-title"{% if vote %} role="status"{% endif %}>{{ (vote ? (vote.comment ? 'help.feedback.received' : 'help.feedback.thanks') : 'help.feedback.question')|trans }}</h2>
+                            <form class="help-feedback__answers" method="post" action="{{ path('help_feedback', {slug: translation.slug}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                                <button type="submit" class="btn btn--secondary" name="helpful" value="1" aria-pressed="{{ vote and vote.helpful ? 'true' : 'false' }}">{{ icon('thumbs-up') }}{{ 'help.feedback.yes'|trans }}</button>
+                                <button type="submit" class="btn btn--secondary" name="helpful" value="0" aria-pressed="{{ vote and not vote.helpful ? 'true' : 'false' }}">{{ icon('thumbs-down') }}{{ 'help.feedback.no'|trans }}</button>
+                            </form>
+                        </div>
+
+                        {% if vote and not vote.comment %}
+                            <form class="help-feedback__form" method="post" action="{{ path('help_feedback', {slug: translation.slug}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                                <label class="field__label" for="help-comment">{{ (vote.helpful ? 'help.feedback.more' : 'help.feedback.missing')|trans }}</label>
+                                <textarea id="help-comment" class="input input--textarea" name="comment" rows="3" maxlength="{{ commentLength }}" required></textarea>
+                                <button type="submit" class="btn btn--primary">{{ 'help.feedback.send'|trans }}</button>
+                            </form>
+                        {% endif %}
+                    </section>
+                {% endif %}
+
+                {{ help.contact() }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

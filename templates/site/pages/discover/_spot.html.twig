@@ -1,0 +1,19 @@
+<div class="discover-spot">
+    {% if total > 1 %}<p class="discover-spot__title">{{ 'event.search.count'|trans({count: total}) }}</p>{% endif %}
+    <ul class="discover-spot__list">
+        {% for item in items %}
+            {% set event = item.event %}
+            <li>
+                <a class="discover-spot__item" href="{{ path('event_show', {slug: event.slug}) }}">
+                    <span class="discover-spot__image" aria-hidden="true">{% if event.coverPath %}<img src="{{ image(event.coverPath, 'thumbnail') }}" alt="">{% else %}{{ icon(event.category.icon ?: 'calendar') }}{% endif %}</span>
+                    <span class="discover-spot__body">
+                        <strong>{{ event.title }}</strong>
+                        <span>{{ event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</span>
+                        <span>{{ event.cityName }} · {{ event.minPrice|event_price(event) }}</span>
+                    </span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+    {% if total > items|length %}<p class="discover-spot__more">{{ 'discover.spot_more'|trans({count: total - items|length}) }}</p>{% endif %}
+</div>

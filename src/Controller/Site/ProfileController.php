@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller\Site;
 
+use App\Audience\AudienceRecorder;
+use App\Audience\Enum\AudienceSubject;
 use App\Controller\AjaxController;
 use App\Controller\BaseController;
 use App\Form\Profile\UserReportForm;
 use App\Profile\FollowManager;
 use App\Profile\ProfileManager;
+use App\Profile\ProfilePlaces;
 use App\Profile\Report\Enum\UserReportReason;
 use App\Profile\Report\UserReportManager;
 use App\Provider\ProviderManager;
@@ -30,19 +33,25 @@ class ProfileController extends BaseController
     private const CSRF_ID = 'profile_vote';
 
     #[Route('/{publicId}', name: 'show', methods: ['GET'], requirements: ['publicId' => self::PUBLIC_ID_PATTERN])]
-    public function show(string $publicId): Response
+    public function show(Request $request, string $publicId): Response
     {
         $profiles = $this->profiles();
         $user = $profiles->find($publicId);
 
         $provider = $user->isProvider() ? $this->get(ProviderManager::class)->forOwner($user) : null;
+        $provider = $provider !== null && ($provider->isApproved() || $provider->isOwnedBy($this->getUser())) ? $provider : null;
 
         $overview = $profiles->overview($user, $this->getUser());
         $follows = $this->get(FollowManager::class);
 
+        if ($this->getUser()?->getId() !== $user->getId()) {
+            $this->get(AudienceRecorder::class)->view(AudienceSubject::Profile, (int) $user->getId(), $request);
+        }
+
         return $this->renderPage('profile/show.html.twig', [
             ...$overview,
-            'provider' => $provider !== null && ($provider->isApproved() || $provider->isOwnedBy($this->getUser())) ? $provider : null,
+            'provider' => $provider,
+            'places' => $this->get(ProfilePlaces::class)->list($user, $provider),
             'followers' => $follows->countFollowers($user),
             'csrfId' => self::CSRF_ID,
             'reasons' => UserReportReason::cases(),

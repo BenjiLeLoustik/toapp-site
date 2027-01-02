@@ -1,0 +1,305 @@
+@layer components {
+    .discover {
+        @apply mx-auto grid w-full max-w-[110rem] items-start gap-x-8 gap-y-6 px-6 pt-8 pb-16 md:px-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)];
+    }
+
+    .discover__head {
+        @apply flex min-w-0 flex-col gap-5 lg:col-span-2;
+    }
+
+    .discover__title {
+        @apply font-heading text-3xl font-bold tracking-tight text-foreground md:text-4xl;
+    }
+
+    .discover-filters {
+        @apply grid gap-4 rounded-3xl border border-border bg-surface p-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none;
+    }
+
+    .discover__bar {
+        @apply flex flex-wrap items-center gap-3;
+    }
+
+    .discover__count {
+        @apply text-sm font-semibold text-foreground;
+    }
+
+    .discover__area {
+        @apply inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+
+        &[hidden] {
+            @apply hidden;
+        }
+
+        & .lucide {
+            @apply size-3.5;
+        }
+    }
+
+    .discover__alert {
+        @apply ms-auto;
+    }
+
+    .discover__main {
+        @apply flex min-w-0 flex-col gap-6;
+    }
+
+    .discover__grid {
+        @apply grid grid-flow-dense grid-cols-2 gap-4 transition-opacity sm:grid-cols-4;
+
+        .discover.is-loading & {
+            @apply opacity-50;
+        }
+    }
+
+    .discover__empty {
+        @apply flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border p-10 text-center text-sm text-muted;
+
+        &[hidden] {
+            @apply hidden;
+        }
+
+        & .lucide {
+            @apply size-8;
+        }
+    }
+
+    .discover__more {
+        @apply self-center;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .discover__map {
+        @apply relative isolate h-[calc(100dvh-var(--site-header-height)-3rem)] overflow-hidden rounded-3xl border border-border bg-surface-muted lg:sticky lg:top-[calc(var(--site-header-height)+1.5rem)];
+
+        .discover:not(.is-map) & {
+            @apply max-lg:hidden;
+        }
+    }
+
+    .discover.is-map .discover__main {
+        @apply max-lg:hidden;
+    }
+
+    .discover__toggle {
+        @apply fixed start-1/2 bottom-6 z-30 -translate-x-1/2 shadow-xl lg:hidden rtl:translate-x-1/2;
+
+        & > span {
+            @apply inline-flex items-center gap-2;
+        }
+
+        &[aria-pressed='false'] .discover__toggle-list,
+        &[aria-pressed='true'] .discover__toggle-map {
+            @apply hidden;
+        }
+    }
+
+    .discover-tile {
+        @apply relative min-w-0 overflow-hidden rounded-3xl border border-border bg-surface text-foreground transition-colors hover:border-primary;
+
+        & img {
+            @apply size-full object-cover transition-transform duration-500 motion-reduce:transition-none;
+        }
+
+        &:hover img {
+            @apply scale-105;
+        }
+    }
+
+    .discover-tile--sponsored {
+        @apply col-span-full grid border-primary/30 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)];
+
+        & .discover-tile__media {
+            @apply max-sm:aspect-video sm:min-h-64;
+        }
+
+        & .discover-tile__body {
+            @apply justify-center p-5 sm:p-6;
+        }
+
+        & .discover-tile__title {
+            @apply text-xl/snug;
+        }
+    }
+
+    .discover-tile--near {
+        @apply col-span-2 flex flex-col;
+
+        & .discover-tile__media {
+            @apply aspect-16/10;
+        }
+    }
+
+    .discover-tile--other {
+        @apply block aspect-square no-underline hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    }
+
+    .discover-tile__media {
+        @apply relative isolate shrink-0 overflow-hidden bg-surface-muted;
+
+        & > img {
+            @apply absolute inset-0 -z-10;
+        }
+    }
+
+    .discover-tile__placeholder {
+        @apply absolute inset-0 -z-10 flex flex-col items-center justify-center gap-2 bg-primary/10 p-3 text-center text-primary;
+
+        & .lucide {
+            @apply size-8;
+        }
+
+        & span {
+            @apply line-clamp-2 text-xs font-semibold text-foreground;
+        }
+
+        .discover-tile--other & {
+            @apply z-0;
+        }
+    }
+
+    .discover-tile__caption {
+        @apply absolute inset-x-0 bottom-0 line-clamp-2 bg-linear-to-t from-black/75 to-transparent px-3 pt-8 pb-3 text-xs font-semibold text-white opacity-0 transition-opacity;
+
+        .discover-tile:hover &,
+        .discover-tile:focus-visible & {
+            @apply opacity-100;
+        }
+    }
+
+    .discover-tile__badge {
+        @apply absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1.5 text-xs leading-none font-semibold backdrop-blur;
+
+        & .lucide {
+            @apply size-3.5 text-primary;
+        }
+    }
+
+    .discover-tile__body {
+        @apply flex min-w-0 flex-1 flex-col gap-2 p-4;
+    }
+
+    .discover-tile__category {
+        @apply flex items-center gap-1.5 text-xs font-semibold text-primary;
+
+        & .lucide {
+            @apply size-3.5;
+        }
+    }
+
+    .discover-tile__title {
+        @apply line-clamp-2 font-heading text-base/snug font-semibold;
+
+        & a {
+            @apply text-inherit no-underline after:absolute after:inset-0 after:content-[''] hover:text-primary hover:no-underline;
+        }
+    }
+
+    .discover-tile__text {
+        @apply line-clamp-3 text-sm/relaxed text-muted;
+    }
+
+    .discover-tile__facts {
+        @apply flex flex-col gap-1 text-sm text-muted;
+
+        & li {
+            @apply flex min-w-0 items-center gap-2;
+        }
+
+        & .lucide {
+            @apply size-4 shrink-0;
+        }
+    }
+
+    .discover-tile__price {
+        @apply mt-auto pt-1 font-heading font-bold;
+    }
+
+    .discover-pin {
+        @apply border-0 bg-transparent;
+
+        &:hover,
+        &.is-active {
+            @apply z-[1000]!;
+        }
+    }
+
+    .discover-pin__wrapper {
+        @apply relative block size-full transition-transform motion-reduce:transition-none;
+
+        .discover-pin:hover &,
+        .discover-pin.is-active & {
+            @apply scale-120;
+        }
+    }
+
+    .discover-pin__image {
+        @apply flex size-full items-center justify-center overflow-hidden rounded-full border-3 border-surface bg-primary text-primary-foreground shadow-lg;
+
+        & img {
+            @apply size-full object-cover;
+        }
+
+        & .lucide {
+            @apply size-5;
+        }
+
+        .discover-pin.is-active & {
+            @apply border-primary;
+        }
+    }
+
+    .discover-pin__count {
+        @apply absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-surface bg-primary px-1 text-[0.6875rem] font-bold text-primary-foreground tabular-nums;
+    }
+
+    .discover-popup {
+        & .leaflet-popup-content-wrapper,
+        & .leaflet-popup-tip {
+            @apply bg-surface text-foreground;
+        }
+
+        & .leaflet-popup-content-wrapper {
+            @apply rounded-2xl p-0;
+        }
+
+        & .leaflet-popup-content {
+            @apply m-0;
+        }
+
+        & .leaflet-popup-close-button {
+            @apply z-10;
+        }
+    }
+
+    .discover-spot {
+        @apply p-2 font-sans text-sm;
+    }
+
+    .discover-spot__title,
+    .discover-spot__more {
+        @apply m-0! px-2 py-1.5 text-xs font-semibold text-muted;
+    }
+
+    .discover-spot__item {
+        @apply flex items-center gap-3 rounded-xl p-2 text-foreground! no-underline transition-colors hover:bg-surface-muted hover:no-underline;
+    }
+
+    .discover-spot__image {
+        @apply flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/10 text-primary;
+
+        & img {
+            @apply size-full object-cover;
+        }
+    }
+
+    .discover-spot__body {
+        @apply flex min-w-0 flex-col text-xs text-muted;
+
+        & strong {
+            @apply line-clamp-2 text-sm/snug font-semibold text-foreground;
+        }
+    }
+}

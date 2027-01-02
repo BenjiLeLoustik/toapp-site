@@ -1,0 +1,43 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_flash.html.twig' as flash %}
+{% import 'site/components/macros/_questions.html.twig' as questions_ui %}
+
+{% block page_class %}site-page page-my-event-questions{% endblock %}
+
+{% block page_title %}{{ 'question.title'|trans }} · {{ event.title }}{% endblock %}
+
+{% block content %}
+    {% set view = form.view %}
+
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'my_event.index.title'|trans, url: path('my_event_index')},
+            {label: event.title, url: path('event_attendance_show', {slug: event.slug})},
+            {label: 'question.title'|trans},
+        ]) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ 'question.title'|trans }}</h1>
+                <p class="site-page__lead">{{ event.title }}</p>
+            </div>
+            <a class="btn btn--secondary" href="{{ path('event_show', {slug: event.slug}) }}">{{ icon('eye') }}{{ 'my_event.manage.view'|trans }}</a>
+        </header>
+
+        {{ flash.messages(app.flashes('success'), app.flashes('danger')) }}
+
+        {% if event.series %}<div class="alert alert--info">{{ icon('repeat') }}<p>{{ 'question.series'|trans }}</p></div>{% endif %}
+
+        {{ form_start(view, {attr: {class: 'settings-form', novalidate: true, 'data-component': 'settings-form'}}) }}
+            {{ form_errors(view) }}
+            {{ questions_ui.editor(view, 'event') }}
+            <footer class="settings-save">
+                <p class="settings-save__status" role="status"><span data-settings-dirty hidden>{{ 'settings.unsaved'|trans }}</span></p>
+                <button type="submit" class="btn btn--primary">{{ 'settings.sections.provider_edit.submit'|trans }}</button>
+            </footer>
+        {{ form_end(view) }}
+    </div>
+{% endblock %}

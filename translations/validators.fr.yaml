@@ -319,3 +319,15 @@ service_request:
         blank: Décrivez votre besoin.
         too_short: Décrivez votre besoin en 20 caractères minimum.
         too_long: 2 000 caractères maximum.
+
+question:
+    too_many: 20 questions maximum.
+    question_blank: Écrivez la question.
+    question_long: 200 caractères maximum.
+    answer_blank: Écrivez la réponse.
+    answer_long: 2000 caractères maximum.
+
+alert:
+    name_blank: Donnez un nom à votre alerte.
+    name_long: 80 caractères maximum.
+    keywords_long: 100 caractères maximum.

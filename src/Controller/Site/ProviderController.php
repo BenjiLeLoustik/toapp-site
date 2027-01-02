@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Controller\Site;
 
 use App\Access\Enum\AdminPermission;
+use App\Audience\AudienceRecorder;
+use App\Audience\Enum\AudienceSubject;
 use App\Controller\BaseController;
 use App\Provider\ProviderManager;
 use App\Provider\Review\ProviderReviewManager;
+use App\Question\PublicQuestionManager;
 use App\Shared\Exception\AppException;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Translation\ExceptionTranslator;
@@ -26,10 +29,15 @@ class ProviderController extends BaseController
         $manager = $this->get(ProviderManager::class);
         $provider = $manager->findVisible($slug, $this->getUser(), $this->isGranted(AdminPermission::Providers->value));
 
+        if ($provider->isApproved() && !$provider->isOwnedBy($this->getUser())) {
+            $this->get(AudienceRecorder::class)->view(AudienceSubject::Provider, (int) $provider->getId(), $request);
+        }
+
         return $this->renderPage('provider/show.html.twig', [
             'provider' => $provider,
             'own' => $provider->isOwnedBy($this->getUser()),
             'menu' => $manager->menu($provider),
+            'questions' => $this->get(PublicQuestionManager::class)->list($provider),
             'reviews' => $this->get(ProviderReviewManager::class)->overview($provider, $this->getUser(), $request->query->getString('reviews') === 'all'),
             'csrfReply' => self::CSRF_REPLY,
         ]);

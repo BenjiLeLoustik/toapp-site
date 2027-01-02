@@ -1,0 +1,80 @@
+{% extends 'site/pages/settings/_layout.html.twig' %}
+
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+{% import 'site/pages/event/_create.html.twig' as create %}
+
+{% set section = 'alerts' %}
+{% set panel = alert ? 'alert_edit' : 'alert_new' %}
+
+{% block fields %}
+    <section class="settings-card">
+        <div class="settings-row">
+            <div class="settings-row__intro"><h3 class="settings-row__title">{{ 'alert.fields.name'|trans }}</h3></div>
+            <div class="settings-row__control settings-row__control--bare">{{ form_row(view.name, {label: false}) }}</div>
+        </div>
+
+        <div class="settings-row">
+            <div class="settings-row__intro"><h3 class="settings-row__title">{{ 'alert.sections.place'|trans }}</h3></div>
+            <div class="settings-row__control settings-row__fields">
+                <div class="event-form__grid">
+                    {{ search_select.remote_row(view.locality, path('locality_search'), {
+                        label: 'event.create.fields.city'|trans,
+                        placeholder: 'event.search.any_city'|trans,
+                        search: 'event.create.fields.city_search'|trans,
+                        start: 'event.create.fields.city_start'|trans,
+                        text: locality ? locality.name : '',
+                        clear: 'event.search.any_city'|trans,
+                    }) }}
+                    <div data-condition="{{ view.locality.vars.full_name }}" data-condition-value="filled" {% if not view.locality.vars.value %}hidden{% endif %}>{{ search_select.row(view.radius) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-row settings-row--stacked">
+            <div class="settings-row__intro">
+                <h3 class="settings-row__title">{{ 'alert.fields.categories'|trans }}</h3>
+                <p class="settings-row__help">{{ 'alert.sections.categories_help'|trans }}</p>
+            </div>
+            <fieldset>
+                <legend class="sr-only">{{ 'alert.fields.categories'|trans }}</legend>
+                <div class="pro-amenities">
+                    {% for choice in view.categories.vars.choices %}
+                        <label class="pro-amenity">
+                            <input type="checkbox" class="pro-amenity__input" name="{{ view.categories.vars.full_name }}[]" value="{{ choice.value }}"{% if choice.value in (view.categories.vars.value ?: []) %} checked{% endif %}>
+                            <span class="pro-amenity__icon" aria-hidden="true">{{ icon(categories[choice.value].icon ?? 'tag') }}</span>
+                            <span class="pro-amenity__label">{{ choice.label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {{ form_errors(view.categories) }}
+                {% do view.categories.setRendered %}
+            </fieldset>
+        </div>
+
+        <div class="settings-row">
+            <div class="settings-row__intro"><h3 class="settings-row__title">{{ 'alert.sections.dates'|trans }}</h3></div>
+            <div class="settings-row__control settings-row__fields">
+                <div class="event-form__grid">
+                    {{ search_select.row(view.days) }}
+                    {{ search_select.row(view.moment) }}
+                    {{ form_row(view.startsOn) }}
+                    {{ form_row(view.endsOn) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-row">
+            <div class="settings-row__intro"><h3 class="settings-row__title">{{ 'alert.sections.more'|trans }}</h3></div>
+            <div class="settings-row__control settings-row__fields">
+                <div class="event-form__grid">
+                    {{ search_select.row(view.price) }}
+                    {{ form_row(view.keywords) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-row settings-row--stacked">
+            {{ create.choice_cards(view.frequency, {instant: 'zap', daily: 'sun', weekly: 'calendar-days'}, 3) }}
+        </div>
+    </section>
+{% endblock %}

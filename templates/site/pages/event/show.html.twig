@@ -4,6 +4,8 @@
 {% import 'site/components/macros/_calendar.html.twig' as calendar %}
 {% import 'site/components/macros/_favorite.html.twig' as favorite %}
 {% import 'site/components/macros/_host.html.twig' as host %}
+{% import 'site/components/macros/_questions.html.twig' as questions_ui %}
+{% import 'site/components/macros/_share.html.twig' as share %}
 
 {% set category = event.category %}
 {% set category_name = category.translate.name %}
@@ -74,7 +76,7 @@
             </a>
 
             {% if event.published %}
-                <div class="event-hero__favorite">{{ favorite.button(event, true) }}</div>
+                <div class="event-hero__favorite">{{ share.button('event', event.id, url('event_show', {slug: event.slug}), event.title, false) }}{{ favorite.button(event, true) }}</div>
             {% endif %}
         </div>
 
@@ -286,6 +288,8 @@
                         </ul>
                     </section>
                 {% endif %}
+
+                {{ questions_ui.section(questions, 'event-section') }}
 
                 {% if reportForm %}
                     <div class="event-show__report">

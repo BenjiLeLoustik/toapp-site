@@ -630,6 +630,9 @@ my_event:
     manage:
         scan: Scanner les billets
         tools:
+            questions:
+                title: Questions fréquentes
+                text: Répondre d’avance aux participants.
             label: Outils de l’évènement
             dates:
                 title: Dates
@@ -955,6 +958,7 @@ security:
         leave: Se déconnecter
 
 profile:
+    places: Lieux et services
     establishments: Établissements
     member_since: "Membre depuis le {date}"
     edit: Modifier mon profil
@@ -1018,6 +1022,18 @@ settings:
     unsaved: Modifications non enregistrées
     view_profile: Voir mon profil
     sections:
+        alerts:
+            title: Alertes
+            hint: Les évènements que vous attendez
+            lead: Recevez un message quand un nouvel évènement correspond à vos critères.
+        alert_new:
+            title: Nouvelle alerte
+            lead: Choisissez vos critères. Ceux laissés vides ne comptent pas.
+            submit: Créer l’alerte
+        alert_edit:
+            title: Modifier l’alerte
+            lead: Choisissez vos critères. Ceux laissés vides ne comptent pas.
+            submit: Enregistrer
         establishments:
             title: Professionnel
             hint: Pages de vos établissements
@@ -1147,6 +1163,9 @@ settings:
                 label: Non disponible ici
                 help: Ce navigateur ne permet pas de recevoir de notifications.
     notifications:
+        event_alert:
+            label: Alertes évènements
+            help: Quand un nouvel évènement correspond à une de vos alertes.
         groups:
             organizer: Vos évènements
             member: Votre compte
@@ -1272,6 +1291,10 @@ email:
         payment: Le paiement de votre billet et de vos options se fait sur place.
         payment_tiko: Votre billet et vos options sont déjà payés en Tikos, vous n’avez rien à régler sur place.
     notification:
+        event_alert:
+            subject: "{count, plural, one {« {event} » correspond à votre alerte} other {# nouveaux évènements pour votre alerte « {alert} »}}"
+            content: "{count, plural, one {Un nouvel évènement correspond à votre alerte « {alert} » :} other {De nouveaux évènements correspondent à votre alerte « {alert} » :}}\n\n{events}{more, plural, =0 {} one {\n\nEt # autre.} other {\n\nEt # autres.}}"
+            action: Voir
         store_order_placed:
             subject: "Votre commande {reference} est confirmée"
             content: "Merci pour votre commande ! {total} ont été débités de votre portefeuille.\n\nVous pouvez encore l’annuler tant que sa préparation n’a pas commencé."
@@ -1621,6 +1644,9 @@ email:
         establishment_review: "Un avis d’établissement écrit par {name} a été signalé. Motif : {reason}."
 
 page:
+    sales_terms:
+        accept: En payant, vous acceptez les
+        link: conditions de vente.
     hidden: Cette page est masquée, seule l’équipe la voit.
     edit: Modifier la page
     updated: "Dernière mise à jour le {date}"
@@ -1679,6 +1705,7 @@ layout:
     period_auto: Auto
     period_switch: "Passer en {period}"
     nav:
+        discover: Découvrir
         store: Boutique
         label: Navigation principale
         home: Accueil
@@ -1692,6 +1719,7 @@ layout:
         close: Fermer le menu
         events: Évènements
     account:
+        statistics: Mes statistiques
         orders: Mes commandes
         open: Ouvrir le menu du compte
         create_event: Créer un évènement
@@ -2116,6 +2144,7 @@ provider:
         legal: Informations professionnelles
         legal_help: Elles restent privées et servent uniquement à vérifier votre entreprise.
     tabs:
+        questions: Questions
         presentation: Présentation
         zone: Zone
         contact: Contact
@@ -2351,6 +2380,7 @@ establishment:
         legal: Informations professionnelles
         legal_help: Elles servent uniquement à la vérification et ne sont jamais publiées.
     tabs:
+        questions: Questions
         label: Sections de la page
         presentation: Présentation
         contact: Coordonnées
@@ -2915,3 +2945,186 @@ store:
         shipped: Colis expédié
         delivered: Commande terminée
         cancelled: Commande annulée
+
+discover:
+    title: Découvrir
+    lead: Les évènements autour de vous, sur une carte et en images.
+    map: Carte des évènements
+    area: Zone affichée sur la carte
+    alert: Créer une alerte
+    more: Voir plus d’évènements
+    empty: Aucun évènement ici pour le moment. Déplacez la carte ou changez les filtres.
+    show_map: Carte
+    show_list: Liste
+    spot_more: "{count, plural, one {et # autre évènement} other {et # autres évènements}}"
+
+share:
+    button: Partager
+    copy: Copier le lien
+    copied: Lien copié
+    whatsapp: WhatsApp
+    facebook: Facebook
+    x: X
+    sms: SMS
+    email: E-mail
+
+question:
+    title: Questions fréquentes
+    saved: Vos questions sont enregistrées.
+    item: Question
+    add: Écrire une autre question
+    remove: Retirer cette question
+    empty: Aucune question pour le moment.
+    series: Ces questions sont affichées sur toutes les dates de l’évènement.
+    lead:
+        event: Affichées sur la page de l’évènement.
+        establishment: Affichées sur la page de votre établissement.
+        provider: Affichées sur votre fiche de prestataire.
+    fields:
+        question: Question
+        answer: Votre réponse
+    suggestions:
+        title: Questions rapides
+        event:
+            arrival: À quelle heure faut-il arriver ?
+            parking: Y a-t-il un parking ?
+            transport: Comment venir en transports en commun ?
+            food: Peut-on boire et manger sur place ?
+            dress: Y a-t-il une tenue conseillée ?
+            children: Les enfants sont-ils acceptés ?
+            refund: Puis-je annuler ma réservation ?
+            accessible: Le lieu est-il accessible en fauteuil roulant ?
+            photos: Peut-on prendre des photos ?
+            weather: Que se passe-t-il en cas de mauvais temps ?
+        establishment:
+            booking: Faut-il réserver ?
+            parking: Y a-t-il un parking ?
+            accessible: Le lieu est-il accessible en fauteuil roulant ?
+            payment: Quels moyens de paiement acceptez-vous ?
+            children: Les enfants sont-ils acceptés ?
+            animals: Les animaux sont-ils acceptés ?
+            private: Peut-on privatiser le lieu ?
+            terrace: Y a-t-il une terrasse ?
+            wifi: Y a-t-il du Wi-Fi ?
+            groups: Acceptez-vous les groupes ?
+        provider:
+            notice: Combien de temps à l’avance faut-il réserver ?
+            zone: Jusqu’où vous déplacez-vous ?
+            travel: Les frais de déplacement sont-ils compris ?
+            included: Que comprend votre prestation ?
+            deposit: Demandez-vous un acompte ?
+            cancellation: Que se passe-t-il en cas d’annulation ?
+            equipment: Apportez-vous votre matériel ?
+            setup: De combien de temps avez-vous besoin pour vous installer ?
+            custom: Proposez-vous des prestations sur mesure ?
+            insurance: Êtes-vous assuré ?
+
+alert:
+    line: "• {event}, {city}, {date}"
+    create: Créer une alerte
+    edit: Modifier
+    delete: Supprimer l’alerte
+    events: Voir les évènements
+    pause: Mettre en pause
+    resume: Réactiver
+    empty: Vous n’avez pas encore d’alerte.
+    saved: Votre alerte est enregistrée.
+    deleted: Votre alerte est supprimée.
+    count: "{count} / {max} alertes"
+    sent: "{count, plural, one {# évènement envoyé} other {# évènements envoyés}}"
+    state:
+        expired: Terminée
+        paused: En pause
+    range:
+        both: "Du {start} au {end}"
+        from: "À partir du {start}"
+        until: "Jusqu’au {end}"
+    sections:
+        place: Où
+        dates: Quand
+        more: Autres critères
+        categories_help: Aucune sélection = toutes les catégories.
+    fields:
+        name: Nom de l’alerte
+        name_placeholder: Concerts près de chez moi
+        keywords: Mots-clés
+        keywords_placeholder: jazz, brocante…
+        categories: Catégories
+        days: Jours
+        moment: Moment
+        starts_on: À partir du
+        ends_on: Jusqu’au
+        frequency: Me prévenir
+    days:
+        any: Tous les jours
+        week: Du lundi au jeudi
+        weekend: Du vendredi au dimanche
+    moment:
+        any: Jour et nuit
+        day: En journée
+        night: En soirée
+    frequency:
+        instant:
+            label: Tout de suite
+            description: Dès qu’un évènement est publié.
+        daily:
+            label: Une fois par jour
+            description: Un résumé des nouveautés.
+        weekly:
+            label: Une fois par semaine
+            description: Un résumé des nouveautés.
+
+statistics:
+    title: Mes statistiques
+    lead: L’audience de votre profil, de vos lieux et de vos évènements.
+    profile: Mon profil
+    all: Toutes mes statistiques
+    contents: Par page
+    content: Page
+    detail: Détail
+    search: Rechercher une page
+    type: Type
+    all_types: Tous les types
+    types:
+        event: Évènement
+        establishment: Établissement
+        provider: Service
+        profile: Profil
+    figures:
+        views: Vues
+        places: Places réservées
+        favorites: Ajouts en favori
+        shares: Partages
+        followers: Nouveaux abonnés
+        requests: Demandes reçues
+
+help:
+    title: Centre d’aide
+    lead: Trouvez une réponse sur les évènements, les billets, les Tikos et votre compte.
+    heading: Comment pouvons-nous vous aider ?
+    featured: Questions les plus posées
+    categories: Toutes les catégories
+    count: "{count, plural, one {# article} other {# articles}}"
+    empty: Les articles d’aide arrivent bientôt.
+    hidden: Cet article est désactivé, les visiteurs ne le voient pas.
+    search:
+        title: "Recherche : {query}"
+        label: Rechercher dans l’aide
+        placeholder: Annuler une réservation, Tikos, livraison…
+        submit: Rechercher
+        clear: Effacer la recherche
+        count: "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}} pour « {query} »"
+        empty: Essayez avec d’autres mots ou choisissez une catégorie.
+    feedback:
+        question: Cet article vous a aidé ?
+        "yes": Oui
+        "no": Non
+        thanks: Merci pour votre réponse !
+        received: Merci, votre commentaire est envoyé.
+        more: Un commentaire ? (facultatif)
+        missing: Que manque-t-il dans cet article ?
+        send: Envoyer
+    contact:
+        title: Vous n’avez pas trouvé ?
+        text: Écrivez-nous, nous vous répondrons par e-mail.
+        action: Nous contacter

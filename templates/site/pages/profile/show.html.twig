@@ -1,5 +1,6 @@
 {% extends 'site/layouts/_base_layout.html.twig' %}
 
+{% import 'site/components/macros/_share.html.twig' as share %}
 {% import 'site/components/macros/_avatar.html.twig' as avatar %}
 {% import 'shared/components/macros/_role.html.twig' as role %}
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
@@ -74,6 +75,7 @@
                             {{ 'profile.like.login'|trans }}
                         </a>
                     {% endif %}
+                    {{ share.button('profile', user.id, url('profile_show', {publicId: user.publicId}), user.fullName) }}
                 </div>
             </div>
         </header>
@@ -134,19 +136,21 @@
                 </section>
             {% endif %}
 
-            {% if establishments is not empty %}
-                <section class="profile-section" aria-labelledby="profile-establishments">
-                    <h2 id="profile-establishments" class="profile-section__title">{{ 'profile.establishments'|trans }}</h2>
+            {% if places is not empty %}
+                <section class="profile-section" aria-labelledby="profile-places">
+                    <h2 id="profile-places" class="profile-section__title">{{ 'profile.places'|trans }}</h2>
                     <ul class="profile-places">
-                        {% for place in establishments %}
+                        {% for place in places %}
                             <li>
-                                <a class="profile-place" href="{{ path('establishment_show', {slug: place.slug}) }}">
-                                    <span class="profile-place__logo" aria-hidden="true">{% if place.logoPath %}<img src="{{ place.logoPath }}" alt="">{% else %}{{ icon(place.type.icon) }}{% endif %}</span>
+                                <a class="profile-place" href="{{ place.url }}">
+                                    <span class="profile-place__cover" aria-hidden="true">{% if place.cover %}<img src="{{ image(place.cover, 'medium') }}" alt="" loading="lazy">{% endif %}</span>
+                                    <span class="profile-place__logo" aria-hidden="true">{% if place.logo %}<img src="{{ image(place.logo, 'thumbnail') }}" alt="">{% else %}{{ icon(place.icon ?: 'store') }}{% endif %}</span>
                                     <span class="profile-place__body">
-                                        <span class="profile-place__name">{{ place.name }}{{ icon('badge-check') }}</span>
-                                        <span class="profile-place__meta">{{ place.type.name }} · {{ place.cityName }}</span>
+                                        <span class="profile-place__name"><span>{{ place.name }}</span>{% if place.verified %}{{ icon('badge-check') }}{% endif %}</span>
+                                        <span class="profile-place__meta">{{ [place.type, place.city]|filter(value => value)|join(' · ') }}</span>
+                                        {% if place.text %}<span class="profile-place__text">{{ place.text }}</span>{% endif %}
+                                        {% if place.rating.average %}<span class="profile-place__rating">{{ icon('star') }}<strong>{{ place.rating.average|number_format(1, ',') }}</strong>{{ 'establishment.reviews.count'|trans({count: place.rating.total}) }}</span>{% endif %}
                                     </span>
-                                    {{ icon('chevron-right') }}
                                 </a>
                             </li>
                         {% endfor %}

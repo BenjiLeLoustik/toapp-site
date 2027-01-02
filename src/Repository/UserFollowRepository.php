@@ -6,15 +6,29 @@ namespace App\Repository;
 
 use App\Entity\User;
 use App\Entity\UserFollow;
+use App\Repository\Trait\DailyCountTrait;
+use DateTimeImmutable;
 use NeoPHP\Package\Orm\Contract\AbstractRepository;
 
 class UserFollowRepository extends AbstractRepository
 {
+    use DailyCountTrait;
+
     protected string $entityClass = UserFollow::class;
 
     public function findFollow(User $follower, User $organizer): ?UserFollow
     {
         return $this->findOneBy(['follower' => $follower, 'organizer' => $organizer]);
+    }
+
+    public function countFollowersByDay(User $organizer, DateTimeImmutable $since): array
+    {
+        return $this->countByDay(
+            $this->createQueryBuilder('f')->where('f.organizer = :organizer')->setParameter('organizer', $organizer),
+            'f.createdAt',
+            'f.follower',
+            $since,
+        );
     }
 
     public function countFollowers(User $organizer): int

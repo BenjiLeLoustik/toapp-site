@@ -10,6 +10,7 @@ use App\Entity\WebsiteConfig;
 use App\Entity\WebsiteCurrency;
 use App\Entity\WebsiteLocale;
 use App\Entity\WebsitePage;
+use App\Help\HelpStarter;
 use App\Page\Enum\PageType;
 use NeoPHP\Component\Container\Attribute\Autowire;
 use NeoPHP\Package\Orm\OrmManagerInterface;
@@ -24,6 +25,7 @@ class DefaultContent
     public function __construct(
         private OrmManagerInterface $orm,
         private UserPasswordHasher $hasher,
+        private HelpStarter $help,
         #[Autowire('%kernel.root_path%/defaults')]
         private string $directory,
     ) {
@@ -35,6 +37,7 @@ class DefaultContent
 
         $this->createWebsite($defaults['name'], $defaults['locale'], $defaults['currency']);
         $this->createPages($defaults['pages'], $defaults['locale']);
+        $this->help->create($defaults['locale']);
         $this->createRoot($defaults['role'], $defaults['locale']);
     }
 

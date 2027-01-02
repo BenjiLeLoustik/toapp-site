@@ -34,7 +34,7 @@
     }
 
     .event-hero__favorite {
-        @apply absolute end-4 bottom-4 z-10 flex sm:end-6 sm:bottom-6;
+        @apply absolute end-4 bottom-4 z-10 flex flex-wrap justify-end gap-2 sm:end-6 sm:bottom-6;
     }
 
     .favorite-tabs {

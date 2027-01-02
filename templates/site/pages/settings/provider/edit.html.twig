@@ -1,5 +1,6 @@
 {% extends 'site/pages/settings/_layout.html.twig' %}
 
+{% import 'site/components/macros/_questions.html.twig' as questions_ui %}
 {% import 'site/pages/settings/provider/_macros.html.twig' as pro %}
 {% import 'site/pages/settings/establishments/_macros.html.twig' as place %}
 
@@ -249,6 +250,8 @@
 
                     <p class="field__hint pro-section__tip">{{ icon('hand-coins') }}{{ 'provider.prices.tip'|trans }}</p>
                 </section>
+            {% elseif tab == 'questions' %}
+                {{ questions_ui.editor(view, 'provider') }}
             {% endif %}
 
             <footer class="settings-save">

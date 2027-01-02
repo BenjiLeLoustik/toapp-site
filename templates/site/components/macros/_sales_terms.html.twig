@@ -1,0 +1,5 @@
+{% macro accept() %}
+    {% if website().pages|filter(page => page.type.value == 'sales-terms') is not empty %}
+        <p class="field__hint">{{ 'page.sales_terms.accept'|trans }} <a href="{{ path('page_show', {type: 'sales-terms'}) }}">{{ 'page.sales_terms.link'|trans }}</a></p>
+    {% endif %}
+{% endmacro %}

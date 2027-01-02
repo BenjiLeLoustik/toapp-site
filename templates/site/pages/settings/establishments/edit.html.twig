@@ -1,5 +1,6 @@
 {% extends 'site/pages/settings/_layout.html.twig' %}
 
+{% import 'site/components/macros/_questions.html.twig' as questions_ui %}
 {% import 'shared/components/macros/_search_select.html.twig' as search_select %}
 {% import 'site/pages/settings/establishments/_macros.html.twig' as pro %}
 
@@ -285,6 +286,8 @@
 
                     {% do view.prices.setRendered %}
                 </section>
+            {% elseif tab == 'questions' %}
+                {{ questions_ui.editor(view, 'establishment') }}
             {% endif %}
 
             <footer class="settings-save">

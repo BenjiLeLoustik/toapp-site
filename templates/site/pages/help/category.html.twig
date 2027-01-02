@@ -1,0 +1,46 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_help.html.twig' as help %}
+
+{% block page_class %}site-page page-help{% endblock %}
+
+{% set translation = category.translate %}
+
+{% block page_title %}{{ translation.name }}{% endblock %}
+
+{% block description %}{{ translation.description ?: 'help.lead'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="site-container help">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'help.title'|trans, url: path('help_index')},
+            {label: translation.name},
+        ]) }}
+
+        <div class="help-layout">
+            <aside class="help-side">
+                {{ help.search('', true) }}
+                <nav class="help-nav" aria-label="{{ 'help.categories'|trans }}">
+                    {% for group in groups %}
+                        <a href="{{ path('help_category', {slug: group.category.translate.slug}) }}"{% if group.category.id == category.id %} aria-current="page"{% endif %}>{{ icon(group.category.icon) }}<span>{{ group.category.translate.name }}</span></a>
+                    {% endfor %}
+                </nav>
+            </aside>
+
+            <div class="help-main">
+                <header class="help-intro">
+                    <span class="help-category__icon" aria-hidden="true">{{ icon(category.icon) }}</span>
+                    <div>
+                        <h1 class="help-intro__title">{{ translation.name }}</h1>
+                        {% if translation.description %}<p>{{ translation.description }}</p>{% endif %}
+                    </div>
+                </header>
+
+                <ul class="help-list help-list--single">{% for article in articles %}<li>{{ help.article(article) }}</li>{% endfor %}</ul>
+                {{ help.contact() }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

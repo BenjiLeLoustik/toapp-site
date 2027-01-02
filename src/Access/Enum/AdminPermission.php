@@ -39,6 +39,9 @@ enum AdminPermission: string
     case Articles = 'admin.articles';
     case BlogCategories = 'admin.blog_categories';
     case Pages = 'admin.pages';
+    case HelpArticles = 'admin.help_articles';
+    case HelpCategories = 'admin.help_categories';
+    case HelpStatistics = 'admin.help_statistics';
     case Subscribers = 'admin.subscribers';
     case Newsletters = 'admin.newsletters';
     case Contacts = 'admin.contacts';
@@ -58,7 +61,7 @@ enum AdminPermission: string
     case Maintenances = 'admin.maintenances';
     case Config = 'admin.config';
 
-    public const GROUPS = ['events', 'users', 'store', 'shop', 'professionals', 'providers', 'content', 'newsletters', 'contact', 'places', 'languages', 'administration', 'website'];
+    public const GROUPS = ['events', 'users', 'store', 'shop', 'professionals', 'providers', 'content', 'help', 'newsletters', 'contact', 'places', 'languages', 'administration', 'website'];
 
     public static function grantable(): array
     {
@@ -101,6 +104,7 @@ enum AdminPermission: string
             self::Establishments, self::EstablishmentTypes, self::EstablishmentAmenities, self::EstablishmentReviews => 'professionals',
             self::Providers, self::ProviderCategories, self::ServiceRequests, self::ProviderReviews => 'providers',
             self::Articles, self::BlogCategories, self::Pages => 'content',
+            self::HelpArticles, self::HelpCategories, self::HelpStatistics => 'help',
             self::Subscribers, self::Newsletters => 'newsletters',
             self::Contacts, self::ContactSubjects, self::ContactDetails, self::ContactSettings => 'contact',
             self::Cities, self::Countries, self::Currencies => 'places',
@@ -148,6 +152,9 @@ enum AdminPermission: string
             self::Users => Icon::Users,
             self::Articles => Icon::Newspaper,
             self::BlogCategories => Icon::Tag,
+            self::HelpArticles => Icon::CircleHelp,
+            self::HelpCategories => Icon::Folder,
+            self::HelpStatistics => Icon::ChartColumn,
             self::Newsletters => Icon::Mails,
             self::Subscribers => Icon::AtSign,
             self::Pages => Icon::FileText,
@@ -203,6 +210,9 @@ enum AdminPermission: string
             self::Users => 'admin_user_index',
             self::Articles => 'admin_article_index',
             self::BlogCategories => 'admin_blog_category_index',
+            self::HelpArticles => 'admin_help_article_index',
+            self::HelpCategories => 'admin_help_category_index',
+            self::HelpStatistics => 'admin_help_statistic_index',
             self::Newsletters => 'admin_newsletter_index',
             self::Subscribers => 'admin_subscriber_index',
             self::Pages => 'admin_page_index',

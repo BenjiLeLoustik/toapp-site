@@ -1,0 +1,31 @@
+{% macro button(subject, id, url, title, full = true) %}
+    {% set panel = 'share-' ~ subject ~ '-' ~ id %}
+    {% set text = title ~ ' ' ~ url %}
+    {% set links = [
+        {key: 'whatsapp', icon: 'message-circle', url: 'https://wa.me/?text=' ~ text|url_encode},
+        {key: 'facebook', icon: 'thumbs-up', url: 'https://www.facebook.com/sharer/sharer.php?u=' ~ url|url_encode},
+        {key: 'x', icon: 'at-sign', url: 'https://twitter.com/intent/tweet?text=' ~ title|url_encode ~ '&url=' ~ url|url_encode},
+        {key: 'sms', icon: 'smartphone', url: 'sms:?&body=' ~ text|url_encode},
+        {key: 'email', icon: 'mail', url: 'mailto:?subject=' ~ title|url_encode ~ '&body=' ~ url|url_encode},
+    ] %}
+
+    <div class="share" data-component="share" data-url="{{ url }}" data-title="{{ title }}" data-record="{{ path('share_record', {subject: subject, id: id}) }}" data-copied="{{ 'share.copied'|trans }}">
+        <div data-component="popover">
+            <button type="button" class="{{ full ? 'btn btn--secondary' : 'favorite-button favorite-button--full' }}" popovertarget="{{ panel }}" aria-expanded="false" data-share-toggle>
+                {{ icon('share-2') }}
+                {{ 'share.button'|trans }}
+            </button>
+
+            <div id="{{ panel }}" class="share__panel" popover data-share-panel>
+                <ul class="dropdown__list">
+                    <li>
+                        <button type="button" class="dropdown__item" data-share-copy>{{ icon('copy') }}<span data-share-label>{{ 'share.copy'|trans }}</span></button>
+                    </li>
+                    {% for link in links %}
+                        <li><a class="dropdown__item" href="{{ link.url }}" {% if link.url starts with 'https' %}target="_blank" rel="noopener noreferrer"{% endif %} data-share-link>{{ icon(link.icon) }}{{ ('share.' ~ link.key)|trans }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+{% endmacro %}

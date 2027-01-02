@@ -1,0 +1,32 @@
+{% macro search(query = '', compact = false) %}
+    <form class="help-search{{ compact ? ' help-search--compact' }}" role="search" method="get" action="{{ path('help_index') }}">
+        {{ icon('search') }}
+        <input class="help-search__input" type="search" name="q" value="{{ query }}" maxlength="{{ constant('App\\Help\\HelpSearcher::MAX_LENGTH') }}" placeholder="{{ 'help.search.placeholder'|trans }}" aria-label="{{ 'help.search.label'|trans }}" autocomplete="off" enterkeyhint="search" required>
+        <button type="submit" class="btn btn--primary">{{ 'help.search.submit'|trans }}</button>
+    </form>
+{% endmacro %}
+
+{% macro article(article, category = false) %}
+    {% set translation = article.translate %}
+
+    <a class="help-article" href="{{ path('help_show', {slug: translation.slug}) }}">
+        <span class="help-article__icon" aria-hidden="true">{{ icon(article.icon) }}</span>
+        <span class="help-article__body">
+            {% if category %}<span class="help-article__category">{{ article.category.translate.name }}</span>{% endif %}
+            <span class="help-article__title">{{ translation.title }}</span>
+            {% if translation.excerpt %}<span class="help-article__text">{{ translation.excerpt }}</span>{% endif %}
+        </span>
+        {{ icon('chevron-right') }}
+    </a>
+{% endmacro %}
+
+{% macro contact() %}
+    <aside class="help-contact" aria-labelledby="help-contact-title">
+        <span class="help-contact__icon" aria-hidden="true">{{ icon('mail') }}</span>
+        <div class="help-contact__body">
+            <h2 id="help-contact-title">{{ 'help.contact.title'|trans }}</h2>
+            <p>{{ 'help.contact.text'|trans }}</p>
+        </div>
+        <a class="btn btn--primary" href="{{ path('contact_index') }}">{{ 'help.contact.action'|trans }}</a>
+    </aside>
+{% endmacro %}

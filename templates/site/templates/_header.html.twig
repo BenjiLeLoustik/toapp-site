@@ -35,6 +35,11 @@
                     {{ 'layout.nav.home'|trans }}
                 </a>
                 <a class="btn btn--ghost"
+                   href="{{ path('discover_index') }}"
+                   {%- if app.current_route starts with 'discover_' %} aria-current="page"{% endif %}>
+                    {{ 'layout.nav.discover'|trans }}
+                </a>
+                <a class="btn btn--ghost"
                    href="{{ path('event_index') }}"
                    {%- if app.current_route in ['event_index', 'event_show'] %} aria-current="page"{% endif %}>
                     {{ 'layout.nav.events'|trans }}
@@ -84,6 +89,7 @@
                     {label: 'layout.account.create_event', icon: 'calendar-plus', href: path('event_create', {step: 1})},
                     {label: 'layout.account.profile', icon: 'user', href: path('profile_show', {publicId: app.user.publicId})},
                     {label: 'layout.account.events', icon: 'calendar-days', href: path('my_event_index')},
+                    {label: 'layout.account.statistics', icon: 'chart-column', href: path('statistics_index')},
                     {label: 'layout.account.tickets', icon: 'ticket', href: path('reservation_index')},
                     {label: 'layout.account.wallet', icon: 'wallet', href: path('wallet_index')},
                     {label: 'layout.account.orders', icon: 'package', href: path('store_orders')},
@@ -219,6 +225,18 @@
                    href="{{ path('home_index') }}"
                    {%- if app.current_route == 'home_index' %} aria-current="page"{% endif %}>
                     {{ 'layout.nav.home'|trans }}
+                    {{ icon('chevron-right') }}
+                </a>
+                <a class="site-menu__link"
+                   href="{{ path('discover_index') }}"
+                   {%- if app.current_route starts with 'discover_' %} aria-current="page"{% endif %}>
+                    {{ 'layout.nav.discover'|trans }}
+                    {{ icon('chevron-right') }}
+                </a>
+                <a class="site-menu__link"
+                   href="{{ path('event_index') }}"
+                   {%- if app.current_route in ['event_index', 'event_show'] %} aria-current="page"{% endif %}>
+                    {{ 'layout.nav.events'|trans }}
                     {{ icon('chevron-right') }}
                 </a>
                 <a class="site-menu__link"

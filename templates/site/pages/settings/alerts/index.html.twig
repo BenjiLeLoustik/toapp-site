@@ -1,0 +1,64 @@
+{% extends 'site/pages/settings/_layout.html.twig' %}
+
+{% set section = 'alerts' %}
+
+{% block panel %}
+    {% if items is empty %}
+        <section class="settings-card pro-intro">
+            <span class="pro-intro__icon" aria-hidden="true">{{ icon('bell-ring') }}</span>
+            <h3 class="pro-intro__title">{{ 'alert.empty'|trans }}</h3>
+            <a class="btn btn--primary" href="{{ path('settings_alert_create') }}">{{ icon('plus') }}{{ 'alert.create'|trans }}</a>
+        </section>
+    {% else %}
+        <ul class="alert-list">
+            {% for item in items %}
+                {% set alert = item.alert %}
+                {% set names = (alert.categories ?? [])|filter(id => categories[id] is defined)|map(id => categories[id].name) %}
+                <li class="settings-card alert-card{% if not alert.enabled or alert.expired %} alert-card--off{% endif %}">
+                    <div class="alert-card__head">
+                        <span class="settings-toggle__icon" aria-hidden="true">{{ icon(alert.enabled ? 'bell-ring' : 'bell-off') }}</span>
+                        <div class="alert-card__identity">
+                            <h3 class="alert-card__name">{{ alert.name }}</h3>
+                            <p class="alert-card__state">
+                                {%- if alert.expired -%}{{ 'alert.state.expired'|trans }}
+                                {%- elseif not alert.enabled -%}{{ 'alert.state.paused'|trans }}
+                                {%- else -%}{{ alert.frequency.label|trans }}{% endif -%}
+                                {% if alert.sentCount %} · {{ 'alert.sent'|trans({count: alert.sentCount}) }}{% endif %}
+                            </p>
+                        </div>
+                        <form method="post" action="{{ path('settings_alert_toggle', {id: alert.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                            <button type="submit" class="btn btn--secondary btn--sm">{{ icon(alert.enabled ? 'pause' : 'play') }}{{ (alert.enabled ? 'alert.pause' : 'alert.resume')|trans }}</button>
+                        </form>
+                    </div>
+
+                    <ul class="alert-card__rules">
+                        <li>{{ icon('map-pin') }}{{ alert.locality ? alert.locality.name ~ ' · ' ~ 'event.search.around'|trans({distance: alert.radius|distance(rounded: true)}) : 'event.search.any_city'|trans }}</li>
+                        <li>{{ icon('tag') }}{{ names is empty ? 'event.search.any_category'|trans : names|join(', ') }}</li>
+                        {% if alert.days.value != 'any' %}<li>{{ icon('calendar-days') }}{{ alert.days.label|trans }}</li>{% endif %}
+                        {% if alert.moment %}<li>{{ icon(alert.moment.value == 'day' ? 'sun' : 'moon') }}{{ ('alert.moment.' ~ alert.moment.value)|trans }}</li>{% endif %}
+                        {% if alert.startsOn or alert.endsOn %}
+                            <li>{{ icon('calendar-range') }}{{ ('alert.range.' ~ (alert.startsOn and alert.endsOn ? 'both' : (alert.startsOn ? 'from' : 'until')))|trans({start: alert.startsOn ? alert.startsOn|format_datetime(dateStyle: 'medium', timeStyle: 'none') : '', end: alert.endsOn ? alert.endsOn|format_datetime(dateStyle: 'medium', timeStyle: 'none') : ''}) }}</li>
+                        {% endif %}
+                        {% if alert.price %}<li>{{ icon('banknote') }}{{ prices[alert.price.value] }}</li>{% endif %}
+                        {% if alert.keywords %}<li>{{ icon('search') }}{{ alert.keywords }}</li>{% endif %}
+                    </ul>
+
+                    <div class="alert-card__actions">
+                        <a class="btn btn--primary btn--sm" href="{{ path('settings_alert_edit', {id: alert.id}) }}">{{ icon('pencil') }}{{ 'alert.edit'|trans }}</a>
+                        <a class="btn btn--secondary btn--sm" href="{{ path('discover_index', item.query) }}">{{ icon('eye') }}{{ 'alert.events'|trans }}</a>
+                        <form class="alert-card__delete" method="post" action="{{ path('settings_alert_delete', {id: alert.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token(csrfId) }}">
+                            <button type="submit" class="btn btn--ghost btn--sm btn--icon" aria-label="{{ 'alert.delete'|trans }}" title="{{ 'alert.delete'|trans }}">{{ icon('trash-2') }}</button>
+                        </form>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if canCreate %}
+            <a class="btn btn--primary self-start" href="{{ path('settings_alert_create') }}">{{ icon('plus') }}{{ 'alert.create'|trans }}</a>
+        {% endif %}
+        <p class="field__hint">{{ 'alert.count'|trans({count: items|length, max: max}) }}</p>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% set resource = 'help_article' %}
+{% set create = 'admin_help_article_create' %}
+{% set reorder = 'admin_help_article_reorder' %}
+{% set columns = ['article', 'category', 'help_answers', 'languages', 'status'] %}
+
+{% block actions %}
+    {% if categories is empty %}
+        <form method="post" action="{{ path('admin_help_article_starter') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+            <button type="submit" class="btn btn--secondary">{{ icon('sparkles') }}{{ 'help_article.starter'|trans({}, 'admin_messages') }}</button>
+        </form>
+    {% else %}
+        <a class="btn btn--secondary" href="{{ path('help_index') }}">{{ icon('eye') }}{{ 'help_article.view'|trans({}, 'admin_messages') }}</a>
+    {% endif %}
+    {{ parent() }}
+{% endblock %}
+
+{% block filters %}
+    {% if rows is not empty %}
+        <div class="search-bar">
+            {{ search.field('admin-search', 'admin-list', 'help_article.index.search'|trans({}, 'admin_messages'), null, 'help-category') }}
+            {{ search_select.filter('help-category', 'columns.category'|trans({}, 'admin_messages'), [{value: '', label: 'help_article.all_categories'|trans({}, 'admin_messages')}]|merge(categories|map(item => {value: 'category-' ~ item.id, label: item.translate.name}))) }}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block rows %}
+    {% for article in rows %}
+        {% set translation = article.translate %}
+        {% set answers = feedback[article.id] ?? {helpful: 0, unhelpful: 0} %}
+
+        <tr data-sortable-item="{{ article.id }}" data-name="{{ translation.title }}" data-list-item data-filter="category-{{ article.category.id }}" data-search="{% for item in article.translations %}{{ item.title }} {% endfor %}">
+            <td>
+                <div class="sortable-cell">
+                    {{ ui.handle(translation.title, rows|length) }}
+                    {{ ui.thumb(null, article.icon, translation.title, article.featured ? 'help_article.featured'|trans({}, 'admin_messages') : null, path('admin_help_article_edit', {id: article.id})) }}
+                </div>
+            </td>
+            <td data-label="{{ 'columns.category'|trans({}, 'admin_messages') }}">{{ article.category.translate.name }}</td>
+            <td data-label="{{ 'columns.help_answers'|trans({}, 'admin_messages') }}">
+                {% if answers.helpful + answers.unhelpful > 0 %}
+                    <span class="help-votes">
+                        {% for name, symbol in {helpful: 'thumbs-up', unhelpful: 'thumbs-down'} %}
+                            {% set count = attribute(answers, name) %}
+                            {% set label = ('help_statistic.' ~ name)|trans({}, 'admin_messages') %}
+                            <span class="help-votes__item help-votes__item--{{ name }}{{ count == 0 ? ' is-empty' }}" title="{{ label }}">{{ icon(symbol) }}<span class="sr-only">{{ label }} : </span>{{ count|compact }}</span>
+                        {% endfor %}
+                    </span>
+                {% else %}
+                    <span class="help-votes help-votes--none">{{ 'help_article.no_answer'|trans({}, 'admin_messages') }}</span>
+                {% endif %}
+            </td>
+            <td data-label="{{ 'columns.languages'|trans({}, 'admin_messages') }}">{{ ui.languages(article, locales, 'admin_help_article_translation_edit') }}</td>
+            <td data-label="{{ 'columns.status'|trans({}, 'admin_messages') }}">{{ ui.enabled(article.enabled) }}</td>
+            <td>
+                <div class="data-table__actions">
+                    {{ ui.edit(path('admin_help_article_edit', {id: article.id})) }}
+                    {{ ui.icon_link(path('help_show', {slug: translation.slug}), 'eye', 'list.view'|trans({}, 'admin_messages')) }}
+                    {{ ui.remove('delete-' ~ article.id, path('admin_help_article_delete', {id: article.id}), 'help_article.delete.title'|trans({}, 'admin_messages'), 'help_article.delete.text'|trans({name: translation.title}, 'admin_messages')) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% endblock %}

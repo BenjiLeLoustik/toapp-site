@@ -1,0 +1,13 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'help_article' %}
+{% set heading = article.translate.title %}
+{% set back = path('admin_help_article_index') %}
+
+{% block actions %}
+    <a class="btn btn--secondary" href="{{ path('help_show', {slug: article.translate.slug}) }}">{{ icon('eye') }}{{ 'article.edit.view'|trans({}, 'admin_messages') }}</a>
+{% endblock %}
+
+{% block tabs %}{{ ui.tabs(article, locales, 'admin_help_article_edit', 'admin_help_article_translation_edit', null) }}{% endblock %}

@@ -12,6 +12,8 @@ use App\Entity\ContactSubject;
 use App\Entity\EstablishmentAmenity;
 use App\Entity\EstablishmentType;
 use App\Entity\EventOption;
+use App\Entity\HelpArticle;
+use App\Entity\HelpCategory;
 use App\Entity\ProviderCategory;
 use App\Entity\WebsiteIcon;
 use App\Entity\WebsiteSocialLink;
@@ -29,6 +31,8 @@ class IconUsage
         EstablishmentAmenity::class,
         EstablishmentType::class,
         EventOption::class,
+        HelpArticle::class,
+        HelpCategory::class,
         ProviderCategory::class,
         WebsiteSocialLink::class,
     ];

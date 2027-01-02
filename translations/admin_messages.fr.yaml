@@ -1,6 +1,9 @@
 title: Administration
 
 menu:
+    help_articles: Articles d’aide
+    help_categories: Catégories d’aide
+    help_statistics: Statistiques de l’aide
     store_coupons: Coupons
     expenses: Dépenses
     label: Menu d’administration
@@ -44,6 +47,7 @@ menu:
     expand: Déplier le menu
     collapse: Replier le menu
     groups:
+        help: Centre d’aide
         activity: Activité
         events: Évènements
         users: Utilisateurs
@@ -59,6 +63,9 @@ menu:
         administration: Administration
         website: Site
     short:
+        help_articles: Articles
+        help_categories: Catégories
+        help_statistics: Statistiques
         contacts: Messages
         contact_subjects: Sujets
         contact_details: Informations
@@ -123,6 +130,11 @@ state:
     no: "Non"
 
 columns:
+    help_answers: Avis
+    help_answer: Réponse
+    help_yes: A aidé
+    help_no: N’a pas aidé
+    help_rate: Satisfaction
     coupon: Coupon
     uses: Utilisations
     validity: Validité
@@ -270,6 +282,7 @@ editor:
     preview: Aperçu
 
 fields:
+    help_featured_help: Affiché en premier sur la page du centre d’aide.
     vatRate: TVA (%)
     vatRate_help: Taux compris dans vos prix, par exemple 20. 0 si vous n’êtes pas soumis à la TVA.
     taxRate: Impôts et cotisations (%)
@@ -986,6 +999,7 @@ activity:
         spam: Spam
         about: À propos
         'legal-notice': Mentions légales
+        'sales-terms': Conditions de vente
         terms: Conditions d’utilisation
         privacy: Confidentialité
         cookies: Cookies
@@ -1456,6 +1470,9 @@ role:
         users: Gérer les comptes des membres, sans ceux de l’équipe.
         articles: Écrire, publier et traduire les articles.
         blog_categories: Gérer les catégories d’articles.
+        help_articles: Écrire et traduire les articles du centre d’aide.
+        help_categories: Gérer les catégories du centre d’aide.
+        help_statistics: Voir les vues, les avis et les recherches du centre d’aide.
         newsletters: Écrire et envoyer les newsletters.
         subscribers: Voir et supprimer les adresses inscrites.
         pages: Modifier la présentation et les pages légales.
@@ -1531,6 +1548,8 @@ translation:
             article: Articles
             category: Catégories d’évènements
             blog_category: Catégories d’articles
+            help_article: Articles d’aide
+            help_category: Catégories d’aide
             page: Pages
             subject: Sujets de contact
             detail: Informations de contact
@@ -3016,3 +3035,73 @@ store_coupon:
         maxUses_help: Laissez vide pour ne pas limiter.
         maxPerUser: Utilisations par membre
         maxPerUser_help: Laissez vide pour ne pas limiter.
+
+help_category:
+    created: La catégorie est créée. Vous pouvez maintenant la traduire.
+    saved: La catégorie est enregistrée.
+    deleted: La catégorie est supprimée.
+    index:
+        title: Catégories d’aide
+        lead: Une catégorie sans article n’apparaît pas sur le site.
+        create: Ajouter une catégorie
+        search: Rechercher une catégorie
+        empty: Aucune catégorie pour le moment.
+    create:
+        title: Nouvelle catégorie d’aide
+        submit: Créer la catégorie
+    delete:
+        title: Supprimer la catégorie
+        text: "« {name} » et ses traductions seront supprimées définitivement."
+
+help_article:
+    created: L’article est créé. Vous pouvez maintenant le traduire.
+    saved: L’article est enregistré.
+    deleted: L’article est supprimé.
+    starter: Ajouter les articles de départ
+    starter_added: Les articles de départ sont ajoutés. Relisez-les et adaptez-les.
+    category_first: Créez d’abord une catégorie pour ranger vos articles.
+    view: Voir le centre d’aide
+    featured: Mis en avant
+    all_categories: Toutes les catégories
+    no_answer: Aucun avis
+    index:
+        title: Articles d’aide
+        lead: Les réponses affichées dans le centre d’aide, rangées par catégorie.
+        create: Écrire un article
+        search: Rechercher un article
+        empty: Aucun article d’aide pour le moment.
+    create:
+        title: Nouvel article d’aide
+        submit: Créer l’article
+    delete:
+        title: Supprimer l’article
+        text: "« {name} », ses traductions et ses avis seront supprimés définitivement."
+
+help_statistic:
+    index:
+        title: Statistiques de l’aide
+    comments:
+        title: Commentaires
+    views: Vues
+    helpful: A aidé
+    unhelpful: N’a pas aidé
+    rate: Satisfaction
+    percent: "{value} %"
+    missing: Recherches sans résultat
+    popular: Recherches les plus faites
+    all_answers: Toutes les réponses
+    answer:
+        helpful: A aidé
+        unhelpful: N’a pas aidé
+    visitor: Visiteur
+    comment_deleted: Le commentaire est supprimé.
+
+help_comment:
+    index:
+        title: Commentaires sur l’aide
+        lead: Ce que les visiteurs écrivent après avoir donné leur avis sur un article.
+        search: Rechercher dans les commentaires
+        empty: Aucun commentaire pour le moment.
+    delete:
+        title: Supprimer le commentaire
+        text: Le commentaire sera supprimé définitivement. Le vote est conservé.

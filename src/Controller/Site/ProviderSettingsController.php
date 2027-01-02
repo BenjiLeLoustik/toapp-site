@@ -13,7 +13,9 @@ use App\Form\Provider\ProviderContactForm;
 use App\Form\Provider\ProviderPresentationForm;
 use App\Form\Provider\ProviderRequestForm;
 use App\Form\Provider\ProviderZoneForm;
+use App\Form\Question\PublicQuestionsForm;
 use App\Provider\ProviderManager;
+use App\Question\PublicQuestionManager;
 use App\Shared\Exception\AppException;
 use App\Shared\Translation\ExceptionTranslator;
 use NeoPHP\Component\Form\Contract\FormInterface;
@@ -33,6 +35,7 @@ class ProviderSettingsController extends BaseController
         'contact' => 'phone',
         'prices' => 'receipt',
         'photos' => 'images',
+        'questions' => 'circle-help',
         'legal' => 'shield-check',
     ];
 
@@ -40,7 +43,7 @@ class ProviderSettingsController extends BaseController
 
     private const ID_PATTERN = '[1-9][0-9]*';
 
-    private const TAB_PATTERN = 'presentation|zone|contact|prices|photos|legal';
+    private const TAB_PATTERN = 'presentation|zone|contact|prices|photos|questions|legal';
 
     #[Route('', name: 'settings_provider', methods: ['GET'])]
     public function index(): Response
@@ -155,6 +158,7 @@ class ProviderSettingsController extends BaseController
             'contact' => $this->createForm(ProviderContactForm::class, $manager->contact($provider)),
             'prices' => $this->createForm(EstablishmentPricesForm::class, $manager->prices($provider)),
             'photos' => $provider->getPhotos()->count() < ProviderManager::MAX_PHOTOS ? $this->createForm(EstablishmentPhotosForm::class) : null,
+            'questions' => $this->createForm(PublicQuestionsForm::class, $this->get(PublicQuestionManager::class)->data($provider)),
             'legal' => $manager->canSubmitLegal($provider) ? $this->createForm(EstablishmentLegalForm::class, [
                 'legalName' => $provider->getLegalName(),
                 'siret' => $provider->getSiret(),
@@ -187,6 +191,9 @@ class ProviderSettingsController extends BaseController
                 break;
             case 'prices':
                 $manager->updatePrices($provider, $data);
+                break;
+            case 'questions':
+                $this->get(PublicQuestionManager::class)->save($provider, $data);
                 break;
             case 'photos':
                 $count = $manager->addPhotos($provider, (array) $form->get('photos')->getData());

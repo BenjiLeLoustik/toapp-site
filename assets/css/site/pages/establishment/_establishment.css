@@ -93,35 +93,43 @@
     }
 
     .profile-places {
-        @apply grid gap-3 sm:grid-cols-2;
+        @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3;
     }
 
     .profile-place {
-        @apply flex items-center gap-3 rounded-2xl border border-border bg-surface p-3 text-foreground no-underline transition hover:border-primary/40 hover:no-underline hover:shadow-sm motion-reduce:transition-none;
+        @apply flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-surface text-foreground no-underline transition-colors hover:border-primary hover:text-foreground hover:no-underline;
+    }
 
-        & > .lucide {
-            @apply size-4 shrink-0 text-muted;
+    .profile-place__cover {
+        @apply block h-28 shrink-0 bg-primary/10;
+
+        & img {
+            @apply size-full object-cover;
         }
     }
 
     .profile-place__logo {
-        @apply flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-primary-foreground;
+        @apply relative ms-5 -mt-8 flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-surface bg-primary text-primary-foreground;
 
         & img {
             @apply size-full object-cover;
         }
 
         & .lucide {
-            @apply size-5;
+            @apply size-6;
         }
     }
 
     .profile-place__body {
-        @apply flex min-w-0 flex-1 flex-col;
+        @apply flex min-w-0 flex-1 flex-col gap-1 px-5 pt-3 pb-5;
     }
 
     .profile-place__name {
-        @apply flex items-center gap-1 truncate font-semibold;
+        @apply flex min-w-0 items-center gap-1.5 font-heading text-lg/snug font-semibold;
+
+        & > span {
+            @apply truncate;
+        }
 
         & .lucide {
             @apply size-4 shrink-0 text-primary;
@@ -130,6 +138,22 @@
 
     .profile-place__meta {
         @apply truncate text-sm text-muted;
+    }
+
+    .profile-place__text {
+        @apply line-clamp-2 text-sm/relaxed text-foreground;
+    }
+
+    .profile-place__rating {
+        @apply mt-auto flex items-center gap-1.5 pt-2 text-sm text-muted;
+
+        & strong {
+            @apply text-foreground;
+        }
+
+        & .lucide {
+            @apply size-4 fill-current text-primary;
+        }
     }
 
     .place-flash {

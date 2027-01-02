@@ -4,14 +4,9 @@ declare(strict_types=1);
 
 namespace App\Form\Event;
 
-use App\Entity\Event;
 use App\Event\Search\EventDate;
-use App\Event\Search\EventPrice;
-use App\Event\Search\SearchRadius;
-use App\Repository\CategoryRepository;
-use App\Service\FormatContext;
+use App\Event\Search\SearchChoices;
 use App\User\UserLocation;
-use App\Website\Currencies;
 use NeoPHP\Component\Form\Contract\AbstractForm;
 use NeoPHP\Component\Form\Model\FormBuilder;
 use NeoPHP\Component\Form\Type\ChoiceType;
@@ -24,10 +19,8 @@ class EventSearchForm extends AbstractForm
     private const QUERY_MAX_LENGTH = 100;
 
     public function __construct(
-        private CategoryRepository $categories,
-        private FormatContext $format,
         private TranslationManagerInterface $translator,
-        private SearchRadius $radius,
+        private SearchChoices $choices,
         private UserLocation $location,
     ) {
     }
@@ -50,10 +43,10 @@ class EventSearchForm extends AbstractForm
             ]);
 
         $this->translatedChoice($builder, 'country', $this->location->countries(), 'event.search.any_country');
-        $this->translatedChoice($builder, 'radius', $this->radii(), null);
+        $this->translatedChoice($builder, 'radius', $this->choices->radii(), null);
         $this->choice($builder, 'date', $this->dates(), 'event.search.any_date');
-        $this->translatedChoice($builder, 'category', $this->categoryChoices(), 'event.search.any_category');
-        $this->translatedChoice($builder, 'price', $this->prices(), 'event.search.any_price');
+        $this->translatedChoice($builder, 'category', $this->choices->categories(), 'event.search.any_category');
+        $this->translatedChoice($builder, 'price', $this->choices->prices(), 'event.search.any_price');
     }
 
     public function configureOptions(): array
@@ -86,52 +79,12 @@ class EventSearchForm extends AbstractForm
         ]);
     }
 
-    private function radii(): array
-    {
-        $choices = [];
-
-        foreach ($this->radius->values() as $radius) {
-            $choices[$this->translator->translate('event.search.around', ['distance' => $this->radius->label($radius)])] = (string) $radius;
-        }
-
-        return $choices;
-    }
-
     private function dates(): array
     {
         $choices = [];
 
         foreach (EventDate::cases() as $date) {
             $choices[$date->label()] = $date->value;
-        }
-
-        return $choices;
-    }
-
-    private function categoryChoices(): array
-    {
-        $choices = [];
-
-        foreach ($this->categories->findEnabled() as $category) {
-            $choices[(string) $category->translate()->getName()] = (string) $category->getId();
-        }
-
-        return $choices;
-    }
-
-    private function prices(): array
-    {
-        $choices = [];
-        $currency = $this->format->currency();
-        $symbol = $currency?->getSymbol() ?? Currencies::icon($currency?->getCode() ?? Event::DEFAULT_CURRENCY, $this->format->locale());
-
-        foreach (EventPrice::cases() as $price) {
-            $label = $price === EventPrice::Free
-                ? $this->translator->translate('event.search.free')
-                : $this->translator->translate('event.search.under', [
-                    'price' => (int) $price->limit() . "\u{00A0}" . $symbol,
-                ]);
-            $choices[$label] = $price->value;
         }
 
         return $choices;

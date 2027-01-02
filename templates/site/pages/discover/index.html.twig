@@ -1,0 +1,90 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% block page_class %}page-discover{% endblock %}
+
+{% block page_title %}{{ 'discover.title'|trans }}{% endblock %}
+
+{% block description %}{{ 'discover.lead'|trans }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <link rel="canonical" href="{{ url('discover_index') }}">
+{% endblock %}
+
+{% block content %}
+    {% set view = form.view %}
+    {% set allowed = cookie_consent().allows('external') %}
+
+    <div class="discover"
+         data-component="discover"
+         data-results="{{ path('discover_results') }}"
+         data-pins="{{ path('discover_pins') }}"
+         data-spot="{{ path('discover_spot') }}"
+         data-bounds="{{ bounds|json_encode }}"
+         data-page="{{ result.number }}"
+         data-tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+         data-attribution="{{ 'event.location.attribution'|trans }}"
+         data-zoom-in="{{ 'event.location.zoom_in'|trans }}"
+         data-zoom-out="{{ 'event.location.zoom_out'|trans }}"
+         data-consent="external">
+        <header class="discover__head">
+            <h1 class="discover__title">{{ 'discover.title'|trans }}</h1>
+
+            <form class="discover-filters" method="get" action="{{ path('discover_index') }}" role="search" data-discover-form>
+                {{ form_row(view.q, {attr: {placeholder: 'event.search.query_placeholder'|trans}}) }}
+                {{ search_select.remote_row(view.locality, path('locality_search'), {
+                    label: 'event.create.fields.city'|trans,
+                    placeholder: 'event.search.any_city'|trans,
+                    search: 'event.create.fields.city_search'|trans,
+                    start: 'event.create.fields.city_start'|trans,
+                    text: locality ? locality.name : '',
+                    clear: 'event.search.any_city'|trans,
+                }) }}
+                <div data-condition="{{ view.locality.vars.full_name }}" data-condition-value="filled" {% if not view.locality.vars.value %}hidden{% endif %}>
+                    {{ search_select.row(view.radius) }}
+                </div>
+                {{ search_select.row(view.date) }}
+                {{ search_select.row(view.category) }}
+                {{ search_select.row(view.price) }}
+                {% do view.country.setRendered %}
+                <noscript><button type="submit" class="btn btn--primary">{{ 'event.search.submit'|trans }}</button></noscript>
+            </form>
+
+            <div class="discover__bar">
+                <p class="discover__count" role="status" data-discover-count>{{ 'event.search.count'|trans({count: result.total}) }}</p>
+                <button type="button" class="discover__area" data-discover-reset hidden>{{ icon('map') }}{{ 'discover.area'|trans }}{{ icon('x') }}</button>
+                <a class="btn btn--secondary btn--sm discover__alert" href="{{ path('settings_alert_create', filters) }}" data-discover-alert>{{ icon('bell-plus') }}{{ 'discover.alert'|trans }}</a>
+            </div>
+        </header>
+
+        <div class="discover__main">
+            <div class="discover__grid" data-discover-list>
+                {% include 'site/pages/discover/_results.html.twig' %}
+            </div>
+
+            <div class="discover__empty" data-discover-empty {% if result.total > 0 %}hidden{% endif %}>
+                {{ icon('calendar-search') }}
+                <p>{{ 'discover.empty'|trans }}</p>
+            </div>
+
+            <a class="btn btn--secondary discover__more" href="{{ path('discover_index', filters|merge({page: result.number + 1})) }}" data-discover-more {% if result.number >= result.count %}hidden{% endif %}>{{ 'discover.more'|trans }}</a>
+        </div>
+
+        <aside class="discover__map" aria-label="{{ 'discover.map'|trans }}">
+            <div class="event-location__canvas" data-discover-canvas></div>
+            <div class="event-location__consent" data-discover-consent {% if allowed %}hidden{% endif %}>
+                <span class="event-location__consent-icon" aria-hidden="true">{{ icon('map') }}</span>
+                <p class="event-location__consent-title">{{ 'event.location.consent.title'|trans }}</p>
+                <p class="event-location__consent-text">{{ 'event.location.consent.text'|trans }}</p>
+                <button type="button" class="btn btn--primary btn--sm" data-consent-grant="external">{{ icon('eye') }}{{ 'event.location.consent.show'|trans }}</button>
+            </div>
+        </aside>
+
+        <button type="button" class="btn btn--primary discover__toggle" aria-pressed="false" data-discover-toggle>
+            <span class="discover__toggle-map">{{ icon('map') }}{{ 'discover.show_map'|trans }}</span>
+            <span class="discover__toggle-list">{{ icon('layout-grid') }}{{ 'discover.show_list'|trans }}</span>
+        </button>
+    </div>
+{% endblock %}

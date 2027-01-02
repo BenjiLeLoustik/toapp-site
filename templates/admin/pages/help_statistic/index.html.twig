@@ -1,0 +1,68 @@
+{% extends 'admin/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+{% import 'admin/pages/dashboard/_statistics.html.twig' as charts %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+
+{% block page_class %}admin-page{% endblock %}
+
+{% block page_title %}{{ 'help_statistic.index.title'|trans({}, 'admin_messages') }}{% endblock %}
+
+{% block content %}
+    <div class="admin-container admin-stack">
+        <header class="admin-head">
+            <h1>{{ 'help_statistic.index.title'|trans({}, 'admin_messages') }}</h1>
+            <div class="admin-head__actions">
+                <a class="btn btn--secondary" href="{{ path('admin_help_statistic_comments') }}">{{ icon('message-circle') }}{{ 'help_statistic.comments.title'|trans({}, 'admin_messages') }}</a>
+                <form method="get" data-component="auto-submit">
+                    {{ search_select.filter('help-period', 'dashboard.period.label'|trans({}, 'admin_messages'), periods|map(item => {value: item.value, label: ('dashboard.period.' ~ item.value)|trans({}, 'admin_messages')}), {name: 'period', value: period.value}) }}
+                    <noscript><button type="submit" class="btn btn--secondary">{{ 'list.search'|trans({}, 'admin_messages') }}</button></noscript>
+                </form>
+            </div>
+        </header>
+
+        <dl class="admin-wallet-stats admin-wallet-stats--four">
+            {% for name, figure in figures %}{{ ui.stat(figure.icon, ('help_statistic.' ~ name)|trans({}, 'admin_messages'), figure.trend.value, null) }}{% endfor %}
+            <div class="admin-stat">
+                <span class="admin-stat__icon" aria-hidden="true">{{ icon('percent') }}</span>
+                <dt>{{ 'help_statistic.rate'|trans({}, 'admin_messages') }}</dt>
+                <dd>{{ rate is null ? '–' : 'help_statistic.percent'|trans({value: rate}, 'admin_messages') }}</dd>
+            </div>
+        </dl>
+
+        <div class="dashboard-grid dashboard-grid--charts">
+            {% for name in ['views', 'unhelpful'] %}
+                {{ charts.columns('help-' ~ name, figures[name].trend, period, ('help_statistic.' ~ name)|trans({}, 'admin_messages'), ('dashboard.chart.' ~ period.value)|trans({}, 'admin_messages')) }}
+            {% endfor %}
+            {{ charts.ranking('help-missing', 'help_statistic.missing'|trans({}, 'admin_messages'), missing) }}
+            {{ charts.ranking('help-popular', 'help_statistic.popular'|trans({}, 'admin_messages'), popular) }}
+        </div>
+
+        {% if articles is not empty %}
+            {{ search.field('admin-search', 'help-rows', 'help_article.index.search'|trans({}, 'admin_messages')) }}
+
+            <div class="data-table">
+                <table>
+                    <thead><tr>{% for column in ['article', 'views', 'help_yes', 'help_no', 'help_rate'] %}<th scope="col">{{ ('columns.' ~ column)|trans({}, 'admin_messages') }}</th>{% endfor %}</tr></thead>
+                    <tbody id="help-rows">
+                        {% for row in articles %}
+                            {% set title = row.article.translate.title %}
+                            <tr data-list-item data-search="{{ title }}">
+                                <td>{{ ui.thumb(null, row.article.icon, title, row.article.category.translate.name, path('help_show', {slug: row.article.translate.slug})) }}</td>
+                                <td data-label="{{ 'columns.views'|trans({}, 'admin_messages') }}">{{ row.views|compact }}</td>
+                                <td data-label="{{ 'columns.help_yes'|trans({}, 'admin_messages') }}">{{ row.helpful|compact }}</td>
+                                <td data-label="{{ 'columns.help_no'|trans({}, 'admin_messages') }}">{{ row.unhelpful|compact }}</td>
+                                <td data-label="{{ 'columns.help_rate'|trans({}, 'admin_messages') }}">{{ row.rate is null ? '–' : 'help_statistic.percent'|trans({value: row.rate}, 'admin_messages') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="help-rows-empty" class="search-empty" role="status" hidden>{{ 'list.no_result'|trans({}, 'admin_messages') }}</p>
+            {{ pager.client('help-rows', articles|length) }}
+        {% endif %}
+    </div>
+{% endblock %}

@@ -22,6 +22,8 @@ use App\Entity\Event;
 use App\Entity\EventReport;
 use App\Entity\EventReservation;
 use App\Entity\Expense;
+use App\Entity\HelpArticle;
+use App\Entity\HelpCategory;
 use App\Entity\Newsletter;
 use App\Entity\NewsletterSubscriber;
 use App\Entity\Product;
@@ -101,6 +103,8 @@ class ActivitySubject
             AdminPermission::TikoWithdrawals => TikoWithdrawal::class,
             AdminPermission::Articles => Article::class,
             AdminPermission::BlogCategories => ArticleCategory::class,
+            AdminPermission::HelpArticles => HelpArticle::class,
+            AdminPermission::HelpCategories => HelpCategory::class,
             AdminPermission::Newsletters => Newsletter::class,
             AdminPermission::Subscribers => NewsletterSubscriber::class,
             AdminPermission::Cities => City::class,
@@ -134,8 +138,8 @@ class ActivitySubject
             $entity instanceof Establishment, $entity instanceof Provider, $entity instanceof Expense, $entity instanceof Product, $entity instanceof ProductCategory, $entity instanceof ShippingZone => $entity->getName(),
             $entity instanceof EstablishmentReview => $entity->getEstablishment()?->getName(),
             $entity instanceof User => $entity->getFullName() ?: $entity->getEmail(),
-            $entity instanceof Article, $entity instanceof WebsiteMaintenance, $entity instanceof WebsitePage => $entity->translate()?->getTitle(),
-            $entity instanceof Category, $entity instanceof EstablishmentType, $entity instanceof EstablishmentAmenity, $entity instanceof ProviderCategory, $entity instanceof ArticleCategory, $entity instanceof ContactSubject, $entity instanceof ContactDetail, $entity instanceof AdminRole => $entity->translate()?->getName(),
+            $entity instanceof Article, $entity instanceof HelpArticle, $entity instanceof WebsiteMaintenance, $entity instanceof WebsitePage => $entity->translate()?->getTitle(),
+            $entity instanceof Category, $entity instanceof HelpCategory, $entity instanceof EstablishmentType, $entity instanceof EstablishmentAmenity, $entity instanceof ProviderCategory, $entity instanceof ArticleCategory, $entity instanceof ContactSubject, $entity instanceof ContactDetail, $entity instanceof AdminRole => $entity->translate()?->getName(),
             $entity instanceof Newsletter => $entity->translate()?->getSubject(),
             $entity instanceof NewsletterSubscriber => $this->mask($entity->getEmail()),
             $entity instanceof City, $entity instanceof WebsiteSocialLink, $entity instanceof WebsiteIcon => $entity->getName(),

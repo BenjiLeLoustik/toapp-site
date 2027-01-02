@@ -38,3 +38,9 @@
 @import "./pages/security/_auth.css";
 @import "./pages/page/_page.css";
 @import "./pages/contact/_contact.css";
+@import "./pages/help/_help.css";
+@import "./pages/statistics/_statistics.css";
+@import "./pages/settings/_alerts.css";
+@import "./components/_Question.css";
+@import "./components/_Share.css";
+@import "./pages/discover/_discover.css";

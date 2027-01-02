@@ -9,6 +9,7 @@ use App\Entity\ContactMessage;
 use App\Entity\Establishment;
 use App\Entity\EstablishmentReview;
 use App\Entity\Event;
+use App\Entity\EventAlert;
 use App\Entity\EventCollaborator;
 use App\Entity\EventInvitation;
 use App\Entity\EventReport;
@@ -48,6 +49,8 @@ use NeoPHP\Package\Translation\TranslationManagerInterface;
 
 class NotificationManager
 {
+    private const ALERT_EVENTS = 8;
+
     private const EVENT_CANCELLED = 'event_cancelled';
 
     private const EVENT_CANCELLED_BY_TEAM = 'event_cancelled_by_team';
@@ -171,6 +174,31 @@ class NotificationManager
                 'city' => $event->getCityName(),
             ],
             $this->routing->generate('event_show', ['slug' => $event->getSlug()], true),
+        );
+    }
+
+    public function alertMatched(EventAlert $alert, array $events, array $query): void
+    {
+        $count = count($events);
+
+        $this->notify(
+            $alert->getUser(),
+            NotificationType::EventAlert,
+            'event_alert',
+            [
+                'count' => $count,
+                'alert' => $alert->getName(),
+                'event' => (string) $events[0]['title'],
+                'more' => max(0, $count - self::ALERT_EVENTS),
+                'events' => fn (): string => implode("\n", array_map(fn (array $event): string => $this->translator->translate('alert.line', [
+                    'event' => (string) $event['title'],
+                    'city' => (string) $event['city'],
+                    'date' => $this->format->format(new DateTimeImmutable((string) $event['startsAt']), 'full', 'short'),
+                ]), array_slice($events, 0, self::ALERT_EVENTS))),
+            ],
+            $count === 1
+                ? $this->routing->generate('event_show', ['slug' => $events[0]['slug']], true)
+                : $this->routing->generate('discover_index', $query, true),
         );
     }
 

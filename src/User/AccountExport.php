@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\User;
 
 use App\Entity\Event;
+use App\Entity\EventAlert;
 use App\Entity\EventReservation;
 use App\Entity\EventReservationParticipant;
+use App\Entity\HelpFeedback;
 use App\Entity\StoreOrder;
 use App\Entity\StoreOrderItem;
 use App\Entity\TikoPurchase;
@@ -14,8 +16,10 @@ use App\Entity\TikoWithdrawal;
 use App\Entity\User;
 use App\Entity\UserVote;
 use App\Entity\WalletTransaction;
+use App\Repository\EventAlertRepository;
 use App\Repository\EventRepository;
 use App\Repository\EventReservationRepository;
+use App\Repository\HelpFeedbackRepository;
 use App\Repository\NewsletterSubscriberRepository;
 use App\Repository\StoreOrderRepository;
 use App\Repository\TikoPurchaseRepository;
@@ -42,6 +46,8 @@ class AccountExport
         private TikoWithdrawalRepository $withdrawals,
         private StoreOrderRepository $orders,
         private ShippingAddressManager $addresses,
+        private EventAlertRepository $alerts,
+        private HelpFeedbackRepository $helpFeedback,
     ) {
     }
 
@@ -77,6 +83,19 @@ class AccountExport
             ],
             'events' => array_map($this->event(...), $this->events->findByOrganizer($user)),
             'reservations' => array_map($this->reservation(...), $this->reservations->findByUser($user)),
+            'alerts' => array_map(fn (EventAlert $alert): array => [
+                'name' => $alert->getName(),
+                'keywords' => $alert->getKeywords(),
+                'city' => $alert->getLocality()?->getName(),
+                'radius' => $alert->getRadius(),
+                'createdAt' => $this->date($alert->getCreatedAt()),
+            ], $this->alerts->findByUser($user)),
+            'helpFeedback' => array_map(fn (HelpFeedback $feedback): array => [
+                'article' => $feedback->getArticle()?->translate()?->getTitle(),
+                'helpful' => $feedback->isHelpful(),
+                'comment' => $feedback->getComment(),
+                'createdAt' => $this->date($feedback->getCreatedAt()),
+            ], $this->helpFeedback->findBy(['user' => $user])),
             'wallet' => [
                 'balance' => $this->wallets->balance($user),
                 'transactions' => array_map($this->transaction(...), $this->transactions->createHistoryQuery($user)->getResult()),

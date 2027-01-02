@@ -1,5 +1,7 @@
 {% extends 'site/layouts/_base_layout.html.twig' %}
 
+{% import 'site/components/macros/_questions.html.twig' as questions_ui %}
+{% import 'site/components/macros/_share.html.twig' as share %}
 {% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
 {% import 'site/components/macros/_avatar.html.twig' as avatar %}
 {% import 'site/components/macros/_flash.html.twig' as flash %}
@@ -114,6 +116,7 @@
                             {{ 'provider.show.write'|trans }}
                         </a>
                     {% endif %}
+                    {% if provider.approved %}{{ share.button('provider', provider.id, url('provider_show', {slug: provider.slug}), provider.name) }}{% endif %}
                 </div>
             </div>
         </header>
@@ -184,6 +187,8 @@
                         </div>
                     </section>
                 {% endif %}
+
+                {{ questions_ui.section(questions, 'place-section') }}
 
                 <section class="place-section" id="place-reviews" aria-labelledby="place-reviews-title">
                     <h2 id="place-reviews-title" class="place-section__title">{{ 'establishment.reviews.title'|trans }}</h2>

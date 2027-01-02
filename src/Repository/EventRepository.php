@@ -403,6 +403,53 @@ class EventRepository extends AbstractRepository
         return $queryBuilder->getScalarResult();
     }
 
+    public function findPublishedSince(DateTimeImmutable $since, DateTimeImmutable $until, int $limit): array
+    {
+        return $this->createListedQueryBuilder('e')
+            ->leftJoin('e.tickets', 't')
+            ->select(
+                'e.id AS id',
+                'e.series AS series',
+                'e.title AS title',
+                'e.slug AS slug',
+                'e.description AS description',
+                'e.category AS category',
+                'e.organizer AS organizer',
+                'e.latitude AS latitude',
+                'e.longitude AS longitude',
+                'e.startsAt AS startsAt',
+                'e.endsAt AS endsAt',
+                'e.publishedAt AS publishedAt',
+                'e.currency AS currency',
+                'city.name AS city',
+                'COALESCE(MIN(t.price), 0) AS price',
+            )
+            ->andWhere('e.publishedAt > :since')
+            ->andWhere('e.publishedAt <= :until')
+            ->setParameter('since', $since)
+            ->setParameter('until', $until)
+            ->groupBy('e.id')
+            ->orderBy('e.startsAt')
+            ->addOrderBy('e.id')
+            ->setMaxResults($limit)
+            ->getScalarResult();
+    }
+
+    public function findPins(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('e')
+            ->select('e.id AS id', 'e.title AS title', 'e.coverPath AS cover', 'e.category AS category')
+            ->where('e.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getScalarResult();
+
+        return array_column($rows, null, 'id');
+    }
+
     public function findPublicSlugs(int $limit): array
     {
         return $this->createListedQueryBuilder('e')

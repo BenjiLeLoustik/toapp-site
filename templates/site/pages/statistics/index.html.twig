@@ -1,0 +1,102 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'admin/pages/dashboard/_statistics.html.twig' as charts %}
+{% import 'shared/components/macros/_pager.html.twig' as pager %}
+{% import 'shared/components/macros/_search.html.twig' as search %}
+{% import 'shared/components/macros/_search_select.html.twig' as search_select %}
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+
+{% block page_class %}site-page page-statistics{% endblock %}
+
+{% block page_title %}{{ 'statistics.title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="site-container">
+        {{ breadcrumb.render([
+            {label: 'layout.nav.home'|trans, url: path('home_index')},
+            {label: 'statistics.title'|trans, url: current ? path('statistics_index', {period: period.value}) : null},
+            current ? {label: current.name} : null,
+        ]|filter(item => item)) }}
+
+        <header class="site-page__head">
+            <div class="site-page__intro">
+                <h1 class="site-page__title">{{ current ? current.name : 'statistics.title'|trans }}</h1>
+                {% if not current %}<p class="site-page__lead">{{ 'statistics.lead'|trans }}</p>{% endif %}
+            </div>
+
+            <div class="statistics-head">
+                {% if current %}<a class="btn btn--secondary" href="{{ path('statistics_index', {period: period.value}) }}">{{ icon('arrow-left') }}{{ 'statistics.all'|trans }}</a>{% endif %}
+                <form method="get" data-component="auto-submit">
+                    {% if current %}<input type="hidden" name="item" value="{{ current.key }}">{% endif %}
+                    {{ search_select.filter('statistics-period', 'dashboard.period.label'|trans({}, 'admin_messages'), periods|map(item => {value: item.value, label: ('dashboard.period.' ~ item.value)|trans({}, 'admin_messages')}), {name: 'period', value: period.value}) }}
+                    <noscript><button type="submit" class="btn btn--secondary">{{ 'pager.apply'|trans }}</button></noscript>
+                </form>
+            </div>
+        </header>
+
+        <div class="statistics">
+            <ul class="statistics-figures">
+                {% for name, figure in figures %}
+                    <li class="statistics-figure">
+                        <span class="figure-tile__icon" aria-hidden="true">{{ icon(figure.icon) }}</span>
+                        <span class="statistics-figure__value">{{ figure.trend.value|compact }}</span>
+                        <span class="statistics-figure__label">{{ ('statistics.figures.' ~ name)|trans }}</span>
+                        {{ charts.change(figure.trend.change) }}
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <div class="dashboard-grid dashboard-grid--charts">
+                {% for name in ['views', figures.places is defined ? 'places' : 'shares'] %}
+                    {{ charts.columns('statistics-' ~ name, figures[name].trend, period, ('statistics.figures.' ~ name)|trans, ('dashboard.chart.' ~ period.value)|trans({}, 'admin_messages')) }}
+                {% endfor %}
+            </div>
+
+            {% if not current %}
+                <section class="statistics-contents" aria-labelledby="statistics-contents-title">
+                    <h2 id="statistics-contents-title" class="event-section__title">{{ 'statistics.contents'|trans }}</h2>
+
+                    <div class="search-bar">
+                        {{ search.field('statistics-search', 'statistics-rows', 'statistics.search'|trans, null, 'statistics-type') }}
+                        {{ search_select.filter('statistics-type', 'statistics.type'|trans, [{value: '', label: 'statistics.all_types'|trans}]|merge(rows|map(row => row.subject.value)|reduce((list, value) => value in list ? list : list|merge([value]), [])|map(value => {value: value, label: ('statistics.types.' ~ value)|trans}))) }}
+                    </div>
+
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    {% for column in ['content', 'views', 'places', 'favorites', 'shares'] %}<th scope="col">{{ (column == 'content' ? 'statistics.content' : 'statistics.figures.' ~ column)|trans }}</th>{% endfor %}
+                                    <th scope="col"><span class="sr-only">{{ 'statistics.detail'|trans }}</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="statistics-rows">
+                                {% for row in rows %}
+                                    <tr data-list-item data-filter="{{ row.subject.value }}" data-search="{{ row.name }}">
+                                        <td>
+                                            <div class="wallet-operation">
+                                                <span class="wallet-operation__icon" aria-hidden="true">{{ icon(row.icon) }}</span>
+                                                <div class="wallet-operation__body">
+                                                    <strong><a class="statistics-link" href="{{ row.url }}">{{ row.name }}</a></strong>
+                                                    <span>{{ ('statistics.types.' ~ row.subject.value)|trans }}{% if row.date %} · {{ row.date|format_datetime(dateStyle: 'medium', timeStyle: 'none') }}{% endif %}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        {% for column in ['views', 'places', 'favorites', 'shares'] %}
+                                            <td data-label="{{ ('statistics.figures.' ~ column)|trans }}">{{ attribute(row, column) is null ? '–' : attribute(row, column)|compact }}</td>
+                                        {% endfor %}
+                                        <td>
+                                            <div class="data-table__actions"><a class="btn btn--secondary btn--sm" href="{{ path('statistics_index', {period: period.value, item: row.key}) }}">{{ icon('chart-column') }}{{ 'statistics.detail'|trans }}</a></div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p id="statistics-rows-empty" class="search-empty" role="status" hidden>{{ 'category.search.empty'|trans }}</p>
+                    {{ pager.client('statistics-rows', rows|length) }}
+                </section>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -50,6 +50,9 @@ import DatePlanner from '@core/website/DatePlanner';
 import InstallApp from '@core/website/InstallApp';
 import PushDevice from '@core/website/PushDevice';
 import StoreProduct from '@core/website/StoreProduct';
+import Discover from '@core/website/Discover';
+import Share from '@core/website/Share';
+import QuestionSuggestions from '@core/website/QuestionSuggestions';
 
 const COMPONENTS = [
     Modal,
@@ -103,6 +106,9 @@ const COMPONENTS = [
     InstallApp,
     PushDevice,
     StoreProduct,
+    QuestionSuggestions,
+    Share,
+    Discover,
 ];
 
 const boot = () => {

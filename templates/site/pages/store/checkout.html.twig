@@ -4,6 +4,7 @@
 {% import 'site/components/macros/_flash.html.twig' as flash %}
 {% import 'site/pages/store/_macros.html.twig' as store %}
 {% import 'shared/components/macros/_store.html.twig' as store_ui %}
+{% import 'site/components/macros/_sales_terms.html.twig' as sales_terms %}
 
 {% block page_class %}site-page page-store-checkout{% endblock %}
 
@@ -83,6 +84,7 @@
                     <button type="submit" class="btn btn--primary" {% if not enough or error %}disabled{% endif %}>{{ icon('coins') }}{{ 'store.checkout.pay'|trans({amount: total|tiko}) }}</button>
                 </form>
                 <p class="field__hint">{{ 'store.perks.cancel'|trans }}</p>
+                {{ sales_terms.accept() }}
             </aside>
         </div>
     </div>

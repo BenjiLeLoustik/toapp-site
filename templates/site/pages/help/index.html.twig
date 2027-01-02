@@ -1,0 +1,66 @@
+{% extends 'site/layouts/_base_layout.html.twig' %}
+
+{% import 'site/components/macros/_breadcrumb.html.twig' as breadcrumb %}
+{% import 'site/components/macros/_help.html.twig' as help %}
+
+{% block page_class %}site-page page-help{% endblock %}
+
+{% block page_title %}{{ query ? 'help.search.title'|trans({query: query}) : 'help.title'|trans }}{% endblock %}
+
+{% block description %}{{ 'help.lead'|trans }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    {% if query %}<meta name="robots" content="noindex">{% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="site-container help">
+        <header class="help-hero">
+            <h1 class="help-hero__title">{{ 'help.heading'|trans }}</h1>
+            {{ help.search(query) }}
+        </header>
+
+        {% if query %}
+            <section aria-labelledby="help-results-title">
+                <div class="help-head">
+                    <h2 id="help-results-title" class="help-title" role="status">{{ 'help.search.count'|trans({count: results|length, query: query}) }}</h2>
+                    <a class="btn btn--secondary btn--sm" href="{{ path('help_index') }}">{{ icon('x') }}{{ 'help.search.clear'|trans }}</a>
+                </div>
+                {% if results is not empty %}
+                    <ul class="help-list">{% for article in results %}<li>{{ help.article(article, true) }}</li>{% endfor %}</ul>
+                {% else %}
+                    <p class="search-empty">{{ 'help.search.empty'|trans }}</p>
+                {% endif %}
+            </section>
+        {% elseif featured is not empty %}
+            <section aria-labelledby="help-featured-title">
+                <h2 id="help-featured-title" class="help-title">{{ 'help.featured'|trans }}</h2>
+                <ul class="help-list">{% for article in featured %}<li>{{ help.article(article) }}</li>{% endfor %}</ul>
+            </section>
+        {% endif %}
+
+        {% if groups is not empty %}
+            <section aria-labelledby="help-categories-title">
+                <h2 id="help-categories-title" class="help-title">{{ 'help.categories'|trans }}</h2>
+                <ul class="help-categories">
+                    {% for group in groups %}
+                        {% set category = group.category.translate %}
+                        <li>
+                            <a class="help-category" href="{{ path('help_category', {slug: category.slug}) }}">
+                                <span class="help-category__icon" aria-hidden="true">{{ icon(group.category.icon) }}</span>
+                                <span class="help-category__name">{{ category.name }}</span>
+                                {% if category.description %}<span class="help-category__text">{{ category.description }}</span>{% endif %}
+                                <span class="help-category__count">{{ 'help.count'|trans({count: group.articles|length}) }}{{ icon('arrow-right') }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% elseif not query %}
+            <p class="search-empty">{{ 'help.empty'|trans }}</p>
+        {% endif %}
+
+        {{ help.contact() }}
+    </div>
+{% endblock %}

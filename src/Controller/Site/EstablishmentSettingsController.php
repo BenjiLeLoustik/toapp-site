@@ -15,6 +15,8 @@ use App\Form\Establishment\EstablishmentPhotosForm;
 use App\Form\Establishment\EstablishmentPresentationForm;
 use App\Form\Establishment\EstablishmentPricesForm;
 use App\Form\Establishment\EstablishmentRequestForm;
+use App\Form\Question\PublicQuestionsForm;
+use App\Question\PublicQuestionManager;
 use App\Shared\Exception\AppException;
 use App\Shared\Translation\ExceptionTranslator;
 use NeoPHP\Component\Form\Contract\FormInterface;
@@ -34,6 +36,7 @@ class EstablishmentSettingsController extends BaseController
         'hours' => 'clock',
         'prices' => 'receipt',
         'photos' => 'images',
+        'questions' => 'circle-help',
         'legal' => 'shield-check',
     ];
 
@@ -97,7 +100,7 @@ class EstablishmentSettingsController extends BaseController
         ]);
     }
 
-    #[Route('/{id}/{tab}', name: 'settings_establishment_edit', methods: ['GET', 'POST'], requirements: ['id' => self::ID_PATTERN, 'tab' => 'presentation|contact|hours|prices|photos|legal'])]
+    #[Route('/{id}/{tab}', name: 'settings_establishment_edit', methods: ['GET', 'POST'], requirements: ['id' => self::ID_PATTERN, 'tab' => 'presentation|contact|hours|prices|photos|questions|legal'])]
     public function edit(Request $request, int $id, string $tab): Response
     {
         $manager = $this->establishments();
@@ -174,6 +177,7 @@ class EstablishmentSettingsController extends BaseController
             'hours' => $this->createForm(EstablishmentHoursForm::class, $manager->hours($establishment)),
             'prices' => $this->createForm(EstablishmentPricesForm::class, $manager->prices($establishment)),
             'photos' => $establishment->getPhotos()->count() < EstablishmentManager::MAX_PHOTOS ? $this->createForm(EstablishmentPhotosForm::class) : null,
+            'questions' => $this->createForm(PublicQuestionsForm::class, $this->get(PublicQuestionManager::class)->data($establishment)),
             'legal' => $establishment->isRejected() ? $this->createForm(EstablishmentLegalForm::class, [
                 'legalName' => $establishment->getLegalName(),
                 'siret' => $establishment->getSiret(),
@@ -210,6 +214,9 @@ class EstablishmentSettingsController extends BaseController
                 break;
             case 'prices':
                 $manager->updatePrices($establishment, $data);
+                break;
+            case 'questions':
+                $this->get(PublicQuestionManager::class)->save($establishment, $data);
                 break;
             case 'photos':
                 $count = $manager->addPhotos($establishment, (array) $form->get('photos')->getData());

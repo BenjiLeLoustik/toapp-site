@@ -1,0 +1,28 @@
+{% extends 'admin/layouts/_list_layout.html.twig' %}
+
+{% import 'admin/components/_ui.html.twig' as ui %}
+
+{% set resource = 'help_comment' %}
+{% set columns = ['message', 'article', 'help_answer', 'user', 'date'] %}
+{% set searching = query or answer %}
+
+{% block back %}{{ ui.back(path('admin_help_statistic_index'), 'help_statistic.index.title'|trans({}, 'admin_messages')) }}{% endblock %}
+
+{% block filters %}
+    {{ ui.search(query, 'help_comment.index.search'|trans({}, 'admin_messages'), {}, {name: 'answer', value: answer, label: 'columns.help_answer'|trans({}, 'admin_messages'), choices: [{value: '', label: 'help_statistic.all_answers'|trans({}, 'admin_messages')}]|merge(answers|map(item => {value: item, label: ('help_statistic.answer.' ~ item)|trans({}, 'admin_messages')}))}) }}
+{% endblock %}
+
+{% block rows %}
+    {% for vote in rows %}
+        <tr>
+            <td>{{ vote.comment|nl2br }}</td>
+            <td data-label="{{ 'columns.article'|trans({}, 'admin_messages') }}"><a href="{{ path('help_show', {slug: vote.article.translate.slug}) }}">{{ vote.article.translate.title }}</a></td>
+            <td data-label="{{ 'columns.help_answer'|trans({}, 'admin_messages') }}">{{ ui.badge(('help_statistic.answer.' ~ (vote.helpful ? 'helpful' : 'unhelpful'))|trans({}, 'admin_messages'), vote.helpful ? 'published' : null) }}</td>
+            <td data-label="{{ 'columns.user'|trans({}, 'admin_messages') }}">{{ vote.user ? (vote.user.fullName ?: vote.user.email) : 'help_statistic.visitor'|trans({}, 'admin_messages') }}</td>
+            <td data-label="{{ 'columns.date'|trans({}, 'admin_messages') }}">{{ vote.createdAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') }}</td>
+            <td><div class="data-table__actions">{{ ui.remove('delete-' ~ vote.id, path('admin_help_statistic_delete', {id: vote.id}), 'help_comment.delete.title'|trans({}, 'admin_messages'), 'help_comment.delete.text'|trans({}, 'admin_messages')) }}</div></td>
+        </tr>
+    {% endfor %}
+{% endblock %}
+
+{% block pagination %}{{ ui.pagination('admin_help_statistic_comments', page, {q: query, answer: answer}) }}{% endblock %}

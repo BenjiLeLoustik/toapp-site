@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Event;
 
+use App\Audience\Enum\AudienceSubject;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Event\Boost\BoostManager;
@@ -14,6 +15,8 @@ use App\Event\Waitlist\WaitlistManager;
 use App\Notification\NotificationManager;
 use App\Profile\FollowManager;
 use App\Provider\Request\ServiceRequestManager;
+use App\Question\PublicQuestionManager;
+use App\Repository\ContentStatRepository;
 use App\Repository\EventRepository;
 use App\Repository\EventReservationRepository;
 use App\Reservation\ReservationPayments;
@@ -36,6 +39,8 @@ class EventManager
         private ReservationPayments $payments,
         private EventTeam $team,
         private BoostManager $boosts,
+        private PublicQuestionManager $questions,
+        private ContentStatRepository $audience,
     ) {
     }
 
@@ -135,6 +140,7 @@ class EventManager
     {
         $copy = $this->duplicator->copy($event);
         $this->events->save($copy, true);
+        $this->questions->copy($event, $copy);
 
         return $copy;
     }
@@ -167,6 +173,7 @@ class EventManager
         }
 
         $cover = $event->getCoverPath();
+        $this->audience->forget(AudienceSubject::Event, (int) $event->getId());
         $this->events->delete($event, true);
         $this->removeCover($cover);
     }

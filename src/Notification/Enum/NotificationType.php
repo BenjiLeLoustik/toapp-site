@@ -12,4 +12,5 @@ enum NotificationType: string
     case NewReview = 'new_review';
     case ReviewRequest = 'review_request';
     case FollowedEvent = 'followed_event';
+    case EventAlert = 'event_alert';
 }

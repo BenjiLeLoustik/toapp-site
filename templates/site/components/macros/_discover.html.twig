@@ -1,0 +1,43 @@
+{% macro tile(item) %}
+    {% import 'site/components/macros/_favorite.html.twig' as favorite %}
+    {% set event = item.event %}
+    {% set url = path('event_show', {slug: event.slug}) %}
+    {% set category = event.category %}
+    {% set when = event.startsAt|format_datetime(dateStyle: 'medium', timeStyle: 'short') %}
+
+    {% if item.tile == 'other' %}
+        <a class="discover-tile discover-tile--other" href="{{ url }}" data-event="{{ event.id }}" aria-label="{{ event.title }}, {{ when }}, {{ event.cityName }}">
+            {% if event.coverPath %}
+                <img src="{{ image(event.coverPath, 'thumbnail') }}" alt="" width="300" height="300" loading="lazy">
+                <span class="discover-tile__caption" aria-hidden="true">{{ event.title }}</span>
+            {% else %}
+                <span class="discover-tile__placeholder" aria-hidden="true">{{ icon(category.icon ?: 'calendar') }}<span>{{ event.title }}</span></span>
+            {% endif %}
+        </a>
+    {% else %}
+        <article class="discover-tile discover-tile--{{ item.tile }}" data-event="{{ event.id }}">
+            <div class="discover-tile__media">
+                {% if event.coverPath %}
+                    <img src="{{ image(event.coverPath, 'medium') }}" alt="" loading="lazy">
+                {% else %}
+                    <span class="discover-tile__placeholder" aria-hidden="true">{{ icon(category.icon ?: 'calendar') }}</span>
+                {% endif %}
+                {% if event.boosted %}
+                    <span class="discover-tile__badge" title="{{ 'event.card.sponsored_help'|trans }}">{{ icon('rocket') }}{{ 'event.card.sponsored'|trans }}</span>
+                {% endif %}
+                <div class="event-card__favorite">{{ favorite.button(event) }}</div>
+            </div>
+
+            <div class="discover-tile__body">
+                <p class="discover-tile__category">{{ icon(category.icon ?: 'tag') }}{{ category.translate.name }}</p>
+                <h2 class="discover-tile__title"><a href="{{ url }}">{{ event.title }}</a></h2>
+                {% if item.tile == 'sponsored' %}<p class="discover-tile__text">{{ event.description|excerpt(160) }}</p>{% endif %}
+                <ul class="discover-tile__facts">
+                    <li>{{ icon('calendar-days') }}<time datetime="{{ event.startsAt|date('c') }}">{{ when }}</time></li>
+                    <li>{{ icon('map-pin') }}<span>{{ event.cityName }}{% if item.distance is not null %} · {{ 'event.card.distance'|trans({distance: item.distance|distance}) }}{% endif %}</span></li>
+                </ul>
+                <p class="discover-tile__price">{{ event.minPrice|event_price(event) }}</p>
+            </div>
+        </article>
+    {% endif %}
+{% endmacro %}

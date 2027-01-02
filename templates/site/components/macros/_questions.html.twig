@@ -1,0 +1,66 @@
+{% macro section(questions, class) %}
+    {% if questions is not empty %}
+        <section class="{{ class }}" id="questions" aria-labelledby="questions-title">
+            <h2 id="questions-title" class="{{ class }}__title">{{ 'question.title'|trans }}</h2>
+            <div class="question-list">
+                {% for question in questions %}
+                    <details class="question-item" name="questions">
+                        <summary class="question-item__question">{{ question.question }}{{ icon('chevron-down') }}</summary>
+                        <p class="question-item__answer">{{ question.answer|nl2br }}</p>
+                    </details>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+{% endmacro %}
+
+{% macro card(row) %}
+    <article class="event-form__option question-card" data-collection-item>
+        <header class="event-form__option-head">
+            <h3 class="event-form__option-title">
+                <span class="event-form__option-icon" aria-hidden="true">{{ icon('circle-help') }}</span>
+                <span>{{ 'question.item'|trans }} <span data-collection-number></span></span>
+            </h3>
+            <button type="button" class="btn btn--ghost btn--sm event-form__option-remove" data-collection-remove aria-label="{{ 'question.remove'|trans }}" title="{{ 'question.remove'|trans }}">{{ icon('trash-2') }}</button>
+        </header>
+        {{ form_row(row.question, {attr: {'data-question-text': ''}}) }}
+        {{ form_row(row.answer, {attr: {class: 'input--textarea', 'data-question-answer': ''}}) }}
+    </article>
+{% endmacro %}
+
+{% macro editor(view, type) %}
+    <section class="settings-card pro-section" data-component="collection" data-max="{{ constant('App\\Form\\Question\\PublicQuestionsForm::MAX_ITEMS') }}" aria-labelledby="questions-editor-title">
+        <div class="pro-section__head">
+            <h3 id="questions-editor-title" class="settings-row__title">{{ 'question.title'|trans }}</h3>
+            <p class="settings-row__help">{{ ('question.lead.' ~ type)|trans }}</p>
+        </div>
+
+        {{ form_errors(view.questions) }}
+
+        <div class="question-suggestions" data-component="question-suggestions">
+            <p class="question-suggestions__title">{{ 'question.suggestions.title'|trans }}</p>
+            <div class="question-suggestions__list">
+                {% for key in constant('App\\Question\\PublicQuestionManager::SUGGESTIONS')[type] %}
+                    <button type="button" class="question-suggestion" data-question-suggestion>{{ icon('plus') }}<span>{{ ('question.suggestions.' ~ type ~ '.' ~ key)|trans }}</span></button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="event-form__options" data-collection-list>
+            {% for row in view.questions %}{{ _self.card(row) }}{% endfor %}
+        </div>
+
+        <p class="event-form__empty" data-collection-empty {% if view.questions|length > 0 %}hidden{% endif %}>
+            {{ icon('circle-help') }}
+            {{ 'question.empty'|trans }}
+        </p>
+
+        <template data-collection-template data-prototype-name="{{ view.questions.vars.prototype_name }}">
+            {{ _self.card(view.questions.vars.prototype) }}
+        </template>
+
+        <button type="button" class="booking-add" data-collection-add>{{ icon('plus') }}{{ 'question.add'|trans }}</button>
+
+        {% do view.questions.setRendered %}
+    </section>
+{% endmacro %}

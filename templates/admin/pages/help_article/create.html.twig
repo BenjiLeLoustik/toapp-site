@@ -1,0 +1,20 @@
+{% extends 'admin/layouts/_form_layout.html.twig' %}
+
+{% import 'admin/components/_field.html.twig' as field %}
+{% import 'admin/components/_markdown.html.twig' as markdown %}
+
+{% set resource = 'help_article' %}
+{% set submit = 'help_article.create.submit' %}
+{% set heading = 'help_article.create.title'|trans({}, 'admin_messages') %}
+{% set back = path('admin_help_article_index') %}
+
+{% block form %}
+    <div class="admin-card">
+        <p class="admin-note">{{ icon('languages') }}{{ 'content.source'|trans({locale: locale.nativeName}, 'admin_messages') }}</p>
+        {{ field.row(view.title) }}
+        {{ field.row(view.excerpt) }}
+        {{ markdown.editor(view.content) }}
+    </div>
+
+    <div class="admin-card">{{ field.rows(view) }}</div>
+{% endblock %}

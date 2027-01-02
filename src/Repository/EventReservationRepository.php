@@ -310,6 +310,34 @@ class EventReservationRepository extends AbstractRepository
         return $this->countByDay($this->createPlacesQueryBuilder(), 'r.createdAt', 'p.id', $since);
     }
 
+    public function countPlacesByDayForEvents(array $ids, DateTimeImmutable $since): array
+    {
+        return $ids === [] ? [] : $this->countByDay(
+            $this->createPlacesQueryBuilder()->andWhere('r.event IN (:events)')->setParameter('events', $ids),
+            'r.createdAt',
+            'p.id',
+            $since,
+        );
+    }
+
+    public function countPlacesByEvent(array $ids, DateTimeImmutable $since): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $rows = $this->createPlacesQueryBuilder()
+            ->select('r.event AS event', 'COUNT(p.id) AS total')
+            ->andWhere('r.event IN (:events)')
+            ->andWhere('r.createdAt >= :since')
+            ->setParameter('events', $ids)
+            ->setParameter('since', $since)
+            ->groupBy('r.event')
+            ->getScalarResult();
+
+        return array_map('intval', array_column($rows, 'total', 'event'));
+    }
+
     public function countPlaces(): int
     {
         return (int) $this->createPlacesQueryBuilder()->select('COUNT(p.id) AS total')->getSingleScalarResult();

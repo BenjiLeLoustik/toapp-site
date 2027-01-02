@@ -12,9 +12,11 @@ use App\Event\EventManager;
 use App\Helper\StringHelper;
 use App\Provider\Request\ServiceRequestManager;
 use App\Pwa\PushDevices;
+use App\Repository\EventAlertRepository;
 use App\Repository\EventCollaboratorRepository;
 use App\Repository\EventInvitationRepository;
 use App\Repository\EventRepository;
+use App\Repository\HelpFeedbackRepository;
 use App\Repository\EventReservationRepository;
 use App\Repository\NewsletterSubscriberRepository;
 use App\Repository\ProviderReviewRepository;
@@ -43,6 +45,8 @@ class AccountEraser
     public function __construct(
         private UserRepository $users,
         private EventRepository $events,
+        private EventAlertRepository $alerts,
+        private HelpFeedbackRepository $helpFeedback,
         private EventReservationRepository $reservations,
         private EventInvitationRepository $invitations,
         private EventCollaboratorRepository $collaborators,
@@ -170,6 +174,8 @@ class AccountEraser
     {
         $subscriber = $this->subscribers->findOneByEmail($email);
         $entities = [
+            [$this->alerts, $this->alerts->findBy(['user' => $user])],
+            [$this->helpFeedback, $this->helpFeedback->findBy(['user' => $user])],
             [$this->votes, $this->votes->findBy(['author' => $user])],
             [$this->votes, $this->votes->findBy(['target' => $user])],
             [$this->providerReviews, $this->providerReviews->findBy(['author' => $user])],

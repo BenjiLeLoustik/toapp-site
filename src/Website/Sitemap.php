@@ -9,6 +9,7 @@ use App\Repository\ArticleRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\CityRepository;
 use App\Repository\EventRepository;
+use App\Repository\HelpArticleRepository;
 use App\Repository\ProductRepository;
 use App\Store\StoreSettings;
 use DateTimeImmutable;
@@ -16,7 +17,7 @@ use NeoPHP\Component\Routing\RoutingManagerInterface;
 
 class Sitemap
 {
-    private const ROUTES = ['home_index', 'event_index', 'category_index', 'city_index', 'blog_index', 'contact_index'];
+    private const ROUTES = ['home_index', 'discover_index', 'event_index', 'category_index', 'city_index', 'blog_index', 'contact_index', 'help_index'];
 
     private const EVENTS_LIMIT = 20000;
 
@@ -31,6 +32,7 @@ class Sitemap
         private CategoryRepository $categories,
         private CityRepository $cities,
         private ArticleRepository $articles,
+        private HelpArticleRepository $helpArticles,
         private ProductRepository $products,
         private StoreSettings $store,
     ) {
@@ -60,6 +62,10 @@ class Sitemap
 
         foreach ($this->articles->findPublished(null, self::ARTICLES_LIMIT, 0) as $article) {
             $entries[] = $this->entry('blog_show', ['slug' => $article->translate()->getSlug()], $article->getUpdatedAt() ?? $article->getPublishedAt());
+        }
+
+        foreach ($this->helpArticles->findVisible() as $article) {
+            $entries[] = $this->entry('help_show', ['slug' => $article->translate()->getSlug()], $article->getUpdatedAt() ?? $article->getCreatedAt());
         }
 
         if ($this->store->isOpen()) {

@@ -1,0 +1,53 @@
+@layer components {
+    .question-list {
+        @apply divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface;
+    }
+
+    .question-item__question {
+        @apply flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-6 [&::-webkit-details-marker]:hidden;
+
+        & .lucide {
+            @apply size-5 shrink-0 text-muted transition-transform motion-reduce:transition-none;
+        }
+
+        .question-item[open] & .lucide {
+            @apply rotate-180;
+        }
+    }
+
+    .question-item__answer {
+        @apply px-5 pb-5 text-sm/relaxed wrap-anywhere text-muted sm:px-6;
+    }
+
+    .question-card {
+        @apply flex flex-col gap-4;
+    }
+
+    .question-suggestions {
+        @apply flex flex-col gap-3 rounded-2xl bg-surface-muted p-4;
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+
+    .question-suggestions__title {
+        @apply text-sm font-semibold text-foreground;
+    }
+
+    .question-suggestions__list {
+        @apply flex flex-wrap gap-2;
+    }
+
+    .question-suggestion {
+        @apply inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-2 text-start text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+
+        &[hidden] {
+            @apply hidden;
+        }
+
+        & .lucide {
+            @apply size-4 shrink-0 text-primary;
+        }
+    }
+}

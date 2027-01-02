@@ -4,6 +4,7 @@
 {% import 'site/components/macros/_flash.html.twig' as flash %}
 {% import 'site/components/macros/_rules.html.twig' as rules_ui %}
 {% import 'shared/components/macros/_tiko.html.twig' as tiko %}
+{% import 'site/components/macros/_sales_terms.html.twig' as sales_terms %}
 
 {% block page_class %}site-page page-wallet-shop{% endblock %}
 
@@ -110,6 +111,7 @@
             {icon: 'ticket', title: 'wallet.shop.rules.use_title'|trans, text: (store_menu().visible ? 'wallet.shop.rules.use_store' : 'wallet.shop.rules.use')|trans},
             {icon: 'lock', title: 'wallet.rules.personal_title'|trans, text: 'wallet.rules.personal'|trans},
         ]) %}
+        {{ sales_terms.accept() }}
         {{ rules_ui.section('shop-rules-title', 'wallet.rules.title'|trans, rules) }}
     </div>
 {% endblock %}
